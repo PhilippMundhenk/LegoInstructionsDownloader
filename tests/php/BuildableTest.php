@@ -206,12 +206,13 @@ final class BuildableTest extends TestCase
         $this->assertStringContainsString('data-action="moc_delete" data-moc="tower"', $html);
         $this->assertStringContainsString('href="parts-export.php?moc=tower&amp;format=rebrickable&amp;list=build"', $html);
         $this->assertStringContainsString('<span class="build-badge">Complete</span>', $html, 'the small MOC');
-        $html = $render(['missing' => '0', 'color' => 'any', 'owned' => '1'], [], 'de');
-        $this->assertStringContainsString('(gespeichertes Ergebnis)', $render(['missing' => '0', 'color' => 'any', 'owned' => '1'], [], 'de'));
-        $this->assertStringContainsString('parts-export.php?moc=tower&amp;format=bricklink&amp;list=build&amp;color=any', $html);
+        $html = $render(['missing' => '5', 'color' => 'any', 'owned' => '1'], [], 'de');
+        $this->assertStringContainsString('(gespeichertes Ergebnis)', $render(['missing' => '5', 'color' => 'any', 'owned' => '1'], [], 'de'));
+        $this->assertStringContainsString('parts-export.php?set=10002-1&amp;format=bricklink&amp;list=build&amp;color=any', $html);
         $this->assertStringNotContainsString('data-action="moc_import"', $html, 'simple mode');
         $this->assertStringNotContainsString('data-action="moc_delete"', $html);
-        $this->assertStringContainsString('<option value="0" selected>Keine (nur vollständige Sets)</option>', $html);
+        $this->assertStringContainsString('<option value="5" selected>Bis zu 5</option>', $html);
+        $this->assertStringContainsString('<option value="0">Keine (nur vollständige Sets)</option>', $html);
         $none = $render(['missing' => '0']);
         $this->assertStringContainsString('No set fits.', $none);
 
