@@ -300,13 +300,15 @@ input[type="checkbox"] {
 
 .app-menu-panel :focus-visible { outline-color: var(--primary); }
 
-.theme-switch {
+.theme-switch,
+.mode-switch {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.theme-switch legend { padding: 0; margin-bottom: 6px; }
+.theme-switch legend,
+.mode-switch legend { padding: 0; margin-bottom: 6px; }
 
 .segmented {
   display: flex;
