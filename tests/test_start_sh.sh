@@ -28,7 +28,7 @@ echo "static checks on $START"
 # be chowned in start.sh. /var/cache/lighttpd is the one we missed.
 for dir in /var/log/lighttpd /var/run/lighttpd /var/cache/lighttpd /var/www; do
     if grep -qF "chown" "$START" && grep -qF "$dir" "$START" \
-       && grep -B1 -A1 -F "$dir" "$START" | grep -q "chown"; then
+       && grep -q "chown" < <(grep -B1 -A1 -F "$dir" "$START"); then
         ok "chown covers $dir"
     else
         bad "chown does NOT cover $dir — www-data won't be able to write there after usermod"
@@ -48,7 +48,7 @@ tee_near_migrate=0
 if [[ -n "$migrate_line" ]]; then
     window_start=$((migrate_line > 2 ? migrate_line - 2 : 1))
     window_end=$((migrate_line + 3))
-    if awk -v s="$window_start" -v e="$window_end" 'NR>=s && NR<=e' "$START" | grep -q '\btee\b'; then
+    if grep -q '\btee\b' < <(awk -v s="$window_start" -v e="$window_end" 'NR>=s && NR<=e' "$START"); then
         tee_near_migrate=1
     fi
 fi

@@ -163,7 +163,7 @@ if [[ -z "$RESULT" ]]; then
 fi
 echo "  probe: $RESULT"
 
-has() { printf '%s' "$RESULT" | grep -q "\"$1\":$2"; }
+has() { grep -q "\"$1\":$2" <<<"$RESULT"; }
 
 has error '"' && bad "probe error: $(printf '%s' "$RESULT" | sed 's/.*"error":"\([^"]*\)".*/\1/')"
 has rows '"multi"'  && ok "fixture renders more than one row" || bad "fixture is a single row"
