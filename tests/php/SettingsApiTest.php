@@ -78,7 +78,7 @@ final class SettingsApiTest extends TestCase
         $this->assertSame('pin_format', $this->post('pin', ['current' => '2468', 'new' => 'abcd'], $withPin)->data()['kind']);
         $this->assertSame(['ok' => true, 'pin' => false], $this->post('pin', ['current' => '2468', 'new' => ''], $withPin)->data());
         $this->assertSame('', $this->config()['admin']['pin']);
-        $env = $this->post('pin', ['current' => '', 'new' => '1357'], self::ADVANCED, ['STUDSTASH_ADMIN_PIN' => '9999']);
+        $env = $this->post('pin', ['current' => '9999', 'new' => '1357'], [Mode::COOKIE => (new Mode('9999'))->cookieValue()], ['STUDSTASH_ADMIN_PIN' => '9999']);
         $this->assertSame(409, $env->status);
         $this->assertStringContainsString('wrong admin PIN', (string) file_get_contents("{$this->dir}/log"));
     }

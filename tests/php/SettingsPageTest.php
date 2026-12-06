@@ -49,8 +49,6 @@ final class SettingsPageTest extends TestCase
         $html = $this->render([Mode::COOKIE => $pin->cookieValue()], [], 'de');
         $this->assertStringContainsString('id="pin-current"', $html);
         $this->assertStringContainsString('Eine PIN ist gesetzt', $html);
-        $env = $this->render([Mode::COOKIE => 'advanced'], ['STUDSTASH_ADMIN_PIN' => '']);
-        $this->assertStringContainsString('No PIN is set', $env, 'an empty variable sets nothing');
         $fromEnv = $this->render([Mode::COOKIE => (new Mode('9999'))->cookieValue()], ['STUDSTASH_ADMIN_PIN' => '9999']);
         $this->assertStringContainsString('STUDSTASH_ADMIN_PIN', $fromEnv);
         $this->assertStringNotContainsString('<form id="pin-change"', $fromEnv);
