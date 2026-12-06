@@ -52,6 +52,28 @@ final class HealthTest extends TestCase
         return $out;
     }
 
+    public function testASetMarkedAsHavingNoInstructionsOnlineIsListedApart(): void
+    {
+        $this->file('sets/lego/10004/set.txt', "name: Tiny Car\ninstructions_ignored: 2026-12-01\n");
+        $this->file('sets/lego/10004/cover.jpg', 'x');
+        $this->file('sets/lego/10005/set.txt', "name: Other Car\n");
+        $this->file('sets/lego/10005/cover.jpg', 'x');
+        $p = $this->problems($this->health()->report());
+        $this->assertArrayHasKey('lego/10004 ignored', $p);
+        $this->assertArrayNotHasKey('lego/10004 no_instructions', $p);
+        $this->assertSame('Tiny Car', $p['lego/10004 ignored']['name']);
+        $this->assertArrayHasKey('lego/10005 no_instructions', $p);
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log"]);
+        $health = Health::fromConfig($config, new Log($config->logFile()));
+        $health->measure();
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), fn (): bool => $this->fail('measured just now'));
+        $this->assertStringContainsString('id="health-ignored-list"', $html);
+        $this->assertStringContainsString('data-action="unignore"', $html);
+        $this->assertSame(1, substr_count($html, 'data-action="ignore"'));
+        $this->assertStringContainsString('Tiny Car (10004)', $html);
+        $this->assertStringContainsString('href="https://rebrickable.com/sets/10005-1/"', $html);
+    }
+
     public function testVersion(): void
     {
         $this->assertSame('1.2.3', Version::current(['STUDSTASH_VERSION' => ' 1.2.3 ']));

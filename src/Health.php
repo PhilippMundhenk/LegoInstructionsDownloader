@@ -13,8 +13,8 @@ namespace Studstash;
  */
 final class Health
 {
-    /** Problem kinds. A set can have more than one. */
-    public const KINDS = ['empty', 'broken', 'no_instructions', 'variant', 'invalid_name'];
+    /** Problem kinds. A set can have more than one. `ignored` is not a problem: a set marked as having no instructions online (#132), listed apart. */
+    public const KINDS = ['empty', 'broken', 'no_instructions', 'variant', 'invalid_name', 'ignored'];
 
     /** Kinds a new download can fix (LEGO sets only, the other brands have no online source). */
     private const REPAIRABLE = ['empty', 'broken', 'no_instructions'];
@@ -74,7 +74,7 @@ final class Health
         $all = is_dir($dir) ? @disk_total_space($dir) : false;
         $backfill = $this->backfill?->counts() ?? ['counts' => ['done' => 0, 'missing' => 0, 'error' => 0], 'running' => false];
         $catalog = $this->catalog?->status();
-        $queue = $this->queue?->status(0) ?? ['running' => false, 'counts' => ['queued' => 0, 'running' => 0, 'done' => 0, 'failed' => 0]];
+        $queue = $this->queue?->status(100000) ?? ['running' => false, 'counts' => ['queued' => 0, 'running' => 0, 'done' => 0, 'failed' => 0], 'jobs' => []];
         return [
             'version' => $this->version,
             'measured' => $slow['measured'] ?? null,
@@ -98,7 +98,7 @@ final class Health
                 'sets' => $slow['catalog'] ?? null,
             ],
             'backfill' => ['running' => $backfill['running'], 'counts' => $backfill['counts']],
-            'queue' => ['running' => $queue['running'], 'counts' => $queue['counts']],
+            'queue' => ['running' => $queue['running'], 'counts' => $queue['counts'], 'sets' => array_column($queue['jobs'], 'set')],
             'source_check' => SourceCheckLog::forDataDir($dir)->read(),
             'log' => $this->logLines(25),
             'problems' => $slow['problems'] ?? null,
@@ -289,14 +289,15 @@ final class Health
             }
             $lego = $id->brand === 'lego';
             $files = Files::list($dir);
-            $add = function (string $kind, string $detail = '') use (&$out, $id, $lego): void {
-                $out['problems'][] = ['id' => $id->id(), 'kind' => $kind, 'detail' => $detail, 'repairable' => $lego && in_array($kind, self::REPAIRABLE, true)];
+            $meta = $files === [] ? null : $this->library->meta($dir, $id);
+            $name = Meta::clean((string) $meta?->get('name'));
+            $add = function (string $kind, string $detail = '') use (&$out, $id, $lego, $name): void {
+                $out['problems'][] = ['id' => $id->id(), 'name' => $name, 'kind' => $kind, 'detail' => $detail, 'repairable' => $lego && in_array($kind, self::REPAIRABLE, true)];
             };
             if ($files === []) {
                 $add('empty');
                 continue;
             }
-            $meta = $this->library->meta($dir, $id);
             if ($meta === null) {
                 $add('broken', 'set.txt');
                 continue;
@@ -307,7 +308,7 @@ final class Health
                 $add('broken', implode(', ', array_slice(array_merge($broken, $listed), 0, 3)));
             }
             if ($lego && Files::pdfs($files) === []) {
-                $add('no_instructions');
+                $add($meta->has(Library::IGNORED) ? 'ignored' : 'no_instructions');
             }
             if ($lego) {
                 $out['catalog'][match (true) {

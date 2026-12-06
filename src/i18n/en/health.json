@@ -31,7 +31,7 @@
   "health.problems_none": "No problems found.",
   "health.kind_empty": "Empty folder",
   "health.kind_broken": "Broken or missing files",
-  "health.kind_no_instructions": "No instructions found",
+  "health.kind_no_instructions": "No instructions yet. Download again, or ignore the set if LEGO has none online.",
   "health.kind_variant": "Several variants, choose one in the add dialog",
   "health.kind_invalid_name": "Folder name is not a set number",
   "health.repair": "Download again",

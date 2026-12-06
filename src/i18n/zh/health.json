@@ -31,7 +31,7 @@
   "health.problems_none": "没有发现问题。",
   "health.kind_empty": "空文件夹",
   "health.kind_broken": "文件损坏或缺失",
-  "health.kind_no_instructions": "未找到说明书",
+  "health.kind_no_instructions": "还没有说明书。可以重新下载，或者在乐高没有在线说明书时忽略该套装。",
   "health.kind_variant": "有多个版本，请在添加对话框中选择一个",
   "health.kind_invalid_name": "文件夹名不是套装编号",
   "health.repair": "重新下载",

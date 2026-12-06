@@ -16,5 +16,16 @@
   "queue.remove": "Remove",
   "queue.retry_all": "Try all failed again",
   "queue.clear": "Clear finished",
-  "queue.simple_hint": "Sets are downloaded one after the other, with retries. Jobs survive a restart."
+  "queue.simple_hint": "Sets are downloaded one after the other, with retries. Jobs survive a restart.",
+  "queue.set_page": "Set page",
+  "queue.reason.waiting": "Waiting for its turn.",
+  "queue.reason.running": "Downloading now.",
+  "queue.reason.retry": "The last try did not work. Studstash tries again by itself.",
+  "queue.reason.done": "Downloaded.",
+  "queue.reason.no_instructions": "LEGO has no building instructions online for this set. It may be too new, too old or retired.",
+  "queue.reason.unknown": "No source knows this set number. Check the number on the box.",
+  "queue.reason.unreachable": "The source could not be reached. Try again later.",
+  "queue.reason.partial": "Some files did not arrive. Try again later to get the rest.",
+  "queue.reason.failed": "The download did not work. The log at the bottom of this page has the details.",
+  "queue.set_number": "Set %s"
 }

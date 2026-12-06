@@ -16,5 +16,16 @@
   "queue.remove": "Retirer",
   "queue.retry_all": "Réessayer tous les échecs",
   "queue.clear": "Effacer les terminés",
-  "queue.simple_hint": "Les sets sont téléchargés l'un après l'autre, avec des nouvelles tentatives. Les tâches survivent à un redémarrage."
+  "queue.simple_hint": "Les sets sont téléchargés l'un après l'autre, avec des nouvelles tentatives. Les tâches survivent à un redémarrage.",
+  "queue.set_page": "Page du set",
+  "queue.reason.waiting": "En attente de son tour.",
+  "queue.reason.running": "Téléchargement en cours.",
+  "queue.reason.retry": "La dernière tentative a échoué. Studstash réessaie tout seul.",
+  "queue.reason.done": "Téléchargé.",
+  "queue.reason.no_instructions": "LEGO n'a pas de notice de montage en ligne pour ce set. Il est peut-être trop récent, trop ancien ou retiré.",
+  "queue.reason.unknown": "Aucune source ne connaît ce numéro de set. Vérifiez le numéro sur la boîte.",
+  "queue.reason.unreachable": "La source n'est pas joignable. Réessayez plus tard.",
+  "queue.reason.partial": "Certains fichiers ne sont pas arrivés. Réessayez plus tard pour obtenir le reste.",
+  "queue.reason.failed": "Le téléchargement a échoué. Le journal en bas de cette page donne les détails.",
+  "queue.set_number": "Set %s"
 }

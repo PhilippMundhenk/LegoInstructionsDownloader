@@ -31,7 +31,7 @@
   "health.problems_none": "कोई समस्या नहीं मिली।",
   "health.kind_empty": "खाली फ़ोल्डर",
   "health.kind_broken": "खराब या गायब फ़ाइलें",
-  "health.kind_no_instructions": "कोई निर्देश नहीं मिले",
+  "health.kind_no_instructions": "अभी निर्देश नहीं हैं। फिर से डाउनलोड करें, या LEGO के पास ऑनलाइन न हों तो सेट को अनदेखा करें।",
   "health.kind_variant": "कई रूप हैं, जोड़ने वाले बॉक्स में एक चुनें",
   "health.kind_invalid_name": "फ़ोल्डर का नाम सेट नंबर नहीं है",
   "health.repair": "फिर से डाउनलोड करें",

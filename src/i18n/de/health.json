@@ -31,7 +31,7 @@
   "health.problems_none": "Keine Probleme gefunden.",
   "health.kind_empty": "Leerer Ordner",
   "health.kind_broken": "Defekte oder fehlende Dateien",
-  "health.kind_no_instructions": "Keine Anleitung gefunden",
+  "health.kind_no_instructions": "Noch keine Anleitung. Erneut laden, oder das Set ignorieren, wenn LEGO online keine hat.",
   "health.kind_variant": "Mehrere Varianten, im Hinzufügen-Dialog eine wählen",
   "health.kind_invalid_name": "Ordnername ist keine Set-Nummer",
   "health.repair": "Neu herunterladen",

@@ -1,0 +1,8 @@
+{
+  "ignore.button": "Ignorer",
+  "ignore.undo": "Ne plus ignorer",
+  "ignore.title": "Sets ignorés",
+  "ignore.hint": "Ces sets n'ont pas de notice de montage en ligne. Ils ne sont plus retentés ni listés comme problèmes.",
+  "ignore.state": "pas de notice en ligne, ignoré.",
+  "ignore.failed": "Impossible d'ignorer le set : %s"
+}

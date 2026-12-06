@@ -16,5 +16,16 @@
   "queue.remove": "Entfernen",
   "queue.retry_all": "Alle fehlgeschlagenen erneut versuchen",
   "queue.clear": "Erledigte entfernen",
-  "queue.simple_hint": "Sets werden nacheinander geladen, mit Wiederholungen. Aufträge überstehen einen Neustart."
+  "queue.simple_hint": "Sets werden nacheinander geladen, mit Wiederholungen. Aufträge überstehen einen Neustart.",
+  "queue.set_page": "Set-Seite",
+  "queue.reason.waiting": "Wartet, bis es dran ist.",
+  "queue.reason.running": "Wird gerade geladen.",
+  "queue.reason.retry": "Der letzte Versuch hat nicht geklappt. Studstash versucht es von selbst noch einmal.",
+  "queue.reason.done": "Geladen.",
+  "queue.reason.no_instructions": "LEGO hat für dieses Set keine Bauanleitung online. Es ist vielleicht zu neu, zu alt oder nicht mehr im Programm.",
+  "queue.reason.unknown": "Keine Quelle kennt diese Set-Nummer. Prüfe die Nummer auf der Packung.",
+  "queue.reason.unreachable": "Die Quelle war nicht erreichbar. Versuche es später noch einmal.",
+  "queue.reason.partial": "Einige Dateien sind nicht angekommen. Versuche es später noch einmal, um den Rest zu laden.",
+  "queue.reason.failed": "Das Laden hat nicht geklappt. Das Protokoll am Ende dieser Seite nennt die Einzelheiten.",
+  "queue.set_number": "Set %s"
 }

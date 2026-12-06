@@ -42,7 +42,7 @@ test('the status page shows the facts and the sets with problems', async ({ page
   await expect(page.locator('[data-field="backfill"]')).toContainText('not running');
   await expect(page.locator('#health-checks li')).toHaveCount(2);
   await expect(page.locator('#health-checks li.err')).toContainText('archive.org 6080: fails (first PDF is not a real file of its kind)');
-  await expect(row(page, 'lego/30699', 'no_instructions')).toContainText('No instructions found');
+  await expect(row(page, 'lego/30699', 'no_instructions')).toContainText('No instructions yet.');
   await expect(row(page, 'lego/10002', 'broken')).toContainText('6000011.pdf');
   await expect(row(page, 'lego/10009', 'empty')).toContainText('Empty folder');
   await expect(page.locator('#health-log-lines')).toBeVisible();
@@ -61,6 +61,35 @@ test('repair downloads a broken set again and keeps its name', async ({ page }) 
   expect(log()).toContain('repair: removed the broken file 6000011.pdf');
   await page.reload();
   await expect(row(page, 'lego/10002', 'broken')).toHaveCount(0);
+});
+
+test('a set without instructions online can be ignored, is listed apart, and the mark can be taken away', async ({ page }) => {
+  await openStatus(page);
+  const item = row(page, 'lego/30699', 'no_instructions');
+  await expect(item.getByRole('link', { name: 'Set page' })).toHaveAttribute('href', 'set.php?id=lego%2F30699');
+  await expect(item.getByRole('link', { name: 'Rebrickable' })).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(item).not.toContainText('lego/30699');
+  await reloadedBy(page, () => item.getByRole('button', { name: 'Ignore' }).click());
+  expect(readData('sets/lego/30699/set.txt')).toContain('instructions_ignored: ');
+  const ignored = page.locator('#health-ignored-list .health-problem[data-id="lego/30699"]');
+  await expect(ignored).toBeVisible({ timeout: 30000 });
+  await expect(row(page, 'lego/30699', 'no_instructions')).toHaveCount(0);
+  await reloadedBy(page, () => ignored.getByRole('button', { name: 'Stop ignoring' }).click());
+  expect(readData('sets/lego/30699/set.txt')).not.toContain('instructions_ignored');
+  await expect(row(page, 'lego/30699', 'no_instructions')).toBeVisible({ timeout: 30000 });
+});
+
+test('ignoring that fails says so and can be tried again', async ({ page }) => {
+  await openStatus(page);
+  const item = row(page, 'lego/30699', 'no_instructions');
+  await page.route(/action=ignore/, (route) => route.fulfill({ status: 500, json: { ok: false, error: 'disk full' } }));
+  await item.getByRole('button', { name: 'Ignore' }).click();
+  await expect(item.locator('.health-result')).toContainText('Could not ignore the set: disk full');
+  await page.unroute(/action=ignore/);
+  await page.route(/action=ignore/, (route) => route.abort());
+  await item.getByRole('button', { name: 'Ignore' }).click();
+  await expect(item.locator('.health-result')).toContainText('Network error');
+  await expect(item.getByRole('button', { name: 'Ignore' })).toBeEnabled();
 });
 
 test('a repair that fails says why and can be tried again; network errors too', async ({ page }) => {

@@ -53,3 +53,15 @@ the outcome (`done`, `missing` or `error`) there when the job ends.
 - `GET api.php?action=queue`: `{ok, running, counts: {queued, running, done, failed}, jobs: [{id, set,
   origin, state, attempts, next_at, phase, done, total, result, error, created, updated}]}`, waiting and
   running jobs first. Allowed in simple mode (read only).
+
+## Plain messages and Ignore (#132)
+
+`GET api.php?action=queue` has one job per set (the most urgent, the newest of equals; a success removes
+older failed jobs of the set) and adds `number`, `name`, `exists`, `ignored`, `reason` and the LEGO.com and
+Rebrickable links to every job. `reason` is one of `waiting`, `running`, `retry`, `done`, `no_instructions`,
+`unknown`, `unreachable`, `partial`, `failed`; the status page turns it into a sentence and keeps the
+technical `error` as a tooltip. A set in this list is left out of the list of sets with problems.
+
+`POST api.php?action=ignore` (and `unignore`, advanced mode) with `set_id` writes or removes
+`instructions_ignored: <date>` in `set.txt` and removes the waiting and failed jobs of the set. Only
+sets in the collection can be ignored; the backfill does not ask the sources for them again.

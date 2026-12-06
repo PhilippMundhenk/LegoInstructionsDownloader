@@ -16,5 +16,16 @@
   "queue.remove": "Quitar",
   "queue.retry_all": "Reintentar todas las fallidas",
   "queue.clear": "Borrar las terminadas",
-  "queue.simple_hint": "Los sets se descargan uno tras otro, con reintentos. Las tareas sobreviven a un reinicio."
+  "queue.simple_hint": "Los sets se descargan uno tras otro, con reintentos. Las tareas sobreviven a un reinicio.",
+  "queue.set_page": "Página del set",
+  "queue.reason.waiting": "Esperando su turno.",
+  "queue.reason.running": "Descargando ahora.",
+  "queue.reason.retry": "El último intento no funcionó. Studstash lo intenta de nuevo por sí solo.",
+  "queue.reason.done": "Descargado.",
+  "queue.reason.no_instructions": "LEGO no tiene instrucciones de montaje en línea para este set. Puede ser demasiado nuevo, demasiado antiguo o estar retirado.",
+  "queue.reason.unknown": "Ninguna fuente conoce este número de set. Comprueba el número de la caja.",
+  "queue.reason.unreachable": "No se pudo acceder a la fuente. Inténtalo más tarde.",
+  "queue.reason.partial": "Algunos archivos no llegaron. Inténtalo más tarde para obtener el resto.",
+  "queue.reason.failed": "La descarga no funcionó. El registro al final de esta página tiene los detalles.",
+  "queue.set_number": "Set %s"
 }

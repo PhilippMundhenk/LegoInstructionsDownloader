@@ -1,0 +1,8 @@
+{
+  "ignore.button": "Ignorieren",
+  "ignore.undo": "Nicht mehr ignorieren",
+  "ignore.title": "Ignorierte Sets",
+  "ignore.hint": "Für diese Sets gibt es online keine Bauanleitung. Sie werden nicht erneut versucht und nicht als Probleme aufgeführt.",
+  "ignore.state": "keine Anleitung online, ignoriert.",
+  "ignore.failed": "Das Set konnte nicht ignoriert werden: %s"
+}
