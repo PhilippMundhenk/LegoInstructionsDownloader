@@ -13,6 +13,7 @@
  * @var list<string> $scripts
  * @var string $assetVersion
  * @var ?string $title page title before the product name, null for the product name alone
+ * @var bool $bare no brand bar, menu and footer: the page fills the screen (the viewer)
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -37,6 +38,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 <title><?= $title === null ? $t('app.title') : $e($title) . ' · ' . $t('app.title') ?></title>
 </head>
 <body>
+<?php if (!$bare): ?>
 <a class="skip-link" href="#main"><?= $t('nav.skip') ?></a>
 <header class="topbar">
     <a class="brand" href="./">
@@ -78,11 +80,13 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
         </div>
     </details>
 </header>
+<?php endif; ?>
 
 <?= $content ?>
 
 <div id="status" class="toast" role="status" aria-live="polite"></div>
 
+<?php if (!$bare): ?>
 <footer class="footer">
     <p class="footer-links">
         <a href="api.php?action=log"><?= $t('footer.view_log') ?></a>
@@ -92,6 +96,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
     <p class="credit"><?= $t('footer.credit') ?> <a href="https://rebrickable.com/" rel="noopener noreferrer">Rebrickable</a></p>
     <p class="disclaimer"><?= $t('footer.disclaimer') ?></p>
 </footer>
+<?php endif; ?>
 
 <script id="i18n" type="application/json"><?= json_encode($i18n->jsStrings(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php foreach ($scripts as $script): ?>

@@ -60,8 +60,9 @@ final class Page
      * @param array<string, mixed> $vars variables for the page template
      * @param array<string, string> $cookie
      * @param list<string> $scripts page scripts after js/chrome.js, relative to public/
+     * @param bool $bare a page without the brand bar, menu and footer (and without chrome.js), for the full-screen viewer
      */
-    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null): string
+    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null, bool $bare = false): string
     {
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));
@@ -74,7 +75,8 @@ final class Page
             'theme' => self::theme($cookie),
             'active' => $active,
             'nav' => self::NAV,
-            'scripts' => array_merge(['js/chrome.js'], $scripts),
+            'scripts' => $bare ? $scripts : array_merge(['js/chrome.js'], $scripts),
+            'bare' => $bare,
             'assetVersion' => $assetVersion,
             'title' => $title,
         ]);

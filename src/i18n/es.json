@@ -158,7 +158,6 @@
   "viewer.zoom": "Zoom",
   "viewer.zoom_out": "Alejar",
   "viewer.zoom_in": "Acercar",
-  "viewer.fit": "Ajustar",
   "viewer.page_of": "Página %d de %d",
   "viewer.failed": "No se pudieron abrir estas instrucciones. Descarga el PDF en su lugar.",
   "viewer.resumed": "Continuando en la página %d.",
@@ -207,5 +206,10 @@
   "loose.add_fig": "Añadir minifigura",
   "loose.no_figs": "Aún no hay minifiguras sueltas.",
   "loose.custom": "propia",
-  "loose.catalog_parts": "Cuenta con las piezas del catálogo de esta figura hasta que anotes sus piezas."
+  "loose.catalog_parts": "Cuenta con las piezas del catálogo de esta figura hasta que anotes sus piezas.",
+  "viewer.menu": "Menú",
+  "viewer.fit_width": "Ajustar al ancho de la página",
+  "viewer.two_pages": "Dos páginas lado a lado",
+  "viewer.fullscreen": "Pantalla completa",
+  "viewer.pages_of": "Páginas %d–%d de %d"
 }

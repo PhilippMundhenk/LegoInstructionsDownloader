@@ -158,7 +158,6 @@
   "viewer.zoom": "缩放",
   "viewer.zoom_out": "缩小",
   "viewer.zoom_in": "放大",
-  "viewer.fit": "适应",
   "viewer.page_of": "第 %d 页，共 %d 页",
   "viewer.failed": "无法打开这份说明书。请改为下载 PDF。",
   "viewer.resumed": "继续第 %d 页。",
@@ -207,5 +206,10 @@
   "loose.add_fig": "添加人仔",
   "loose.no_figs": "还没有散装人仔。",
   "loose.custom": "自制",
-  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。"
+  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。",
+  "viewer.menu": "菜单",
+  "viewer.fit_width": "适应页面宽度",
+  "viewer.two_pages": "双页并排",
+  "viewer.fullscreen": "全屏",
+  "viewer.pages_of": "第 %d–%d 页，共 %d 页"
 }

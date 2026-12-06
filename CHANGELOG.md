@@ -17,6 +17,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Instructions viewer (#84): the page fills the screen and every control is a translucent overlay
+  that fades out (back, menu with booklets, download, fit width, two pages, full screen and zoom,
+  edge arrows, *Page N of M* with a jump box); taps on the left/right third turn the page, a tap in
+  the middle brings the overlays back, a double tap switches between the whole page and the page
+  width, two pages side by side on a wide landscape screen, full screen button, Screen Wake Lock
+  while the viewer is open; the set number uses the body font. Pages without brand bar and footer
+  use `Page::render(..., bare: true)`
 - Release runs on main no longer cancel each other: the running one finishes (tests and `edge` image), newer pushes queue; only pull-request runs are replaced (#77)
 - New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)
 - Container and release (#11, closes #4): the image is built in two stages on Alpine 3.22 (lighttpd,

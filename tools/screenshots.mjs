@@ -20,6 +20,8 @@ const SETS = '6080, 10001, 10002, 10011, 10012, 10013, 10014, 10015, 10016';
 const DEVICES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
+  'tablet-landscape': { viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true },
 };
 
 /** Screens: name, device, and what to do before the picture. */
@@ -54,17 +56,18 @@ const SCREENS = [
     await page.goto(BASE + '/set.php?id=lego/6080');
     await page.waitForLoadState('networkidle');
   }],
-  // the instructions viewer (#25) on a page of a real (simulated) PDF
-  ['viewer', 'desktop', async (page) => {
-    await page.goto(BASE + '/viewer.php?id=lego/10001&doc=1&page=2');
-    await page.locator('#viewer-canvas:visible').waitFor();
-    await page.waitForLoadState('networkidle');
+  // the instructions viewer (#25, #84): the page fills the screen, the controls are overlays that
+  // are on screen for a few seconds after the page opens
+  ['viewer', 'desktop', async (page) => viewer(page, 2)],
+  ['viewer-menu', 'desktop', async (page) => {
+    await viewer(page, 2);
+    await page.locator('#viewer-menu-btn').click();
+    await page.locator('#viewer-menu-panel').waitFor();
   }],
-  ['viewer-phone', 'phone', async (page) => {
-    await page.goto(BASE + '/viewer.php?id=lego/10001&doc=1&page=3');
-    await page.locator('#viewer-canvas:visible').waitFor();
-    await page.waitForLoadState('networkidle');
-  }],
+  ['viewer-phone', 'phone', async (page) => viewer(page, 3)],
+  ['viewer-tablet', 'tablet', async (page) => viewer(page, 2)],
+  // two pages side by side, like the booklet
+  ['viewer-tablet-landscape', 'tablet-landscape', async (page) => viewer(page, 1, true)],
   ['loose', 'desktop', async (page) => {
     await page.goto(BASE + '/loose.php');
     await page.waitForLoadState('networkidle');
@@ -74,6 +77,14 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
   }],
 ];
+
+/** Opens a booklet of the demo set on a page; `spread` shows two pages side by side. */
+async function viewer(page, number, spread = false) {
+  await page.evaluate((on) => localStorage.setItem('studstash.viewer-prefs', JSON.stringify({ fit: 'page', spread: on })), spread);
+  await page.goto(`${BASE}/viewer.php?id=lego/10001&doc=1&page=${number}`);
+  await page.locator('#viewer-canvas:visible').waitFor();
+  await page.locator('#viewer-ui:not(.is-hidden)').waitFor();
+}
 
 rmSync(run, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

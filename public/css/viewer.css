@@ -1,98 +1,182 @@
-/* The instructions viewer (#25). Colours and components from docs/BRANDING.md (tokens in main.css). */
-.viewer-page { max-width: 1400px; }
-.viewer-page a.btn { text-decoration: none; }
+/* The instructions viewer (#25, #84): the page fills the screen, every control is a translucent
+   overlay. The overlays are dark in light and in dark theme (they sit on the white page), so they
+   use their own two colours; everything else comes from the tokens in main.css (docs/BRANDING.md). */
+.viewer-page {
+  --ov-bg: rgba(20, 20, 20, 0.78);
+  --ov-fg: #FFFFFF;
+  --ov-line: rgba(255, 255, 255, 0.4);
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+}
 
-.viewer-head {
+.viewer { position: absolute; inset: 0; }
+
+.viewer-stage {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  overflow: auto;
+  /* panning and pinch-zoom stay with the browser; a double tap is ours (fit page or fit width) */
+  touch-action: manipulation;
 }
 
-.viewer-title { flex: 1 1 200px; margin: 0; font-size: 18px; }
-.viewer-number { color: var(--muted); font-family: var(--mono); }
-.viewer-docs { display: flex; flex-wrap: wrap; gap: 8px; }
-.viewer-docs .btn[aria-current="page"] {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
+.viewer-stage:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+
+/* margin: auto centres the pages and still lets a zoomed page scroll to its top left */
+.viewer-pages { display: flex; flex: none; gap: 4px; margin: auto; }
+.viewer-pages canvas { display: block; background: #FFFFFF; }
+.viewer-message { margin: auto; padding: 16px; color: var(--muted); text-align: center; }
+.viewer-message[hidden], .viewer-pages canvas[hidden] { display: none; }
+
+/* ---- overlays ---- */
+.viewer-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
 }
 
-/* big buttons on both sides of the page: easy to hit with a child's thumb */
-.viewer {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 72px;
-  gap: 8px;
-  height: calc(100vh - 250px);
-  height: calc(100dvh - 250px);
-  min-height: 360px;
-}
+.viewer-ui > *, .viewer-ui .viewer-menu-panel { pointer-events: auto; }
+.viewer-ui.is-hidden { opacity: 0; }
+.viewer-ui.is-hidden, .viewer-ui.is-hidden * { pointer-events: none; }
 
-.viewer-turn {
+.viewer-btn {
+  position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 56px;
+  height: 56px;
   padding: 0;
-  border: 1px solid var(--muted);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--fg);
+  border: 1px solid var(--ov-line);
+  border-radius: 28px;
+  background: var(--ov-bg);
+  color: var(--ov-fg);
+  text-decoration: none;
   cursor: pointer;
 }
 
-.viewer-turn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-.viewer-turn:disabled { cursor: not-allowed; opacity: 0.45; }
+.viewer-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.9); }
+.viewer-btn:disabled { cursor: not-allowed; opacity: 0.35; }
+.viewer-btn:focus-visible, .viewer-item:focus-visible, .viewer-go:focus-visible, .viewer-jump input:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #000000;
+}
 
-.viewer-stage {
+.viewer-back { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+
+.viewer-menu { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+.viewer-menu .viewer-btn { position: static; }
+
+.viewer-menu-panel {
+  position: absolute;
+  top: 64px;
+  right: 0;
   display: flex;
-  overflow: auto;
+  flex-direction: column;
+  gap: 2px;
+  width: min(300px, calc(100vw - 24px));
   padding: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ov-line);
   border-radius: var(--radius);
-  background: var(--field);
-  touch-action: pan-x pan-y pinch-zoom;
+  background: var(--ov-bg);
+  color: var(--ov-fg);
 }
 
-/* margin: auto centres the page and still lets a zoomed page scroll to its top left */
-.viewer-stage canvas { flex: none; margin: auto; background: #FFFFFF; box-shadow: var(--shadow); }
-.viewer-message { margin: auto; color: var(--muted); text-align: center; }
-.viewer-message[hidden], .viewer-stage canvas[hidden] { display: none; }
+.viewer-menu-panel[hidden] { display: none; }
+.viewer-title { margin: 0; padding: 6px 12px 10px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.viewer-number { font-variant-numeric: tabular-nums; }
+.viewer-docs { display: flex; flex-direction: column; gap: 2px; }
 
-.viewer-resume {
+.viewer-item {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin: 12px 0 0;
-}
-
-.viewer-resume[hidden] { display: none; }
-
-.viewer-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 12px;
-}
-
-.viewer-jump { display: flex; gap: 8px; }
-.viewer-jump input {
-  width: 84px;
-  min-height: var(--target);
+  justify-content: flex-start;
+  min-height: 48px;
   padding: 0 12px;
-  border: 1px solid var(--muted);
-  border-radius: 10px;
-  background: var(--field);
-  color: var(--fg);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ov-fg);
   font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.viewer-status { font-variant-numeric: tabular-nums; font-weight: 600; }
-.viewer-zoom { display: flex; gap: 8px; }
+.viewer-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.viewer-item:disabled { cursor: not-allowed; opacity: 0.45; }
+.viewer-item[aria-current="page"] { font-weight: 700; background: rgba(255, 255, 255, 0.14); }
+.viewer-item[aria-pressed="true"]::after { content: "\2713"; margin-left: auto; padding-left: 12px; }
+.viewer-zoom { display: flex; gap: 2px; }
+.viewer-zoom .viewer-item { flex: 1; justify-content: center; font-size: 22px; }
+
+/* big arrows on the left and right edge, in the middle of the screen's height */
+.viewer-edge {
+  top: 50%;
+  width: 56px;
+  height: 112px;
+  margin-top: -56px;
+}
+
+.viewer-edge--prev { left: max(8px, env(safe-area-inset-left)); }
+.viewer-edge--next { right: max(8px, env(safe-area-inset-right)); }
+
+.viewer-bottom, .viewer-resume {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--ov-line);
+  border-radius: 32px;
+  background: var(--ov-bg);
+  color: var(--ov-fg);
+  transform: translateX(-50%);
+}
+
+.viewer-bottom { bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; }
+.viewer-resume { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px); margin: 0; padding: 6px 6px 6px 18px; }
+.viewer-resume[hidden] { display: none; }
+.viewer-jump { display: flex; align-items: center; gap: 8px; margin: 0; }
+.viewer-status { padding-left: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.viewer-jump input {
+  width: 72px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ov-line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ov-fg);
+  font: inherit;
+  text-align: center;
+}
+
+.viewer-jump input:disabled { opacity: 0.45; }
+
+.viewer-go {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
 
 @media (max-width: 600px) {
-  .viewer { grid-template-columns: 52px minmax(0, 1fr) 52px; height: calc(100dvh - 300px); }
+  .viewer-status { padding-left: 8px; }
+  .viewer-jump input { width: 60px; }
+  .viewer-edge { width: 48px; height: 96px; margin-top: -48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-ui { transition: none; }
 }

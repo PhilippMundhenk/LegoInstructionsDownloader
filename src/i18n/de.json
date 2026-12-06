@@ -158,7 +158,6 @@
   "viewer.zoom": "Zoom",
   "viewer.zoom_out": "Verkleinern",
   "viewer.zoom_in": "Vergrößern",
-  "viewer.fit": "Einpassen",
   "viewer.page_of": "Seite %d von %d",
   "viewer.failed": "Diese Anleitung konnte nicht geöffnet werden. Lade stattdessen das PDF herunter.",
   "viewer.resumed": "Weiter bei Seite %d.",
@@ -207,5 +206,10 @@
   "loose.add_fig": "Minifigur hinzufügen",
   "loose.no_figs": "Noch keine einzelnen Minifiguren.",
   "loose.custom": "eigene",
-  "loose.catalog_parts": "Zählt mit den Katalogteilen dieser Figur, bis du ihre Teile einträgst."
+  "loose.catalog_parts": "Zählt mit den Katalogteilen dieser Figur, bis du ihre Teile einträgst.",
+  "viewer.menu": "Menü",
+  "viewer.fit_width": "Auf Seitenbreite einpassen",
+  "viewer.two_pages": "Zwei Seiten nebeneinander",
+  "viewer.fullscreen": "Vollbild",
+  "viewer.pages_of": "Seiten %d–%d von %d"
 }
