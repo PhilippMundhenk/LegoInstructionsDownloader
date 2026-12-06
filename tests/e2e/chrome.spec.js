@@ -9,7 +9,7 @@ const themeColors = (page) => page.locator('meta[name="theme-color"]').evaluateA
 test('brand bar, navigation, icon, manifest and footer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.brand-name')).toHaveText('Studstash');
-  await expect(page.locator('.brand-mark')).toHaveAttribute('src', 'icons/icon.svg');
+  await expect(page.locator('.topbar .brand-mark')).toHaveAttribute('src', 'icons/icon.svg');
   await expect(page.locator('.nav-link[aria-current="page"]')).toHaveText('Sets');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', 'icons/icon.svg');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', 'icons/apple-touch-icon.png');
@@ -91,7 +91,7 @@ test('the bar never wraps: on a phone only the menu button, on a narrow window w
   const bar = await page.locator('.topbar').boundingBox();
   expect(bar.height).toBeLessThan(80);
   await expect(page.locator('#menu-open')).toBeVisible();
-  await page.setViewportSize({ width: 820, height: 900 });
+  await page.setViewportSize({ width: 730, height: 900 });
   await expect(page.locator('.nav')).toBeVisible();
   const tops = await page.locator('.nav li:visible').evaluateAll((lis) => lis.map((li) => Math.round(li.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
