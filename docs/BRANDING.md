@@ -7,8 +7,8 @@ type and the few components the page shares. Code references: the CSS variables 
 > Studstash is an independent open-source project. It has no relation to the LEGO Group, Nanoblock
 > (Kawada), Blocki or any of the sites it can fetch instructions from, and is neither endorsed
 > nor supported by them. "LEGO", "Nanoblock", "Blocki" and other brand names are trademarks of
-> their owners and only say which brick systems and sources Studstash works with. The icon is
-> hand-drawn and imitates no brand's logo or brick.
+> their owners and only say which brick systems and sources Studstash works with. The icon uses a
+> generic toy-brick silhouette and imitates no brand's logo.
 
 ## 1. Name
 
@@ -87,11 +87,16 @@ or `--bad` left border · footer with the independence disclaimer and the link t
 
 ## 5. Icon
 
-Source: `docs/branding/icon.svg` (64 x 64, hand-drawn, solid shapes, no text, no gradients). A
-white storage box with a handle slot on the primary-blue rounded square; above it three round
-pieces fall in, two white and one amber (`#FFC83D`, 3.1:1 on the blue). Round pieces and an open
-box were chosen on purpose: the icon shows "a stash of small pieces" and copies neither a
-brand's brick, its stud layout nor its logo. White on `#2A6FDB` has 4.8:1.
+Source: `docs/branding/icon.svg` (64 x 64, solid shapes, no text, no gradients). A white sorting
+box with 2 x 2 light-blue compartments, each holding one brick (red `#E53935`, amber `#FFC83D`,
+green `#43A047`, blue `#2A6FDB`), stands on an open white instruction booklet, on the primary-blue
+rounded square. It says what Studstash is for: your bricks, sorted, with their instructions.
+Chosen by Philipp from several variants (#70); the previous "round pieces dropping into a box"
+read as a waste bin.
+
+The brick is a generic two-stud silhouette after the `toy-brick` icon of
+[Material Design Icons](https://pictogrammers.com/library/mdi/icon/toy-brick/) by Pictogrammers
+(Pictogrammers Free License / Apache 2.0). No brand logo or lettering. White on `#2A6FDB` has 4.8:1.
 
 Derived files (`node docs/branding/render-icons.mjs <repo-root>`, needs Playwright and
 `CHROME=<chromium>`):
