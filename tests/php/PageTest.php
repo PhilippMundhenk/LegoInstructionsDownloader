@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash\Tests;
+
+use Studstash\I18n;
+use Studstash\Library;
+use Studstash\Page;
+
+final class PageTest extends TestCase
+{
+    private function render(array $cookie = [], string $locale = 'en', ?string $dir = null): string
+    {
+        return Page::index(new Library($dir ?? $this->dir), new I18n($locale), $cookie, '42');
+    }
+
+    private function fixtures(): void
+    {
+        $this->file('31099/data.json', self::dataJson(['de-de' => ['display_title' => 'Propellerflugzeug']]));
+        $this->file('31099/31099_Prod.jpg');
+        $this->file('31099/6308552.pdf');
+        $this->file('31099/6308552.png');
+        $this->file('31099/6308553.pdf');
+        $this->file('30640/name.txt', 'Cute <Pug> & "friends"');
+        $this->file('30640/sold.txt', '2026-09-28');
+        $this->file('sets/lego/10001/set.txt', "name: Plane\nsold: yes\n");
+    }
+
+    public function testCardsCountsAndEscaping(): void
+    {
+        $this->fixtures();
+        $html = $this->render();
+        $this->assertStringContainsString('<html lang="en">', $html);
+        $this->assertStringContainsString('href="css/main.css?v=42"', $html);
+        $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
+        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-title="propellerflugzeug"', $html);
+        $this->assertStringContainsString('<h2 class="card-title">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</h2>', $html);
+        $this->assertStringNotContainsString('<Pug>', $html);
+        $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
+        $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
+        $this->assertStringContainsString('<span class="pdf-badge">PDF</span>', $html);
+        $this->assertStringContainsString('<div class="no-image">No image</div>', $html);
+        $this->assertStringContainsString('<div class="instructions-empty">No instructions found.</div>', $html);
+        $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
+        $this->assertStringContainsString('#10001</div>', $html, 'sold without a date shows no date');
+        $this->assertStringContainsString('<span id="count" class="count">1 set</span>', $html);
+        $this->assertStringContainsString('<span id="sold-count" class="filter-sold-count">(2)</span>', $html);
+        $this->assertStringContainsString('<ul class="cards" id="cards">', $html);
+        $this->assertStringContainsString('<p class="empty" id="empty-filtered" hidden>', $html);
+        $this->assertStringContainsString('https://www.bricklink.com/v2/catalog/catalogitem.page?S=31099-1', $html);
+        $this->assertStringContainsString('<option value="en" selected>English</option>', $html);
+        $this->assertMatchesRegularExpression('#<script id="i18n" type="application/json">\{"rename.save":"Save".*\}</script>#', $html);
+        $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
+        $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent project.', $html);
+    }
+
+    public function testShowSoldCookieAndOtherLanguage(): void
+    {
+        $this->fixtures();
+        $html = $this->render(['show_sold' => '1'], 'de');
+        $this->assertStringContainsString('<html lang="de">', $html);
+        $this->assertStringContainsString('<ul class="cards show-sold" id="cards">', $html);
+        $this->assertStringContainsString('id="show-sold" type="checkbox" checked', $html);
+        $this->assertStringContainsString('3 Sets', $html);
+    }
+
+    public function testEverythingSoldShowsTheFilteredMessage(): void
+    {
+        $this->file('sets/lego/1/set.txt', "name: x\nsold: 2020-01-01\n");
+        $html = $this->render();
+        $this->assertStringContainsString('<p class="empty" id="empty-filtered">', $html);
+        $this->assertStringContainsString('0 sets', $html);
+    }
+
+    public function testEmptyStates(): void
+    {
+        $this->assertStringContainsString('No sets yet.', $this->render());
+        $this->assertStringContainsString("{$this->dir}/missing does not exist inside the container. Check your volume mount.", $this->render([], 'en', "{$this->dir}/missing"));
+        $this->file('random/x');
+        $this->assertStringContainsString('No set directories found — but 1 entries in', $this->render());
+        if (!self::isRoot()) {
+            mkdir("{$this->dir}/locked", 0000);
+            $this->assertStringContainsString('exists but is not readable', $this->render([], 'en', "{$this->dir}/locked"));
+        }
+    }
+}

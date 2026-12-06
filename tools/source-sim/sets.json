@@ -1,0 +1,11 @@
+{
+  "_comment": "Synthetic sets served by the source simulator. Names and numbers are made up.",
+  "10001": { "name": "Sample Propeller Plane", "instructions": ["6000001", "6000002", "6000003"], "images": ["10001_Prod.jpg", "10001_Box1_v39.jpg"] },
+  "10002": { "name": "Tiny Car", "instructions": ["6000011"], "images": ["10002_Prod.png"] },
+  "10003": { "name": "Half Broken Set", "instructions": ["6000021", "6000022"], "images": ["10003_Prod.jpg"], "missing": ["6000022.pdf"] },
+  "10004": { "name": "Retired Set", "instructions": [], "images": [] },
+  "10005": { "index_status": 500 },
+  "10006": { "name": "Only In Og Title", "og_only": true, "instructions": ["6000061"], "images": [] },
+  "10007": { "name": "All Files Missing", "instructions": ["6000071"], "images": [], "missing": ["6000071.pdf", "6000071.png"] },
+  "6080": { "name": "Old Castle", "instructions": ["6000801"], "images": ["6080_Prod.jpg"] }
+}

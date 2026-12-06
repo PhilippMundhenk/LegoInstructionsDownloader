@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (php -l, shellcheck, static checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: php -l
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work php:8.2-cli sh -c \
+            'find src public bin tools tests/php -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null'
+      - name: shellcheck (pinned version)
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
+        with:
+          version: v0.11.0
+          severity: warning
+      - name: Static checks on start.sh and the Dockerfile
+        run: |
+          bash tests/shell/test_start_sh.sh
+          bash tests/shell/test_dockerfile.sh
+
+  test:
+    name: PHPUnit and Playwright with 95 % line coverage per file
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The same image as tools/dev.sh: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium.
+      - name: Build the development image
+        run: docker build -t studstash-dev tools/dev
+      - name: Install dependencies
+        run: |
+          docker run --rm --init --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp studstash-dev sh -c \
+            'npm ci --fetch-retries 5 && composer install --no-progress'
+      - name: PHP tests with 95 % line coverage per file
+        timeout-minutes: 8
+        run: docker run --rm --init --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp studstash-dev composer coverage
+      - name: ESLint, browser tests and 95 % JS line coverage per file
+        # --init reaps the php-cgi workers that lighttpd leaves behind when Playwright stops it
+        timeout-minutes: 12
+        run: docker run --rm --init --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp -e CI=true studstash-dev npm test
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            coverage/
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  container:
+    name: Container builds and passes the smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build -t studstash:ci .
+      - name: Smoke test
+        run: sh tools/container-smoke.sh studstash:ci
+      - name: Compose file is valid
+        run: docker compose -f docker-compose.yml config -q

@@ -1,0 +1,24 @@
+{
+  "name": "studstash",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Studstash: a local collection manager for brick sets, with instructions, pictures and parts",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm run lint && npm run test:e2e && npm run coverage",
+    "test:e2e": "playwright test",
+    "coverage": "c8 report"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
+    "c8": "^12.0.0",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0"
+  }
+}

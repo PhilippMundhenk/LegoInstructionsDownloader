@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/** The sets in the data folder (docs/adr/0001-storage.md): listing and the changes the UI makes. */
+final class Library
+{
+    public const FORMAT = '1';
+    private const LEGACY_NUMBER = '/^[0-9]{1,8}$/';
+
+    public function __construct(
+        public readonly string $dataDir,
+        private readonly string $publicPrefix = '/downloads',
+        private readonly ?Log $log = null,
+    ) {
+    }
+
+    /** @return list<array<string, mixed>> every set, sorted by brand and number */
+    public function list(): array
+    {
+        $sets = [];
+        foreach ($this->entries($this->dataDir . '/sets') as $brand) {
+            foreach ($this->entries($this->dataDir . "/sets/$brand") as $number) {
+                $id = SetId::parse("$brand/$number");
+                $info = $id === null ? null : $this->info($this->dataDir . '/' . $id->path(), $id);
+                if ($info !== null) {
+                    $sets[$info['id']] = $info;
+                }
+            }
+        }
+        foreach ($this->entries($this->dataDir) as $entry) {
+            $id = preg_match(self::LEGACY_NUMBER, $entry) ? SetId::parse($entry) : null;
+            if ($id === null) {
+                continue;
+            }
+            if (isset($sets[$id->id()])) {
+                $this->log?->line('library', "$entry: also in sets/lego/$entry, showing that one");
+                continue;
+            }
+            $info = $this->info($this->dataDir . '/' . $entry, $id);
+            if ($info !== null) {
+                $sets[$info['id']] = $info;
+            }
+        }
+        $sets = array_values($sets);
+        usort($sets, fn (array $a, array $b): int => [$a['brand'], 0] <=> [$b['brand'], 0] ?: strnatcmp($a['number'], $b['number']));
+        return $sets;
+    }
+
+    /** The folder of a set: sets/<brand>/<number>, else a folder of an earlier version. */
+    public function dirOf(SetId $id): ?string
+    {
+        $dir = $this->dataDir . '/' . $id->path();
+        if (is_dir($dir)) {
+            return $dir;
+        }
+        $legacy = $this->dataDir . '/' . $id->number;
+        return $id->brand === 'lego' && preg_match(self::LEGACY_NUMBER, $id->number) && is_dir($legacy) ? $legacy : null;
+    }
+
+    /** set.txt, or what a folder of an earlier version stands for. */
+    public function meta(string $dir, SetId $id): ?Meta
+    {
+        $meta = Meta::read($dir . '/set.txt');
+        if ($meta !== null) {
+            return $meta;
+        }
+        return $id->brand === 'lego' ? Legacy::meta($dir, $id->number, Files::list($dir)) : null;
+    }
+
+    /** @return array<string, mixed>|null what the page shows of one set */
+    public function info(string $dir, SetId $id): ?array
+    {
+        $meta = $this->meta($dir, $id);
+        if ($meta === null) {
+            return null;
+        }
+        $files = Files::list($dir);
+        $image = $meta->get('image');
+        if ($image === null || !in_array($image, $files, true)) {
+            $image = Files::mainImage($files, $id->baseNumber());
+        }
+        $listed = array_values(array_filter($meta->all('instruction'), fn (string $f): bool => in_array($f, $files, true)));
+        $relative = substr($dir, strlen($this->dataDir) + 1);
+        $base = $this->publicPrefix . '/' . implode('/', array_map('rawurlencode', explode('/', $relative)));
+        $sold = $meta->get('sold');
+        return [
+            'id' => $id->id(),
+            'brand' => $id->brand,
+            'number' => $id->number,
+            'title' => ($meta->get('name') ?? '') !== '' ? (string) $meta->get('name') : "Set {$id->number}",
+            'image' => $image === null ? null : $base . '/' . rawurlencode($image),
+            'instructions' => array_map(function (string $pdf) use ($files, $base): array {
+                $thumb = Files::thumb($files, $pdf);
+                return ['pdf' => $base . '/' . rawurlencode($pdf), 'thumb' => $thumb === null ? null : $base . '/' . rawurlencode($thumb)];
+            }, $listed ?: Files::pdfs($files)),
+            'quantity' => max(1, (int) ($meta->get('quantity') ?? '1')),
+            'sold' => $sold !== null,
+            'sold_on' => $sold !== null && preg_match('/\d{4}-\d{2}-\d{2}/', $sold, $m) ? $m[0] : null,
+            'legacy' => !str_starts_with($relative, 'sets/'),
+            'links' => Links::for($id),
+        ];
+    }
+
+    /** @return array{ok: bool, error: ?string, name: ?string} */
+    public function rename(string $rawId, string $name): array
+    {
+        $clean = Meta::clean($name);
+        if ($clean === '') {
+            return ['ok' => false, 'error' => 'Name cannot be empty', 'name' => null];
+        }
+        $clean = mb_substr($clean, 0, 200);
+        $error = $this->change($rawId, fn (Meta $meta) => $meta->set('name', $clean));
+        return ['ok' => $error === null, 'error' => $error, 'name' => $error === null ? $clean : null];
+    }
+
+    /**
+     * Marks a set as sold on today's date, or not sold. Marking again keeps the first date.
+     *
+     * @return array{ok: bool, error: ?string, sold: bool, sold_on: ?string}
+     */
+    public function setSold(string $rawId, bool $sold): array
+    {
+        $date = null;
+        $error = $this->change($rawId, function (Meta $meta) use ($sold, &$date): void {
+            $current = $meta->get('sold');
+            if (!$sold) {
+                $meta->set('sold', null);
+            } elseif ($current !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $current)) {
+                $date = $current;
+            } else {
+                $date = date('Y-m-d');
+                $meta->set('sold', $date);
+            }
+        });
+        return ['ok' => $error === null, 'error' => $error, 'sold' => $error === null && $sold, 'sold_on' => $error === null ? $date : null];
+    }
+
+    /** Deletes a set's folder. A set that does not exist is gone already. @return array{ok: bool, error: ?string} */
+    public function remove(string $rawId): array
+    {
+        $id = SetId::parse($rawId);
+        if ($id === null) {
+            return ['ok' => false, 'error' => 'Invalid set id: ' . trim($rawId)];
+        }
+        if (!is_dir($this->dataDir)) {
+            return ['ok' => false, 'error' => 'Data folder does not exist'];
+        }
+        $dir = $this->dirOf($id);
+        if ($dir === null) {
+            return ['ok' => true, 'error' => null];
+        }
+        $lock = Lock::acquire($this->dataDir, $id->path());
+        $ok = Files::removeTree($dir);
+        $lock?->release();
+        return $ok ? ['ok' => true, 'error' => null] : ['ok' => false, 'error' => 'Could not delete all files of the set'];
+    }
+
+    /** Writes set.txt atomically. */
+    public function save(string $dir, Meta $meta): bool
+    {
+        return AtomicFile::write($dir . '/set.txt', $meta->toString());
+    }
+
+    /** Writes studstash.txt with the storage format version when it is missing. */
+    public function ensureFormat(): bool
+    {
+        $file = $this->dataDir . '/studstash.txt';
+        return is_file($file) || AtomicFile::write($file, "# Studstash data folder, see docs/adr/0001-storage.md\nformat: " . self::FORMAT . "\n");
+    }
+
+    /**
+     * Why the list is empty: kind ok, missing, unreadable, empty or no-sets.
+     *
+     * @return array{kind: string, detail: string}
+     */
+    public function diagnose(): array
+    {
+        $dir = $this->dataDir;
+        if (!is_dir($dir)) {
+            return ['kind' => 'missing', 'detail' => "$dir does not exist inside the container"];
+        }
+        $entries = @scandir($dir);
+        if (!is_readable($dir) || $entries === false) {
+            $perms = substr(sprintf('%o', fileperms($dir)), -4);
+            return ['kind' => 'unreadable', 'detail' => "$dir exists but is not readable (mode $perms). "
+                . 'If this is an SMB/CIFS mount, set uid=<UID>,gid=<GID> in the mount options on the host.'];
+        }
+        $entries = array_diff($entries, ['.', '..', '@eaDir', 'studstash.txt', 'config.json', 'locks', 'sets']);
+        if ($entries === []) {
+            return ['kind' => 'empty', 'detail' => "$dir is empty"];
+        }
+        return ['kind' => 'no-sets', 'detail' => count($entries) . " entries in $dir, none look like set folders"];
+    }
+
+    /** Applies $change to a set's metadata under its lock; returns an error or null. */
+    private function change(string $rawId, callable $change): ?string
+    {
+        $id = SetId::parse($rawId);
+        if ($id === null) {
+            return 'Invalid set id: ' . trim($rawId);
+        }
+        if (!is_dir($this->dataDir)) {
+            return 'Data folder does not exist';
+        }
+        $dir = $this->dirOf($id);
+        if ($dir === null) {
+            return 'Set not found';
+        }
+        $lock = Lock::acquire($this->dataDir, $id->path());
+        $meta = $this->meta($dir, $id) ?? Meta::parse("id: {$id->id()}\nbrand: {$id->brand}\nnumber: {$id->number}\n");
+        $change($meta);
+        $ok = $this->save($dir, $meta);
+        $lock?->release();
+        return $ok ? null : 'Could not write set.txt';
+    }
+
+    /** @return list<string> visible sub-folders of $dir */
+    private function entries(string $dir): array
+    {
+        $out = [];
+        foreach (@scandir($dir) ?: [] as $entry) {
+            if ($entry[0] !== '.' && $entry !== '@eaDir' && is_dir("$dir/$entry")) {
+                $out[] = $entry;
+            }
+        }
+        return $out;
+    }
+}

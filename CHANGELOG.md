@@ -11,6 +11,14 @@ All notable changes to this project are documented here. The format follows
 - Storage design in `docs/adr/0001-storage.md`: one folder per set with a `set.txt`, brands and
   variants, quantity, parts inventories with manual corrections, loose parts and minifigures,
   tags, `config.json`, catalog dumps, atomic writes and locking, migration of old folders (#8)
+- Foundation (#7): `src/` + `public/` layout; the download logic of `fetch.sh` in PHP behind a
+  source interface (`LegoSource`), parallel downloads without a shell; the storage format of
+  ADR 0001 with `set.txt` per set under `sets/<brand>/<number>/` and the migration of old folders
+  at start (`bin/migrate.php`, replaces `migrate.sh`); `config.json` in the data folder with
+  `STUDSTASH_<SECTION>_<KEY>` overrides and the old variable names as fallbacks; source simulator
+  `tools/source-sim/`; PHPUnit and Playwright with a 95 % line coverage gate per file; development
+  container `tools/dev/`; `ci.yml` with lint, tests and a container smoke test (closes #2, #5)
+- Independence disclaimer in the page footer, in all six languages (#7)
 - Studstash icon (hand-drawn SVG), favicon, apple-touch and web app icons, web app manifest,
   social preview, and `docs/BRANDING.md` with the light and dark palette and its WCAG AA contrast
   values (#10)
@@ -19,5 +27,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Changes go through `api.php` as POST with an `X-Studstash` header and a same-origin check;
+  the page uses the new icon and web app manifest, the title is Studstash, and the download
+  button shows its translated busy label (#7)
+- Set files are now served under `/downloads/sets/lego/<number>/`; `config.json` and lock files
+  in the data folder are not served (#7)
 - The product is now called Studstash; the README is written for end users, states what works
   today and points to issue #1 for the plan, and carries the independence disclaimer (#9)
+
+### Removed
+
+- `fetch.sh`, `migrate.sh`, `lib.php`, the `list.php` stub and the separate endpoint files; the shell
+  tests are ported to PHPUnit and Playwright, `tests.yml` is replaced by `ci.yml` (#7)
