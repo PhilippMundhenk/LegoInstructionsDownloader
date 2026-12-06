@@ -133,6 +133,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Pages no longer wait for part pictures (#122): `part-image.php` has php-cgi workers of its own in
+  lighttpd, so while the pictures of a parts page are fetched from the CDN every other page still
+  gets a worker at once. The empty loose parts page renders in a few milliseconds; it was slow only
+  because it waited behind the pictures. Measured with 40 pictures from a CDN that takes 1.5 s each:
+  40,132 ms before, 3-5 ms after
 - Part pictures that were never found (#119): when the catalog's element picture is gone, its
   thumbnail on the CDN (`/media/thumbs/…/250x250p.jpg`) and then Rebrickable's LDraw render of the
   part in that colour are tried, also for parts the catalog has no picture of. A miss for a passing

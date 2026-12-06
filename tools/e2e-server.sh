@@ -44,6 +44,20 @@ fastcgi.server = ( ".php" => ((
     "STUDSTASH_SOURCES_COBI_MANUALS_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
   ),
 )) )
+# part pictures have php-cgi workers of their own, as in docker/lighttpd.conf (#122)
+\$HTTP["url"] == "/part-image.php" {
+  fastcgi.server = ( ".php" => ((
+    "bin-path" => "$phpcgi",
+    "socket" => "$run/php-images.sock",
+    "max-procs" => 1,
+    "bin-environment" => (
+      "PHP_FCGI_CHILDREN" => "4",
+      "STUDSTASH_DATA_DIR" => "$run/data",
+      "STUDSTASH_LOG_FILE" => "$run/studstash.log",
+      "STUDSTASH_HTTP_TIMEOUT" => "5",
+    ),
+  )) )
+}
 # the health check has a php-cgi of its own, as in docker/lighttpd.conf (#118)
 \$HTTP["url"] == "/api.php" {
   \$HTTP["querystring"] =~ "(^|&)action=health(&|\$)" {
