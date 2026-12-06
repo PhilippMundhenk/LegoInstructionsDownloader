@@ -95,7 +95,8 @@ final class LdrawLibrary
         $tmp = $this->dir() . '/.download-' . bin2hex(random_bytes(4));
         try {
             $this->progress('running');
-            $error = $http->downloadAll([$url => "$tmp.zip"])[$url] ?? 'not downloaded';
+            // null is success
+            $error = $http->downloadAll([$url => "$tmp.zip"])[$url];
             if ($error === null) {
                 $error = $this->index("$tmp.zip", "$tmp.tsv");
             }
