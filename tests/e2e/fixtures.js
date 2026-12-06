@@ -5,7 +5,7 @@
 // coverage/v8 for c8, with the served URLs mapped back to the files.
 import { test as base, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RUN } from '../../playwright.config.js';
@@ -58,7 +58,8 @@ export function resetData({ migrate = true, extra = 0 } = {}) {
   put('sets/lego/30699/30699_Prod.png', PNG);
   // more cards, to fill rows for the menu and scroll tests
   for (let i = 0; i < extra; i += 1) put(`sets/lego/${50000 + i}/set.txt`, `name: Filler ${i}\n`);
-  if (migrate) execFileSync('php', [resolve(ROOT, 'bin/migrate.php'), DATA], { stdio: 'ignore' });
+  // start.sh tees the migration into the log the same way
+  if (migrate) appendFileSync(LOG, execFileSync('php', [resolve(ROOT, 'bin/migrate.php'), DATA]));
 }
 
 export function log() {

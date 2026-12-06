@@ -78,6 +78,7 @@ test('sold sets are hidden until "Show sold sets", and the choice is kept', asyn
 });
 
 test('the language follows the browser, the switcher and the cookie', async ({ browser }) => {
+  resetData();
   const context = await browser.newContext({ locale: 'fr-FR' });
   const page = await context.newPage();
   await page.goto('/');
