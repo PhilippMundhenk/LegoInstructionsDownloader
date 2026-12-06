@@ -6,13 +6,15 @@ namespace Studstash\Tests;
 
 use Studstash\I18n;
 use Studstash\Library;
+use Studstash\Mode;
 use Studstash\Page;
 
 final class PageTest extends TestCase
 {
     private function render(array $cookie = [], string $locale = 'en', ?string $dir = null): string
     {
-        return Page::index(new Library($dir ?? $this->dir), new I18n($locale), $cookie, '42');
+        // advanced mode unless the test says otherwise (#14)
+        return Page::index(new Library($dir ?? $this->dir), new I18n($locale), $cookie + [Mode::COOKIE => 'advanced'], '42');
     }
 
     private function fixtures(): void
@@ -126,6 +128,23 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<title>Teile · Studstash</title>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
         $this->assertStringNotContainsString('aria-current', $html);
+    }
+
+    public function testSimpleModeHasNoMenusAndNoSoldFilter(): void
+    {
+        $this->fixtures();
+        $html = $this->render([Mode::COOKIE => 'simple', 'show_sold' => '1']);
+        $this->assertStringContainsString('data-mode="simple"', $html);
+        $this->assertStringNotContainsString('card-menu', $html);
+        $this->assertStringNotContainsString('id="show-sold"', $html);
+        $this->assertStringContainsString('<ul class="cards" id="cards">', $html, 'sold sets stay hidden');
+        $this->assertStringContainsString('<input type="radio" name="mode" value="simple" checked>', $html);
+        $this->assertStringNotContainsString('data-pin', $html);
+        $pin = new Mode('2468');
+        $html = Page::index(new Library($this->dir), new I18n('en'), [Mode::COOKIE => $pin->cookieValue()], '1', $pin);
+        $this->assertStringContainsString('<fieldset class="mode-switch" data-pin="1">', $html);
+        $this->assertStringContainsString('<input type="radio" name="mode" value="advanced" checked>', $html);
+        $this->assertStringContainsString('id="pin-dialog"', $html);
     }
 
     public function testBrandLabels(): void

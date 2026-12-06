@@ -34,6 +34,7 @@
             <h2 class="set-title"><?= $e($set['title']) ?></h2>
             <p id="set-incomplete" class="set-incomplete"<?= $missingTotal === 0 ? ' hidden' : '' ?>><a href="missing.php"><?= $t('missing.incomplete', [$missingTotal]) ?></a></p>
             <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>
+            <?php if ($advanced): /* changing the copies is an advanced-mode change (#14) */ ?>
             <form id="quantity-form" class="set-quantity" data-id="<?= $e($set['id']) ?>">
                 <label class="section-title" for="quantity"><?= $t('setpage.quantity_label') ?></label>
                 <div class="set-quantity-row">
@@ -42,6 +43,9 @@
                 </div>
                 <p id="quantity-status" class="set-status" role="status" aria-live="polite"></p>
             </form>
+            <?php else: ?>
+            <p class="set-quantity"><span class="section-title"><?= $t('setpage.quantity_label') ?></span> <strong id="quantity-shown"><?= (int) $set['quantity'] ?></strong></p>
+            <?php endif; ?>
         </div>
     </div>
 

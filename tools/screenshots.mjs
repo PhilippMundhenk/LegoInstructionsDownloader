@@ -30,6 +30,12 @@ const SCREENS = [
     await page.locator('#app-menu summary').click();
     await page.locator('.app-menu-panel').waitFor();
   }],
+  // advanced mode (#14): the menu on a card
+  ['card-menu', 'desktop', async (page) => {
+    await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: BASE + '/' }]);
+    await page.reload();
+    await page.locator('.card').nth(1).locator('.card-menu-btn').click();
+  }],
   ['add', 'phone', async (page) => {
     await page.locator('#add-open').click();
     await page.locator('#add-number').fill('10014');

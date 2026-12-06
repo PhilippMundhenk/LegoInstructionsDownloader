@@ -222,5 +222,15 @@
   "missing.mark": "Fehlt",
   "missing.of": "von %d fehlen",
   "missing.failed": "Konnte nicht speichern: %s",
-  "parts.lost": "%d fehlen"
+  "parts.lost": "%d fehlen",
+  "mode.label": "Modus",
+  "mode.simple": "Einfach",
+  "mode.advanced": "Erweitert",
+  "mode.failed": "Der Modus konnte nicht gewechselt werden. Versuche es noch einmal.",
+  "pin.title": "Erweiterter Modus",
+  "pin.label": "Admin-PIN",
+  "pin.ok": "Entsperren",
+  "pin.cancel": "Abbrechen",
+  "pin.wrong": "Diese PIN stimmt nicht.",
+  "catalog.advanced_only": "Wechsle im Menü in den erweiterten Modus, um den Katalog zu laden oder zu aktualisieren."
 }

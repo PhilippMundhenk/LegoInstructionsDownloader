@@ -14,7 +14,7 @@ final class PartsPage
      * @param array<string, string> $cookie
      * @param string $selected a set id from ?set=, preselected in the set filter
      */
-    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $selected = ''): string
+    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $selected = '', ?Mode $mode = null): string
     {
         $available = $catalog->available();
         $totals = $available ? $library->totals() : ['rows' => [], 'sets' => [], 'missing' => []];
@@ -42,6 +42,6 @@ final class PartsPage
             'selected' => isset($totals['sets'][$selected]) ? $selected : '',
             'strings' => $strings,
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js'], $i18n->t('parts.title'));
+        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js'], $i18n->t('parts.title'), $mode);
     }
 }

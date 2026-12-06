@@ -16,6 +16,7 @@ use Studstash\Log;
 use Studstash\ManualSets;
 use Studstash\SourceSim\Simulator;
 use Studstash\I18n;
+use Studstash\Mode;
 use Studstash\Response;
 
 final class ApiTest extends TestCase
@@ -38,9 +39,10 @@ final class ApiTest extends TestCase
         $this->file('30640/name.txt', 'Cute Pug');
     }
 
-    private function post(string $action, array $post, array $server = self::OK): Response
+    /** Most tests act in advanced mode; testSimpleMode... checks the refusals. */
+    private function post(string $action, array $post, array $server = self::OK, array $cookie = [Mode::COOKIE => 'advanced']): Response
     {
-        return $this->api->handle('POST', $action, $post, $server);
+        return $this->api->handle('POST', $action, $post, $server, [], $cookie);
     }
 
     public function testHealthAndLog(): void
@@ -123,6 +125,49 @@ final class ApiTest extends TestCase
         $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/10001", 'nothing is downloaded');
         $this->assertSame(200, $this->post('download', ['set_id' => '10001', 'only_new' => '1'])->status);
         $this->assertSame(200, $this->post('download', ['set_id' => '10002'])->status, 'without only_new an owned set is refreshed');
+    }
+
+    public function testSimpleModeRefusesChangesOnTheServer(): void
+    {
+        $simple = [];
+        foreach ([['delete', ['set_id' => '30640']], ['rename', ['set_id' => '30640', 'name' => 'x']], ['sold', ['set_id' => '30640', 'sold' => '1']], ['brand', ['brand' => 'acme', 'name' => 'Acme']], ['download', ['set_id' => '10002', 'source' => 'lego.com']], ['quantity', ['set_id' => '30640', 'quantity' => '2']], ['catalog_refresh', []], ['backfill', []]] as [$action, $data]) {
+            $r = $this->post($action, $data, self::OK, $simple);
+            $this->assertSame([403, 'simple_mode'], [$r->status, $r->data()['kind']], $action);
+        }
+        $this->assertDirectoryExists("{$this->dir}/30640");
+        $again = $this->post('download', ['set_id' => '30640'], self::OK, $simple);
+        $this->assertSame([409, 'Cute Pug'], [$again->status, $again->data()['owned']['lego/30640']['name']], 'simple mode never downloads an owned set again');
+        $this->assertSame(200, $this->post('download', ['set_id' => '10002'], self::OK, $simple)->status);
+        $this->assertSame(['ok' => true, 'advanced' => false, 'pin' => false], $this->api->handle('GET', 'mode', [], [], [], [])->data());
+        $this->assertTrue($this->api->handle('GET', 'mode', [], [], [], [Mode::COOKIE => 'advanced'])->data()['advanced']);
+    }
+
+    public function testSwitchMode(): void
+    {
+        $r = $this->post('mode', ['mode' => 'advanced'], self::OK, []);
+        $this->assertSame(['ok' => true, 'advanced' => true], $r->data());
+        $this->assertSame(['Set-Cookie: studstash_mode=advanced; Path=/; Max-Age=31536000; SameSite=Strict; HttpOnly'], $r->headers);
+        $this->assertStringContainsString('studstash_mode=simple;', $this->post('mode', ['mode' => 'simple'])->headers[0]);
+        $this->assertSame(400, $this->post('mode', ['mode' => 'expert'])->status);
+        $this->assertSame(403, $this->post('mode', ['mode' => 'advanced'], ['HTTP_HOST' => 'x'])->status, 'no X-Studstash header');
+
+        file_put_contents("{$this->dir}/config.json", '{"admin": {"pin": "2468"}}');
+        $api = Api::fromConfig(Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log"]), new I18n('en'));
+        $wrong = $api->handle('POST', 'mode', ['mode' => 'advanced', 'pin' => '1111'], self::OK);
+        $this->assertSame([403, 'wrong_pin', []], [$wrong->status, $wrong->data()['kind'], $wrong->headers]);
+        $right = $api->handle('POST', 'mode', ['mode' => 'advanced', 'pin' => '2468'], self::OK);
+        $this->assertMatchesRegularExpression('/^Set-Cookie: studstash_mode=advanced\.[0-9a-f]{64};/', $right->headers[0]);
+        $this->assertSame(403, $api->handle('POST', 'delete', ['set_id' => '30640'], self::OK, [], [Mode::COOKIE => 'advanced'])->status, 'the plain cookie does not count with a PIN');
+        $this->assertSame(200, $api->handle('POST', 'delete', ['set_id' => '30640'], self::OK, [], [Mode::COOKIE => (new Mode('2468'))->cookieValue()])->status);
+        $this->assertStringContainsString('wrong admin PIN', (string) file_get_contents("{$this->dir}/studstash.log"));
+        $this->assertTrue($api->handle('GET', 'mode', [], [])->data()['pin']);
+    }
+
+    public function testApiBuiltByHandAllowsEverything(): void
+    {
+        $api = new Api(new \Studstash\Library($this->dir), new \Studstash\Log("{$this->dir}/x.log"), new I18n('en'), fn () => null);
+        $this->assertSame(['ok' => true, 'advanced' => true], $api->handle('POST', 'mode', ['mode' => 'simple'], self::OK)->data());
+        $this->assertTrue($api->handle('GET', 'mode', [], [])->data()['advanced']);
     }
 
     public function testErrorKinds(): void

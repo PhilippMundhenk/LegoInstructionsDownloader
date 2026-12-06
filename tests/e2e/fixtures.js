@@ -89,8 +89,14 @@ export async function axe(page, what) {
 }
 
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  // Most tests use advanced mode (card menus, delete, rename, sold); test.use({ mode: 'simple' })
+  // starts in the default simple mode (#14). Without an admin PIN the cookie is just "advanced".
+  mode: ['advanced', { option: true }],
+  page: async ({ page, mode }, use) => {
     resetData();
+    if (mode === 'advanced') {
+      await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
+    }
     const errors = [];
     page.on('pageerror', (err) => errors.push(err));
     // V8 drops a page's counters when it navigates, so take a snapshot before every goto() and

@@ -71,6 +71,12 @@
   }
 }
 
+/* simple mode (#14, children): larger text and targets of at least 48 px (BRANDING.md) */
+:root[data-mode="simple"] { --target: 48px; }
+:root[data-mode="simple"] body { font-size: 16px; }
+:root[data-mode="simple"] .card-title { font-size: 17px; }
+:root[data-mode="simple"] .card-header { padding-right: 8px; }
+
 * { box-sizing: border-box; }
 
 html, body {

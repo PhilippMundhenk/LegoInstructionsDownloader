@@ -28,6 +28,8 @@ final class Api
         private readonly ?\Closure $startBackfill = null,
         private readonly ?CatalogUpdater $catalog = null,
         private readonly bool $catalogBackfill = true,
+        /** simple/advanced mode (#14); null: everything allowed (tests that build the Api by hand) */
+        private readonly ?Mode $mode = null,
     ) {
     }
 
@@ -44,7 +46,7 @@ final class Api
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...), CatalogUpdater::fromConfig($config, $log), $config->get('catalog', 'backfill') === true);
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...), CatalogUpdater::fromConfig($config, $log), $config->get('catalog', 'backfill') === true, Mode::fromConfig($config));
     }
 
     /** Starts bin/backfill.php in the background; nothing from the request goes into the command. */
@@ -60,7 +62,11 @@ final class Api
      * @param array<string, mixed> $server
      * @param array<string, mixed> $files $_FILES
      */
-    public function handle(string $method, string $action, array $post, array $server, array $files = []): Response
+    /** Changes that simple mode refuses on the server (#14): nothing in simple mode deletes or changes data. */
+    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity'];
+
+    /** @param array<string, mixed> $cookie */
+    public function handle(string $method, string $action, array $post, array $server, array $files = [], array $cookie = []): Response
     {
         if ($action === 'health') {
             return Response::json(200, ['ok' => true]);
@@ -89,7 +95,10 @@ final class Api
         if ($action === 'catalog' && $this->catalog !== null) {
             return Response::json(200, ['ok' => true] + $this->catalog->status());
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity'], true)) {
+        if ($action === 'mode' && $method === 'GET') {
+            return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
+        }
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'mode'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -97,6 +106,13 @@ final class Api
         }
         if (!self::sameOrigin($server)) {
             return Response::json(403, ['ok' => false, 'error' => 'Cross-site request refused']);
+        }
+        if ($action === 'mode') {
+            return $this->switchMode(trim((string) ($post['mode'] ?? '')), (string) ($post['pin'] ?? ''));
+        }
+        $advanced = $this->advanced($cookie);
+        if (!$advanced && (in_array($action, self::ADVANCED_ONLY, true) || ($action === 'download' && trim((string) ($post['source'] ?? '')) !== ''))) {
+            return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
         }
         if ($action === 'catalog_refresh') {
             return $this->catalogRefresh(($post['force'] ?? '') === '1');
@@ -123,12 +139,37 @@ final class Api
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
         }
         return match ($action) {
-            'download' => $this->download($id, trim((string) ($post['source'] ?? '')), ($post['only_new'] ?? '') === '1'),
+            // simple mode never downloads an owned set again (that would change it)
+            'download' => $this->download($id, trim((string) ($post['source'] ?? '')), !$advanced || ($post['only_new'] ?? '') === '1'),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             'quantity' => $this->quantity($id, (string) ($post['quantity'] ?? '')),
             default => $this->sold($id, trim((string) ($post['sold'] ?? ''))),
         };
+    }
+
+    /** @param array<string, mixed> $cookie */
+    private function advanced(array $cookie): bool
+    {
+        return $this->mode === null || $this->mode->advanced($cookie);
+    }
+
+    private function switchMode(string $mode, string $pin): Response
+    {
+        if ($mode !== 'simple' && $mode !== 'advanced') {
+            return Response::json(400, ['ok' => false, 'error' => 'mode must be simple or advanced']);
+        }
+        if ($this->mode === null) {
+            return Response::json(200, ['ok' => true, 'advanced' => true]);
+        }
+        if ($mode === 'advanced' && !$this->mode->pinMatches($pin)) {
+            $this->log->line('api', 'wrong admin PIN for advanced mode');
+            // slows down guessing a short PIN
+            usleep(500000);
+            return Response::json(403, ['ok' => false, 'error' => 'Wrong PIN', 'kind' => 'wrong_pin']);
+        }
+        $this->log->line('api', "switched to $mode mode");
+        return Response::json(200, ['ok' => true, 'advanced' => $mode === 'advanced'], ['Set-Cookie: ' . $this->mode->setCookie($mode === 'advanced')]);
     }
 
     /** @param array<string, mixed> $server */

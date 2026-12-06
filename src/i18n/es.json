@@ -222,5 +222,15 @@
   "missing.mark": "Falta",
   "missing.of": "de %d faltan",
   "missing.failed": "No se pudo guardar: %s",
-  "parts.lost": "faltan %d"
+  "parts.lost": "faltan %d",
+  "mode.label": "Modo",
+  "mode.simple": "Sencillo",
+  "mode.advanced": "Avanzado",
+  "mode.failed": "No se pudo cambiar el modo. Inténtalo de nuevo.",
+  "pin.title": "Modo avanzado",
+  "pin.label": "PIN de administrador",
+  "pin.ok": "Desbloquear",
+  "pin.cancel": "Cancelar",
+  "pin.wrong": "Ese PIN no es correcto.",
+  "catalog.advanced_only": "Cambia al modo avanzado en el menú para descargar o actualizar el catálogo."
 }

@@ -8,6 +8,7 @@ use Studstash\Catalog;
 use Studstash\I18n;
 use Studstash\Library;
 use Studstash\PartsInventory;
+use Studstash\Mode;
 use Studstash\SetPage;
 
 final class SetPageTest extends TestCase
@@ -17,7 +18,18 @@ final class SetPageTest extends TestCase
     /** @return array{0: int, 1: string} */
     private function render(string $id, string $locale = 'en'): array
     {
-        return SetPage::render(new Library($this->dir), new Catalog($this->dir), new I18n($locale), [], '5', $id);
+        // advanced mode (#14) unless a test says otherwise
+        return SetPage::render(new Library($this->dir), new Catalog($this->dir), new I18n($locale), [Mode::COOKIE => 'advanced'], '5', $id);
+    }
+
+    public function testSimpleModeShowsTheCopiesWithoutTheForm(): void
+    {
+        $this->file('sets/lego/10002/set.txt', "name: Tiny Car\nquantity: 3\n");
+        [$status, $html] = SetPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [], '5', 'lego/10002');
+        $this->assertSame(200, $status);
+        $this->assertStringNotContainsString('id="quantity-form"', $html);
+        $this->assertStringContainsString('<strong id="quantity-shown">3</strong>', $html);
+        $this->assertStringContainsString('data-mode="simple"', $html);
     }
 
     public function testUnknownSet(): void

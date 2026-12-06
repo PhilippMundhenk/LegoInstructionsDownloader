@@ -219,7 +219,8 @@
     function refreshCount() {
         const visible = items.filter(isVisible).length;
         count.textContent = tr(visible === 1 ? 'count.set' : 'count.sets', visible);
-        soldCount.textContent = tr('filter.sold_count', items.filter((it) => it.classList.contains('is-sold')).length);
+        // the sold filter exists in advanced mode only (#14)
+        if (soldCount) soldCount.textContent = tr('filter.sold_count', items.filter((it) => it.classList.contains('is-sold')).length);
         emptyFiltered.hidden = visible > 0 || items.length === 0;
     }
 
@@ -232,7 +233,7 @@
     });
 
     // "Show sold sets": kept in a cookie so the server renders the same state next time
-    showSoldBox.addEventListener('change', () => {
+    if (showSoldBox) showSoldBox.addEventListener('change', () => {
         cards.classList.toggle('show-sold', showSoldBox.checked);
         document.cookie = 'show_sold=' + (showSoldBox.checked ? '1' : '0') + '; path=/; max-age=' + (365 * 24 * 3600) + '; samesite=lax';
         refreshCount();
