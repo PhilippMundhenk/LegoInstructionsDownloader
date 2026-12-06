@@ -9,7 +9,7 @@
 | `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
 | `public/` | document root: `index.php`, `api.php`, `js/app.js`, `css/main.css`, icons |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
-| `tools/source-sim/` | source simulator: synthetic lego.com pages, PDFs and pictures (`sets.json`) |
+| `tools/source-sim/` | source simulator: synthetic lego.com, archive.org and brickinstructions.com pages, PDFs and pictures (`sets.json`) |
 | `tools/dev/` | development image: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium |
 | `tools/e2e-server.sh` | the app on lighttpd + php-cgi for the browser tests |
 | `tools/container-smoke.sh` | smoke test of the built image against the simulator |
@@ -20,7 +20,7 @@
 
 The main classes: `Library` lists and changes sets in the data folder, `Legacy` reads folders of
 earlier versions, `Migrator` moves them, `Downloader` fetches a set through a `Source`
-(`LegoSource` for lego.com; more in #15) with `HttpClient`, `Api` serves `api.php`, `Config`
+(`SourceChain` over `LegoSource`, `ArchiveOrgSource` and `BrickInstructionsSource`, see [SOURCES.md](SOURCES.md)) with `HttpClient`, `Api` serves `api.php`, `Config`
 reads `config.json` with its environment overrides.
 
 ## Commands

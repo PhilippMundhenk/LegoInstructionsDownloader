@@ -53,4 +53,55 @@ final class SimulatorTest extends TestCase
         $this->assertSame('image/jpeg', $type);
         $this->assertStringStartsWith("\x89PNG", $body);
     }
+
+    private function get(string $uri): array
+    {
+        return $this->sim->handle('GET', $uri, 'http://sim');
+    }
+
+    public function testArchiveSearchMetadataAndDownload(): void
+    {
+        [$status, $type, $body] = $this->get('/advancedsearch.php?q=' . rawurlencode('title:(6081) AND title:lego') . '&output=json');
+        $this->assertSame([200, 'application/json'], [$status, $type]);
+        $this->assertSame([['identifier' => 'lego-6081-old-harbor', 'title' => 'LEGO 6081 Old Harbor']], json_decode($body, true)['response']['docs']);
+        $this->assertSame([], json_decode($this->get('/advancedsearch.php?q=nothing')[2], true)['response']['docs']);
+        $this->assertSame(500, $this->get('/advancedsearch.php?q=' . rawurlencode('title:(6084)'))[0]);
+
+        $files = json_decode($this->get('/metadata/lego-6081-old-harbor')[2], true)['files'];
+        $this->assertSame('Old Harbor 6081.pdf', $files[0]['name']);
+        $this->assertSame(404, $this->get('/metadata/unknown')[0]);
+        $this->assertSame(404, $this->get('/metadata/lego-6087-bridge')[0], 'simulated status');
+        $this->assertSame('text/html', $this->get('/metadata/lego-6091-maintenance')[1]);
+
+        [$status, $type, $body] = $this->get('/download/lego-6081-old-harbor/Old%20Harbor%206081.pdf');
+        $this->assertSame([200, 'application/pdf'], [$status, $type]);
+        $this->assertStringContainsString('simulated archive item lego-6081-old-harbor', $body);
+        $this->assertSame('image/jpeg', $this->get('/download/lego-6081-old-harbor/cover.jpg')[1]);
+        $this->assertSame(404, $this->get('/download/lego-6081-old-harbor/other.pdf')[0], 'not in the item');
+        $this->assertSame(404, $this->get('/download/lego-6088-gone/gone.pdf')[0], 'listed but missing');
+        $this->assertSame(404, $this->get('/download/nope/x.pdf')[0]);
+    }
+
+    public function testScanPagesAndScans(): void
+    {
+        [$status, , $body] = $this->get('/lego_instructions/set/6082');
+        $this->assertSame(200, $status);
+        $this->assertStringContainsString('<title>LEGO Instructions for set 6082 Old Windmill, Castle - Sub Theme</title>', $body);
+        $this->assertStringContainsString('href="http://sim/instructions/06000/6082/003.jpg"', $body);
+        $this->assertSame(404, $this->get('/lego_instructions/set/99999')[0]);
+        $this->assertSame(503, $this->get('/lego_instructions/set/6091')[0]);
+
+        [$status, $type, $jpeg] = $this->get('/instructions/06000/6082/001.jpg');
+        $this->assertSame([200, 'image/jpeg'], [$status, $type]);
+        $this->assertStringStartsWith("\xFF\xD8", $jpeg);
+        $this->assertStringStartsWith("\x89PNG", $this->get('/instructions/06000/6090/001.jpg')[2], 'not a JPEG on purpose');
+        $this->assertSame(404, $this->get('/instructions/06000/6089/002.jpg')[0], 'a missing page');
+        $this->assertSame(404, $this->get('/instructions/06000/6082/004.jpg')[0]);
+        $this->assertSame(404, $this->get('/instructions/06000/99999/001.jpg')[0]);
+    }
+
+    public function testSetsWithoutALegoPage(): void
+    {
+        $this->assertSame(404, $this->get('/de-de/service/building-instructions/6081')[0]);
+    }
 }

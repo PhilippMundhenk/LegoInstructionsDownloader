@@ -106,8 +106,11 @@ migrated_from: data.json
   together.
 - `sold` is present only for sold sets; its value is the date. It applies to all copies; selling
   one of several copies lowers `quantity` instead.
-- `source` records where the data came from (#15): `lego.com`, another source, or `manual` for
-  sets added by hand.
+- `source` records where the instructions came from (#15): `lego.com`, `archive.org`,
+  `brickinstructions.com`, or `manual` for sets added by hand; `source_url` is the page. A set that
+  no source has instructions for gets `instructions_missing: <date of the check>` instead of
+  failing, and keeps its name and pictures. Page scans (`scan-001.jpg`, ...) are made into
+  `scans.pdf` with the first page as `scans.jpg`, and `scan_pages` counts them.
 - Brands without an online catalog (most non-LEGO brands, #21) are added by hand: the add dialog
   creates the folder and `set.txt` and stores uploaded PDFs or photos of a paper booklet as
   instructions (`instruction` lines in upload order) and a picture (`image`). Nothing else differs
@@ -197,7 +200,8 @@ use it (under the lock below).
 ```json
 {
   "lego": { "locale": "de-de", "base_url": "https://www.lego.com" },
-  "http": { "timeout": 30 },
+  "http": { "timeout": 30, "delay_ms": 1000 },
+  "sources": { "archive_org": true, "brickinstructions": false },
   "log": { "file": "/var/log/studstash.log" },
   "web": { "public_prefix": "/downloads" }
 }

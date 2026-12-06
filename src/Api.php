@@ -10,12 +10,17 @@ namespace Studstash;
  */
 final class Api
 {
-    /** @param \Closure(): Downloader $downloader built only when a download is asked for */
+    /**
+     * @param \Closure(?string): ?Downloader $downloader built only when a download is asked for; takes
+     *        the name of one source or null for the whole chain, gives null for a source that is off
+     * @param array<string, bool> $sources the sources and whether they are switched on
+     */
     public function __construct(
         private readonly Library $library,
         private readonly Log $log,
         private readonly I18n $i18n,
         private readonly \Closure $downloader,
+        private readonly array $sources = [],
     ) {
     }
 
@@ -26,13 +31,12 @@ final class Api
             $log->line('config', 'ERROR: ' . $config->error);
         }
         $library = new Library($config->dataDir, $config->publicPrefix(), $log);
-        $http = new HttpClient($config->httpTimeout());
-        return new self($library, $log, $i18n, fn (): Downloader => new Downloader(
-            $library,
-            new LegoSource($http, $config->legoBaseUrl(), $config->legoLocale()),
-            $http,
-            $log,
-        ));
+        $http = new HttpClient($config->httpTimeout(), delayMs: $config->httpDelayMs());
+        $downloader = function (?string $only) use ($config, $http, $library, $log): ?Downloader {
+            $chain = SourceChain::fromConfig($config, $http, $log, $only);
+            return $chain === null ? null : new Downloader($library, $chain, $http, $log);
+        };
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config));
     }
 
     /** @param array<string, mixed> $post @param array<string, mixed> $server */
@@ -44,6 +48,9 @@ final class Api
         if ($action === 'log') {
             $text = $this->log->tail();
             return new Response(200, $text ?? $this->i18n->t('log.title') . "\nLog file not found: {$this->log->file}\n", 'text/plain; charset=utf-8');
+        }
+        if ($action === 'sources') {
+            return Response::json(200, ['ok' => true, 'sources' => $this->sources]);
         }
         if (!in_array($action, ['download', 'delete', 'rename', 'sold'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
@@ -59,7 +66,7 @@ final class Api
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
         }
         return match ($action) {
-            'download' => $this->download($id),
+            'download' => $this->download($id, trim((string) ($post['source'] ?? ''))),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             default => $this->sold($id, trim((string) ($post['sold'] ?? ''))),
@@ -82,7 +89,8 @@ final class Api
         return strcasecmp($originHost, (string) ($server['HTTP_HOST'] ?? '')) === 0;
     }
 
-    private function download(string $raw): Response
+    /** @param string $only the name of the one source to use (advanced mode), '' for all of them */
+    private function download(string $raw, string $only): Response
     {
         $ids = [];
         foreach (array_filter(array_map('trim', explode(',', $raw))) as $part) {
@@ -95,20 +103,32 @@ final class Api
         if ($ids === []) {
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
         }
-        $downloader = ($this->downloader)();
+        $downloader = ($this->downloader)($only === '' ? null : $only);
+        if ($downloader === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Unknown or disabled source: $only"]);
+        }
         $results = [];
         $errors = [];
+        $noInstructions = [];
+        $sources = [];
         foreach ($ids as $key => $id) {
             $r = $downloader->download($id);
             $results[$key] = $r['ok'];
+            if ($r['source'] !== null) {
+                $sources[$key] = $r['source'];
+            }
+            if ($r['no_instructions']) {
+                $noInstructions[] = $key;
+            }
             if (!$r['ok']) {
                 $errors[] = "$key: {$r['error']}";
             }
         }
+        $extra = ['results' => $results, 'sources' => $sources, 'no_instructions' => $noInstructions];
         if ($errors !== []) {
-            return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors), 'results' => $results]);
+            return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors)] + $extra);
         }
-        return Response::json(200, ['ok' => true, 'results' => $results]);
+        return Response::json(200, ['ok' => true] + $extra);
     }
 
     private function delete(string $id): Response

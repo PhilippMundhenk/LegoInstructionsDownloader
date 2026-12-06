@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Studstash\Tests;
 
+use Studstash\Config;
 use Studstash\Downloader;
 use Studstash\HttpClient;
 use Studstash\LegoSource;
@@ -11,6 +12,7 @@ use Studstash\Library;
 use Studstash\Log;
 use Studstash\SetId;
 use Studstash\Source;
+use Studstash\SourceChain;
 use Studstash\SourceResult;
 
 final class DownloaderTest extends TestCase
@@ -39,7 +41,7 @@ final class DownloaderTest extends TestCase
     public function testNewSetIsAssembledAndMovedIntoPlace(): void
     {
         $r = $this->downloader()->download(SetId::parse('10001'));
-        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 8, 'failed' => 0], $r);
+        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 8, 'failed' => 0, 'no_instructions' => false, 'source' => 'lego.com'], $r);
         $set = $this->lib->list()[0];
         $this->assertSame('Sample Propeller Plane', $set['title']);
         $this->assertSame('/downloads/sets/lego/10001/10001_Prod.jpg', $set['image']);
@@ -78,7 +80,7 @@ final class DownloaderTest extends TestCase
     public function testPartialFailureKeepsTheSetAndReports(): void
     {
         $r = $this->downloader()->download(SetId::parse('10003'));
-        $this->assertSame(['ok' => false, 'error' => '1 of 5 files failed', 'downloaded' => 4, 'failed' => 1], $r);
+        $this->assertSame(['ok' => false, 'error' => '1 of 5 files failed', 'downloaded' => 4, 'failed' => 1, 'no_instructions' => false, 'source' => 'lego.com'], $r);
         $this->assertStringContainsString('ERROR: ' . SimServer::url() . '/cdn/product-assets/product.bi.core.pdf/6000022.pdf: HTTP 404', $this->logText());
         $this->assertSame('Half Broken Set', $this->lib->list()[0]['title']);
     }
@@ -87,7 +89,6 @@ final class DownloaderTest extends TestCase
     {
         $cases = [
             '10007' => 'all downloads failed',
-            '10004' => 'no asset URLs found: set may be retired or the page format changed',
             '99999' => 'HTTP 404',
             '10005' => 'HTTP 500',
             'nanoblock/NBH-1' => 'lego.com only has LEGO sets',
@@ -166,5 +167,148 @@ final class DownloaderTest extends TestCase
         $this->assertSame('Set my-build', $set['title']);
         $this->assertNull($set['image']);
         $this->assertStringContainsString('source: manual-test', (string) file_get_contents("{$this->dir}/sets/custom/my-build/set.txt"));
+    }
+
+    /** The whole chain against the simulator; the scans only when asked. */
+    private function chain(bool $scans = false): Downloader
+    {
+        $sim = SimServer::url();
+        $config = Config::load([
+            'STUDSTASH_DATA_DIR' => $this->dir,
+            'STUDSTASH_LEGO_BASE_URL' => $sim,
+            'STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL' => $sim,
+            'STUDSTASH_SOURCES_BRICKINSTRUCTIONS_BASE_URL' => $sim,
+            'STUDSTASH_SOURCES_BRICKINSTRUCTIONS' => $scans ? '1' : '0',
+            'STUDSTASH_HTTP_DELAY_MS' => '0',
+        ]);
+        $http = new HttpClient(5, 0);
+        return new Downloader($this->lib, SourceChain::fromConfig($config, $http, $this->log) ?? $this->fail('no chain'), $http, $this->log);
+    }
+
+    private function setTxt(string $id): string
+    {
+        return (string) file_get_contents("{$this->dir}/sets/$id/set.txt");
+    }
+
+    public function testRetiredSetIsKeptWithoutInstructions(): void
+    {
+        $r = $this->downloader()->download(SetId::parse('10004'));
+        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 0, 'failed' => 0, 'no_instructions' => true, 'source' => 'lego.com'], $r);
+        $meta = $this->setTxt('lego/10004');
+        $this->assertStringContainsString("name: Retired Set\n", $meta);
+        $this->assertStringContainsString('instructions_missing: ' . gmdate('Y-m-d') . "\n", $meta);
+        $this->assertStringContainsString("source: lego.com\n", $meta);
+        $set = $this->lib->list()[0];
+        $this->assertTrue($set['no_instructions']);
+        $this->assertSame([], $set['instructions']);
+        $this->assertSame('lego.com', $set['source']);
+        $this->assertSame('https://archive.org/search?query=lego+10004', $set['where_to_look'][5]['url']);
+        $this->assertStringContainsString("[lego/10004] no instructions found, kept the set with what is known — 0 ok, 0 failed — 'Retired Set'", $this->logText());
+    }
+
+    public function testArchiveOrgBringsThePdfAndTheFileNameIsMadeSafe(): void
+    {
+        $r = $this->chain()->download(SetId::parse('6081'));
+        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 1, 'failed' => 0, 'no_instructions' => false, 'source' => 'archive.org'], $r);
+        $this->assertFileExists("{$this->dir}/sets/lego/6081/Old_Harbor_6081.pdf");
+        $meta = $this->setTxt('lego/6081');
+        $this->assertStringContainsString("name: LEGO 6081 Old Harbor\n", $meta);
+        $this->assertStringContainsString("instruction: Old_Harbor_6081.pdf\n", $meta);
+        $this->assertStringContainsString("source: archive.org\nsource_url: " . SimServer::url() . "/details/lego-6081-old-harbor\n", $meta);
+        $this->assertStringNotContainsString('instructions_missing', $meta);
+        $this->assertStringContainsString('[lego/6081] ERROR: lego.com: failed to fetch', $this->logText());
+        $this->assertStringContainsString('[lego/6081] found on archive.org: 1 asset URLs, 0 page scans', $this->logText());
+    }
+
+    public function testPicturesOfLegoComAndInstructionsOfArchiveOrg(): void
+    {
+        $this->assertTrue($this->chain()->download(SetId::parse('10008'))['ok']);
+        $meta = $this->setTxt('lego/10008');
+        $this->assertStringContainsString("name: Pictures Only\n", $meta);
+        $this->assertStringContainsString("image: 10008_Prod.jpg\n", $meta);
+        $this->assertStringContainsString("instruction: lego-10008.pdf\n", $meta);
+        $this->assertStringContainsString("source: archive.org\n", $meta);
+    }
+
+    public function testScansBecomeABooklet(): void
+    {
+        $r = $this->chain(true)->download(SetId::parse('6082'));
+        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 3, 'failed' => 0, 'no_instructions' => false, 'source' => 'brickinstructions.com'], $r);
+        $folder = "{$this->dir}/sets/lego/6082";
+        $this->assertSame(['scan-001.jpg', 'scan-002.jpg', 'scan-003.jpg', 'scans.jpg', 'scans.pdf', 'set.txt'], array_values(array_diff(scandir($folder), ['.', '..'])));
+        $this->assertStringContainsString('/Count 3', (string) file_get_contents("$folder/scans.pdf"));
+        $meta = $this->setTxt('lego/6082');
+        $this->assertStringContainsString("name: Old Windmill\n", $meta);
+        $this->assertStringContainsString("image: scans.jpg\ninstruction: scans.pdf\n", $meta);
+        $this->assertStringContainsString("source: brickinstructions.com\n", $meta);
+        $this->assertStringContainsString("scan_pages: 3\n", $meta);
+        $set = $this->lib->list()[0];
+        $this->assertSame([['pdf' => '/downloads/sets/lego/6082/scans.pdf', 'thumb' => '/downloads/sets/lego/6082/scans.jpg']], $set['instructions']);
+        $this->assertStringContainsString('[lego/6082] made a booklet of 3 scanned pages', $this->logText());
+    }
+
+    public function testScansAreOffUnlessSwitchedOn(): void
+    {
+        $r = $this->chain()->download(SetId::parse('6082'));
+        $this->assertFalse($r['ok']);
+        $this->assertStringContainsString('no source knows this set', (string) $r['error']);
+        $this->assertSame([], $this->lib->list());
+    }
+
+    public function testAMissingScanIsReportedAndTheRestKept(): void
+    {
+        $r = $this->chain(true)->download(SetId::parse('6089'));
+        $this->assertSame(['ok' => false, 'error' => '1 of 3 files failed', 'downloaded' => 2, 'failed' => 1, 'no_instructions' => false, 'source' => 'brickinstructions.com'], $r);
+        $this->assertStringContainsString('/Count 2', (string) file_get_contents("{$this->dir}/sets/lego/6089/scans.pdf"));
+    }
+
+    public function testScansThatAreNoJpegsMakeNoBooklet(): void
+    {
+        $r = $this->chain(true)->download(SetId::parse('6090'));
+        $this->assertTrue($r['ok']);
+        $this->assertTrue($r['no_instructions']);
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/6090/scans.pdf");
+        $this->assertStringContainsString('instructions_missing: ', $this->setTxt('lego/6090'));
+        $this->assertStringContainsString('ERROR: the page scans are not usable JPEG files', $this->logText());
+    }
+
+    public function testChainFailuresLeaveNoSet(): void
+    {
+        $cases = ['6085' => 'item lego-6085-no-pdf has no PDF', '6088' => 'all downloads failed', '6091' => 'metadata answer is not JSON', '6092' => 'no page scans on'];
+        foreach ($cases as $id => $error) {
+            $r = $this->chain(true)->download(SetId::parse((string) $id));
+            $this->assertFalse($r['ok'], (string) $id);
+            $this->assertStringContainsString($error, (string) $r['error']);
+        }
+        $this->assertSame([], $this->lib->list());
+        $this->assertSame([], array_values(array_diff(scandir("{$this->dir}/sets/lego"), ['.', '..'])));
+    }
+
+    public function testNoInstructionsAnywhereKeepsTheNameThroughTheChain(): void
+    {
+        $r = $this->chain(true)->download(SetId::parse('6083'));
+        $this->assertTrue($r['ok']);
+        $this->assertTrue($r['no_instructions']);
+        $this->assertSame('Old Lighthouse', $this->lib->list()[0]['title']);
+    }
+
+    public function testADownloadWithoutInstructionsKeepsWhatTheSetHas(): void
+    {
+        $this->file('sets/lego/6083/set.txt', "name: Mine\nsource: manual\ninstruction: a.pdf\n");
+        $this->file('sets/lego/6083/a.pdf', '%PDF');
+        $r = $this->downloader()->download(SetId::parse('6083'));
+        $this->assertFalse($r['no_instructions']);
+        $this->assertSame("name: Mine\nsource: manual\ninstruction: a.pdf\nid: lego/6083\nbrand: lego\nnumber: 6083\nadded: " . gmdate('Y-m-d') . "\nupdated: " . gmdate('Y-m-d') . "\n", $this->setTxt('lego/6083'));
+    }
+
+    public function testFileNamesAreSafeAndUnique(): void
+    {
+        $used = [];
+        $this->assertSame('a.pdf', Downloader::fileName('https://h/x/a.pdf?v=1', $used));
+        $this->assertSame('2-a.pdf', Downloader::fileName('https://other/a.pdf', $used));
+        $this->assertSame('3-a.pdf', Downloader::fileName('https://other/a.pdf', $used));
+        $this->assertSame('Old_Harbor_6081_.pdf', Downloader::fileName('https://h/Old%20Harbor%20%286081%29.pdf', $used));
+        $this->assertSame('_x.pdf', Downloader::fileName('https://h/a/..%2Fx.pdf', $used));
+        $this->assertSame('file', Downloader::fileName('https://h/', $used));
     }
 }

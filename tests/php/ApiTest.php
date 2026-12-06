@@ -21,7 +21,10 @@ final class ApiTest extends TestCase
             'STUDSTASH_DATA_DIR' => $this->dir,
             'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log",
             'STUDSTASH_LEGO_BASE_URL' => SimServer::url(),
+            'STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL' => SimServer::url(),
+            'STUDSTASH_SOURCES_BRICKINSTRUCTIONS_BASE_URL' => SimServer::url(),
             'STUDSTASH_HTTP_TIMEOUT' => '5',
+            'STUDSTASH_HTTP_DELAY_MS' => '0',
         ]), new I18n('en'));
         $this->file('30640/name.txt', 'Cute Pug');
     }
@@ -80,7 +83,7 @@ final class ApiTest extends TestCase
     public function testDownloadSeveralSets(): void
     {
         $r = $this->post('download', ['set_id' => '10002, 6080-1,10002']);
-        $this->assertSame(['ok' => true, 'results' => ['lego/10002' => true, 'lego/6080-1' => true]], $r->data());
+        $this->assertSame(['ok' => true, 'results' => ['lego/10002' => true, 'lego/6080-1' => true], 'sources' => ['lego/10002' => 'lego.com', 'lego/6080-1' => 'lego.com'], 'no_instructions' => []], $r->data());
         $this->assertDirectoryExists("{$this->dir}/sets/lego/6080-1");
     }
 
@@ -93,7 +96,35 @@ final class ApiTest extends TestCase
         $failed = $this->post('download', ['set_id' => '10002,99999']);
         $this->assertSame(500, $failed->status);
         $this->assertSame(['lego/10002' => true, 'lego/99999' => false], $failed->data()['results']);
-        $this->assertStringStartsWith('Download failed. lego/99999: failed to fetch', $failed->data()['error']);
+        $this->assertStringStartsWith('Download failed. lego/99999: no source knows this set (lego.com: failed to fetch', $failed->data()['error']);
+        $this->assertSame(['lego/10002' => 'lego.com'], $failed->data()['sources']);
+    }
+
+    public function testSourcesAreListed(): void
+    {
+        $r = $this->api->handle('GET', 'sources', [], []);
+        $this->assertSame(['ok' => true, 'sources' => ['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false]], $r->data());
+    }
+
+    public function testDownloadFallsBackAndNamesTheSource(): void
+    {
+        $r = $this->post('download', ['set_id' => '6081, 6083']);
+        $this->assertSame(200, $r->status);
+        $this->assertSame(['lego/6081' => 'archive.org', 'lego/6083' => 'lego.com'], $r->data()['sources']);
+        $this->assertSame(['lego/6083'], $r->data()['no_instructions']);
+    }
+
+    public function testOneSourceCanBeChosen(): void
+    {
+        $this->assertSame(['lego/6081' => 'archive.org'], $this->post('download', ['set_id' => '6081', 'source' => 'archive.org'])->data()['sources']);
+        $wrong = $this->post('download', ['set_id' => '10002', 'source' => 'archive.org']);
+        $this->assertSame(500, $wrong->status);
+        $this->assertStringContainsString('archive.org: no item with 10002', $wrong->data()['error']);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/10002");
+        foreach (['brickinstructions.com', 'nope'] as $off) {
+            $r = $this->post('download', ['set_id' => '6082', 'source' => $off]);
+            $this->assertSame([400, "Unknown or disabled source: $off"], [$r->status, $r->data()['error']]);
+        }
     }
 
     public function testBrokenConfigIsLogged(): void

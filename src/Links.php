@@ -24,4 +24,22 @@ final class Links
             ['label' => 'Rebrickable', 'url' => "https://rebrickable.com/sets/$v/"],
         ];
     }
+
+    /**
+     * Where to look for instructions that no source has: archive.org's search and the scan archive
+     * brickinstructions.com, plus the catalog pages of for().
+     *
+     * @return list<array{label: string, url: string}>
+     */
+    public static function whereToLook(SetId $id): array
+    {
+        if ($id->brand !== 'lego') {
+            return [];
+        }
+        $n = rawurlencode($id->baseNumber());
+        return array_merge(self::for($id), [
+            ['label' => 'archive.org', 'url' => "https://archive.org/search?query=lego+$n"],
+            ['label' => 'brickinstructions.com', 'url' => "https://lego.brickinstructions.com/lego_instructions/set/$n"],
+        ]);
+    }
 }

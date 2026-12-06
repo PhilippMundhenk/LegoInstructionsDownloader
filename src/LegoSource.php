@@ -34,10 +34,13 @@ final class LegoSource implements Source
             $why = $response['error'] !== '' ? $response['error'] : 'HTTP ' . $response['status'];
             throw new SourceException("failed to fetch instruction index $url ($why)");
         }
+        $assets = self::parseAssets($response['body'], $this->baseUrl);
         return new SourceResult(
             self::parseName($response['body'], $id->baseNumber()),
             $url,
-            self::parseAssets($response['body'], $this->baseUrl),
+            $assets,
+            $this->name(),
+            array_values(array_filter($assets, fn (string $u): bool => str_contains($u, '/product.img.pri/'))),
         );
     }
 

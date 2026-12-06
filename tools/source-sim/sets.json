@@ -1,5 +1,5 @@
 {
-  "_comment": "Synthetic sets served by the source simulator. Names and numbers are made up.",
+  "_comment": "Synthetic sets served by the source simulator. Names and numbers are made up. Keys per set: name, instructions (lego.com PDFs), images, missing (files that 404), index_status, og_only, no_lego (lego.com has no page), archive {identifier, title, matches, files [{name, source}], missing, search_status, metadata_status, not_json}, scans {title, theme, pages, missing, page_status, not_jpeg} (brickinstructions.com).",
   "10001": { "name": "Sample Propeller Plane", "instructions": ["6000001", "6000002", "6000003"], "images": ["10001_Prod.jpg", "10001_Box1_v39.jpg"] },
   "10002": { "name": "Tiny Car", "instructions": ["6000011"], "images": ["10002_Prod.png"] },
   "10003": { "name": "Half Broken Set", "instructions": ["6000021", "6000022"], "images": ["10003_Prod.jpg"], "missing": ["6000022.pdf"] },
@@ -7,5 +7,47 @@
   "10005": { "index_status": 500 },
   "10006": { "name": "Only In Og Title", "og_only": true, "instructions": ["6000061"], "images": [] },
   "10007": { "name": "All Files Missing", "instructions": ["6000071"], "images": [], "missing": ["6000071.pdf", "6000071.png"] },
-  "6080": { "name": "Old Castle", "instructions": ["6000801"], "images": ["6080_Prod.jpg"] }
+  "10008": {
+    "name": "Pictures Only", "instructions": [], "images": ["10008_Prod.jpg"],
+    "archive": { "identifier": "lego-10008-pictures-only", "title": "LEGO 10008 Pictures Only", "matches": ["10008"], "files": [{ "name": "lego-10008.pdf", "source": "original" }] }
+  },
+  "6080": { "name": "Old Castle", "instructions": ["6000801"], "images": ["6080_Prod.jpg"] },
+  "6081": {
+    "name": "Old Harbor", "no_lego": true,
+    "archive": {
+      "identifier": "lego-6081-old-harbor", "title": "LEGO 6081 Old Harbor", "matches": ["6081"],
+      "files": [
+        { "name": "Old Harbor 6081.pdf", "source": "original" },
+        { "name": "lego-6081-old-harbor_text.pdf", "source": "derivative" },
+        { "name": "cover.jpg", "source": "original" }
+      ]
+    }
+  },
+  "6082": { "name": "Old Windmill", "no_lego": true, "scans": { "title": "Old Windmill", "theme": "Castle", "pages": 3 } },
+  "6083": { "name": "Old Lighthouse", "instructions": [], "images": [] },
+  "6084": { "index_status": 500, "scans": { "title": "{null}", "theme": "Town", "pages": 2 }, "archive": { "identifier": "lego-6084-broken", "title": "LEGO 6084", "matches": ["6084"], "search_status": 500, "files": [] } },
+  "6085": {
+    "no_lego": true,
+    "archive": { "identifier": "lego-6085-no-pdf", "title": "LEGO 6085 only pictures", "matches": ["6085"], "files": [{ "name": "photo.jpg", "source": "original" }] }
+  },
+  "6086": {
+    "no_lego": true,
+    "archive": { "identifier": "lego-60860-other", "title": "LEGO 60860 Another Set", "matches": ["6086"], "files": [{ "name": "other.pdf", "source": "original" }] }
+  },
+  "6087": {
+    "no_lego": true, "scans": { "title": "Old Bridge", "theme": "Town", "pages": 2 },
+    "archive": { "identifier": "lego-6087-bridge", "title": "LEGO 6087 Old Bridge", "matches": ["6087"], "metadata_status": 404, "files": [] }
+  },
+  "6088": {
+    "no_lego": true,
+    "archive": { "identifier": "lego-6088-gone", "title": "LEGO 6088 Gone", "matches": ["6088"], "files": [{ "name": "gone.pdf", "source": "original" }], "missing": ["gone.pdf"] }
+  },
+  "6089": { "no_lego": true, "scans": { "title": "Old Fort", "theme": "Castle", "pages": 3, "missing": [2] } },
+  "6090": { "no_lego": true, "scans": { "title": "Old Tower", "theme": "Castle", "pages": 2, "not_jpeg": true } },
+  "6092": { "no_lego": true, "scans": { "title": "Empty", "theme": "Town", "pages": 0 } },
+  "6091": {
+    "no_lego": true,
+    "archive": { "identifier": "lego-6091-maintenance", "title": "LEGO 6091 Maintenance", "matches": ["6091"], "not_json": true, "files": [] },
+    "scans": { "title": "x", "theme": "y", "pages": 1, "page_status": 503 }
+  }
 }

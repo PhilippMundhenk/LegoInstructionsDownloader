@@ -54,3 +54,16 @@ test('set files, styles and the icon are served', async ({ page }) => {
   const html = await page.request.get('/');
   expect(html.headers()['content-security-policy']).toContain("default-src 'self'");
 });
+
+test('the sources are listed and one can be chosen for a download', async ({ page }) => {
+  const sources = await (await page.request.get('/api.php?action=sources')).json();
+  expect(sources).toEqual({ ok: true, sources: { 'lego.com': true, 'archive.org': true, 'brickinstructions.com': false } });
+  const off = await page.request.post('/api.php?action=download', form({ set_id: '6082', source: 'brickinstructions.com' }));
+  expect(off.status()).toBe(400);
+  expect((await off.json()).error).toBe('Unknown or disabled source: brickinstructions.com');
+  const wrong = await page.request.post('/api.php?action=download', form({ set_id: '6081', source: 'lego.com' }));
+  expect(wrong.status()).toBe(500);
+  expect(exists('sets/lego/6081')).toBe(false);
+  const ok = await page.request.post('/api.php?action=download', form({ set_id: '6081', source: 'archive.org' }));
+  expect((await ok.json()).sources).toEqual({ 'lego/6081': 'archive.org' });
+});

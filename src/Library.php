@@ -101,6 +101,9 @@ final class Library
             'sold_on' => $sold !== null && preg_match('/\d{4}-\d{2}-\d{2}/', $sold, $m) ? $m[0] : null,
             'legacy' => !str_starts_with($relative, 'sets/'),
             'links' => Links::for($id),
+            'source' => $meta->get('source'),
+            'no_instructions' => $meta->has('instructions_missing'),
+            'where_to_look' => $meta->has('instructions_missing') ? Links::whereToLook($id) : [],
         ];
     }
 

@@ -55,4 +55,31 @@ final class HttpClientTest extends TestCase
         $this->assertNotNull($results['http://127.0.0.1:9/a.pdf']);
         $this->assertFileDoesNotExist("{$this->dir}/a.pdf.part");
     }
+
+    public function testPageRequestsToOneHostAreSpacedOut(): void
+    {
+        $http = new HttpClient(5, 0, delayMs: 250);
+        $url = SimServer::url() . '/de-de/service/building-instructions/10001';
+        $start = microtime(true);
+        $http->get($url);
+        $first = microtime(true) - $start;
+        $http->get($url);
+        $http->get($url);
+        $this->assertLessThan(0.2, $first, 'the first request to a host does not wait');
+        $this->assertGreaterThanOrEqual(0.45, microtime(true) - $start);
+        $start = microtime(true);
+        (new HttpClient(5, 0))->get($url);
+        (new HttpClient(5, 0))->get($url);
+        $this->assertLessThan(0.45, microtime(true) - $start, 'no delay by default');
+    }
+
+    public function testDownloadsOneByOneWithAPause(): void
+    {
+        $base = SimServer::url() . '/cdn/product-assets/product.bi.core.pdf/';
+        $targets = [$base . '6000001.pdf' => "{$this->dir}/a.pdf", $base . '6000002.pdf' => "{$this->dir}/b.pdf", $base . '6000022.pdf' => "{$this->dir}/c.pdf"];
+        $start = microtime(true);
+        $results = (new HttpClient(5, 0))->downloadAll($targets, 120);
+        $this->assertGreaterThanOrEqual(0.33, microtime(true) - $start);
+        $this->assertSame([null, null, 'HTTP 404'], array_values($results));
+    }
 }

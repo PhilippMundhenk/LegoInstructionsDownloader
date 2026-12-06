@@ -2,7 +2,8 @@
 # Serves public/ on lighttpd + php-cgi, as in the container, for the browser tests:
 #   tools/e2e-server.sh PORT RUN_DIR
 # The data folder is RUN_DIR/data (served as /downloads/), the log RUN_DIR/studstash.log.
-# STUDSTASH_LEGO_BASE_URL points the downloads at tools/source-sim.
+# STUDSTASH_LEGO_BASE_URL points the downloads (lego.com, archive.org, brickinstructions.com) at
+# tools/source-sim.
 set -eu
 port=$1
 run=$(realpath -m "$2")
@@ -32,6 +33,9 @@ fastcgi.server = ( ".php" => ((
     "STUDSTASH_LOG_FILE" => "$run/studstash.log",
     "STUDSTASH_LEGO_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
     "STUDSTASH_HTTP_TIMEOUT" => "5",
+    "STUDSTASH_HTTP_DELAY_MS" => "0",
+    "STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
+    "STUDSTASH_SOURCES_BRICKINSTRUCTIONS_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
   ),
 )) )
 CONF

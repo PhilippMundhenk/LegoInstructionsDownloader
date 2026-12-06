@@ -7,7 +7,8 @@ namespace Studstash;
 /**
  * Downloads a set from a source into its folder (docs/adr/0001-storage.md, "Writes and locking"):
  * a new set is assembled in a hidden folder and renamed into place; an existing set gets the files
- * and an updated set.txt that keeps the user's name, sold date and tags.
+ * and an updated set.txt that keeps the user's name, sold date and tags. A set that no source has
+ * instructions for is kept with what is known (name, pictures) and marked "instructions_missing".
  */
 final class Downloader
 {
@@ -19,7 +20,7 @@ final class Downloader
     ) {
     }
 
-    /** @return array{ok: bool, error: ?string, downloaded: int, failed: int} */
+    /** @return array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} */
     public function download(SetId $id): array
     {
         $scope = $id->id();
@@ -33,8 +34,9 @@ final class Downloader
         } catch (SourceException $e) {
             return $this->fail($scope, $e->getMessage());
         }
-        $this->log->line($scope, 'discovered ' . count($found->assets) . ' asset URLs');
-        if ($found->assets === []) {
+        $from = $found->source ?? $this->source->name();
+        $this->log->line($scope, "found on $from: " . count($found->assets) . ' asset URLs, ' . count($found->scans) . ' page scans');
+        if ($found->assets === [] && $found->scans === [] && $found->name === null) {
             return $this->fail($scope, 'no asset URLs found: set may be retired or the page format changed');
         }
 
@@ -44,11 +46,16 @@ final class Downloader
             return $this->fail($scope, "cannot create $tmp, check the permissions of the data folder");
         }
         $lock = Lock::acquire($data, $id->path());
+        $used = [];
         $targets = [];
         foreach ($found->assets as $url) {
-            $targets[$url] = $tmp . '/' . basename((string) parse_url($url, PHP_URL_PATH));
+            $targets[$url] = $tmp . '/' . self::fileName($url, $used);
         }
-        $results = $this->http->downloadAll($targets);
+        $scanTargets = [];
+        foreach (array_values($found->scans) as $i => $url) {
+            $scanTargets[$url] = sprintf('%s/scan-%03d.jpg', $tmp, $i + 1);
+        }
+        $results = $this->http->downloadAll($targets) + $this->http->downloadAll($scanTargets, $found->delayMs);
         $failed = 0;
         foreach ($results as $url => $error) {
             if ($error !== null) {
@@ -57,19 +64,38 @@ final class Downloader
             }
         }
         $downloaded = count($results) - $failed;
-        $result = $downloaded === 0
+        $result = $results !== [] && $downloaded === 0
             ? $this->fail($scope, 'all downloads failed')
-            : $this->store($id, $tmp, $found, $downloaded, $failed);
+            : $this->store($id, $tmp, $found, $from, $downloaded, $failed);
         Files::removeTree($tmp);
         $lock?->release();
         return $result;
     }
 
-    /** @return array{ok: bool, error: ?string, downloaded: int, failed: int} */
-    private function store(SetId $id, string $tmp, SourceResult $found, int $downloaded, int $failed): array
+    /**
+     * A file name for a URL: its last path segment, decoded and reduced to safe characters, made
+     * unique among the files of one download.
+     *
+     * @param array<string, true> $used
+     */
+    public static function fileName(string $url, array &$used): string
+    {
+        $base = rawurldecode(basename((string) parse_url($url, PHP_URL_PATH)));
+        $base = ltrim((string) preg_replace('/[^A-Za-z0-9._-]+/', '_', $base), '.');
+        $base = $base === '' ? 'file' : $base;
+        $name = $base;
+        for ($n = 2; isset($used[$name]); $n++) {
+            $name = "$n-$base";
+        }
+        $used[$name] = true;
+        return $name;
+    }
+
+    /** @return array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} */
+    private function store(SetId $id, string $tmp, SourceResult $found, string $from, int $downloaded, int $failed): array
     {
         $scope = $id->id();
-        $files = Files::list($tmp);
+        $files = $this->bookletFromScans($scope, $tmp, Files::list($tmp));
         $existing = $this->library->dirOf($id);
         $meta = ($existing === null ? null : $this->library->meta($existing, $id)) ?? Meta::parse('');
         $today = gmdate('Y-m-d');
@@ -80,13 +106,25 @@ final class Downloader
             $meta->set('name', $found->name ?? "Set {$id->number}");
         }
         $image = Files::mainImage($files, $id->baseNumber());
+        if ($image === null && !$meta->has('image') && in_array('scans.jpg', $files, true)) {
+            $image = 'scans.jpg';
+        }
         if ($image !== null) {
             $meta->set('image', $image);
         }
         $instructions = array_values(array_unique(array_merge($meta->all('instruction'), Files::pdfs($files))));
         $meta->setAll('instruction', $instructions);
-        $meta->set('source', $this->source->name());
-        $meta->set('source_url', $found->pageUrl);
+        $hadPdfs = $existing !== null && Files::pdfs(Files::list($existing)) !== [];
+        $has = $found->hasInstructions() && Files::pdfs($files) !== [];
+        if ($has || !$hadPdfs) {
+            $meta->set('source', $from);
+            $meta->set('source_url', $found->pageUrl);
+        }
+        $scans = count(preg_grep('/^scan-\d+\.jpg$/', $files) ?: []);
+        if ($scans > 0) {
+            $meta->set('scan_pages', (string) $scans);
+        }
+        $meta->set('instructions_missing', $has || $hadPdfs ? null : $today);
         $meta->set('added', $meta->get('added') ?? $today);
         $meta->set('updated', $today);
 
@@ -105,14 +143,46 @@ final class Downloader
                 return $this->fail($scope, "cannot write $existing/set.txt");
             }
         }
-        $this->log->line($scope, "completed — $downloaded ok, $failed failed — '" . $meta->get('name') . "'");
-        return ['ok' => $failed === 0, 'error' => $failed === 0 ? null : "$failed of " . ($downloaded + $failed) . ' files failed', 'downloaded' => $downloaded, 'failed' => $failed];
+        $noInstructions = !$has && !$hadPdfs;
+        $this->log->line($scope, ($noInstructions ? 'no instructions found, kept the set with what is known' : 'completed')
+            . " — $downloaded ok, $failed failed — '" . $meta->get('name') . "'");
+        return [
+            'ok' => $failed === 0,
+            'error' => $failed === 0 ? null : "$failed of " . ($downloaded + $failed) . ' files failed',
+            'downloaded' => $downloaded,
+            'failed' => $failed,
+            'no_instructions' => $noInstructions,
+            'source' => $from,
+        ];
     }
 
-    /** @return array{ok: false, error: string, downloaded: 0, failed: 0} */
+    /**
+     * Page scans (scan-001.jpg …) become scans.pdf with the first page as its thumbnail scans.jpg.
+     * The scans stay in the folder.
+     *
+     * @param list<string> $files
+     * @return list<string> the files of the folder afterwards
+     */
+    private function bookletFromScans(string $scope, string $tmp, array $files): array
+    {
+        $pages = array_values(preg_grep('/^scan-\d+\.jpg$/', $files) ?: []);
+        if ($pages === []) {
+            return $files;
+        }
+        usort($pages, 'strnatcmp');
+        $pdf = PdfBooklet::fromJpegs(array_map(fn (string $f): string => "$tmp/$f", $pages));
+        if ($pdf === null || !AtomicFile::write("$tmp/scans.pdf", $pdf) || !@copy("$tmp/{$pages[0]}", "$tmp/scans.jpg")) {
+            $this->log->line($scope, 'ERROR: the page scans are not usable JPEG files, no booklet made');
+            return $files;
+        }
+        $this->log->line($scope, 'made a booklet of ' . count($pages) . ' scanned pages');
+        return Files::list($tmp);
+    }
+
+    /** @return array{ok: false, error: string, downloaded: 0, failed: 0, no_instructions: false, source: null} */
     private function fail(string $scope, string $error): array
     {
         $this->log->line($scope, "ERROR: $error");
-        return ['ok' => false, 'error' => $error, 'downloaded' => 0, 'failed' => 0];
+        return ['ok' => false, 'error' => $error, 'downloaded' => 0, 'failed' => 0, 'no_instructions' => false, 'source' => null];
     }
 }
