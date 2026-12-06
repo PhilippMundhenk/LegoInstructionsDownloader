@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for Studstash
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you want to do, and why?
+      description: Check issue #1 first, the plan may already cover it.
+    validations:
+      required: true
