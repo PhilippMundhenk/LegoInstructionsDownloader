@@ -100,6 +100,56 @@ final class ApiTest extends TestCase
         $this->assertSame(['lego/10002' => 'lego.com'], $failed->data()['sources']);
     }
 
+    private function catalog(): void
+    {
+        $this->file('catalog/rebrickable/sets.csv', "set_num,name,year,theme_id,num_parts,img_url\n"
+            . "6080-1,Old Castle,1984,1,600,\n6080-2,Old Castle Reissue,1990,1,610,\n10002-1,Tiny Car,2005,1,50,\n");
+    }
+
+    public function testVariantsAreOfferedForTheNumber(): void
+    {
+        $this->assertSame(['ok' => true, 'id' => 'lego/6080', 'candidates' => [], 'ambiguous' => false], $this->api->handle('GET', 'variants', ['set_id' => '6080'], [])->data(), 'no catalog file');
+        $this->catalog();
+        $api = $this->api;
+        $r = $api->handle('GET', 'variants', ['set_id' => '6080'], []);
+        $this->assertSame(200, $r->status);
+        $this->assertSame(['lego/6080-1', 'lego/6080-2'], array_column($r->data()['candidates'], 'id'));
+        $this->assertTrue($r->data()['ambiguous']);
+        $this->assertSame('Old Castle Reissue', $r->data()['candidates'][1]['name']);
+        $this->assertFalse($api->handle('GET', 'variants', ['set_id' => '10002'], [])->data()['ambiguous']);
+        $this->assertFalse($api->handle('GET', 'variants', ['set_id' => '6080-2'], [])->data()['ambiguous']);
+        $this->assertSame([], $api->handle('GET', 'variants', ['set_id' => '99999'], [])->data()['candidates']);
+        $this->assertSame(400, $api->handle('GET', 'variants', ['set_id' => '../x'], [])->status);
+    }
+
+    public function testAnAmbiguousNumberIsNotDownloadedUntilChosen(): void
+    {
+        $this->catalog();
+        $api = $this->api;
+        $r = $api->handle('POST', 'download', ['set_id' => '10002, 6080'], self::OK);
+        $this->assertSame(409, $r->status);
+        $this->assertTrue($r->data()['needs_choice']);
+        $this->assertSame(['lego/6080'], array_keys($r->data()['choices']));
+        $this->assertSame(['lego/6080-1', 'lego/6080-2'], array_column($r->data()['choices']['lego/6080'], 'id'));
+        $this->assertStringContainsString('lego/6080', $r->data()['error']);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/10002", 'nothing is downloaded before the choice');
+
+        $chosen = $api->handle('POST', 'download', ['set_id' => '10002,6080-2'], self::OK);
+        $this->assertSame(200, $chosen->status);
+        $this->assertDirectoryExists("{$this->dir}/sets/lego/6080-2");
+        $this->assertStringContainsString("year: 1990\n", (string) file_get_contents("{$this->dir}/sets/lego/6080-2/set.txt"));
+        $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/6080");
+    }
+
+    public function testAFolderWithoutAVariantKeepsWorking(): void
+    {
+        $this->catalog();
+        $api = $this->api;
+        $this->file('sets/lego/6080/set.txt', "name: Mine\n");
+        $this->assertSame(200, $api->handle('POST', 'download', ['set_id' => '6080'], self::OK)->status);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/6080-1");
+    }
+
     public function testSourcesAreListed(): void
     {
         $r = $this->api->handle('GET', 'sources', [], []);

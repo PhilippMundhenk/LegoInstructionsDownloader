@@ -1,5 +1,5 @@
 // Downloads through the real endpoints from the source simulator (tools/source-sim).
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, readData, exists, log, DATA } from './fixtures.js';
 
@@ -78,6 +78,25 @@ test('scanned booklets are used only when switched on in config.json', async ({ 
   await expect(page.locator('.card[data-id="lego/6082"] a.instruction')).toHaveCount(1);
   expect(readData('sets/lego/6082/set.txt')).toContain('source: brickinstructions.com\n');
   expect(exists('sets/lego/6082/scans.pdf')).toBe(true);
+});
+
+test('a number with several variants is not guessed, a chosen variant keeps its folder', async ({ page }) => {
+  mkdirSync(resolve(DATA, 'catalog/rebrickable'), { recursive: true });
+  writeFileSync(resolve(DATA, 'catalog/rebrickable/sets.csv'),
+    'set_num,name,year,theme_id,num_parts,img_url\n6080-1,Old Castle,1984,1,600,\n6080-2,Old Castle Reissue,1990,1,610,\n');
+  const offered = await (await page.request.get('/api.php?action=variants&set_id=6080')).json();
+  expect(offered.ambiguous).toBe(true);
+  expect(offered.candidates.map((c) => [c.id, c.name, c.year])).toEqual([['lego/6080-1', 'Old Castle', 1984], ['lego/6080-2', 'Old Castle Reissue', 1990]]);
+  await page.goto('/');
+  await page.locator('#set_id').fill('6080');
+  await page.locator('#download-btn').click();
+  await expect(page.locator('#status')).toContainText('Several sets share this number');
+  expect(exists('sets/lego/6080')).toBe(false);
+  await page.locator('#set_id').fill('6080-2');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#download-btn').click();
+  await reloaded;
+  expect(readData('sets/lego/6080-2/set.txt')).toContain('year: 1990\n');
 });
 
 test('a partly failed download keeps what arrived', async ({ page }) => {

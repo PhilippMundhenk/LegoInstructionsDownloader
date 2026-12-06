@@ -12,11 +12,15 @@ namespace Studstash;
  */
 final class Downloader
 {
+    /** The "source" of a set that only the catalog knows. */
+    public const CATALOG = 'rebrickable-catalog';
+
     public function __construct(
         private readonly Library $library,
         private readonly Source $source,
         private readonly HttpClient $http,
         private readonly Log $log,
+        private readonly ?VariantCatalog $catalog = null,
     ) {
     }
 
@@ -29,10 +33,17 @@ final class Downloader
             return $this->fail($scope, "data folder '$data' does not exist");
         }
         $this->log->line($scope, 'looking up on ' . $this->source->name());
+        $known = $id->brand === 'lego' ? $this->catalog?->find($id) : null;
         try {
             $found = $this->source->lookup($id);
         } catch (SourceException $e) {
-            return $this->fail($scope, $e->getMessage());
+            if ($known === null) {
+                return $this->fail($scope, $e->getMessage());
+            }
+            // a set the catalog knows is never lost for want of instructions: keep name and picture
+            $this->log->line($scope, 'ERROR: ' . $e->getMessage());
+            $this->log->line($scope, "no source has the set, using the catalog entry '{$known->name}'");
+            $found = new SourceResult($known->name, '', [], self::CATALOG);
         }
         $from = $found->source ?? $this->source->name();
         $this->log->line($scope, "found on $from: " . count($found->assets) . ' asset URLs, ' . count($found->scans) . ' page scans');
@@ -56,6 +67,9 @@ final class Downloader
             $scanTargets[$url] = sprintf('%s/scan-%03d.jpg', $tmp, $i + 1);
         }
         $results = $this->http->downloadAll($targets) + $this->http->downloadAll($scanTargets, $found->delayMs);
+        if ($known?->image !== null && $found->pictures === []) {
+            $this->catalogImage($scope, $known->image, $tmp);
+        }
         $failed = 0;
         foreach ($results as $url => $error) {
             if ($error !== null) {
@@ -66,7 +80,7 @@ final class Downloader
         $downloaded = count($results) - $failed;
         $result = $results !== [] && $downloaded === 0
             ? $this->fail($scope, 'all downloads failed')
-            : $this->store($id, $tmp, $found, $from, $downloaded, $failed);
+            : $this->store($id, $tmp, $found, $known, $from, $downloaded, $failed);
         Files::removeTree($tmp);
         $lock?->release();
         return $result;
@@ -92,7 +106,7 @@ final class Downloader
     }
 
     /** @return array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} */
-    private function store(SetId $id, string $tmp, SourceResult $found, string $from, int $downloaded, int $failed): array
+    private function store(SetId $id, string $tmp, SourceResult $found, ?SetCandidate $known, string $from, int $downloaded, int $failed): array
     {
         $scope = $id->id();
         $files = $this->bookletFromScans($scope, $tmp, Files::list($tmp));
@@ -103,11 +117,17 @@ final class Downloader
         $meta->set('brand', $id->brand);
         $meta->set('number', $id->number);
         if (($meta->get('name') ?? '') === '' || $meta->get('name') === "Set {$id->number}") {
-            $meta->set('name', $found->name ?? "Set {$id->number}");
+            $meta->set('name', $found->name ?? $known?->name ?? "Set {$id->number}");
+        }
+        foreach (['year' => $known?->year, 'pieces' => $known?->pieces] as $key => $value) {
+            if ($value !== null && !$meta->has($key)) {
+                $meta->set($key, (string) $value);
+            }
         }
         $image = Files::mainImage($files, $id->baseNumber());
-        if ($image === null && !$meta->has('image') && in_array('scans.jpg', $files, true)) {
-            $image = 'scans.jpg';
+        if ($image === null && !$meta->has('image')) {
+            // the catalog's box picture is a better cover than the first page of a scanned booklet
+            $image = array_values(preg_grep('/^catalog-image\.\w+$/', $files) ?: [])[0] ?? (in_array('scans.jpg', $files, true) ? 'scans.jpg' : null);
         }
         if ($image !== null) {
             $meta->set('image', $image);
@@ -118,7 +138,7 @@ final class Downloader
         $has = $found->hasInstructions() && Files::pdfs($files) !== [];
         if ($has || !$hadPdfs) {
             $meta->set('source', $from);
-            $meta->set('source_url', $found->pageUrl);
+            $meta->set('source_url', $found->pageUrl !== '' ? $found->pageUrl : null);
         }
         $scans = count(preg_grep('/^scan-\d+\.jpg$/', $files) ?: []);
         if ($scans > 0) {
@@ -154,6 +174,17 @@ final class Downloader
             'no_instructions' => $noInstructions,
             'source' => $from,
         ];
+    }
+
+    /** Fetches the catalog's picture of the set; a failure is logged and does not fail the download. */
+    private function catalogImage(string $scope, string $url, string $tmp): void
+    {
+        $ext = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+        $file = 'catalog-image.' . (in_array($ext, ['jpg', 'jpeg', 'png'], true) ? $ext : 'jpg');
+        $error = $this->http->downloadAll([$url => "$tmp/$file"])[$url];
+        if ($error !== null) {
+            $this->log->line($scope, "ERROR: catalog picture $url: $error");
+        }
     }
 
     /**
