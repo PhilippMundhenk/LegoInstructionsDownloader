@@ -9,7 +9,8 @@ instructions, pictures and text metadata, later a parts inventory (#19), tags (#
 from Rebrickable's CSV dumps (#18) and settings. Everything stays local. People look at, back up and
 fix this data with a file manager, `grep` and a text editor, often on a NAS share (SMB/NFS), so the
 format must be readable without the app. The collection is small (hundreds of sets); only the
-catalog is large (about a million inventory lines).
+catalog is large: Rebrickable's dumps are about 150 MB unpacked, `inventory_parts.csv` alone
+about 135 MB, so it can never be loaded into memory as a whole.
 
 Earlier versions wrote three layouts, all as `/downloads/<number>/` with only digits as name, and
 those folders must keep working without manual steps:
@@ -57,8 +58,10 @@ A set is `<brand>/<number>`, for example `lego/31099`, `lego/6080-1`, `nanoblock
   `mouldking`, `custom`; more in `brands/`.
 - `number`: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` (no dots, no slashes, so it can never leave its
   folder). For LEGO: digits with an optional variant, `^[0-9]{1,8}(-[0-9]{1,3})?$`. A folder
-  without a variant (`31099`) stays without one; #16 adds variants where the user picks one. The
-  catalog links use `-1` when no variant is known.
+  without a variant (`31099`) stays without one; #16 adds variants where the user picks one.
+  Variants are different sets (`375-1` and `375-2` have different contents), so `lego/375-1` and
+  `lego/375-2` are two folders; `lego/375` means "variant not known" and the catalog links use
+  `-1` for it.
 - A bare number typed by the user (`31099`) means `lego/31099`.
 
 ### `set.txt`
@@ -95,7 +98,12 @@ migrated_from: data.json
 - `image` names the main picture; without it the picture is found by name (`<number>_Prod*`,
   `*Prod*`, `*WEB_PRI*`, `<number>_Box1*`).
 - `sold` is present only for sold sets; its value is the date.
-- `source` records where the data came from (#15).
+- `source` records where the data came from (#15): `lego.com`, another source, or `manual` for
+  sets added by hand.
+- Brands without an online catalog (most non-LEGO brands, #21) are added by hand: the add dialog
+  creates the folder and `set.txt` and stores uploaded PDFs or photos of a paper booklet as
+  instructions (`instruction` lines in upload order) and a picture (`image`). Nothing else differs
+  from downloaded sets.
 - Text that is longer than a line (notes, descriptions) goes into its own file, `notes.txt`.
 
 `grep` works as expected: `grep -l "^theme: Technic" sets/*/*/set.txt`, `grep -c "^sold:"
@@ -145,7 +153,8 @@ wins over its environment default.
 `colors.csv`, `inventories.csv`, `inventory_parts.csv`, `inventory_minifigs.csv`, `minifigs.csv`,
 `elements.csv`), a `meta.txt` (`downloaded: <date>`, `source: <url>` per file) and `index/` with
 sorted lookup files built after the download (for example set number to inventory id), so lookups
-need neither a database nor reading the whole dump. A refresh downloads into
+need neither a database nor reading the whole dump: a lookup binary-searches or streams one index
+file of a few MB. A refresh downloads into
 `catalog/.tmp-rebrickable-*`, checks the files, then swaps the folders by rename and deletes the
 old one; a failed refresh leaves the previous catalog in place. #18 measures the lookups on the
 full dump and adds the numbers here.
