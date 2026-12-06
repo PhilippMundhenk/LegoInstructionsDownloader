@@ -38,7 +38,7 @@ final class CatalogIndexTest extends TestCase
         $this->assertSame(sprintf('%02x', crc32('6080') % 64), CatalogIndex::bucket('6080', 64));
         $this->assertMatchesRegularExpression('/^[0-9a-f]{2}$/', CatalogIndex::bucket('x', 256));
         $this->assertSame('6080', CatalogIndex::base('6080-1'));
-        $this->assertSame('fig-000001', CatalogIndex::base('fig-000001'));
+        $this->assertSame('fig', CatalogIndex::base('fig-000001'), 'only set numbers are looked up by base');
         $this->assertSame('375', CatalogIndex::base('375'));
     }
 

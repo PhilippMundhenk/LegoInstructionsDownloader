@@ -74,10 +74,25 @@ after a download of a set, and hourly for sets added in between.
 
 ## Measurements
 
-Full dumps of 2026-12-06 (28,864 sets, 65,056 parts, 48,265 inventories, 1,576,250 inventory
-lines), `tools/catalog-bench.php` in the *Catalog benchmark* workflow on a GitHub-hosted runner:
+Full dumps of 2026-12-06 (28,866 sets, 65,056 parts, 48,262 inventories, 1,576,250 inventory
+lines), `tools/catalog-bench.php` in the *Catalog benchmark* workflow on a GitHub-hosted runner
+(PHP 8.5, Linux x86_64):
 
-MEASUREMENTS
+| Measurement | Result |
+| --- | --- |
+| Refresh: download, unpack, index (11 tables) | 25.6 s |
+| Index build alone | 22.6 s, peak memory 38.8 MB |
+| Unpacked CSV files | 149.9 MB |
+| Index files | 60.6 MB in 532 files |
+| Set lookup by number (average of 1,000) | 0.66 ms |
+| Parts inventory of a set (average of 200 random sets) | 2.65 ms |
+| Parts inventory of 10179-1 (286 lines) | 2.99 ms |
+| Parts inventory of 6080-1 (105 lines) | 2.45 ms |
+| Variant match of 375 (375-1, 375-2, 375-3) | 1.01 ms |
+| Part + picture lookup (average of 1,000) | 1.47 ms |
+| Without index: scan the CSV files for the parts of 10179-1 | 8.9 s |
+
+The same build in php-wasm on a development container took 42 s with a peak of 35 MB.
 
 A full scan of the CSV files for one set, which the index avoids, is in the last row. The index
 makes a lookup cost one small file read, so no database is needed (ADR 0001).
