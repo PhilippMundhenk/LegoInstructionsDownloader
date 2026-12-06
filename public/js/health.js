@@ -45,9 +45,10 @@
     });
   }
 
+  // simple mode shows no status, so no button
   const run = document.getElementById('health-backfill-run');
   const note = document.getElementById('health-backfill-status');
-  run.addEventListener('click', async () => {
+  run?.addEventListener('click', async () => {
     run.disabled = true;
     note.className = 'health-note';
     try {
