@@ -22,5 +22,6 @@
   "stats.pieces_unknown": "%d sets n'ont pas de nombre de pièces et ne sont pas dans le total.",
   "stats.empty": "Il n'y a pas encore de sets, donc rien à compter. Ajoutez un set avec le bouton +.",
   "stats.sold_note": "%d sets vendus ne sont pas comptés.",
-  "stats.bar": "%s : %d sets"
+  "stats.bar": "%s : %d sets",
+  "stats.unknown_year_n": "%d sets n'ont pas encore d'année."
 }

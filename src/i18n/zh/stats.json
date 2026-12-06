@@ -22,5 +22,6 @@
   "stats.pieces_unknown": "%d 个套装没有零件数，未计入总数。",
   "stats.empty": "还没有套装，所以没有可统计的内容。请用 + 按钮添加套装。",
   "stats.sold_note": "已出售的 %d 个套装不计入。",
-  "stats.bar": "%s：%d 个套装"
+  "stats.bar": "%s：%d 个套装",
+  "stats.unknown_year_n": "%d 个套装还没有年份。"
 }

@@ -49,7 +49,7 @@ $unknown = $stats['unknown'];
         <?= $chart($stats['by_year'], $i18n->t('stats.by_year')) ?>
 <?php endif; ?>
 <?php if ($unknown['year'] > 0): ?>
-        <p class="stats-note"><?= $t('stats.unknown_n', [$unknown['year']]) ?></p>
+        <p class="stats-note"><?= $t('stats.unknown_year_n', [$unknown['year']]) ?></p>
 <?php endif; ?>
     </section>
 
