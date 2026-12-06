@@ -23,6 +23,21 @@
     $counts = $backfill['counts'];
     $cat = $report['catalog']['sets'];
     $check = $report['source_check'];
+    // #132: one entry per set. A set in the queue list is said there; marked sets are listed apart.
+    $inQueue = array_flip($report['queue']['sets']);
+    $shown = $report['problems'] === null ? [] : array_values(array_filter($report['problems'], fn (array $p): bool => $p['kind'] !== 'ignored' && !isset($inQueue[$p['id']])));
+    $ignored = $report['problems'] === null ? [] : array_values(array_filter($report['problems'], fn (array $p): bool => $p['kind'] === 'ignored'));
+    $num = fn (string $id): string => explode('/', $id, 2)[1] ?? $id;
+    $links = function (string $id) use ($e, $t): string {
+        $parsed = \Studstash\SetId::parse($id);
+        $out = '<a href="set.php?id=' . $e(rawurlencode($id)) . '">' . $t('queue.set_page') . '</a>';
+        foreach ($parsed === null ? [] : \Studstash\Links::for($parsed) as $link) {
+            if (in_array($link['label'], ['LEGO.com', 'Rebrickable'], true)) {
+                $out .= ' &middot; <a href="' . $e($link['url']) . '" target="_blank" rel="noopener noreferrer">' . $e($link['label']) . '</a>';
+            }
+        }
+        return $out;
+    };
 ?>
     <p class="health-intro"><?= $t('health.intro') ?></p>
     <p id="health-measured" class="health-note" role="status" data-measuring="<?= $measuring ? '1' : '0' ?>" data-run="<?= $e((string) ($report['run'] ?? '')) ?>">
@@ -86,19 +101,24 @@
         <h3 id="health-problems" class="section-title"><?= $t('health.problems_title') ?></h3>
 <?php if ($report['problems'] === null): ?>
         <p id="health-problems-pending"><?= $t('statusmeasure.pending') ?></p>
-<?php elseif ($report['problems'] === []): ?>
+<?php elseif ($shown === []): ?>
         <p id="health-no-problems"><?= $t('health.problems_none') ?></p>
 <?php else: ?>
         <ul class="health-problems" id="health-problems-list">
-<?php foreach ($report['problems'] as $p): ?>
+<?php foreach ($shown as $p): ?>
             <li class="health-problem" data-id="<?= $e($p['id']) ?>" data-kind="<?= $e($p['kind']) ?>">
-                <span class="health-problem-text"><a href="set.php?id=<?= $e(rawurlencode($p['id'])) ?>"><?= $e($p['id']) ?></a>:
-                    <?= $t('health.kind_' . $p['kind']) ?><?= $p['detail'] !== '' ? ' (' . $e($p['detail']) . ')' : '' ?></span>
+                <span class="health-problem-text"><strong><?= $e(($p['name'] ?? '') !== '' ? $p['name'] . ' (' . $num($p['id']) . ')' : $t('queue.set_number', [$num($p['id'])])) ?></strong>:
+                    <?= $t('health.kind_' . $p['kind']) ?><?= $p['detail'] !== '' ? ' (' . $e($p['detail']) . ')' : '' ?>
+                    <span class="health-links"><?= $links($p['id']) ?></span></span>
 <?php if ($p['repairable']): ?>
                 <button class="btn health-repair" type="button" data-id="<?= $e($p['id']) ?>"><?= $t('health.repair') ?></button>
-<?php elseif ($p['kind'] === 'variant'): ?>
+<?php endif; ?>
+<?php if ($p['kind'] === 'no_instructions'): ?>
+                <button class="btn health-ignore" type="button" data-id="<?= $e($p['id']) ?>" data-action="ignore"><?= $t('ignore.button') ?></button>
+<?php endif; ?>
+<?php if (!$p['repairable'] && $p['kind'] === 'variant'): ?>
                 <span class="health-note"><?= $t('health.variant_hint') ?></span>
-<?php else: ?>
+<?php elseif (!$p['repairable']): ?>
                 <span class="health-note"><?= $t('health.no_repair') ?></span>
 <?php endif; ?>
                 <span class="health-result" role="status" aria-live="polite"></span>
@@ -107,6 +127,23 @@
         </ul>
 <?php endif; ?>
     </section>
+
+<?php if ($ignored !== []): ?>
+    <section class="health-section" aria-labelledby="health-ignored">
+        <h3 id="health-ignored" class="section-title"><?= $t('ignore.title') ?></h3>
+        <p class="health-note"><?= $t('ignore.hint') ?></p>
+        <ul class="health-problems" id="health-ignored-list">
+<?php foreach ($ignored as $p): ?>
+            <li class="health-problem" data-id="<?= $e($p['id']) ?>" data-kind="ignored">
+                <span class="health-problem-text"><strong><?= $e(($p['name'] ?? '') !== '' ? $p['name'] . ' (' . $num($p['id']) . ')' : $t('queue.set_number', [$num($p['id'])])) ?></strong>:
+                    <?= $t('ignore.state') ?> <span class="health-links"><?= $links($p['id']) ?></span></span>
+                <button class="btn health-ignore" type="button" data-id="<?= $e($p['id']) ?>" data-action="unignore"><?= $t('ignore.undo') ?></button>
+                <span class="health-result" role="status" aria-live="polite"></span>
+            </li>
+<?php endforeach; ?>
+        </ul>
+    </section>
+<?php endif; ?>
 
     <section class="health-section" aria-labelledby="health-log">
         <h3 id="health-log" class="section-title"><?= $t('health.log_title') ?></h3>

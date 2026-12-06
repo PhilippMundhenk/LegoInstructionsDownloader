@@ -119,6 +119,51 @@ final class QueueTest extends TestCase
         $this->assertNull($q->get('../x'));
     }
 
+    public function testOneEntryPerSet(): void
+    {
+        $q = $this->queue();
+        $old = $q->enqueue('10001', 'add', '', 1000)['id'];
+        $q->finish($old, false, '', 'HTTP 500', false);
+        $new = $q->enqueue('10001', 'add', '', 2000)['id'];
+        $status = $q->status();
+        $this->assertSame([$new], array_column($status['jobs'], 'id'), 'the waiting job hides the failed one');
+        $this->assertSame(['queued' => 1, 'running' => 0, 'done' => 0, 'failed' => 0], $status['counts']);
+        $q->finish($new, true, 'ok', '');
+        $this->assertNull($q->get($old), 'a success removes the older failed job of the set');
+        $this->assertCount(1, $q->all());
+        // two finished jobs of one set (from an older version): the newer one shows
+        $q->finish((string) $q->enqueue('10002', 'add', '', 3000)['id'], false, '', 'x', false);
+        $this->assertSame(1, $q->status()['counts']['failed']);
+    }
+
+    public function testDropSetKeepsRunningJobs(): void
+    {
+        $q = $this->queue();
+        $a = $q->enqueue('10001', 'add', '', 1000)['id'];
+        $q->enqueue('10002', 'add', '', 1001);
+        $q->finish($a, false, '', 'x', false);
+        $b = $q->enqueue('10001', 'add', '', 1002)['id'];
+        $this->assertSame(2, $q->dropSet('lego/10001'));
+        $this->assertNull($q->get($b));
+        $q->claim();
+        $this->assertSame(0, $q->dropSet('lego/10002'), 'a running job finishes first');
+    }
+
+    public function testReasonsInPlainWords(): void
+    {
+        $job = fn (string $state, string $error = '', string $result = '', int $attempts = 0): array => ['state' => $state, 'error' => $error, 'result' => $result, 'attempts' => $attempts];
+        $this->assertSame('running', Queue::reason($job('running')));
+        $this->assertSame('done', Queue::reason($job('done', '', 'ok')));
+        $this->assertSame('no_instructions', Queue::reason($job('done', '', 'no_instructions')));
+        $this->assertSame('waiting', Queue::reason($job('queued')));
+        $this->assertSame('retry', Queue::reason($job('queued', 'HTTP 500', '', 1)));
+        $this->assertSame('unreachable', Queue::reason($job('failed', 'HTTP 503')));
+        $this->assertSame('no_instructions', Queue::reason($job('failed', 'no asset URLs found: set may be retired')));
+        $this->assertSame('unknown', Queue::reason($job('failed', 'no source knows this set')));
+        $this->assertSame('partial', Queue::reason($job('failed', '2 of 5 files failed')));
+        $this->assertSame('failed', Queue::reason($job('failed', 'boom')));
+    }
+
     public function testPruneAndBrokenFiles(): void
     {
         $q = $this->queue();

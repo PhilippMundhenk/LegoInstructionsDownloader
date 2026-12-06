@@ -13,7 +13,9 @@ final class HealthPage
         'health.backfill_failed', 'health.backfill_running', 'status.network_error',
         'queue.empty', 'queue.summary', 'queue.state.queued', 'queue.state.running', 'queue.state.done', 'queue.state.failed',
         'queue.files', 'queue.phase.lookup', 'queue.phase.files', 'queue.phase.storing', 'queue.attempt', 'queue.next_try',
-        'queue.retry', 'queue.remove',
+        'queue.retry', 'queue.remove', 'queue.set_page', 'queue.set_number', 'ignore.button', 'ignore.failed',
+        'queue.reason.waiting', 'queue.reason.running', 'queue.reason.retry', 'queue.reason.done', 'queue.reason.no_instructions',
+        'queue.reason.unknown', 'queue.reason.unreachable', 'queue.reason.partial', 'queue.reason.failed',
     ];
 
     /**

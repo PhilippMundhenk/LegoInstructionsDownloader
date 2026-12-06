@@ -45,6 +45,27 @@
     });
   }
 
+  // #132: mark a set as having no instructions online, or take the mark away; the page measures again
+  for (const button of document.querySelectorAll('.health-ignore')) {
+    button.addEventListener('click', async () => {
+      const result = button.closest('li').querySelector('.health-result');
+      button.disabled = true;
+      try {
+        const data = await post(button.dataset.action, 'set_id=' + encodeURIComponent(button.dataset.id));
+        if (data.ok) {
+          window.location.reload();
+          return;
+        }
+        result.className = 'health-result err';
+        result.textContent = tr('ignore.failed', data.error || '');
+      } catch {
+        result.className = 'health-result err';
+        result.textContent = tr('status.network_error');
+      }
+      button.disabled = false;
+    });
+  }
+
   // the download queue (#32): a list that follows the worker while jobs are waiting or running
   const list = document.getElementById('queue-list');
   if (list) {
@@ -57,6 +78,21 @@
       }
       load();
     };
+    const setButton = (label, action, set) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn queue-ignore';
+      b.textContent = label;
+      b.addEventListener('click', async () => {
+        try {
+          await post(action, 'set_id=' + encodeURIComponent(set));
+        } catch {
+          // the next look at the queue shows what is true
+        }
+        load();
+      });
+      return b;
+    };
     const button = (label, action, job) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -65,16 +101,43 @@
       b.addEventListener('click', () => change(action, job));
       return b;
     };
+    // #132: plain words; the technical message stays in the log and in the tooltip
     const detail = (job) => {
-      const parts = [tr('queue.state.' + job.state)];
+      const parts = [tr('queue.reason.' + job.reason)];
       if (job.state === 'running') {
         if (job.phase) parts.push(tr('queue.phase.' + job.phase));
         if (job.total > 0) parts.push(tr('queue.files', job.done, job.total));
       }
-      if (job.attempts > 0) parts.push(tr('queue.attempt', job.attempts + (job.state === 'queued' ? 1 : 0)));
       if (job.state === 'queued' && job.attempts > 0) parts.push(tr('queue.next_try', new Date(job.next_at * 1000).toLocaleTimeString()));
-      if (job.error) parts.push(job.error);
-      return parts.join(', ');
+      return parts.join(' ');
+    };
+    const link = (text, href, external) => {
+      const a = document.createElement('a');
+      a.textContent = text;
+      a.href = href;
+      if (external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      return a;
+    };
+    const names = (job) => {
+      const out = document.createElement('span');
+      const title = document.createElement('strong');
+      // plain words: the set number, not the internal id (docs/UX rules)
+      title.textContent = job.name && job.name !== 'Set ' + job.number ? job.name + ' (' + job.number + ')' : tr('queue.set_number', job.number);
+      out.append(title, ': ');
+      return out;
+    };
+    const links = (job) => {
+      const out = document.createElement('span');
+      out.className = 'health-links';
+      const all = [];
+      if (job.exists) all.push(link(tr('queue.set_page'), 'set.php?id=' + encodeURIComponent(job.set), false));
+      if (job.lego_url) all.push(link('LEGO.com', job.lego_url, true));
+      if (job.rebrickable_url) all.push(link('Rebrickable', job.rebrickable_url, true));
+      all.forEach((a, i) => out.append(i > 0 ? ' \u00b7 ' : '', a));
+      return out;
     };
     let timer = null;
     const render = (q) => {
@@ -87,9 +150,11 @@
         li.dataset.state = job.state;
         const text = document.createElement('span');
         text.className = 'health-problem-text';
-        text.textContent = job.set + ': ' + detail(job);
+        text.title = job.error;
+        text.append(names(job), detail(job) + ' ', links(job));
         li.append(text);
         if (job.state === 'failed') li.append(button(tr('queue.retry'), 'queue_retry', job.id));
+        if (job.exists && job.reason === 'no_instructions') li.append(setButton(tr('ignore.button'), 'ignore', job.set));
         if (job.state !== 'running') li.append(button(tr('queue.remove'), 'queue_remove', job.id));
         return li;
       }));

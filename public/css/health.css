@@ -51,3 +51,4 @@
   .health-facts { grid-template-columns: 1fr; gap: 2px; }
   .health-facts dd { margin-bottom: 8px; }
 }
+.health-links { margin-left: .5em; white-space: nowrap; }

@@ -16,5 +16,16 @@
   "queue.remove": "移除",
   "queue.retry_all": "重试所有失败项",
   "queue.clear": "清除已完成",
-  "queue.simple_hint": "套装会依次下载并自动重试。任务在重启后仍然保留。"
+  "queue.simple_hint": "套装会依次下载并自动重试。任务在重启后仍然保留。",
+  "queue.set_page": "套装页面",
+  "queue.reason.waiting": "正在排队等候。",
+  "queue.reason.running": "正在下载。",
+  "queue.reason.retry": "上次尝试没有成功。Studstash 会自动再试一次。",
+  "queue.reason.done": "已下载。",
+  "queue.reason.no_instructions": "乐高没有提供这个套装的在线搭建说明书。它可能太新、太旧或已停产。",
+  "queue.reason.unknown": "没有任何来源认识这个套装编号。请核对盒子上的编号。",
+  "queue.reason.unreachable": "无法连接到来源。请稍后再试。",
+  "queue.reason.partial": "有些文件没有下载到。请稍后再试以获取其余文件。",
+  "queue.reason.failed": "下载没有成功。本页底部的日志有详细信息。",
+  "queue.set_number": "套装 %s"
 }

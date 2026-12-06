@@ -100,6 +100,52 @@ final class QueueApiTest extends TestCase
         $this->assertSame(['ok' => true, 'changed' => 0], $this->post('queue_retry', ['job' => 'all'])->data());
     }
 
+    public function testTheQueueSaysWhatHappenedInPlainWords(): void
+    {
+        $this->file('sets/lego/10848/set.txt', "name: Tiny Car\n");
+        $queue = new Queue($this->dir);
+        $id = (string) $queue->enqueue('10848', 'add')['id'];
+        $queue->finish($id, false, '', 'no asset URLs found: set may be retired or the page format changed', false);
+        $queue->finish((string) $queue->enqueue('99999', 'add')['id'], false, '', 'no source knows this set', false);
+        $jobs = $this->api->handle('GET', 'queue', [], [], [], [])->data()['jobs'];
+        $byNumber = array_column($jobs, null, 'number');
+        $this->assertSame(['Tiny Car', true, false, 'no_instructions'], [$byNumber['10848']['name'], $byNumber['10848']['exists'], $byNumber['10848']['ignored'], $byNumber['10848']['reason']]);
+        $this->assertSame('https://www.lego.com/en-us/product/10848', $byNumber['10848']['lego_url']);
+        $this->assertStringStartsWith('https://rebrickable.com/sets/10848-1', $byNumber['10848']['rebrickable_url']);
+        $this->assertSame(['', false, 'unknown'], [$byNumber['99999']['name'], $byNumber['99999']['exists'], $byNumber['99999']['reason']]);
+    }
+
+    public function testIgnoringASetStopsItsJobsAndCanBeUndone(): void
+    {
+        $this->file('sets/lego/10848/set.txt', "name: Tiny Car\nquantity: 2\n");
+        $queue = new Queue($this->dir);
+        $queue->finish((string) $queue->enqueue('10848', 'add')['id'], false, '', 'no asset URLs found: x', false);
+        $queue->enqueue('10848', 'add');
+        $this->assertSame(['ok' => true, 'ignored' => true], $this->post('ignore', ['set_id' => '10848'])->data());
+        $this->assertSame([], $queue->all(), 'waiting and failed jobs are gone');
+        $text = (string) file_get_contents("{$this->dir}/sets/lego/10848/set.txt");
+        $this->assertStringContainsString('instructions_ignored: ' . gmdate('Y-m-d'), $text);
+        $this->assertStringContainsString("name: Tiny Car\n", $text);
+        $this->assertSame(['ok' => true, 'ignored' => false], $this->post('unignore', ['set_id' => '10848'])->data());
+        $this->assertStringNotContainsString('instructions_ignored', (string) file_get_contents("{$this->dir}/sets/lego/10848/set.txt"));
+        $this->assertStringContainsString('quantity: 2', (string) file_get_contents("{$this->dir}/sets/lego/10848/set.txt"));
+    }
+
+    public function testIgnoringRefusals(): void
+    {
+        $this->file('sets/custom/mine/set.txt', "name: Mine\n");
+        $this->assertSame(404, $this->post('ignore', ['set_id' => '10848'])->status);
+        $this->assertSame(404, $this->post('ignore', ['set_id' => '../x'])->status);
+        $this->assertSame([400, 'no_source'], [$this->post('ignore', ['set_id' => 'custom/mine'])->status, $this->post('ignore', ['set_id' => 'custom/mine'])->data()['kind']]);
+        $this->file('sets/lego/10848/set.txt', "name: Tiny Car\n");
+        foreach (['ignore', 'unignore'] as $action) {
+            $r = $this->post($action, ['set_id' => '10848'], []);
+            $this->assertSame([403, 'simple_mode'], [$r->status, $r->data()['kind']], $action);
+        }
+        $this->assertStringNotContainsString('instructions_ignored', (string) file_get_contents("{$this->dir}/sets/lego/10848/set.txt"));
+        $this->assertSame(405, $this->api->handle('GET', 'ignore', ['set_id' => '10848'], self::OK, [], [Mode::COOKIE => 'advanced'])->status);
+    }
+
     public function testProgressEndpoint(): void
     {
         $this->assertSame(400, $this->api->handle('GET', 'progress', ['set_id' => '../x'], [])->status);

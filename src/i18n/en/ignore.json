@@ -1,0 +1,8 @@
+{
+  "ignore.button": "Ignore",
+  "ignore.undo": "Stop ignoring",
+  "ignore.title": "Ignored sets",
+  "ignore.hint": "These sets have no building instructions online. They are not tried again and not listed as problems.",
+  "ignore.state": "no instructions online, ignored.",
+  "ignore.failed": "Could not ignore the set: %s"
+}

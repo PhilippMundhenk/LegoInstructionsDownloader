@@ -31,7 +31,7 @@
   "health.problems_none": "Aucun problème trouvé.",
   "health.kind_empty": "Dossier vide",
   "health.kind_broken": "Fichiers abîmés ou manquants",
-  "health.kind_no_instructions": "Aucune notice trouvée",
+  "health.kind_no_instructions": "Pas encore de notice. Télécharger à nouveau, ou ignorer le set si LEGO n'en a pas en ligne.",
   "health.kind_variant": "Plusieurs variantes, choisissez-en une dans la fenêtre d'ajout",
   "health.kind_invalid_name": "Le nom du dossier n'est pas un numéro de set",
   "health.repair": "Télécharger à nouveau",

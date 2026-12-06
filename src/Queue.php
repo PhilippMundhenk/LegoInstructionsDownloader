@@ -133,16 +133,64 @@ final class Queue
     public function status(int $limit = 100): array
     {
         $counts = array_fill_keys(self::STATES, 0);
-        $jobs = $this->all();
+        $rank = ['running' => 0, 'queued' => 1, 'failed' => 2, 'done' => 3];
+        // one entry per set (#132): the most urgent job, the newest of equals
+        $best = [];
+        foreach ($this->all() as $job) {
+            $have = $best[$job['set']] ?? null;
+            if ($have === null || $rank[$job['state']] < $rank[$have['state']] || ($rank[$job['state']] === $rank[$have['state']] && $job['id'] > $have['id'])) {
+                $best[$job['set']] = $job;
+            }
+        }
+        $jobs = array_values($best);
         foreach ($jobs as $job) {
             $counts[$job['state']]++;
         }
-        $rank = ['running' => 0, 'queued' => 1, 'failed' => 2, 'done' => 3];
         usort($jobs, fn (array $a, array $b): int => $rank[$a['state']] <=> $rank[$b['state']] ?: strcmp($a['id'], $b['id']));
         $probe = Lock::acquire($this->dataDir, 'queue', false);
         $running = $probe === null;
         $probe?->release();
         return ['counts' => $counts, 'jobs' => array_slice($jobs, 0, $limit), 'running' => $running];
+    }
+
+    /**
+     * Removes the jobs of one set that are not running (#132: ignoring a set stops its retries).
+     * A running job finishes first.
+     *
+     * @return int how many
+     */
+    public function dropSet(string $set): int
+    {
+        $n = 0;
+        foreach ($this->all() as $job) {
+            if ($job['set'] === $set && in_array($job['state'], ['queued', 'failed', 'done'], true) && @unlink($this->file($job['id']))) {
+                $n++;
+            }
+        }
+        return $n;
+    }
+
+    /**
+     * What a job means for the person, in one word for the pages to put into plain words (#132):
+     * waiting, running, retry, done, no_instructions (LEGO offers none online), unknown (no source
+     * knows the number), unreachable, partial or failed.
+     *
+     * @param array<string, mixed> $job
+     */
+    public static function reason(array $job): string
+    {
+        $error = (string) $job['error'];
+        $kind = Api::errorKind($error);
+        return match (true) {
+            $job['state'] === 'running' => 'running',
+            $job['state'] === 'done' => $job['result'] === 'no_instructions' ? 'no_instructions' : 'done',
+            $job['state'] === 'queued' => $job['attempts'] > 0 ? 'retry' : 'waiting',
+            self::transient($error) => 'unreachable',
+            str_starts_with($error, 'no asset URLs found') => 'no_instructions',
+            $kind === 'not_found' => 'unknown',
+            $kind === 'partial' => 'partial',
+            default => 'failed',
+        };
     }
 
     /** True when a job waits (or is due to retry): a worker should be running. */
@@ -225,6 +273,12 @@ final class Queue
         $attempts = $job['attempts'] + 1;
         if ($ok) {
             $this->update($id, ['state' => 'done', 'attempts' => (string) $attempts, 'result' => $result, 'error' => '']);
+            // older failed or finished jobs of the set are history now: one entry per set (#132)
+            foreach ($this->all() as $other) {
+                if ($other['set'] === $job['set'] && $other['id'] !== $id && in_array($other['state'], ['failed', 'done'], true)) {
+                    @unlink($this->file($other['id']));
+                }
+            }
             return 'done';
         }
         if ($retry && $attempts <= count(self::BACKOFF)) {

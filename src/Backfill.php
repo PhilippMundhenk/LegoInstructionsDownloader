@@ -178,6 +178,10 @@ final class Backfill
         $meta = $this->library->meta($dir, $id) ?? Meta::parse('');
         $info = $this->library->info($dir, $id) ?? ['instructions' => [], 'image' => null];
         $noPdfs = $info['instructions'] === [];
+        if ($noPdfs && $meta->has(Library::IGNORED)) {
+            // #132: marked by hand as having no instructions online, so no source is asked again
+            return $row('done', 'marked as having no instructions online');
+        }
         $missingSince = $meta->get('instructions_missing');
         if ($noPdfs && $prior === null && $missingSince !== null && $this->daysSince($missingSince) < $this->retryDays) {
             return ['status' => 'missing', 'date' => $missingSince, 'attempts' => 0, 'note' => 'no instructions found earlier', 'changed' => $changed];

@@ -157,6 +157,16 @@ final class BackfillTest extends TestCase
         $this->assertSame('missing', (new BackfillState("{$this->dir}/backfill.tsv"))->read()['lego/6083']['status']);
     }
 
+    public function testASetMarkedAsHavingNoInstructionsOnlineIsNeverAskedAgain(): void
+    {
+        $this->file('sets/lego/6083/set.txt', "name: Old Lighthouse\ninstructions_ignored: 2026-12-01\n");
+        $r = $this->backfill()->run();
+        $this->assertSame(1, $r['checked']);
+        $this->assertStringNotContainsString('asking the sources', $this->logText());
+        $this->assertStringNotContainsString('queued for the sources', $this->logText());
+        $this->assertSame('done', (new BackfillState("{$this->dir}/backfill.tsv"))->read()['lego/6083']['status']);
+    }
+
     public function testFailuresAreRetriedThenRemembered(): void
     {
         $this->file('99999/name.txt', 'Unknown to every source');

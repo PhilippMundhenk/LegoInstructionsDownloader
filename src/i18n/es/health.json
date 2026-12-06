@@ -31,7 +31,7 @@
   "health.problems_none": "No se encontraron problemas.",
   "health.kind_empty": "Carpeta vacía",
   "health.kind_broken": "Archivos dañados o ausentes",
-  "health.kind_no_instructions": "No se encontraron instrucciones",
+  "health.kind_no_instructions": "Aún sin instrucciones. Descarga de nuevo, o ignora el set si LEGO no tiene ninguna en línea.",
   "health.kind_variant": "Varias variantes, elige una en el cuadro de añadir",
   "health.kind_invalid_name": "El nombre de la carpeta no es un número de set",
   "health.repair": "Descargar de nuevo",

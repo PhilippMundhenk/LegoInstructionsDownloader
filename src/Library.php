@@ -8,6 +8,9 @@ namespace Studstash;
 final class Library
 {
     public const FORMAT = '1';
+
+    /** set.txt key of a set marked as having no instructions online (#132). */
+    public const IGNORED = 'instructions_ignored';
     private const LEGACY_NUMBER = '/^[0-9]{1,8}$/';
 
     private Brands $brands;
@@ -114,6 +117,8 @@ final class Library
             'links' => Links::for($id),
             'source' => $meta->get('source'),
             'no_instructions' => $meta->has('instructions_missing'),
+            // #132: marked by hand as having no instructions online; not retried, not listed as a problem
+            'ignored' => $meta->has(self::IGNORED),
             'tags' => Tags::ofMeta($meta),
             // pieces marked missing or lost (#26), for the "incomplete" badge on the card (#105)
             'missing' => MissingParts::count($dir),
@@ -229,6 +234,19 @@ final class Library
             return ['kind' => 'empty', 'detail' => "$dir is empty"];
         }
         return ['kind' => 'no-sets', 'detail' => count($entries) . " entries in $dir, none look like set folders"];
+    }
+
+    /**
+     * Marks a set as having no instructions online (#132), or takes the mark away: set.txt gets
+     * `instructions_ignored: <date>`. Nothing else in the set changes.
+     *
+     * @return ?string an error, null when done
+     */
+    public function ignore(string $rawId, bool $on): ?string
+    {
+        return $this->change($rawId, function (Meta $meta) use ($on): void {
+            $meta->set(self::IGNORED, $on ? gmdate('Y-m-d') : null);
+        });
     }
 
     /** Applies $change to a set's metadata under its lock and writes set.txt; returns an error or null. */

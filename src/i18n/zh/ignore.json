@@ -1,0 +1,8 @@
+{
+  "ignore.button": "忽略",
+  "ignore.undo": "取消忽略",
+  "ignore.title": "已忽略的套装",
+  "ignore.hint": "这些套装没有在线搭建说明书。它们不会再被尝试，也不会列为问题。",
+  "ignore.state": "没有在线说明书，已忽略。",
+  "ignore.failed": "无法忽略该套装：%s"
+}

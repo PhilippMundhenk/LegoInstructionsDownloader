@@ -19,6 +19,15 @@ All notable changes to this project are documented here. The format follows
   right; stacked on phones). Migration: lines saved with an element ID in loose lots, loose minifigures
   and set corrections become part and colour (the ID stays in the note) when the backfill runs or the
   catalog is installed; lines that cannot be resolved are marked "unknown part"
+
+- Queue and problem messages in plain words (#132): the status page names the set (name and number, no
+  internal ids), says what happened ("LEGO has no building instructions online for this set."), links to the
+  set page, LEGO.com and Rebrickable, and lists a set once, either in the queue or in the problems. *Ignore*
+  marks a set as having no instructions online (`instructions_ignored: <date>` in `set.txt`, advanced mode,
+  `api.php?action=ignore` / `unignore`): it is not retried, not asked by the backfill and not listed as a
+  problem; the status page lists ignored sets apart with *Stop ignoring*. The technical message stays in
+  the log and as a tooltip
+
 - Tag filter on the parts library, the missing parts, the minifigures and the bins pages (#100): the same
   select as on the collection page (`?tag=group=value`) counts only the parts of the sets with that tag; the
   exports follow it. Loose parts and figures carry no tags and are left out; the suggested bin scheme stays

@@ -73,7 +73,7 @@ final class Api
      * @param array<string, mixed> $files $_FILES
      */
     /** Changes that simple mode refuses on the server (#14): nothing in simple mode deletes or changes data. */
-    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair', 'queue_retry', 'queue_remove',
+    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair', 'queue_retry', 'queue_remove', 'ignore', 'unignore',
         'tag_group_add', 'tag_group_mandatory', 'tag_group_remove', 'tag_value_add', 'tag_value_rename', 'tag_value_remove'];
 
     /** The tag actions (#20); tags_set is allowed in simple mode but only ever adds a tag there. */
@@ -90,7 +90,7 @@ final class Api
             return Response::json(200, ['ok' => true] + (new Stats($this->library, new Catalog($this->library->dataDir)))->compute());
         }
         if ($action === 'queue' && $this->queue !== null) {
-            return Response::json(200, ['ok' => true] + $this->queue->status());
+            return Response::json(200, ['ok' => true] + $this->queueView($this->queue->status()));
         }
         if ($action === 'progress') {
             return $this->progress(trim((string) ($post['set_id'] ?? '')));
@@ -139,7 +139,7 @@ final class Api
         if ($action === 'mode' && $method === 'GET') {
             return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair', 'queue_retry', 'queue_remove', ...self::TAG_ACTIONS], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair', 'queue_retry', 'queue_remove', 'ignore', 'unignore', ...self::TAG_ACTIONS], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -189,6 +189,7 @@ final class Api
             // simple mode never downloads an owned set again (that would change it)
             'download' => $this->download($id, trim((string) ($post['source'] ?? '')), !$advanced || ($post['only_new'] ?? '') === '1', ($post['queue'] ?? '') === '1'),
             'repair' => $this->repair($id),
+            'ignore', 'unignore' => $this->ignore($id, $action === 'ignore'),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             'quantity' => $this->quantity($id, (string) ($post['quantity'] ?? '')),
@@ -508,6 +509,59 @@ final class Api
         }
         $p = Progress::read($this->library->dataDir, $id);
         return Response::json(200, ['ok' => true, 'id' => $id->id(), 'active' => $p !== null] + ($p ?? ['phase' => '', 'done' => 0, 'total' => 0]));
+    }
+
+    /**
+     * The jobs with what the status page needs to say them in plain words (#132): the set's name,
+     * whether it is in the collection and marked as having no instructions online, the reason in
+     * one word (Queue::reason) and where to look at the set.
+     *
+     * @param array{counts: array<string, int>, jobs: list<array<string, mixed>>, running: bool} $status
+     * @return array{counts: array<string, int>, jobs: list<array<string, mixed>>, running: bool}
+     */
+    private function queueView(array $status): array
+    {
+        foreach ($status['jobs'] as $i => $job) {
+            $id = SetId::parse($job['set']);
+            $dir = $id === null ? null : $this->library->dirOf($id);
+            $info = $id === null || $dir === null ? null : $this->library->info($dir, $id);
+            $links = [];
+            foreach ($id === null ? [] : Links::for($id) as $link) {
+                $links[$link['label']] = $link['url'];
+            }
+            $status['jobs'][$i] += [
+                'number' => $id?->number ?? '',
+                'name' => $info === null ? '' : $info['title'],
+                'exists' => $info !== null,
+                'ignored' => $info['ignored'] ?? false,
+                'reason' => Queue::reason($job),
+                'lego_url' => $links['LEGO.com'] ?? '',
+                'rebrickable_url' => $links['Rebrickable'] ?? '',
+            ];
+        }
+        return $status;
+    }
+
+    /**
+     * Marks a set as having no instructions online, or takes the mark away (#132): the set stops
+     * being retried and listed; its waiting and failed jobs are removed.
+     */
+    private function ignore(string $raw, bool $on): Response
+    {
+        $id = SetId::parse($raw);
+        if ($id === null || $this->library->dirOf($id) === null) {
+            return Response::json(404, ['ok' => false, 'error' => 'Set not found: ' . trim($raw), 'kind' => 'not_found']);
+        }
+        if ($id->brand !== 'lego') {
+            return Response::json(400, ['ok' => false, 'error' => 'This brand has no online source, there is nothing to ignore', 'kind' => 'no_source']);
+        }
+        $error = $this->library->ignore($id->id(), $on);
+        if ($error !== null) {
+            return Response::json(500, ['ok' => false, 'error' => $error]);
+        }
+        $dropped = $on ? ($this->queue?->dropSet($id->id()) ?? 0) : 0;
+        $this->log->line($id->id(), $on ? "marked as having no instructions online, $dropped jobs removed" : 'no longer marked as having no instructions online');
+        return Response::json(200, ['ok' => true, 'ignored' => $on]);
     }
 
     private function queueChange(string $action, string $job): Response
