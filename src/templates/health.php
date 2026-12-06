@@ -3,7 +3,8 @@
  * The status page inside the layout (#36). Variables come from HealthPage::render(); every value
  * is escaped with $e or $t. Repairing and running the backfill change data: advanced mode only.
  *
- * @var ?array<string, mixed> $report Health::report(), null in simple mode
+ * @var ?array<string, mixed> $report Health::report(), null in simple mode; the slow figures are null until measured (#123)
+ * @var bool $measuring a measurement runs in the background; the script reloads the page when it is done
  * @var array<string, string> $strings
  * @var string $assetVersion
  * @var \Studstash\I18n $i18n
@@ -24,6 +25,10 @@
     $check = $report['source_check'];
 ?>
     <p class="health-intro"><?= $t('health.intro') ?></p>
+    <p id="health-measured" class="health-note" role="status" data-measuring="<?= $measuring ? '1' : '0' ?>" data-run="<?= $e((string) ($report['run'] ?? '')) ?>">
+        <?= $report['measured'] !== null ? $t('statusmeasure.measured', [(string) $report['measured']]) : $t('statusmeasure.none') ?>
+        <?= $measuring ? $t('statusmeasure.measuring') : '' ?>
+    </p>
 
     <section class="health-section" aria-labelledby="health-overview">
         <h3 id="health-overview" class="section-title"><?= $t('health.title') ?></h3>
@@ -33,7 +38,7 @@
             <dt><?= $t('health.folder') ?></dt>
             <dd data-field="folder"><code><?= $e($data['dir']) ?></code>, <span class="<?= $data['status'] === 'ok' ? 'ok' : 'err' ?>"><?= $t('health.folder_' . $data['status']) ?></span></dd>
             <dt><?= $t('health.disk_label') ?></dt>
-            <dd data-field="disk"><?= $t('health.sets_count', [$data['sets']]) ?>, <?= $t('health.disk', [$size($data['bytes'])]) ?><?= $data['free'] !== null && $data['total'] !== null ? ', ' . $t('health.disk_free', [$size($data['free']), $size($data['total'])]) : '' ?></dd>
+            <dd data-field="disk"><?= $data['sets'] !== null ? $t('health.sets_count', [$data['sets']]) . ', ' . $t('health.disk', [$size($data['bytes'])]) : $t('statusmeasure.pending') ?><?= $data['free'] !== null && $data['total'] !== null ? ', ' . $t('health.disk_free', [$size($data['free']), $size($data['total'])]) : '' ?></dd>
             <dt><?= $t('health.largest') ?></dt>
             <dd data-field="largest"><?php foreach ($data['largest'] as $i => $big): ?><?= $i > 0 ? ', ' : '' ?><a href="set.php?id=<?= $e(rawurlencode($big['id'])) ?>"><?= $e($big['id']) ?></a> (<?= $e($size($big['bytes'])) ?>)<?php endforeach; ?></dd>
             <dt><?= $t('health.catalog_date') ?></dt>
@@ -45,7 +50,7 @@
         <h3 id="health-backfill" class="section-title"><?= $t('health.backfill_title') ?></h3>
         <p data-field="backfill"><strong><?= $t($backfill['running'] ? 'health.backfill_running' : 'health.backfill_idle') ?></strong>:
             <?= $t('health.backfill_counts', [$counts['done'], $counts['missing'], $counts['error']]) ?></p>
-        <p data-field="catalog-counts"><?= $t('health.catalog_counts', [$cat['matched'], $cat['ambiguous'], $cat['unknown'], $cat['pending']]) ?></p>
+        <p data-field="catalog-counts"><?= $cat !== null ? $t('health.catalog_counts', [$cat['matched'], $cat['ambiguous'], $cat['unknown'], $cat['pending']]) : $t('statusmeasure.pending') ?></p>
         <p class="health-actions">
             <button id="health-backfill-run" class="btn btn-big" type="button"><?= $t('health.backfill_run') ?></button>
             <span id="health-backfill-status" class="health-note" role="status" aria-live="polite"></span>
@@ -79,7 +84,9 @@
 
     <section class="health-section" aria-labelledby="health-problems">
         <h3 id="health-problems" class="section-title"><?= $t('health.problems_title') ?></h3>
-<?php if ($report['problems'] === []): ?>
+<?php if ($report['problems'] === null): ?>
+        <p id="health-problems-pending"><?= $t('statusmeasure.pending') ?></p>
+<?php elseif ($report['problems'] === []): ?>
         <p id="health-no-problems"><?= $t('health.problems_none') ?></p>
 <?php else: ?>
         <ul class="health-problems" id="health-problems-list">

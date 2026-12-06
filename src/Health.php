@@ -56,53 +56,153 @@ final class Health
         return ['ok' => $data === 'ok', 'version' => $this->version, 'data' => $data];
     }
 
-    /** @return array<string, mixed> */
-    public function report(): array
+    /** Measured figures older than this are measured again in the background when the page opens. */
+    public const MEASURE_AGE = 300;
+
+    /**
+     * The report of the status page. The slow part (disk use of every set, the problems, what the
+     * catalog backfill did; seconds on a real collection, #123) comes from the last measurement in
+     * cache/status.json unless $measure is true; null figures when nothing was measured yet.
+     *
+     * @return array<string, mixed>
+     */
+    public function report(bool $measure = true): array
     {
         $dir = $this->library->dataDir;
-        $scan = $this->scan();
-        $total = is_dir($dir) ? self::treeSize($dir) : 0;
-        $catalogBytes = self::treeSize("$dir/catalog");
-        $largest = $scan['sizes'];
-        arsort($largest);
+        $slow = $measure ? $this->measure() : $this->measured();
         $free = is_dir($dir) ? @disk_free_space($dir) : false;
         $all = is_dir($dir) ? @disk_total_space($dir) : false;
-        $backfill = $this->backfill?->status() ?? ['counts' => ['done' => 0, 'missing' => 0, 'error' => 0], 'ambiguous' => [], 'running' => false];
+        $backfill = $this->backfill?->counts() ?? ['counts' => ['done' => 0, 'missing' => 0, 'error' => 0], 'running' => false];
         $catalog = $this->catalog?->status();
         $queue = $this->queue?->status(0) ?? ['running' => false, 'counts' => ['queued' => 0, 'running' => 0, 'done' => 0, 'failed' => 0]];
-        $problems = $scan['problems'];
-        foreach ($backfill['ambiguous'] as $id) {
-            if (!self::has($problems, $id, 'variant')) {
-                $problems[] = ['id' => $id, 'kind' => 'variant', 'detail' => '', 'repairable' => false];
-            }
-        }
-        usort($problems, fn (array $a, array $b): int => array_search($a['kind'], self::KINDS, true) <=> array_search($b['kind'], self::KINDS, true) ?: strnatcmp($a['id'], $b['id']));
         return [
             'version' => $this->version,
+            'measured' => $slow['measured'] ?? null,
+            'run' => $slow['run'] ?? null,
             'data' => [
                 'dir' => $dir,
                 'status' => $this->ping()['data'],
-                'bytes' => $total,
-                'sets_bytes' => array_sum($scan['sizes']),
-                'catalog_bytes' => $catalogBytes,
+                'bytes' => $slow['bytes'] ?? null,
+                'sets_bytes' => $slow['sets_bytes'] ?? null,
+                'catalog_bytes' => $slow['catalog_bytes'] ?? null,
                 'free' => $free === false ? null : (int) $free,
                 'total' => $all === false ? null : (int) $all,
-                'largest' => array_map(fn (string $id, int $bytes): array => ['id' => $id, 'bytes' => $bytes], array_slice(array_keys($largest), 0, 5), array_slice(array_values($largest), 0, 5)),
-                'sets' => count($scan['sizes']),
+                'largest' => $slow['largest'] ?? [],
+                'sets' => $slow['sets'] ?? null,
             ],
             'catalog' => [
                 'available' => $catalog['available'] ?? false,
                 'date' => $catalog['downloaded'] ?? null,
                 'running' => $catalog['running'] ?? false,
                 'last_error' => $catalog['last_error'] ?? null,
-                'sets' => $scan['catalog'],
+                'sets' => $slow['catalog'] ?? null,
             ],
             'backfill' => ['running' => $backfill['running'], 'counts' => $backfill['counts']],
             'queue' => ['running' => $queue['running'], 'counts' => $queue['counts']],
             'source_check' => SourceCheckLog::forDataDir($dir)->read(),
             'log' => $this->logLines(25),
-            'problems' => $problems,
+            'problems' => $slow['problems'] ?? null,
         ];
+    }
+
+    /**
+     * Measures the slow part now and keeps it in cache/status.json (a measurement that is already
+     * running is not started twice: then the last one is returned).
+     *
+     * @return array{measured: string, bytes: int, sets_bytes: int, catalog_bytes: int, largest: list<array{id: string, bytes: int}>, sets: int, catalog: array<string, int>, problems: list<array<string, mixed>>}
+     */
+    public function measure(): array
+    {
+        $dir = $this->library->dataDir;
+        $lock = Lock::acquire($dir, 'status-measure', false);
+        if ($lock === null && ($last = $this->measured()) !== null) {
+            return $last;
+        }
+        try {
+            $scan = $this->scan();
+            $largest = $scan['sizes'];
+            arsort($largest);
+            $problems = $scan['problems'];
+            foreach ($this->backfill?->status()['ambiguous'] ?? [] as $id) {
+                if (!self::has($problems, $id, 'variant')) {
+                    $problems[] = ['id' => $id, 'kind' => 'variant', 'detail' => '', 'repairable' => false];
+                }
+            }
+            usort($problems, fn (array $a, array $b): int => array_search($a['kind'], self::KINDS, true) <=> array_search($b['kind'], self::KINDS, true) ?: strnatcmp($a['id'], $b['id']));
+            $out = [
+                'measured' => gmdate('Y-m-d\TH:i:s\Z'),
+                'fingerprint' => $this->fingerprint(),
+                // tells two measurements of the same second apart, for the page's script
+                'run' => bin2hex(random_bytes(6)),
+                'bytes' => is_dir($dir) ? self::treeSize($dir) : 0,
+                'sets_bytes' => array_sum($scan['sizes']),
+                'catalog_bytes' => self::treeSize("$dir/catalog"),
+                'largest' => array_map(fn (string $id, int $bytes): array => ['id' => $id, 'bytes' => $bytes], array_slice(array_keys($largest), 0, 5), array_slice(array_values($largest), 0, 5)),
+                'sets' => count($scan['sizes']),
+                'catalog' => $scan['catalog'],
+                'problems' => $problems,
+            ];
+            if (is_dir("$dir/cache") || @mkdir("$dir/cache", 0777, true)) {
+                AtomicFile::write("$dir/cache/status.json", (string) json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            }
+            return $out;
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    /** @return ?array<string, mixed> the last measurement, null when there is none */
+    public function measured(): ?array
+    {
+        $data = json_decode((string) @file_get_contents($this->library->dataDir . '/cache/status.json'), true);
+        return is_array($data) && is_string($data['measured'] ?? null) && is_array($data['problems'] ?? null) ? $data : null;
+    }
+
+    /**
+     * Whether the page should have the slow part measured again: none yet, older than MEASURE_AGE,
+     * or a set folder changed since (a download, a repair, a deleted set).
+     */
+    public function stale(?int $now = null): bool
+    {
+        $measured = $this->measured();
+        $at = $measured === null ? false : strtotime((string) $measured['measured']);
+        return $at === false || ($now ?? time()) - $at > self::MEASURE_AGE || ($measured['fingerprint'] ?? '') !== $this->fingerprint();
+    }
+
+    /** The files of the set folders (every change the app makes writes a new file in one). */
+    public function fingerprint(): string
+    {
+        $data = $this->library->dataDir;
+        clearstatcache();
+        // the list of folders and their times: a new, changed or removed set shows
+        $out = '';
+        foreach ([...(glob("$data/sets/*", GLOB_ONLYDIR) ?: []), ...(glob("$data/sets/*/*", GLOB_ONLYDIR) ?: []), ...(glob("$data/[0-9]*", GLOB_ONLYDIR) ?: [])] as $dir) {
+            // name, size, inode and time of every file: a change within the same second shows too
+            $out .= "$dir\n";
+            foreach (@scandir($dir) ?: [] as $file) {
+                $st = $file[0] === '.' ? false : @stat("$dir/$file");
+                if ($st !== false) {
+                    $out .= "$file\t{$st['size']}\t{$st['ino']}\t{$st['mtime']}\n";
+                }
+            }
+        }
+        return md5($out);
+    }
+
+    /** Whether a measurement is running now. */
+    public function measuring(): bool
+    {
+        $probe = Lock::acquire($this->library->dataDir, 'status-measure', false);
+        $probe?->release();
+        return $probe === null;
+    }
+
+    /** Starts bin/status-measure.php in the background; nothing from a request goes into the command. */
+    public static function spawnMeasure(string $dataDir): bool
+    {
+        $script = escapeshellarg(dirname(__DIR__) . '/bin/status-measure.php');
+        exec('php ' . $script . ' ' . escapeshellarg($dataDir) . ' >/dev/null 2>&1 &', $output, $code);
+        return $code === 0;
     }
 
     /** @return list<string> the newest $n log lines, oldest first */

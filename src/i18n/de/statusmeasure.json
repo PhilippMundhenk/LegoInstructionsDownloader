@@ -1,0 +1,6 @@
+{
+  "statusmeasure.measured": "Speicherplatz und Probleme, gemessen um %s.",
+  "statusmeasure.none": "Speicherplatz und Probleme sind noch nicht gemessen.",
+  "statusmeasure.measuring": "Der Datenordner wird gerade gemessen; die Seite aktualisiert sich selbst.",
+  "statusmeasure.pending": "Wird gemessen …"
+}

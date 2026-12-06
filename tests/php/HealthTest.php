@@ -243,7 +243,8 @@ final class HealthTest extends TestCase
         SourceCheckLog::forDataDir($this->dir)->write([['source' => 'lego.com', 'set' => '10001', 'label' => '', 'ok' => false, 'problems' => ['<i>bad</i>']]]);
         $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log"]);
         $health = Health::fromConfig($config, new Log($config->logFile()));
-        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config));
+        $health->measure();
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), fn (): bool => $this->fail('measured just now'));
         $this->assertStringContainsString('<title>Status · Studstash</title>', $html);
         $this->assertStringContainsString('data-id="lego/10004" data-kind="no_instructions"', $html);
         $this->assertStringContainsString('class="btn health-repair"', $html);
@@ -261,7 +262,11 @@ final class HealthTest extends TestCase
     public function testPageWithNothingToReportAndHintsForTheRest(): void
     {
         $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/none.log"]);
-        $render = fn (): string => HealthPage::render(Health::fromConfig($config, new Log($config->logFile())), new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config));
+        $render = function () use ($config): string {
+            $health = Health::fromConfig($config, new Log($config->logFile()));
+            $health->measure();
+            return HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), fn (): bool => false);
+        };
         $html = $render();
         $this->assertStringContainsString('id="health-no-problems"', $html);
         $this->assertStringContainsString('id="health-source-never"', $html);
@@ -291,5 +296,67 @@ final class HealthTest extends TestCase
         foreach (HealthPage::JS_KEYS as $key) {
             $this->assertNotSame($key, $i18n->t($key));
         }
+    }
+
+    /** #123: the page shows the last measurement at once and has a new one made in the background */
+    public function testTheSlowPartIsMeasuredInTheBackground(): void
+    {
+        $this->file('sets/lego/10001/set.txt', "name: Plane\n");
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log"]);
+        $health = Health::fromConfig($config, new Log($config->logFile()));
+        $quick = $health->report(false);
+        $this->assertSame([null, null, null, null], [$quick['measured'], $quick['problems'], $quick['data']['bytes'], $quick['catalog']['sets']]);
+        $this->assertTrue($health->stale());
+        $this->assertFalse($health->measuring());
+        $spawned = 0;
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), function () use (&$spawned): bool {
+            $spawned++;
+            return true;
+        });
+        $this->assertSame(1, $spawned);
+        $this->assertStringContainsString('data-measuring="1"', $html);
+        $this->assertStringContainsString('Disk use and problems are not measured yet.', $html);
+        $this->assertStringContainsString('id="health-problems-pending"', $html);
+
+        $measured = $health->measure();
+        $this->assertFileExists("{$this->dir}/cache/status.json");
+        $this->assertFalse($health->stale());
+        $this->assertSame($measured['measured'], $health->report(false)['measured']);
+        $this->assertSame(1, $health->report(false)['data']['sets']);
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), fn (): bool => $this->fail('nothing changed'));
+        $this->assertStringContainsString('data-measuring="0"', $html);
+        $this->assertStringContainsString('Disk use and problems as measured at ' . $measured['measured'], $html);
+        // old, or a set folder changed: measured again
+        $this->assertTrue($health->stale(time() + Health::MEASURE_AGE + 1));
+        $this->file('sets/lego/10002/set.txt', "name: Car\n");
+        $this->assertTrue($health->stale());
+        // a measurement that runs is not started twice: the last one is answered
+        $lock = \Studstash\Lock::acquire($this->dir, 'status-measure', false);
+        $this->assertTrue($health->measuring());
+        $this->assertSame($measured['measured'], $health->measure()['measured']);
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config), fn (): bool => $this->fail('one runs already'));
+        $this->assertStringContainsString('data-measuring="1"', $html);
+        // the script's question
+        $api = Api::fromConfig($config, new I18n('en'));
+        $this->assertSame(['ok' => true, 'measured' => $measured['measured'], 'run' => $measured['run'], 'measuring' => true], $api->handle('GET', 'status', ['measured' => '1'], [], [], self::ADMIN)->data());
+        $lock?->release();
+        // a broken cache file counts as no measurement
+        file_put_contents("{$this->dir}/cache/status.json", 'x');
+        $this->assertNull($health->measured());
+    }
+
+    public function testSpawnMeasureWritesTheCache(): void
+    {
+        $this->file('sets/lego/10001/set.txt', "name: Plane\n");
+        putenv('STUDSTASH_LOG_FILE=' . $this->dir . '/spawn.log');
+        try {
+            $this->assertTrue(Health::spawnMeasure($this->dir));
+            for ($i = 0; $i < 100 && !is_file("{$this->dir}/cache/status.json"); $i++) {
+                usleep(100000);
+            }
+        } finally {
+            putenv('STUDSTASH_LOG_FILE');
+        }
+        $this->assertFileExists("{$this->dir}/cache/status.json");
     }
 }

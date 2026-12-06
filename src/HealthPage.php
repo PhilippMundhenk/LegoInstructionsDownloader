@@ -16,17 +16,28 @@ final class HealthPage
         'queue.retry', 'queue.remove',
     ];
 
-    /** @param array<string, string> $cookie */
-    public static function render(Health $health, I18n $i18n, array $cookie, string $assetVersion, Mode $mode): string
+    /**
+     * The page opens at once with the last measurement of the slow part (#123); when that is old or
+     * missing, $spawn starts a new one in the background and the script reloads the page when it is done.
+     *
+     * @param array<string, string> $cookie
+     * @param ?\Closure(): bool $spawn starts bin/status-measure.php; null: Health::spawnMeasure()
+     */
+    public static function render(Health $health, I18n $i18n, array $cookie, string $assetVersion, Mode $mode, ?\Closure $spawn = null): string
     {
         $strings = [];
         foreach (self::JS_KEYS as $key) {
             $strings[$key] = $i18n->t($key);
         }
         // the report holds paths, sizes and log lines: it is only built for advanced mode
-        $report = $mode->advanced($cookie) ? $health->report() : null;
+        $report = $mode->advanced($cookie) ? $health->report(false) : null;
+        $measuring = false;
+        if ($report !== null) {
+            $measuring = $health->measuring() || ($health->stale() && ($spawn ?? fn (): bool => Health::spawnMeasure($report['data']['dir']))());
+        }
         return Page::render('health', [
             'report' => $report,
+            'measuring' => $measuring,
             'strings' => $strings,
             'assetVersion' => $assetVersion,
             'size' => BackupPage::size(...),

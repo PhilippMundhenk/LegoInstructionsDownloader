@@ -123,12 +123,23 @@ final class Backfill
                 $ambiguous[] = $id->id();
             }
         }
+        $quick = $this->counts();
+        return ['counts' => $quick['counts'], 'ambiguous' => $ambiguous, 'running' => $quick['running']];
+    }
+
+    /**
+     * The quick part of status(), without the sets with several variants (which reads every set).
+     *
+     * @return array{counts: array<string, int>, running: bool}
+     */
+    public function counts(): array
+    {
         $handle = @fopen($this->library->dataDir . '/locks/backfill.lock', 'c');
         $running = $handle !== false && !flock($handle, LOCK_EX | LOCK_NB);
         if ($handle !== false) {
             fclose($handle);
         }
-        return ['counts' => $this->state()->counts(), 'ambiguous' => $ambiguous, 'running' => $running];
+        return ['counts' => $this->state()->counts(), 'running' => $running];
     }
 
     /** @param ?array{status: string, date: string, attempts: int, note: string} $row */

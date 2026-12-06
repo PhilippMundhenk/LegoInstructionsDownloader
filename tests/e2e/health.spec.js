@@ -2,12 +2,18 @@
 // button, simple mode and accessibility. Repairs download from the source simulator.
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test, expect, readData, DATA, axe, API_HEADERS, log } from './fixtures.js';
+import { test, expect, readData, DATA, axe, API_HEADERS, log, reloadedBy } from './fixtures.js';
 
 function put(relative, content = '') {
   const path = resolve(DATA, relative);
   mkdirSync(resolve(path, '..'), { recursive: true });
   writeFileSync(path, content);
+}
+
+/** Opens the status page with disk use and problems measured already (#123: else they are measured in the background first). */
+async function openStatus(page) {
+  expect((await page.request.get('/api.php?action=status')).status()).toBe(200);
+  await page.goto('/status.php');
 }
 
 const row = (page, id, kind) => page.locator(`.health-problem[data-id="${id}"][data-kind="${kind}"]`);
@@ -23,6 +29,7 @@ test('the status page shows the facts and the sets with problems', async ({ page
   put('sets/lego/10002/6000011.pdf', '');
   put('sets/lego/10009/.keep', '');
   put('source-check.txt', 'checked: 2026-12-01T06:00:00Z\nok\tlego.com\t10001\t\nFAIL\tarchive.org\t6080\t\tfirst PDF is not a real file of its kind\n');
+  await page.request.get('/api.php?action=status');
   await page.goto('/');
   await page.locator('#menu-open').click();
   await page.locator('#drawer .drawer-link', { hasText: 'Status' }).click();
@@ -44,7 +51,7 @@ test('the status page shows the facts and the sets with problems', async ({ page
 test('repair downloads a broken set again and keeps its name', async ({ page }) => {
   put('sets/lego/10002/set.txt', 'name: My Name\ninstruction: 6000011.pdf\n');
   put('sets/lego/10002/6000011.pdf', '');
-  await page.goto('/status.php');
+  await openStatus(page);
   const item = row(page, 'lego/10002', 'broken');
   await item.getByRole('button', { name: 'Download again' }).click();
   await expect(item.locator('.health-result')).toHaveText('Repaired lego/10002', { timeout: 20000 });
@@ -57,7 +64,7 @@ test('repair downloads a broken set again and keeps its name', async ({ page }) 
 });
 
 test('a repair that fails says why and can be tried again; network errors too', async ({ page }) => {
-  await page.goto('/status.php');
+  await openStatus(page);
   const item = row(page, 'lego/30699', 'no_instructions');
   const button = item.getByRole('button', { name: 'Download again' });
   await button.click();
@@ -73,7 +80,7 @@ test('a repair that fails says why and can be tried again; network errors too', 
 test('problems that cannot be repaired have no button', async ({ page }) => {
   put('sets/custom/mine/note.txt', 'no set.txt');
   put('sets/lego/not-a-number/set.txt', 'x');
-  await page.goto('/status.php');
+  await openStatus(page);
   await expect(row(page, 'custom/mine', 'broken')).toContainText('This brand has no online source.');
   await expect(row(page, 'lego/not-a-number', 'invalid_name').locator('button')).toHaveCount(0);
   const res = await page.request.post('/api.php?action=repair', { form: { set_id: 'custom/mine' }, headers: API_HEADERS });
@@ -82,7 +89,7 @@ test('problems that cannot be repaired have no button', async ({ page }) => {
 });
 
 test('the backfill button starts it and reports a refusal or a network error', async ({ page }) => {
-  await page.goto('/status.php');
+  await openStatus(page);
   const note = page.locator('#health-backfill-status');
   const button = page.getByRole('button', { name: 'Run now' });
   await page.route(/action=backfill/, (route) => route.fulfill({ json: { ok: true, started: true } }));
@@ -111,7 +118,7 @@ test('without problems the page says so and the source check was never run', asy
   put('sets/lego/7696/a.pdf', '%PDF-1.4');
   put('sets/lego/30640/a.pdf', '%PDF-1.4');
   put('sets/lego/31099/a.pdf', '%PDF-1.4');
-  await page.goto('/status.php');
+  await openStatus(page);
   await expect(page.locator('#health-no-problems, #health-problems-list')).toHaveCount(1);
   await expect(page.locator('#health-source-never')).toContainText('bin/source-check.php --record');
 });
@@ -120,7 +127,7 @@ test.describe('simple mode', () => {
   test.use({ mode: 'simple' });
 
   test('shows nothing of the server and refuses the API', async ({ page }) => {
-    await page.goto('/status.php');
+    await page.goto('/status.php');  // simple mode: nothing is measured
     await expect(page.locator('#health-simple')).toBeVisible();
     await expect(page.locator('#health-facts')).toHaveCount(0);
     await expect(page.locator('#drawer .drawer-link', { hasText: 'Status' })).toHaveCount(0);
@@ -138,7 +145,26 @@ for (const theme of ['light', 'dark']) {
     put('sets/lego/10009/.keep', '');
     put('source-check.txt', 'checked: 2026-12-01T06:00:00Z\nFAIL\tarchive.org\t6080\t\tproblem\n');
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto('/status.php');
+    await openStatus(page);
     await axe(page, `status ${theme}`);
   });
 }
+
+test('disk use and problems are measured in the background, the page reloads itself (#123)', async ({ page }) => {
+  put('sets/lego/10009/.keep', '');
+  await page.goto('/status.php');
+  await expect(page.locator('#health-measured')).toHaveAttribute('data-measuring', '1');
+  await expect(page.locator('#health-problems-pending')).toHaveText('Being measured …');
+  await expect(page.locator('[data-field="disk"]')).toContainText('Being measured');
+  await reloadedBy(page, async () => {});
+  await expect(page.locator('#health-measured')).toHaveAttribute('data-measuring', '0');
+  await expect(page.locator('#health-measured')).toContainText('Disk use and problems as measured at');
+  await expect(row(page, 'lego/10009', 'empty')).toBeVisible();
+  // a new set folder makes the measurement old
+  put('sets/lego/10010/.keep', '');
+  await page.reload();
+  await expect(page.locator('#health-measured')).toHaveAttribute('data-measuring', '1');
+  // a look that fails stops asking; the next visit shows what was measured
+  await page.route(/measured=1/, (route) => route.abort());
+  await page.waitForTimeout(1500);
+});

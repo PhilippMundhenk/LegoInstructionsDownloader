@@ -1,0 +1,6 @@
+{
+  "statusmeasure.measured": "磁盘占用和问题的测量时间：%s。",
+  "statusmeasure.none": "尚未测量磁盘占用和问题。",
+  "statusmeasure.measuring": "正在测量数据文件夹；页面会自动更新。",
+  "statusmeasure.pending": "正在测量 …"
+}

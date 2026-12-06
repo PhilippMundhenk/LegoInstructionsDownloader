@@ -129,4 +129,24 @@
     }
     run.disabled = false;
   });
+  // #123: disk use and problems are measured in the background; the page loads again when done
+  const measured = document.getElementById('health-measured');
+  if (measured && measured.dataset.measuring === '1') {
+    // a measurement that has not begun yet (the process is starting) is given a few more looks
+    let looks = 0;
+    const poll = async () => {
+      looks += 1;
+      try {
+        const data = await (await fetch('api.php?action=status&measured=1', { headers: { Accept: 'application/json' } })).json();
+        if ((data.run || '') !== measured.dataset.run && !data.measuring) {
+          window.location.reload();
+        } else if (data.measuring || looks < 4) {
+          setTimeout(poll, 1500);
+        }
+      } catch {
+        // the next visit shows what was measured
+      }
+    };
+    setTimeout(poll, 1000);
+  }
 })();
