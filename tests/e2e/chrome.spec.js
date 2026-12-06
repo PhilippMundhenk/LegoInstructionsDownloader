@@ -9,7 +9,7 @@ const themeColors = (page) => page.locator('meta[name="theme-color"]').evaluateA
 test('brand bar, navigation, icon, manifest and footer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.brand-name')).toHaveText('Studstash');
-  await expect(page.locator('.brand-mark')).toHaveAttribute('src', 'icons/icon.svg');
+  await expect(page.locator('.topbar .brand-mark')).toHaveAttribute('src', 'icons/icon.svg');
   await expect(page.locator('.nav-link[aria-current="page"]')).toHaveText('Sets');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', 'icons/icon.svg');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', 'icons/apple-touch-icon.png');
@@ -39,26 +39,65 @@ test('the disclaimer and the title are translated in every language', async ({ p
   expect(seen.size).toBe(6);
 });
 
-test('the menu opens and closes on an outside click and on Escape', async ({ page }) => {
-  await page.goto('/');
-  const menu = page.locator('#app-menu');
-  const panel = page.locator('.app-menu-panel');
-  await expect(panel).toBeHidden();
-  await menu.locator('summary').click();
-  await expect(panel).toBeVisible();
+test('the drawer opens from the menu button and closes with its button, Escape and the backdrop', async ({ page }) => {
+  await page.goto('/tags.php');
+  const drawer = page.locator('#drawer');
+  const button = page.locator('#menu-open');
+  await expect(drawer).toBeHidden();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.click();
+  await expect(drawer).toBeVisible();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  // the current page is marked and has the focus
+  await expect(drawer.locator('.drawer-link[aria-current="page"]')).toHaveText('Tags');
+  await expect(drawer.locator('.drawer-link[aria-current="page"]')).toBeFocused();
+  await expect(drawer.locator('.section-title')).toHaveText(['Collection', 'Parts', 'Manage', 'Mode, theme and language']);
+  await expect(drawer.locator('.drawer-link')).toHaveText(['Sets', 'Tags', 'Wishlist', 'Statistics', 'Parts', 'Loose parts', 'Catalog', 'Import', 'Backup', 'Status', 'Settings']);
   // clicks inside keep it open
-  await panel.locator('.theme-switch legend').click();
-  await expect(panel).toBeVisible();
-  // the panel covers the right of the toolbar; the search field is outside it
-  await page.locator('#search').click();
-  await expect(panel).toBeHidden();
-  await menu.locator('summary').click();
+  await drawer.locator('.theme-switch legend').click();
+  await expect(drawer).toBeVisible();
+  await page.locator('#menu-close').click();
+  await expect(drawer).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.click();
   await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
-  await expect(menu.locator('summary')).toBeFocused();
-  // Escape with the menu closed does nothing to it
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
+  await expect(drawer).toBeHidden();
+  await button.click();
+  await page.mouse.click(10, 300);
+  await expect(drawer).toBeHidden();
+  // a link in the drawer opens its page
+  await button.click();
+  await drawer.locator('.drawer-link', { hasText: 'Statistics' }).click();
+  await expect(page).toHaveURL(/stats\.php$/);
+  await expect(page.locator('.nav-link[aria-current="page"]')).toHaveText('Statistics');
+});
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('the drawer shows what children need', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#menu-open').click();
+    await expect(page.locator('#drawer .drawer-link')).toHaveText(['Sets', 'Tags', 'Wishlist', 'Statistics', 'Parts']);
+    await expect(page.locator('.nav-link')).toHaveText(['Sets', 'Tags', 'Wishlist', 'Statistics', 'Parts']);
+  });
+});
+
+test('the bar never wraps: on a phone only the menu button, on a narrow window what fits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.nav')).toBeHidden();
+  const bar = await page.locator('.topbar').boundingBox();
+  expect(bar.height).toBeLessThan(80);
+  await expect(page.locator('#menu-open')).toBeVisible();
+  await page.setViewportSize({ width: 730, height: 900 });
+  await expect(page.locator('.nav')).toBeVisible();
+  const tops = await page.locator('.nav li:visible').evaluateAll((lis) => lis.map((li) => Math.round(li.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  expect(tops.length).toBeLessThan(7);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect(page.locator('.nav li:visible')).toHaveCount(7);
 });
 
 test('the theme follows the system until one is picked, and the choice is kept', async ({ page }) => {
@@ -69,7 +108,7 @@ test('the theme follows the system until one is picked, and the choice is kept',
   await page.emulateMedia({ colorScheme: 'light' });
   expect(await bg(page)).toBe(LIGHT);
 
-  await page.locator('#app-menu summary').click();
+  await page.locator('#menu-open').click();
   await page.locator('.segment', { hasText: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await bg(page)).toBe(DARK);
@@ -85,7 +124,7 @@ test('the theme follows the system until one is picked, and the choice is kept',
   await expect(page.locator('input[name="theme"][value="dark"]')).toBeChecked();
   expect(await bg(page)).toBe(DARK);
 
-  await page.locator('#app-menu summary').click();
+  await page.locator('#menu-open').click();
   await page.locator('.segment', { hasText: 'Light' }).click();
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await bg(page)).toBe(LIGHT);
@@ -118,7 +157,7 @@ test('cards fit a phone screen in two columns with large targets', async ({ page
 test('the hidden attribute wins over component classes', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {
-    for (const [tag, cls] of [['button', 'btn btn-primary'], ['div', 'app-menu-panel'], ['span', 'segment']]) {
+    for (const [tag, cls] of [['button', 'btn btn-primary'], ['a', 'drawer-link'], ['span', 'segment']]) {
       const el = document.createElement(tag);
       el.className = cls;
       el.hidden = true;

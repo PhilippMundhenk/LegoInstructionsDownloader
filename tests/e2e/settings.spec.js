@@ -6,8 +6,8 @@ const config = () => JSON.parse(readData('config.json'));
 
 test('settings are saved at once and checked', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#app-menu summary').click();
-  await page.locator('.menu-link').click();
+  await page.locator('#menu-open').click();
+  await page.locator('.drawer-link', { hasText: 'Settings' }).click();
   await expect(page).toHaveURL(/settings\.php$/);
   await axe(page, 'settings');
   const scans = page.locator('#setting-sources-brickinstructions');
@@ -67,8 +67,8 @@ test.describe('simple mode', () => {
     await expect(page.locator('#setting-sources-brickinstructions')).toBeDisabled();
     await expect(page.locator('#setting-http-delay_ms')).toHaveAttribute('readonly', '');
     await expect(page.locator('#pin-change')).toHaveCount(0);
-    await page.locator('#app-menu summary').click();
-    await expect(page.locator('.menu-link')).toHaveCount(0);
+    await page.locator('#menu-open').click();
+    await expect(page.locator('.drawer-link', { hasText: 'Settings' })).toHaveCount(0);
     await axe(page, 'settings simple');
   });
 });

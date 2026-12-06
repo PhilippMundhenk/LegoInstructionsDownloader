@@ -11,7 +11,7 @@ const pin = (value) => writeFileSync(resolve(DATA, 'config.json'), JSON.stringif
 const modeCookie = async (page) => (await page.context().cookies()).find((c) => c.name === 'studstash_mode');
 
 async function pickMode(page, mode) {
-  await page.locator('#app-menu summary').click();
+  if (!(await page.locator('#drawer').isVisible())) await page.locator('#menu-open').click();
   await page.locator('.mode-switch .segment', { hasText: mode }).click();
 }
 

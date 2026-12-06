@@ -14,7 +14,7 @@ async function add(page, number, name = '', note = '') {
 
 test('adds wanted sets, keeps them apart from the collection and says so when one is owned', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.footer-links').getByRole('link', { name: 'Wishlist' }).click();
+  await page.locator('.nav').getByRole('link', { name: 'Wishlist' }).click();
   await expect(page).toHaveTitle('Wishlist · Studstash');
   await expect(page.locator('#wish-empty')).toBeVisible();
   await add(page, '10001', 'Plane', 'for Sam');

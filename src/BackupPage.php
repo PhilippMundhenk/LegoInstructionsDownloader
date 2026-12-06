@@ -24,7 +24,7 @@ final class BackupPage
             'summary' => $backup->summary(),
             'strings' => $strings,
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'sets', ['js/backup.js'], $i18n->t('backup.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'backup', ['js/backup.js'], $i18n->t('backup.title'), $mode);
     }
 
     /** A size for people: 12 KB, 3.4 MB. */

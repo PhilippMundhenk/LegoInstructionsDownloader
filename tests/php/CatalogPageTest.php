@@ -44,7 +44,8 @@ final class CatalogPageTest extends TestCase
         $this->assertStringContainsString('<script src="js/catalog.js?v=7"></script>', $html);
         $this->assertStringContainsString('<link rel="stylesheet" href="css/catalog.css?v=7">', $html);
         $this->assertStringContainsString('<title>Catalog · Studstash</title>', $html);
-        $this->assertStringContainsString('<a class="nav-link" href="catalog.php" aria-current="page">Catalog</a>', $html);
+        // the catalog is in the navigation in advanced mode (#125)
+        $this->assertStringContainsString('<a class="nav-link" href="catalog.php" aria-current="page">Catalog</a>', $this->render([], 'en', [Mode::COOKIE => 'advanced']));
         $this->assertStringContainsString('<script id="catalog-i18n" type="application/json">', $html);
         $this->assertStringContainsString('"catalog.step.indexing":"building the index…"', $html);
         $this->assertMatchesRegularExpression('#<p id="catalog-status" class="catalog-status" role="status" aria-live="polite"></p>#', $html);
@@ -78,7 +79,7 @@ final class CatalogPageTest extends TestCase
 
     public function testEveryPageLinksTheCatalogAndCreditsRebrickable(): void
     {
-        $html = \Studstash\Page::index(new \Studstash\Library($this->dir), new I18n('en'), [], '1');
+        $html = \Studstash\Page::index(new \Studstash\Library($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '1');
         $this->assertStringContainsString('<a class="nav-link" href="catalog.php">Catalog</a>', $html);
         $this->assertStringContainsString('Set and parts data courtesy of <a href="https://rebrickable.com/"', $html);
     }

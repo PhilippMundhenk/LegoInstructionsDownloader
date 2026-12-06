@@ -24,7 +24,7 @@ const rows = (page, section) => page.locator(`#stats-${section}`).locator('xpath
 test('the page counts the sets that are in the house and draws a bar per row', async ({ page }) => {
   collection();
   await page.goto('/');
-  await page.locator('.footer-links').getByRole('link', { name: 'Statistics' }).click();
+  await page.locator('.nav').getByRole('link', { name: 'Statistics' }).click();
   await expect(page).toHaveTitle('Statistics · Studstash');
   // 3 migrated sets that are not sold + 3 here (the sold ones are left out); 6080 has two copies
   await expect(tile(page, 'sets')).toHaveText('6');
@@ -74,7 +74,7 @@ test.describe('simple mode', () => {
   test('is read-only and open to everybody', async ({ page }) => {
     collection();
     await page.goto('/');
-    await page.locator('.footer-links').getByRole('link', { name: 'Statistics' }).click();
+    await page.locator('.nav').getByRole('link', { name: 'Statistics' }).click();
     await expect(tile(page, 'sets')).toHaveText('6');
     await expect(page.locator('main button, main input, main select, main textarea, main form')).toHaveCount(0);
   });

@@ -87,7 +87,7 @@ test('the language follows the browser, the switcher and the cookie', async ({ b
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await page.locator('#app-menu summary').click();
+  await page.locator('#menu-open').click();
   await page.locator('#lang').selectOption('de');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('#count')).toHaveText('3 Sets');

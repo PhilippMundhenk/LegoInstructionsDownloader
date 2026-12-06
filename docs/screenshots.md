@@ -25,12 +25,15 @@ Two cards per row and large touch targets.
 
 ## Menu
 
-The menu in the top bar switches between simple and advanced mode, the theme (system, light,
-dark) and the language. The other pictures show simple mode, the default.
+The menu button opens a drawer with every page, grouped, the current page marked, and below it
+the mode, theme and language. Simple mode shows only the pages children need. On wide screens the
+bar keeps the main pages; it never wraps, and what does not fit is in the drawer.
 
 | Light | Dark |
 | --- | --- |
-| ![The menu, light](screenshots/menu-light.png) | ![The menu, dark](screenshots/menu-dark.png) |
+| ![The drawer, light](screenshots/menu-light.png) | ![The drawer, dark](screenshots/menu-dark.png) |
+| ![The drawer on a phone, light](screenshots/drawer-light.png) | ![The drawer on a phone, dark](screenshots/drawer-dark.png) |
+| ![820 px, light](screenshots/tablet-light.png) | ![820 px, dark](screenshots/tablet-dark.png) |
 
 ## Add a set
 

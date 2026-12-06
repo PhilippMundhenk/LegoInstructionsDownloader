@@ -30,6 +30,6 @@ final class HealthPage
             'strings' => $strings,
             'assetVersion' => $assetVersion,
             'size' => BackupPage::size(...),
-        ], $i18n, $cookie, $assetVersion, 'sets', ['js/health.js'], $i18n->t('health.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'status', ['js/health.js'], $i18n->t('health.title'), $mode);
     }
 }

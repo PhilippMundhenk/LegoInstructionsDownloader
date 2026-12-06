@@ -18,12 +18,23 @@ final class Page
      * link and the i18n key of the label. Add an entry here for a new page.
      */
     public const NAV = [
-        ['id' => 'sets', 'href' => './', 'label' => 'nav.sets'],
-        ['id' => 'tags', 'href' => 'tags.php', 'label' => 'nav.tags'],
-        ['id' => 'parts', 'href' => 'parts.php', 'label' => 'nav.parts'],
-        ['id' => 'loose', 'href' => 'loose.php', 'label' => 'nav.loose'],
-        ['id' => 'catalog', 'href' => 'catalog.php', 'label' => 'nav.catalog'],
+        // group: the section in the drawer (#125); top: also in the bar on wide screens;
+        // advanced: only in advanced mode (simple mode shows what children need)
+        ['id' => 'sets', 'href' => './', 'label' => 'nav.sets', 'group' => 'collection', 'top' => true, 'advanced' => false],
+        ['id' => 'tags', 'href' => 'tags.php', 'label' => 'nav.tags', 'group' => 'collection', 'top' => true, 'advanced' => false],
+        ['id' => 'wishlist', 'href' => 'wishlist.php', 'label' => 'footer.wishlist', 'group' => 'collection', 'top' => true, 'advanced' => false],
+        ['id' => 'stats', 'href' => 'stats.php', 'label' => 'footer.stats', 'group' => 'collection', 'top' => true, 'advanced' => false],
+        ['id' => 'parts', 'href' => 'parts.php', 'label' => 'nav.parts', 'group' => 'parts', 'top' => true, 'advanced' => false],
+        ['id' => 'loose', 'href' => 'loose.php', 'label' => 'nav.loose', 'group' => 'parts', 'top' => true, 'advanced' => true],
+        ['id' => 'catalog', 'href' => 'catalog.php', 'label' => 'nav.catalog', 'group' => 'parts', 'top' => true, 'advanced' => true],
+        ['id' => 'import', 'href' => 'import.php', 'label' => 'footer.import', 'group' => 'manage', 'top' => false, 'advanced' => true],
+        ['id' => 'backup', 'href' => 'backup.php', 'label' => 'footer.backup', 'group' => 'manage', 'top' => false, 'advanced' => true],
+        ['id' => 'status', 'href' => 'status.php', 'label' => 'footer.status', 'group' => 'manage', 'top' => false, 'advanced' => true],
+        ['id' => 'settings', 'href' => 'settings.php', 'label' => 'settings.title', 'group' => 'manage', 'top' => false, 'advanced' => true],
     ];
+
+    /** The sections of the drawer, in this order. */
+    public const NAV_GROUPS = ['collection', 'parts', 'manage'];
 
     /**
      * The version of the app for the service worker (#33): the newest change time of the scripts,
