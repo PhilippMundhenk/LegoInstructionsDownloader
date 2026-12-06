@@ -13,11 +13,11 @@ RUN find public src bin -name '*.php' -print0 | xargs -0 -n1 php83 -l >/dev/null
  && chmod -R a+rX,go-w /out
 
 # Stage 2: Alpine, lighttpd and php-cgi. Every PHP extension the app uses is installed:
-# curl (sources), mbstring (search text), ctype; json is built into PHP.
+# curl (sources), mbstring (search text), ctype, zlib (catalog dumps); json is built into PHP.
 FROM alpine:3.22
 RUN apk add --no-cache \
         lighttpd \
-        php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-openssl \
+        php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-openssl \
         su-exec tini tzdata \
  && ln -s php83 /usr/bin/php \
  && mkdir -p /var/log/studstash /data \
