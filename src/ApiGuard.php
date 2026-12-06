@@ -19,11 +19,8 @@ final class ApiGuard
         try {
             return $handler();
         } catch (\Throwable $e) {
-            try {
-                $log ??= new Log(Config::load()->logFile());
-            } catch (\Throwable) {
-                // not even the configuration: the answer still goes out
-            }
+            // Config::load() does not throw: a broken config.json gives the defaults
+            $log ??= new Log(Config::load()->logFile());
             $where = basename($e->getFile()) . ':' . $e->getLine();
             $log?->line($scope, 'ERROR: ' . get_class($e) . ': ' . $e->getMessage() . " ($where)");
             return Response::json(500, ['ok' => false, 'error' => sprintf(self::MESSAGE, $e->getMessage()), 'kind' => 'server_error']);
