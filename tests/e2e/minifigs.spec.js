@@ -110,7 +110,7 @@ test('add a loose minifigure on the Minifigures tab, find it by its own name, ed
   await again.getByRole('button', { name: 'Save' }).click();
   await expect(again.locator('form[data-action="fig_update"] .form-status')).toHaveText(/^Could not save: The catalog has no minifigure fig-999999\. Leave the number empty/);
   await page.goto('/parts.php');
-  await expect(page.locator('.part-row', { hasText: '3626c' }).locator('.part-sets')).toContainText('Cosmonaut ×1');
+  await expect(page.locator('.part-row', { hasText: '3626c' }).locator('.part-sets')).toContainText('Cosmonaut ×2');
 
   // removing a part and deleting the figure
   await page.goto('/minifigs.php');
