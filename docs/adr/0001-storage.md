@@ -173,7 +173,8 @@ The house-wide parts library is the sum over all sets without `sold` of
 `parts.tsv` of every loose minifigure × its `quantity` (a catalog figure without one uses the
 catalog's inventory);
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
-grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv`.
+grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv
+loose-minifigs/*/parts.tsv`.
 
 ### Tags (#20)
 
