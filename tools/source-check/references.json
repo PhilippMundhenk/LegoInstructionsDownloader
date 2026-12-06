@@ -6,6 +6,8 @@
     { "source": "lego.com", "set": "6080", "label": "old set: the page answers without instructions", "name": false },
     { "source": "archive.org", "set": "6080", "label": "old set with an uploaded PDF", "min_pdfs": 1 },
     { "source": "brickinstructions.com", "set": "6080", "label": "old set, page scans", "min_scans": 5 },
-    { "source": "brickinstructions.com", "set": "375", "label": "oldest set, the site has no name", "name": false, "min_scans": 5 }
+    { "source": "brickinstructions.com", "set": "375", "label": "oldest set, the site has no name", "name": false, "min_scans": 5 },
+    { "source": "cobi.eu", "set": "cobi/2149", "label": "COBI set with two manual versions", "min_pdfs": 2, "min_images": 1 },
+    { "source": "cobi.eu", "set": "cobi/26600-s3", "label": "COBI second edition", "min_pdfs": 1 }
   ]
 }

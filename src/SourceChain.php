@@ -13,7 +13,7 @@ namespace Studstash;
 final class SourceChain implements Source
 {
     /** The built-in sources in the order they are tried. */
-    public const NAMES = ['lego.com', 'archive.org', 'brickinstructions.com'];
+    public const NAMES = ['lego.com', 'archive.org', 'brickinstructions.com', 'cobi.eu'];
 
     /** @param list<Source> $sources */
     public function __construct(private readonly array $sources, private readonly ?Log $log = null)
@@ -27,6 +27,7 @@ final class SourceChain implements Source
             'lego.com' => true,
             'archive.org' => (bool) $config->get('sources', 'archive_org'),
             'brickinstructions.com' => (bool) $config->get('sources', 'brickinstructions'),
+            'cobi.eu' => (bool) $config->get('sources', 'cobi'),
         ];
     }
 
@@ -47,6 +48,14 @@ final class SourceChain implements Source
                 $http,
                 $config->baseUrl('sources', 'brickinstructions_base_url'),
                 $config->httpDelayMs(),
+            ),
+            // only COBI sets (#62)
+            'cobi.eu' => fn (): Source => new CobiSource(
+                $http,
+                $config->dataDir,
+                $config->baseUrl('sources', 'cobi_base_url'),
+                $config->baseUrl('sources', 'cobi_manuals_base_url'),
+                $log,
             ),
         ];
         $sources = [];
@@ -69,6 +78,10 @@ final class SourceChain implements Source
         $name = null;
         $partial = null;
         foreach ($this->sources as $source) {
+            // COBI's catalog only knows COBI sets: not asked (nor logged) for any other brand (#62)
+            if ($source instanceof CobiSource && $id->brand !== 'cobi') {
+                continue;
+            }
             try {
                 $found = $source->lookup($id);
             } catch (SourceException $e) {

@@ -60,7 +60,7 @@ test('set files, styles and the icon are served', async ({ page }) => {
 
 test('the sources are listed and one can be chosen for a download', async ({ page }) => {
   const sources = await (await page.request.get('/api.php?action=sources')).json();
-  expect(sources).toEqual({ ok: true, sources: { 'lego.com': true, 'archive.org': true, 'brickinstructions.com': false } });
+  expect(sources).toEqual({ ok: true, sources: { 'lego.com': true, 'archive.org': true, 'brickinstructions.com': false, 'cobi.eu': true } });
   const off = await page.request.post('/api.php?action=download', form({ set_id: '6082', source: 'brickinstructions.com' }));
   expect(off.status()).toBe(400);
   expect((await off.json()).error).toBe('Unknown or disabled source: brickinstructions.com');

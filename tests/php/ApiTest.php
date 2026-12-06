@@ -387,7 +387,7 @@ final class ApiTest extends TestCase
     public function testSourcesAreListed(): void
     {
         $r = $this->api->handle('GET', 'sources', [], []);
-        $this->assertSame(['ok' => true, 'sources' => ['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false]], $r->data());
+        $this->assertSame(['ok' => true, 'sources' => ['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false, 'cobi.eu' => true]], $r->data());
     }
 
     public function testDownloadFallsBackAndNamesTheSource(): void

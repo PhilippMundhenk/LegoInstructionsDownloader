@@ -46,11 +46,11 @@ final class SourceChainTest extends TestCase
 
     public function testWhichSourcesAreOn(): void
     {
-        $this->assertSame(['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false], SourceChain::enabled($this->config()));
-        $this->assertSame(['lego.com', 'archive.org', 'brickinstructions.com'], SourceChain::NAMES);
-        $this->assertSame('lego.com, archive.org', $this->chain()->name());
-        $this->assertSame('lego.com, archive.org, brickinstructions.com', $this->chain(true)->name());
-        $off = $this->config(['STUDSTASH_SOURCES_ARCHIVE_ORG' => '0']);
+        $this->assertSame(['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false, 'cobi.eu' => true], SourceChain::enabled($this->config()));
+        $this->assertSame(['lego.com', 'archive.org', 'brickinstructions.com', 'cobi.eu'], SourceChain::NAMES);
+        $this->assertSame('lego.com, archive.org, cobi.eu', $this->chain()->name());
+        $this->assertSame('lego.com, archive.org, brickinstructions.com, cobi.eu', $this->chain(true)->name());
+        $off = $this->config(['STUDSTASH_SOURCES_ARCHIVE_ORG' => '0', 'STUDSTASH_SOURCES_COBI' => '0']);
         $this->assertSame('lego.com', SourceChain::fromConfig($off, new HttpClient(5, 0))?->name());
     }
 
@@ -123,7 +123,7 @@ final class SourceChainTest extends TestCase
         $this->assertSame('lego.com', $found->source);
         $this->assertFalse($found->hasInstructions());
         $this->assertSame([], $found->scans);
-        $this->assertCount(3, $found->tried);
+        $this->assertCount(3, $found->tried, 'COBI is asked only about COBI sets');
     }
 
     public function testNobodyKnowsTheSet(): void
