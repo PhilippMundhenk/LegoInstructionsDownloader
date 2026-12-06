@@ -6,13 +6,15 @@ namespace Studstash\Tests;
 
 use Studstash\I18n;
 use Studstash\Library;
+use Studstash\Mode;
 use Studstash\Page;
 
 final class PageTest extends TestCase
 {
     private function render(array $cookie = [], string $locale = 'en', ?string $dir = null): string
     {
-        return Page::index(new Library($dir ?? $this->dir), new I18n($locale), $cookie, '42');
+        // advanced mode unless the test says otherwise (#14)
+        return Page::index(new Library($dir ?? $this->dir), new I18n($locale), $cookie + [Mode::COOKIE => 'advanced'], '42');
     }
 
     private function fixtures(): void
@@ -31,7 +33,7 @@ final class PageTest extends TestCase
     {
         $this->fixtures();
         $html = $this->render();
-        $this->assertStringContainsString('<html lang="en" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
         $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-title="propellerflugzeug"', $html);
@@ -69,7 +71,7 @@ final class PageTest extends TestCase
     {
         $this->fixtures();
         $html = $this->render(['show_sold' => '1'], 'de');
-        $this->assertStringContainsString('<html lang="de" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="de" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('<ul class="cards show-sold" id="cards">', $html);
         $this->assertStringContainsString('id="show-sold" type="checkbox" checked', $html);
         $this->assertStringContainsString('3 Sets', $html);
@@ -99,7 +101,7 @@ final class PageTest extends TestCase
     public function testThemeComesFromTheCookie(): void
     {
         $html = $this->render();
-        $this->assertStringContainsString('<html lang="en" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $html);
         $this->assertStringContainsString('<meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">', $html);
         $this->assertStringContainsString('<input type="radio" name="theme" value="system" checked>', $html);
@@ -126,6 +128,23 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<title>Teile · Studstash</title>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
         $this->assertStringNotContainsString('aria-current', $html);
+    }
+
+    public function testSimpleModeHasNoMenusAndNoSoldFilter(): void
+    {
+        $this->fixtures();
+        $html = $this->render([Mode::COOKIE => 'simple', 'show_sold' => '1']);
+        $this->assertStringContainsString('data-mode="simple"', $html);
+        $this->assertStringNotContainsString('card-menu', $html);
+        $this->assertStringNotContainsString('id="show-sold"', $html);
+        $this->assertStringContainsString('<ul class="cards" id="cards">', $html, 'sold sets stay hidden');
+        $this->assertStringContainsString('<input type="radio" name="mode" value="simple" checked>', $html);
+        $this->assertStringNotContainsString('data-pin', $html);
+        $pin = new Mode('2468');
+        $html = Page::index(new Library($this->dir), new I18n('en'), [Mode::COOKIE => $pin->cookieValue()], '1', $pin);
+        $this->assertStringContainsString('<fieldset class="mode-switch" data-pin="1">', $html);
+        $this->assertStringContainsString('<input type="radio" name="mode" value="advanced" checked>', $html);
+        $this->assertStringContainsString('id="pin-dialog"', $html);
     }
 
     public function testBrandLabels(): void

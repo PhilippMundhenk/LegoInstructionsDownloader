@@ -71,6 +71,12 @@
   }
 }
 
+/* simple mode (#14, children): larger text and targets of at least 48 px (BRANDING.md) */
+:root[data-mode="simple"] { --target: 48px; }
+:root[data-mode="simple"] body { font-size: 16px; }
+:root[data-mode="simple"] .card-title { font-size: 17px; }
+:root[data-mode="simple"] .card-header { padding-right: 8px; }
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -294,13 +300,15 @@ input[type="checkbox"] {
 
 .app-menu-panel :focus-visible { outline-color: var(--primary); }
 
-.theme-switch {
+.theme-switch,
+.mode-switch {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.theme-switch legend { padding: 0; margin-bottom: 6px; }
+.theme-switch legend,
+.mode-switch legend { padding: 0; margin-bottom: 6px; }
 
 .segmented {
   display: flex;

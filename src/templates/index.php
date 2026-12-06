@@ -8,6 +8,7 @@
  * @var bool $showSold
  * @var int $nSold
  * @var int $nVisible
+ * @var bool $advanced advanced mode (#14): card menus and the sold filter
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -16,11 +17,13 @@
     <div class="search-row">
         <label class="visually-hidden" for="search"><?= $t('search.label') ?></label>
         <input id="search" type="search" placeholder="<?= $t('search.placeholder') ?>" autocomplete="off">
+        <?php if ($advanced): ?>
         <label class="filter-sold" for="show-sold">
             <input id="show-sold" type="checkbox"<?= $showSold ? ' checked' : '' ?>>
             <span><?= $t('filter.show_sold') ?></span>
             <span id="sold-count" class="filter-sold-count"><?= $t('filter.sold_count', [$nSold]) ?></span>
         </label>
+        <?php endif; ?>
         <span id="count" class="count"><?= $t($nVisible === 1 ? 'count.set' : 'count.sets', [$nVisible]) ?></span>
     </div>
 </div>
@@ -57,6 +60,7 @@
                         <div class="card-id">#<?= $e($set['number']) ?><?php if ($set['sold'] && $set['sold_on'] !== null): ?><span class="card-sold-on"> &middot; <?= $t('card.sold_on', [$set['sold_on']]) ?></span><?php endif; ?></div>
                         <h2 class="card-title"><?= $e($set['title']) ?></h2>
                     </div>
+                    <?php if ($advanced): ?>
                     <div class="card-menu">
                         <button class="card-menu-btn icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="<?= $t('card.menu_for', [$set['number']]) ?>" title="<?= $t('card.more_actions') ?>">
                             <span class="dots" aria-hidden="true">&#8942;</span>
@@ -73,6 +77,7 @@
                             <button class="card-menu-item card-menu-item--danger card-delete" role="menuitem" type="button"><?= $t('menu.delete') ?></button>
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
                 <?php if ($set['instructions'] !== []): ?>
                     <div class="instructions">

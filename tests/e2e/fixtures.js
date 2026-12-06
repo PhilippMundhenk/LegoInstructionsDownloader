@@ -88,9 +88,33 @@ export async function axe(page, what) {
   expect(found, what).toEqual([]);
 }
 
+/**
+ * Runs an action that makes the page reload itself (window.location.reload) and loads the new page.
+ * The page's own reload is cancelled (ERR_ABORTED keeps the old document), so the coverage of the
+ * code that ran just before it is saved by goto() before the page is loaded again.
+ */
+export async function reloadedBy(page, action) {
+  const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('/api.php'));
+  let seen;
+  const requested = new Promise((r) => { seen = r; });
+  await page.route(isPage, (route) => {
+    seen();
+    return route.abort('aborted');
+  }, { times: 1 });
+  await action();
+  await requested;
+  await page.goto(page.url());
+}
+
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  // Most tests use advanced mode (card menus, delete, rename, sold); test.use({ mode: 'simple' })
+  // starts in the default simple mode (#14). Without an admin PIN the cookie is just "advanced".
+  mode: ['advanced', { option: true }],
+  page: async ({ page, mode }, use) => {
     resetData();
+    if (mode === 'advanced') {
+      await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
+    }
     const errors = [];
     page.on('pageerror', (err) => errors.push(err));
     // V8 drops a page's counters when it navigates, so take a snapshot before every goto() and

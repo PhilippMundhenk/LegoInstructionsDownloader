@@ -17,6 +17,8 @@ final class PartsApi
         private readonly Catalog $catalog,
         private readonly Log $log,
         private readonly ?\Closure $isUpload = null,
+        /** simple/advanced mode (#14, #81); null: everything allowed (tests that build it by hand) */
+        private readonly ?Mode $mode = null,
     ) {
     }
 
@@ -26,7 +28,8 @@ final class PartsApi
      * @param array<string, mixed> $server
      * @param array<string, mixed> $files
      */
-    public function handle(string $method, string $action, array $query, array $post, array $server, array $files = []): Response
+    /** @param array<string, mixed> $cookie */
+    public function handle(string $method, string $action, array $query, array $post, array $server, array $files = [], array $cookie = []): Response
     {
         if ($action === 'search') {
             return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
@@ -40,6 +43,10 @@ final class PartsApi
         }
         if (!Api::sameOrigin($server)) {
             return Response::json(403, ['ok' => false, 'error' => 'Cross-site request refused']);
+        }
+        // every correction changes data: simple mode refuses them on the server (#81)
+        if ($this->mode !== null && !$this->mode->advanced($cookie)) {
+            return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
         }
         $p = static fn (string $key): string => trim((string) ($post[$key] ?? ''));
         $corrections = new Corrections($this->library);

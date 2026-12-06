@@ -11,12 +11,15 @@ final class Response
         public readonly int $status,
         public readonly string $body,
         public readonly string $contentType = 'application/json',
+        /** @var list<string> extra header lines, e.g. Set-Cookie */
+        public readonly array $headers = [],
     ) {
     }
 
-    public static function json(int $status, array $data): self
+    /** @param list<string> $headers */
+    public static function json(int $status, array $data, array $headers = []): self
     {
-        return new self($status, (string) json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        return new self($status, (string) json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 'application/json', $headers);
     }
 
     /** @return array<string, mixed> */
