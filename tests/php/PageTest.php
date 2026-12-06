@@ -39,7 +39,7 @@ final class PageTest extends TestCase
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
         $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
-        $this->assertStringContainsString('<span class="pdf-badge" aria-hidden="true">PDF</span>', $html);
+        $this->assertStringContainsString('<span class="pdf-badge">PDF</span>', $html);
         $this->assertStringContainsString('<div class="no-image">No image</div>', $html);
         $this->assertStringContainsString('<div class="instructions-empty">No instructions found.</div>', $html);
         $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
@@ -54,7 +54,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
         $this->assertStringContainsString('<span class="brand-badge">LEGO</span>', $html);
-        $this->assertStringContainsString('aria-label="Instructions 2 for set 31099"', $html);
+        $this->assertStringContainsString('<span class="visually-hidden">Instructions 2 for set 31099</span>', $html);
         $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html);
         $this->assertStringContainsString('<title>Studstash</title>', $html);
         $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent open-source project.', $html);

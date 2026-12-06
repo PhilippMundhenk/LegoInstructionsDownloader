@@ -83,12 +83,13 @@
                 <?php if ($set['instructions'] !== []): ?>
                     <div class="instructions">
                     <?php foreach ($set['instructions'] as $i => $instr): ?>
-                        <a class="instruction" href="<?= $e($instr['pdf']) ?>" target="_blank" rel="noopener" aria-label="<?= $t('card.instruction_n', [$i + 1, $set['number']]) ?>">
+                        <a class="instruction" href="<?= $e($instr['pdf']) ?>" target="_blank" rel="noopener">
                             <?php if ($instr['thumb'] !== null): ?>
                                 <img loading="lazy" src="<?= $e($instr['thumb']) ?>" alt="">
                             <?php else: ?>
-                                <span class="pdf-badge" aria-hidden="true">PDF</span>
+                                <span class="pdf-badge">PDF</span>
                             <?php endif; ?>
+                            <span class="visually-hidden"><?= $t('card.instruction_n', [$i + 1, $set['number']]) ?></span>
                         </a>
                     <?php endforeach; ?>
                     </div>

@@ -49,7 +49,8 @@ test('the menu opens and closes on an outside click and on Escape', async ({ pag
   // clicks inside keep it open
   await panel.locator('.theme-switch legend').click();
   await expect(panel).toBeVisible();
-  await page.locator('#count').click();
+  // the panel covers the right of the toolbar; the search field is outside it
+  await page.locator('#search').click();
   await expect(panel).toBeHidden();
   await menu.locator('summary').click();
   await page.keyboard.press('Escape');
