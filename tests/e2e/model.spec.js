@@ -155,9 +155,12 @@ test('failures: OMR errors, the network, no WebGL, a model that cannot be loaded
   await page.goto('/model.php?id=lego%2F10002');
   await expect(page.locator('#model-message')).toHaveText('This browser cannot show 3D pictures (WebGL is off or missing).');
 
-  const missing = await page.goto('/model.php?id=lego%2F10001');
+  // a set without a model (from the fixtures) and a set that does not exist
+  const missing = await page.goto('/model.php?id=lego%2F30699');
   expect(missing.status()).toBe(404);
   await expect(page.locator('.empty')).toHaveText('This set has no 3D model.');
+  expect((await page.goto('/model.php?id=lego%2F99999')).status()).toBe(404);
+  await expect(page.locator('.empty')).toHaveText('This set does not exist.');
 });
 
 test('removing a model asks first and reports errors', async ({ page }) => {
