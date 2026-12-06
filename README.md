@@ -73,18 +73,27 @@ Do not expose the page to the internet: it has no login. Use your home network o
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DOWNLOADS_DIR` | `/downloads` | Where sets are stored inside the container |
-| `LEGO_LOG_FILE` | `/var/log/lego.log` | The log shown by *View log* |
-| `LEGO_LOCALE` | | Region for lego.com, for example `de-de` |
+| `STUDSTASH_DATA_DIR` | `/downloads` | Where sets are stored inside the container (old name: `DOWNLOADS_DIR`) |
+| `STUDSTASH_LOG_FILE` | `/var/log/lego.log` | The log shown by *View log* (old name: `LEGO_LOG_FILE`) |
+| `STUDSTASH_LEGO_LOCALE` | `de-de` | Region for lego.com (old name: `LEGO_LOCALE`) |
 | `UID` / `GID` | `1000` | User the web process runs as; it must own the mounted folder |
 
-Studstash is moving to `STUDSTASH_` names for its own settings (`STUDSTASH_DOWNLOADS_DIR`,
-`STUDSTASH_LOG_FILE`, `STUDSTASH_LOCALE`) and will keep accepting the names above
-([#9](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues/9)). Folders created
-by earlier versions keep working.
+The old names still work when the new one is not set. Every other setting lives in `config.json`
+in the data folder, written with all keys and defaults on the first start; an environment
+variable `STUDSTASH_<SECTION>_<KEY>` overrides a single key. Folders created by earlier versions
+keep working.
 
-`?lang=en|de|es|fr|hi|zh` forces the language; it is remembered in a cookie (`lang`). The cookie
-`show_sold` remembers the *Show sold sets* switch.
+The menu in the top bar switches the theme (light, dark, or the system's setting) and the
+language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
+`lang` and `show_sold` (*Show sold sets*).
+
+## Screenshots
+
+| Light | Dark |
+| --- | --- |
+| ![The collection in light mode](docs/screenshots/collection-light.png) | ![The collection in dark mode](docs/screenshots/collection-dark.png) |
+
+More, also on a phone, in [docs/screenshots.md](docs/screenshots.md).
 
 ## Your data on disk
 

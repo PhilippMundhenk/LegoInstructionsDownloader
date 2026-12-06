@@ -16,11 +16,14 @@ namespace Studstash\SourceSim;
  */
 final class Simulator
 {
-    /** A 1x1 PNG, served for every picture and thumbnail (browsers sniff the type). */
+    /** A 1x1 PNG (the browser tests' fixtures use the same). */
     public const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
     /** A 1x1 JPEG for the page scans. */
     public const JPEG = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+
+    /** Block colours of the synthetic pictures. */
+    private const COLOURS = [[0xC6, 0x28, 0x28], [0x2A, 0x6F, 0xDB], [0xFF, 0xC8, 0x3D], [0x2E, 0x7D, 0x32], [0xF5, 0x7C, 0x00], [0x6A, 0x1B, 0x9A], [0x45, 0x5A, 0x64], [0xF4, 0xF4, 0xF4]];
 
     /** @var array<string, array<string, mixed>> */
     private array $sets;
@@ -55,8 +58,8 @@ final class Simulator
         if (preg_match('#^/instructions/\d{5}/([0-9]+)/(\d{3})\.jpg$#', $path, $m)) {
             return $this->scan($m[1], (int) $m[2]);
         }
-        if (preg_match('#^/cdn/product-assets/product\.(?:bi\.core\.\w{3}|img\.pri)/([\w.-]+)$#', $path, $m)) {
-            return $this->asset($m[1]);
+        if (preg_match('#^/cdn/product-assets/product\.(bi\.core\.\w{3}|img\.pri)/([\w.-]+)$#', $path, $m)) {
+            return $this->asset($m[2], $m[1] !== 'img.pri');
         }
         return [404, 'text/plain', 'not found'];
     }
@@ -91,7 +94,7 @@ final class Simulator
     }
 
     /** @return array{0: int, 1: string, 2: string} */
-    private function asset(string $file): array
+    private function asset(string $file, bool $thumbnail): array
     {
         foreach ($this->sets as $set) {
             if (is_array($set) && in_array($file, $set['missing'] ?? [], true)) {
@@ -101,7 +104,54 @@ final class Simulator
         if (str_ends_with($file, '.pdf')) {
             return [200, 'application/pdf', "%PDF-1.4\n% simulated instructions $file\n%%EOF\n"];
         }
-        return [200, str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg', (string) base64_decode(self::PNG)];
+        // always a PNG, also behind .jpg names: browsers sniff the type
+        return [200, str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg', self::picture($file, $thumbnail)];
+    }
+
+    /**
+     * A synthetic picture for the screenshots: a small model of stacked coloured blocks, its shape
+     * and colours derived from the file name; a thumbnail is the same on a white instruction page.
+     */
+    public static function picture(string $file, bool $thumbnail): string
+    {
+        [$w, $h, $bg] = $thumbnail ? [96, 128, [0xFF, 0xFF, 0xFF]] : [320, 240, [0xF1, 0xEE, 0xE8]];
+        $seed = crc32($file);
+        $rows = array_fill(0, $h, str_repeat(pack('C3', ...$bg), $w));
+        $rect = static function (int $x, int $y, int $rw, int $rh, array $c) use (&$rows): void {
+            $fill = str_repeat(pack('C3', ...$c), $rw);
+            for ($yy = $y; $yy < $y + $rh; $yy++) {
+                $rows[$yy] = substr_replace($rows[$yy], $fill, $x * 3, strlen($fill));
+            }
+        };
+        $u = intdiv($w, 16);
+        $levels = 3 + $seed % 3;
+        $bh = intdiv($u * 3, 2);
+        $ground = $h - intdiv($h - $levels * $bh, 2);
+        if ($thumbnail) {
+            $rect(0, 0, $w, 1, [0xCC, 0xCC, 0xCC]);
+            $rect(0, $h - 1, $w, 1, [0xCC, 0xCC, 0xCC]);
+            $rect(4, 4, 3 * $u, 2 * $u, self::COLOURS[1]); // the step number box
+        }
+        $rect(2 * $u, $ground, 12 * $u, max(2, intdiv($u, 2)), [0xB0, 0xA8, 0x9C]);
+        for ($i = 0; $i < $levels; $i++) {
+            $units = 12 - 2 * $i - ($seed >> $i) % 2;
+            $x = intdiv(($w - $units * $u), 2);
+            $y = $ground - ($i + 1) * $bh;
+            $c = self::COLOURS[($seed >> (3 * $i)) % count(self::COLOURS)];
+            $rect($x, $y, $units * $u, $bh, $c);
+            $shade = array_map(static fn (int $v): int => intdiv($v * 3, 4), $c);
+            $rect($x, $y + $bh - max(1, intdiv($bh, 5)), $units * $u, max(1, intdiv($bh, 5)), $shade);
+            // joints between the blocks, offset per level like a wall
+            for ($j = $x + (($i % 2) + 2) * $u; $j < $x + $units * $u - $u; $j += 4 * $u) {
+                $rect($j, $y, 1, $bh, $shade);
+            }
+        }
+        $raw = '';
+        foreach ($rows as $row) {
+            $raw .= "\0" . $row;
+        }
+        $chunk = static fn (string $type, string $data): string => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNC5', $w, $h, 8, 2, 0, 0, 0)) . $chunk('IDAT', (string) gzcompress($raw)) . $chunk('IEND', '');
     }
 
     /** @return array{0: int, 1: string, 2: string} the items whose set lists the searched number */

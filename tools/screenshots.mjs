@@ -1,0 +1,106 @@
+// Documentation screenshots (docs/screenshots.md) from a demo instance:
+//   tools/dev.sh npm run screenshots
+// Starts the source simulator and the app (tools/e2e-server.sh) on their own ports, downloads
+// synthetic sets through the real app from the simulator, then shoots every screen in light and
+// dark, on a 1280 px wide screen and a phone, at device scale factor 2. Synthetic data only: no
+// real collections, names or paths. CI runs it and uploads the pictures as the `screenshots`
+// artifact; SHOTS_OUT writes them elsewhere.
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const run = resolve(root, 'test-results/screenshots');
+const out = resolve(root, process.env.SHOTS_OUT || 'docs/screenshots');
+const PORT = 8874;
+const SIM_PORT = 8875;
+const BASE = `http://127.0.0.1:${PORT}`;
+const SETS = '6080, 10001, 10002, 10011, 10012, 10013, 10014, 10015, 10016';
+const DEVICES = {
+  desktop: { viewport: { width: 1280, height: 800 } },
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+};
+
+/** Screens: name, device, and what to do before the picture. */
+const SCREENS = [
+  ['collection', 'desktop', async () => {}],
+  ['phone', 'phone', async () => {}],
+  ['menu', 'desktop', async (page) => {
+    await page.locator('#app-menu summary').click();
+    await page.locator('.app-menu-panel').waitFor();
+  }],
+];
+
+rmSync(run, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+const children = [
+  spawn('php', ['-S', `127.0.0.1:${SIM_PORT}`, 'tools/source-sim/router.php'], { cwd: root, stdio: 'ignore', detached: true }),
+  spawn('sh', ['tools/e2e-server.sh', String(PORT), run], {
+    cwd: root,
+    stdio: 'ignore',
+    detached: true,
+    env: { ...process.env, STUDSTASH_LEGO_BASE_URL: `http://127.0.0.1:${SIM_PORT}` },
+  }),
+];
+
+async function waitFor(url) {
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`${url} did not come up`);
+}
+
+async function seed() {
+  const res = await fetch(`${BASE}/api.php?action=download`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Studstash': '1' },
+    body: new URLSearchParams({ set_id: SETS }).toString(),
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(`seeding failed: ${data.error}`);
+}
+
+async function shoot(browser, name, device, theme, before) {
+  const context = await browser.newContext({ ...DEVICES[device], deviceScaleFactor: 2, colorScheme: theme, locale: 'en-US' });
+  const page = await context.newPage();
+  await page.goto(BASE + '/');
+  await page.waitForLoadState('networkidle');
+  const broken = await page.locator('img').evaluateAll((imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy').length);
+  if (broken > 0) throw new Error(`${name}: ${broken} pictures did not load`);
+  await before(page);
+  const file = resolve(out, `${name}-${theme}.png`);
+  await page.screenshot({ path: file, animations: 'disabled' });
+  await context.close();
+  console.log(file);
+}
+
+let failed = false;
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+try {
+  await waitFor(`http://127.0.0.1:${SIM_PORT}/de-de/service/building-instructions/10001`);
+  await waitFor(`${BASE}/api.php?action=health`);
+  await seed();
+  for (const [name, device, before] of SCREENS) {
+    for (const theme of ['light', 'dark']) await shoot(browser, name, device, theme, before);
+  }
+} catch (err) {
+  console.error(err);
+  failed = true;
+} finally {
+  await browser.close();
+  for (const child of children) {
+    try {
+      process.kill(-child.pid);
+    } catch {
+      // already gone
+    }
+  }
+}
+process.exit(failed ? 1 : 0);

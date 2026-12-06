@@ -4,23 +4,97 @@ declare(strict_types=1);
 
 namespace Studstash;
 
-/** Renders the collection page from src/templates/index.php. */
+/**
+ * Renders pages: a page template from src/templates/ inside the shared chrome of
+ * src/templates/layout.php (head, brand bar with navigation and menu, footer, toasts).
+ *
+ * A new page is a public/<page>.php that calls Page::render() with its template, its entry in
+ * NAV and its scripts; docs/DEVELOPMENT.md ("Adding a page") has the steps.
+ */
 final class Page
 {
+    /**
+     * The navigation in the brand bar, in this order: id (the `active` argument of render()),
+     * link and the i18n key of the label. Add an entry here for a new page.
+     */
+    public const NAV = [
+        ['id' => 'sets', 'href' => './', 'label' => 'nav.sets'],
+    ];
+
+    /** Theme choices of the switch; "system" follows prefers-color-scheme. */
+    public const THEMES = ['system', 'light', 'dark'];
+
+    /** How brands are written on the card badge (docs/BRANDING.md: as their owners write them). */
+    public const BRAND_LABELS = [
+        'lego' => 'LEGO',
+        'nanoblock' => 'Nanoblock',
+        'blocki' => 'Blocki',
+        'cobi' => 'COBI',
+        'mouldking' => 'Mould King',
+        'custom' => 'Custom',
+    ];
+
     /** @param array<string, string> $cookie */
     public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion): string
     {
         $sets = $library->list();
-        $diag = $sets === [] ? $library->diagnose() : null;
         // sold sets are hidden unless the show_sold cookie says otherwise; rendering that here
         // avoids a flash of sold cards before the script runs
         $showSold = ($cookie['show_sold'] ?? '') === '1';
         $nSold = count(array_filter($sets, fn (array $s): bool => $s['sold']));
-        $nVisible = $showSold ? count($sets) : count($sets) - $nSold;
+        return self::render('index', [
+            'sets' => $sets,
+            'diag' => $sets === [] ? $library->diagnose() : null,
+            'showSold' => $showSold,
+            'nSold' => $nSold,
+            'nVisible' => $showSold ? count($sets) : count($sets) - $nSold,
+        ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js']);
+    }
+
+    /**
+     * A page: templates/<template>.php inside templates/layout.php.
+     *
+     * @param array<string, mixed> $vars variables for the page template
+     * @param array<string, string> $cookie
+     * @param list<string> $scripts page scripts after js/chrome.js, relative to public/
+     */
+    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null): string
+    {
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));
+        $content = self::include(__DIR__ . "/templates/$template.php", $vars + ['i18n' => $i18n, 'e' => $e, 't' => $t]);
+        return self::include(__DIR__ . '/templates/layout.php', [
+            'content' => $content,
+            'i18n' => $i18n,
+            'e' => $e,
+            't' => $t,
+            'theme' => self::theme($cookie),
+            'active' => $active,
+            'nav' => self::NAV,
+            'scripts' => array_merge(['js/chrome.js'], $scripts),
+            'assetVersion' => $assetVersion,
+            'title' => $title,
+        ]);
+    }
+
+    /** The theme from the cookie: system, light or dark. */
+    public static function theme(array $cookie): string
+    {
+        $theme = $cookie['theme'] ?? '';
+        return in_array($theme, self::THEMES, true) ? $theme : 'system';
+    }
+
+    public static function brandLabel(string $brand): string
+    {
+        return self::BRAND_LABELS[$brand] ?? ucfirst($brand);
+    }
+
+    /** @param array<string, mixed> $vars */
+    private static function include(string $file, array $vars): string
+    {
+        extract($vars);
         ob_start();
-        include __DIR__ . '/templates/index.php';
+        include $file;
         return (string) ob_get_clean();
     }
 }

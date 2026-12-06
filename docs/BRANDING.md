@@ -1,9 +1,8 @@
 # Studstash: branding guide
 
 One product, one surface: the web page. This file is the single source of the names, colours,
-type and the few components the page shares. The palette is the base for the redesign (#13);
-until that is merged, `main.css` still carries the older dark-blue values. Code references (after
-the redesign): the CSS variables below, `public/icons/`, `public/manifest.webmanifest`.
+type and the few components the page shares. Code references: the CSS variables at the top of
+`public/css/main.css`, `src/templates/layout.php`, `public/icons/`, `public/manifest.webmanifest`.
 
 > Studstash is an independent open-source project. It has no relation to the LEGO Group, Nanoblock
 > (Kawada), Blocki or any of the sites it can fetch instructions from, and is neither endorsed
@@ -41,9 +40,14 @@ their owners write them and only used to say what Studstash works with.
 | `--warn` | `#8F5600` | `#FDD663` | notices that need attention |
 | `--bad` | `#C62828` | `#F28B82` | errors, destructive actions |
 
-Light is the default; dark applies under `prefers-color-scheme: dark` and, once #13 is done, when
-the user picks it in the theme switch (light, dark, system). Both sets are defined on `:root`,
-the dark set is never derived by filters.
+Light is the default; dark applies when the user picks it in the theme switch of the menu, or
+under `prefers-color-scheme: dark` while the switch is on *System* (the default). The server
+renders the choice as `data-theme` on `<html>` from the `theme` cookie, so the first paint has the
+right colours. Both sets are defined on `:root`, the dark set is never derived by filters.
+
+The brand bar is `--primary` with `--on-primary` text in light. In dark it is `--card` with `--fg`
+text and a 2 px `--primary` line at the bottom: a light-blue bar is too bright at night. The
+`theme-color` meta follows the bar (`#2A6FDB` light, `#1E1E1E` dark).
 
 ### Contrast (WCAG 2.1 AA)
 
@@ -73,7 +77,8 @@ and targets of at least 48 px.
 
 ## 4. Components
 
-Brand bar with icon, name and search · set cards (picture, number, name, brand badge) · one filled
+Brand bar with icon, name, navigation and the menu (theme, language) · set cards (picture,
+brand badge, number in monospace, name, instruction thumbnails, three-dot menu) · one filled
 primary button per screen, secondary buttons outlined · the three-dot menu on a card · dialogs
 (add set, rename, delete confirmation) · toasts for results · notices on `--card` with a `--warn`
 or `--bad` left border · footer with the independence disclaimer and the link to the log.

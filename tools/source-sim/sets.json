@@ -49,5 +49,11 @@
     "no_lego": true,
     "archive": { "identifier": "lego-6091-maintenance", "title": "LEGO 6091 Maintenance", "matches": ["6091"], "not_json": true, "files": [] },
     "scans": { "title": "x", "theme": "y", "pages": 1, "page_status": 503 }
-  }
+  },
+  "10011": { "name": "Harbour Crane", "instructions": ["6000111", "6000112", "6000113"], "images": ["10011_Prod.jpg"] },
+  "10012": { "name": "Lighthouse Cottage", "instructions": ["6000121", "6000122"], "images": ["10012_Prod.jpg"] },
+  "10013": { "name": "Moon Rover", "instructions": ["6000131"], "images": ["10013_Prod.jpg"] },
+  "10014": { "name": "Forest Cabin", "instructions": ["6000141", "6000142"], "images": ["10014_Prod.jpg"] },
+  "10015": { "name": "City Bus", "instructions": ["6000151"], "images": ["10015_Prod.jpg"] },
+  "10016": { "name": "Windmill Farm", "instructions": ["6000161", "6000162"], "images": ["10016_Prod.jpg"] }
 }

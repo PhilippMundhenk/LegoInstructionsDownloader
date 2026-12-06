@@ -30,6 +30,13 @@ All notable changes to this project are documented here. The format follows
   values (#10)
 - `SECURITY.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `docs/DESIGN.md`, issue templates, `CODEOWNERS`
   and `.gitattributes` (#9)
+- New design from the `docs/BRANDING.md` tokens with a light, dark and system theme, switched in
+  the menu of the top bar and kept in a cookie without a flash on load; navigation and shared page
+  chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
+  axe accessibility checks in light and dark; documentation screenshots built in CI
+  (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Footer disclaimer in the wording of the README in all six languages, `theme-color`, link to
+  the source code (#9)
 
 ### Changed
 

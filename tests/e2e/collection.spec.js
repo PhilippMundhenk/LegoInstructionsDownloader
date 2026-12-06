@@ -1,4 +1,4 @@
-// The collection page: sets of every earlier format, search, sold filter, languages, log, scrolling.
+// The collection page: sets of every earlier format, search, sold filter, languages, log.
 import { mkdirSync, rmSync } from 'node:fs';
 import { test, expect, resetData, exists, DATA } from './fixtures.js';
 
@@ -83,6 +83,7 @@ test('the language follows the browser, the switcher and the cookie', async ({ b
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await page.locator('#app-menu summary').click();
   await page.locator('#lang').selectOption('de');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('#count')).toHaveText('3 Sets');
@@ -98,22 +99,10 @@ test('the language follows the browser, the switcher and the cookie', async ({ b
 
 test('the log view shows the migration and the actions', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.footer a').click();
+  await page.locator('.footer a[href="api.php?action=log"]').click();
   await expect(page.locator('body')).toContainText('lego/30640');
   const res = await page.request.get('/api.php?action=log');
   expect(res.headers()['content-type']).toContain('text/plain');
-});
-
-test('the header collapses on scroll and comes back at the top', async ({ page }) => {
-  resetData({ extra: 40 });
-  await page.goto('/');
-  const topbar = page.locator('.topbar');
-  await page.mouse.wheel(0, 600);
-  await expect(topbar).toHaveClass(/is-scrolled/);
-  await page.mouse.wheel(0, 50);
-  await expect(topbar).toHaveClass(/is-scrolled/);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(topbar).not.toHaveClass(/is-scrolled/);
 });
 
 test('an empty data folder says how to start', async ({ page }) => {
