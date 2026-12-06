@@ -21,6 +21,7 @@ final class Api
         private readonly I18n $i18n,
         private readonly \Closure $downloader,
         private readonly array $sources = [],
+        private readonly ?Variants $variants = null,
     ) {
     }
 
@@ -32,11 +33,12 @@ final class Api
         }
         $library = new Library($config->dataDir, $config->publicPrefix(), $log);
         $http = new HttpClient($config->httpTimeout(), delayMs: $config->httpDelayMs());
-        $downloader = function (?string $only) use ($config, $http, $library, $log): ?Downloader {
+        $catalog = new RebrickableSets($config->dataDir . '/catalog/rebrickable/sets.csv');
+        $downloader = function (?string $only) use ($config, $http, $library, $log, $catalog): ?Downloader {
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
-            return $chain === null ? null : new Downloader($library, $chain, $http, $log);
+            return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config));
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library));
     }
 
     /** @param array<string, mixed> $post @param array<string, mixed> $server */
@@ -48,6 +50,9 @@ final class Api
         if ($action === 'log') {
             $text = $this->log->tail();
             return new Response(200, $text ?? $this->i18n->t('log.title') . "\nLog file not found: {$this->log->file}\n", 'text/plain; charset=utf-8');
+        }
+        if ($action === 'variants') {
+            return $this->variantsAction(trim((string) ($post['set_id'] ?? '')));
         }
         if ($action === 'sources') {
             return Response::json(200, ['ok' => true, 'sources' => $this->sources]);
@@ -103,6 +108,22 @@ final class Api
         if ($ids === []) {
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
         }
+        $choices = [];
+        foreach ($ids as $key => $id) {
+            $options = $this->variants?->choices($id) ?? [];
+            if ($options !== []) {
+                $choices[$key] = $options;
+            }
+        }
+        if ($choices !== []) {
+            // nothing is downloaded until the person has said which set is meant
+            return Response::json(409, [
+                'ok' => false,
+                'needs_choice' => true,
+                'error' => 'Several sets share this number, please choose one: ' . implode(', ', array_keys($choices)),
+                'choices' => $choices,
+            ]);
+        }
         $downloader = ($this->downloader)($only === '' ? null : $only);
         if ($downloader === null) {
             return Response::json(400, ['ok' => false, 'error' => "Unknown or disabled source: $only"]);
@@ -129,6 +150,17 @@ final class Api
             return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors)] + $extra);
         }
         return Response::json(200, ['ok' => true] + $extra);
+    }
+
+    /** What the catalog knows under a number, for the page to ask "which one?" (read-only). */
+    private function variantsAction(string $raw): Response
+    {
+        $id = SetId::parse($raw);
+        if ($id === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Invalid set id: $raw"]);
+        }
+        $candidates = $this->variants?->candidates($id) ?? [];
+        return Response::json(200, ['ok' => true, 'id' => $id->id(), 'candidates' => $candidates, 'ambiguous' => ($this->variants?->choices($id) ?? []) !== []]);
     }
 
     private function delete(string $id): Response

@@ -9,6 +9,7 @@ use Studstash\Downloader;
 use Studstash\HttpClient;
 use Studstash\LegoSource;
 use Studstash\Library;
+use Studstash\RebrickableSets;
 use Studstash\Log;
 use Studstash\SetId;
 use Studstash\Source;
@@ -169,8 +170,16 @@ final class DownloaderTest extends TestCase
         $this->assertStringContainsString('source: manual-test', (string) file_get_contents("{$this->dir}/sets/custom/my-build/set.txt"));
     }
 
+    /** The catalog file of synthetic sets whose pictures are served by the simulator. */
+    private function catalog(string $rows): RebrickableSets
+    {
+        $sim = SimServer::url() . '/cdn/product-assets/product.img.pri';
+        $file = $this->file('catalog/rebrickable/sets.csv', "set_num,name,year,theme_id,num_parts,img_url\n" . str_replace('SIM', $sim, $rows));
+        return new RebrickableSets($file);
+    }
+
     /** The whole chain against the simulator; the scans only when asked. */
-    private function chain(bool $scans = false): Downloader
+    private function chain(bool $scans = false, ?RebrickableSets $catalog = null): Downloader
     {
         $sim = SimServer::url();
         $config = Config::load([
@@ -182,7 +191,7 @@ final class DownloaderTest extends TestCase
             'STUDSTASH_HTTP_DELAY_MS' => '0',
         ]);
         $http = new HttpClient(5, 0);
-        return new Downloader($this->lib, SourceChain::fromConfig($config, $http, $this->log) ?? $this->fail('no chain'), $http, $this->log);
+        return new Downloader($this->lib, SourceChain::fromConfig($config, $http, $this->log) ?? $this->fail('no chain'), $http, $this->log, $catalog);
     }
 
     private function setTxt(string $id): string
@@ -310,5 +319,63 @@ final class DownloaderTest extends TestCase
         $this->assertSame('Old_Harbor_6081_.pdf', Downloader::fileName('https://h/Old%20Harbor%20%286081%29.pdf', $used));
         $this->assertSame('_x.pdf', Downloader::fileName('https://h/a/..%2Fx.pdf', $used));
         $this->assertSame('file', Downloader::fileName('https://h/', $used));
+    }
+
+    public function testAVariantKeepsItsFolderAndTheCatalogFillsInYearAndPieces(): void
+    {
+        $catalog = $this->catalog("6080-1,Old Castle,1984,1,600,SIM/6080_cat.jpg\n6080-2,Old Castle Again,1990,1,610,SIM/6080_cat2.jpg\n");
+        $http = new HttpClient(5, 0);
+        $r = (new Downloader($this->lib, new LegoSource($http, SimServer::url()), $http, $this->log, $catalog))->download(SetId::parse('6080-2'));
+        $this->assertTrue($r['ok']);
+        $meta = $this->setTxt('lego/6080-2');
+        $this->assertStringContainsString("id: lego/6080-2\nbrand: lego\nnumber: 6080-2\n", $meta);
+        $this->assertStringContainsString("name: Old Castle\n", $meta, 'the source names it, the catalog only fills gaps');
+        $this->assertStringContainsString("year: 1990\npieces: 610\n", $meta);
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/6080-2/catalog-image.jpg", 'lego.com brought pictures');
+        $this->assertFileExists("{$this->dir}/sets/lego/6080-2/6080_Prod.jpg");
+    }
+
+    public function testTheUsersYearIsNotOverwritten(): void
+    {
+        $this->file('sets/lego/10002-1/set.txt', "name: Mine\nyear: 1999\n");
+        $catalog = $this->catalog("10002-1,Tiny Car,2005,1,50,SIM/x.jpg\n");
+        $http = new HttpClient(5, 0);
+        (new Downloader($this->lib, new LegoSource($http, SimServer::url()), $http, $this->log, $catalog))->download(SetId::parse('10002-1'));
+        $this->assertStringContainsString("year: 1999\n", $this->setTxt('lego/10002-1'));
+        $this->assertStringContainsString("pieces: 50\n", $this->setTxt('lego/10002-1'));
+    }
+
+    public function testASetOnlyTheCatalogKnowsIsKeptWithItsPicture(): void
+    {
+        $catalog = $this->catalog("6085-1,Old Dock,1985,1,250,SIM/6085_cat.jpg\n");
+        $r = $this->chain(true, $catalog)->download(SetId::parse('6085'));
+        $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 0, 'failed' => 0, 'no_instructions' => true, 'source' => 'rebrickable-catalog'], $r);
+        $meta = $this->setTxt('lego/6085');
+        $this->assertStringContainsString("name: Old Dock\n", $meta);
+        $this->assertStringContainsString("image: catalog-image.jpg\n", $meta);
+        $this->assertStringContainsString("year: 1985\npieces: 250\n", $meta);
+        $this->assertStringContainsString('instructions_missing: ', $meta);
+        $this->assertFileExists("{$this->dir}/sets/lego/6085/catalog-image.jpg");
+        $this->assertStringContainsString("[lego/6085] no source has the set, using the catalog entry 'Old Dock'", $this->logText());
+        $this->assertStringContainsString('/downloads/sets/lego/6085/catalog-image.jpg', $this->lib->list()[0]['image']);
+    }
+
+    public function testTheCatalogPictureIsTheCoverOfAScannedBooklet(): void
+    {
+        $catalog = $this->catalog("6082-1,Old Windmill,1984,1,300,SIM/6082_cat.png\n");
+        $this->assertTrue($this->chain(true, $catalog)->download(SetId::parse('6082'))['ok']);
+        $meta = $this->setTxt('lego/6082');
+        $this->assertStringContainsString("image: catalog-image.png\ninstruction: scans.pdf\n", $meta);
+        $this->assertStringContainsString("source: brickinstructions.com\n", $meta);
+    }
+
+    public function testAMissingCatalogPictureDoesNotFailTheDownload(): void
+    {
+        $catalog = $this->catalog("6083-1,Old Lighthouse,1983,1,100,SIM/6000022.pdf\n");
+        $r = $this->chain(false, $catalog)->download(SetId::parse('6083'));
+        $this->assertTrue($r['ok']);
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/6083/catalog-image.jpg");
+        $this->assertStringContainsString('ERROR: catalog picture ' . SimServer::url() . '/cdn/product-assets/product.img.pri/6000022.pdf: HTTP 404', $this->logText());
+        $this->assertStringNotContainsString('image:', $this->setTxt('lego/6083'));
     }
 }

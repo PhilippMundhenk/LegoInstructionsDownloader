@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Old sets and variants (#16): `6080`, `6080-1`, `6080-2` keep the variant in folder and metadata;
+  a bare number that the catalog (`catalog/rebrickable/sets.csv`) knows under several variants is
+  answered with HTTP 409 and the candidates (name, year, pieces, picture) instead of a guess;
+  `api.php?action=variants` lists them. Year, pieces and a picture come from the catalog when the
+  sources lack them, and a set only the catalog knows is kept without instructions. Folders
+  without a variant keep working
 - Source chain with automatic fallback: lego.com, then archive.org (search API), then
   brickinstructions.com as an opt-in (page scans become one PDF), then "no instructions found"
   with link-outs. The set records its source in `set.txt`; `docs/SOURCES.md` documents what each

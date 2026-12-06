@@ -29,6 +29,15 @@ Advanced mode can ask for one source: `POST api.php?action=download` with `sourc
 `GET api.php?action=sources` lists the sources and whether they are on. The choice in the page waits
 for the advanced UI (#14).
 
+## Variants
+
+lego.com and the scan archive only know the bare number, so `6080-2` is looked up as `6080`.
+`VariantCatalog` (`RebrickableSets` reads `catalog/rebrickable/sets.csv`) knows the variants. A bare
+number with two or more variants is not guessed: `download` answers 409 with `choices` and the page
+asks; a typed variant, an existing folder for the bare number, or a single variant is taken as
+typed. Without the catalog file nothing is asked. A richer catalog (#18) implements the same
+interface.
+
 ## Politeness
 
 Every request names the project in its User-Agent (`Studstash (+<repository URL>)`). Page and

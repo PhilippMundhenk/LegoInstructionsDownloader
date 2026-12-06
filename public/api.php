@@ -1,6 +1,6 @@
 <?php
 
-// JSON endpoints: api.php?action=download|delete|rename|sold|log|health. Logic lives in src/Api.php.
+// JSON endpoints: api.php?action=download|delete|rename|sold|sources|variants|log|health. Logic lives in src/Api.php.
 
 declare(strict_types=1);
 
@@ -15,7 +15,7 @@ set_time_limit(0);
 $response = Api::fromConfig(Config::load(), new I18n($locale))->handle(
     (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
     (string) ($_GET['action'] ?? ''),
-    $_POST,
+    ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? $_GET : $_POST,
     $_SERVER,
 );
 http_response_code($response->status);
