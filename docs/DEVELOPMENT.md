@@ -9,7 +9,9 @@
 | `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
 | `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
-| `tools/source-sim/` | source simulator: synthetic lego.com, archive.org and brickinstructions.com pages, PDFs and pictures (`sets.json`) |
+| `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |
+| `tools/catalog-bench.php` | measures the catalog on the full Rebrickable dumps (workflow *Catalog benchmark*) |
+| `tools/source-sim/` | source simulator: synthetic lego.com, archive.org and brickinstructions.com pages, PDFs and pictures (`sets.json`), Rebrickable CSV dumps (`rebrickable/`) |
 | `tools/dev/` | development image: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium |
 | `tools/e2e-server.sh` | the app on lighttpd + php-cgi for the browser tests |
 | `tools/screenshots.mjs` | documentation screenshots, see [screenshots.md](screenshots.md) |
@@ -22,7 +24,9 @@
 The main classes: `Library` lists and changes sets in the data folder, `Legacy` reads folders of
 earlier versions, `Migrator` moves them, `Downloader` fetches a set through a `Source`
 (`SourceChain` over `LegoSource`, `ArchiveOrgSource` and `BrickInstructionsSource`, see [SOURCES.md](SOURCES.md)) with `HttpClient`, `Api` serves `api.php`, `Config`
-reads `config.json` with its environment overrides.
+reads `config.json` with its environment overrides. `CatalogUpdater` downloads the Rebrickable
+dumps, `CatalogIndex` builds their lookup files, `Catalog` answers lookups and `CatalogBackfill` fills
+sets from it ([ADR 0002](adr/0002-catalog-index.md)).
 
 ## Commands
 

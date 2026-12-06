@@ -62,6 +62,29 @@ class HttpClient
     }
 
     /**
+     * A HEAD request; header names are lower case.
+     *
+     * @return array{status: int, headers: array<string, string>, error: string} status 0 when no response came
+     */
+    public function head(string $url): array
+    {
+        $headers = [];
+        $ch = $this->handle($url);
+        curl_setopt($ch, CURLOPT_NOBODY, true);
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($ch, string $line) use (&$headers): int {
+            $pair = explode(':', $line, 2);
+            if (count($pair) === 2) {
+                $headers[strtolower(trim($pair[0]))] = trim($pair[1]);
+            }
+            return strlen($line);
+        });
+        curl_exec($ch);
+        $result = ['status' => (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'headers' => $headers, 'error' => curl_error($ch)];
+        curl_close($ch);
+        return $result;
+    }
+
+    /**
      * Downloads every URL to its file, $parallel at a time. A file appears only when complete.
      *
      * @param array<string, string> $targets URL => file

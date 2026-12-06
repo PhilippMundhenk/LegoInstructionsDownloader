@@ -229,13 +229,13 @@ use it (under the lock below).
 
 `catalog/rebrickable/` holds the unpacked CSV files (`sets.csv`, `themes.csv`, `parts.csv`,
 `colors.csv`, `inventories.csv`, `inventory_parts.csv`, `inventory_minifigs.csv`, `minifigs.csv`,
-`elements.csv`), a `meta.txt` (`downloaded: <date>`, `source: <url>` per file) and `index/` with
-sorted lookup files built after the download (for example set number to inventory id), so lookups
-need neither a database nor reading the whole dump: a lookup binary-searches or streams one index
-file of a few MB. A refresh downloads into
+`elements.csv`, `part_categories.csv`, `inventory_sets.csv`), a `meta.txt` (download date, `Last-Modified` and row
+count per table) and `index/` with lookup files built after the download, so lookups need
+neither a database nor reading the whole dump: a lookup reads one index file of a few hundred
+KB. A refresh downloads into
 `catalog/.tmp-rebrickable-*`, checks the files, then swaps the folders by rename and deletes the
-old one; a failed refresh leaves the previous catalog in place. #18 measures the lookups on the
-full dump and adds the numbers here.
+old one; a failed refresh leaves the previous catalog in place. The index layout and the
+measurements on the full dump are in [0002](0002-catalog-index.md).
 
 ### Writes and locking
 

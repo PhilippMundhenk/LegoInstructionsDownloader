@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash\Tests;
+
+use Studstash\Catalog;
+use Studstash\SetId;
+
+final class CatalogTest extends TestCase
+{
+    use CatalogFixture;
+
+    private Catalog $catalog;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->catalog = new Catalog($this->dir);
+    }
+
+    public function testNothingInstalled(): void
+    {
+        $this->assertFalse($this->catalog->available());
+        $this->assertNull($this->catalog->meta());
+        $this->assertNull($this->catalog->date());
+        $this->assertNull($this->catalog->set('6080-1'));
+        $this->assertSame([], $this->catalog->colors());
+        $this->assertSame('none', $this->catalog->match(SetId::parse('6080'))['status']);
+    }
+
+    public function testIndexOfAnotherVersionIsNotAvailable(): void
+    {
+        $dir = $this->installCatalog();
+        file_put_contents("$dir/meta.txt", "downloaded: x\nindex_version: 0\n");
+        $this->assertFalse($this->catalog->available());
+        $this->assertNull($this->catalog->date());
+    }
+
+    public function testSetsAndVariants(): void
+    {
+        $this->installCatalog();
+        $this->assertTrue($this->catalog->available());
+        $this->assertSame(self::CATALOG_DATE, $this->catalog->date());
+        $this->assertSame(
+            ['set_num' => '6080-1', 'name' => 'Old Castle', 'year' => '1984', 'theme_id' => '2', 'num_parts' => '679', 'img_url' => 'http://sim/media/sets/6080-1.jpg'],
+            $this->catalog->set('6080-1'),
+        );
+        $this->assertSame('', $this->catalog->set('10006-1')['img_url']);
+        $this->assertNull($this->catalog->set('6080-2'));
+        $this->assertSame(['375-1', '375-2'], array_column($this->catalog->variants('375'), 'set_num'));
+    }
+
+    public function testMatch(): void
+    {
+        $this->installCatalog();
+        $found = $this->catalog->match(SetId::parse('6080'));
+        $this->assertSame(['found', '6080-1', ['6080-1']], [$found['status'], $found['set']['set_num'], $found['variants']]);
+        $this->assertSame('found', $this->catalog->match(SetId::parse('lego/375-2'))['status']);
+        $this->assertSame(['status' => 'ambiguous', 'set' => null, 'variants' => ['375-1', '375-2']], $this->catalog->match(SetId::parse('375')));
+        $this->assertSame(['status' => 'none', 'set' => null, 'variants' => ['375-1', '375-2']], $this->catalog->match(SetId::parse('375-9')));
+        $this->assertSame('none', $this->catalog->match(SetId::parse('99999'))['status']);
+        $this->assertSame('none', $this->catalog->match(SetId::parse('nanoblock/6080'))['status']);
+    }
+
+    public function testThemesColoursAndCategories(): void
+    {
+        $this->installCatalog();
+        $this->assertSame(['id' => '2', 'name' => 'Sample Castle', 'parent_id' => '3'], $this->catalog->theme('2'));
+        $this->assertNull($this->catalog->theme('99'));
+        $this->assertSame(['Sample Classics', 'Sample Castle'], $this->catalog->themePath('2'));
+        $this->assertSame(['Sample Town'], $this->catalog->themePath('1'));
+        $this->assertSame([], $this->catalog->themePath('99'));
+        $colors = $this->catalog->colors();
+        $this->assertSame(['id' => '47', 'name' => 'Trans-Clear', 'rgb' => 'FCFCFC', 'is_trans' => true], $colors['47']);
+        $this->assertFalse($colors['4']['is_trans']);
+        $this->assertSame('Plates', $this->catalog->categories()['14']);
+    }
+
+    public function testPartsMinifigsElementsAndPictures(): void
+    {
+        $this->installCatalog();
+        $this->assertSame(['part_num' => '3001', 'name' => 'Brick 2 x 4', 'cat_id' => '11', 'material' => 'Plastic'], $this->catalog->part('3001'));
+        $this->assertNull($this->catalog->part('300'));
+        $this->assertSame('Sample Pilot, Blue', $this->catalog->minifig('fig-000002')['name']);
+        $this->assertNull($this->catalog->minifig('fig-9'));
+        $this->assertSame(['part_num' => '3001', 'color_id' => '14'], $this->catalog->element('300124'));
+        $this->assertNull($this->catalog->element('1'));
+        $this->assertSame('http://sim/media/parts/elements/3001-14.jpg', $this->catalog->partImage('3001', '14'));
+        $this->assertStringStartsWith('http://sim/media/parts/elements/3001-', (string) $this->catalog->partImage('3001', '999'));
+        $this->assertNull($this->catalog->partImage('3062b', '47'));
+    }
+
+    public function testInventories(): void
+    {
+        $this->installCatalog();
+        $this->assertSame([['version' => 1, 'id' => '4'], ['version' => 2, 'id' => '5']], $this->catalog->inventories('31099-1'));
+        $latest = $this->catalog->inventory('31099-1');
+        $this->assertSame([2, [1, 2], 3], [$latest['version'], $latest['versions'], count($latest['rows'])]);
+        $this->assertSame(2, count($this->catalog->inventory('31099-1', 1)['rows']));
+        $this->assertNull($this->catalog->inventory('31099-1', 7));
+        $this->assertNull($this->catalog->inventory('99999-1'));
+        $castle = $this->catalog->inventory('6080-1')['rows'];
+        $this->assertContains(['kind' => 'part', 'num' => '4073', 'color' => '14', 'quantity' => 1, 'spare' => true], $castle);
+        $this->assertContains(['kind' => 'minifig', 'num' => 'fig-000001', 'color' => '-', 'quantity' => 2, 'spare' => false], $castle);
+        $pack = $this->catalog->inventory('66001-1')['rows'];
+        $this->assertSame(['set', 'set'], array_column($pack, 'kind'));
+        $this->assertSame(3, count($this->catalog->inventory('fig-000001')['rows']));
+    }
+}

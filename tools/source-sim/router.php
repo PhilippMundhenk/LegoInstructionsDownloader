@@ -8,11 +8,14 @@ declare(strict_types=1);
 
 require __DIR__ . '/Simulator.php';
 
-[$status, $type, $body] = (new Studstash\SourceSim\Simulator(__DIR__ . '/sets.json'))->handle(
+$response = (new Studstash\SourceSim\Simulator(__DIR__ . '/sets.json'))->handle(
     (string) $_SERVER['REQUEST_METHOD'],
     (string) $_SERVER['REQUEST_URI'],
     'http://' . $_SERVER['HTTP_HOST'],
 );
-http_response_code($status);
-header('Content-Type: ' . $type);
-echo $body;
+http_response_code($response[0]);
+header('Content-Type: ' . $response[1]);
+foreach ($response[3] ?? [] as $name => $value) {
+    header("$name: $value");
+}
+echo $response[2];

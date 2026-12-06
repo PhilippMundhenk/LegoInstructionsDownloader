@@ -7,7 +7,7 @@
 // artifact; SHOTS_OUT writes them elsewhere.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -42,6 +42,10 @@ const SCREENS = [
     await page.locator('#add-submit').click();
     await page.locator('#add-dialog[aria-busy="true"]').waitFor();
   }],
+  ['catalog', 'desktop', async (page) => {
+    await page.goto(BASE + '/catalog.php');
+    await page.waitForLoadState('networkidle');
+  }],
 ];
 
 rmSync(run, { recursive: true, force: true });
@@ -70,6 +74,9 @@ async function waitFor(url) {
 }
 
 async function seed() {
+  // the catalog comes from the simulator's synthetic Rebrickable dumps
+  mkdirSync(resolve(run, 'data'), { recursive: true });
+  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
   const res = await fetch(`${BASE}/api.php?action=download`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Studstash': '1' },
@@ -77,6 +84,8 @@ async function seed() {
   });
   const data = await res.json();
   if (!data.ok) throw new Error(`seeding failed: ${data.error}`);
+  const catalog = await (await fetch(`${BASE}/api.php?action=catalog_refresh`, { method: 'POST', headers: { 'X-Studstash': '1' } })).json();
+  if (!catalog.ok) throw new Error(`catalog failed: ${catalog.error}`);
 }
 
 async function shoot(browser, name, device, theme, before) {

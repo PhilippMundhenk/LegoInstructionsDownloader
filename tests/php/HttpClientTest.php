@@ -94,4 +94,17 @@ final class HttpClientTest extends TestCase
         $this->assertSame([0, ''], [$down['status'], $down['body']]);
         $this->assertNotSame('', $down['error']);
     }
+
+    public function testHead(): void
+    {
+        $http = new HttpClient(5, 0);
+        $r = $http->head(SimServer::url() . '/media/downloads/themes.csv.gz');
+        $this->assertSame(200, $r['status']);
+        $this->assertSame('Sat, 05 Dec 2026 07:12:00 GMT', $r['headers']['last-modified']);
+        $this->assertSame('', $r['error']);
+        $this->assertSame(404, $http->head(SimServer::url() . '/nothing')['status']);
+        $none = $http->head('http://127.0.0.1:9/');
+        $this->assertSame([0, []], [$none['status'], $none['headers']]);
+        $this->assertNotSame('', $none['error']);
+    }
 }

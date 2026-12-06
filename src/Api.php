@@ -26,6 +26,8 @@ final class Api
         private readonly ?\Closure $isUpload = null,
         private readonly ?Backfill $backfill = null,
         private readonly ?\Closure $startBackfill = null,
+        private readonly ?CatalogUpdater $catalog = null,
+        private readonly bool $catalogBackfill = true,
     ) {
     }
 
@@ -42,7 +44,7 @@ final class Api
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...));
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...), CatalogUpdater::fromConfig($config, $log), $config->get('catalog', 'backfill') === true);
     }
 
     /** Starts bin/backfill.php in the background; nothing from the request goes into the command. */
@@ -84,7 +86,10 @@ final class Api
         if ($action === 'sources') {
             return Response::json(200, ['ok' => true, 'sources' => $this->sources]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill'], true)) {
+        if ($action === 'catalog' && $this->catalog !== null) {
+            return Response::json(200, ['ok' => true] + $this->catalog->status());
+        }
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -92,6 +97,9 @@ final class Api
         }
         if (!self::sameOrigin($server)) {
             return Response::json(403, ['ok' => false, 'error' => 'Cross-site request refused']);
+        }
+        if ($action === 'catalog_refresh') {
+            return $this->catalogRefresh(($post['force'] ?? '') === '1');
         }
         if ($action === 'add') {
             return $this->add($post, $files);
@@ -200,6 +208,9 @@ final class Api
             if ($r['no_instructions']) {
                 $noInstructions[] = $key;
             }
+            if ($r['ok'] && $this->catalogBackfill && $this->catalog?->catalog->available()) {
+                (new CatalogBackfill($this->library, $this->catalog->catalog, $this->log))->one($id);
+            }
             if (!$r['ok']) {
                 $errors[] = "$key: {$r['error']}";
                 $kinds[$key] = self::errorKind((string) $r['error']);
@@ -304,6 +315,24 @@ final class Api
             (bool) preg_match('/^\d+ of \d+ files failed/', $error) => 'partial',
             default => 'failed',
         };
+    }
+
+    /** Downloads the catalog (unless unchanged) and fills the sets from it. */
+    private function catalogRefresh(bool $force): Response
+    {
+        if ($this->catalog === null) {
+            return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
+        }
+        $r = $this->catalog->refresh($force);
+        $backfill = $r['ok'] && $this->catalogBackfill
+            ? (new CatalogBackfill($this->library, $this->catalog->catalog, $this->log))->run()
+            : null;
+        $status = match ($r['result']) {
+            'busy' => 409,
+            'failed' => 502,
+            default => 200,
+        };
+        return Response::json($status, $r + ['backfill' => $backfill, 'status' => $this->catalog->status()]);
     }
 
     private function delete(string $id): Response

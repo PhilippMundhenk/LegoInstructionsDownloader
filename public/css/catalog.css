@@ -1,0 +1,39 @@
+/* The catalog page. Colours and components from docs/BRANDING.md (tokens in main.css). */
+.catalog-page { max-width: 760px; }
+
+.catalog-heading { margin: 0 0 8px; font-size: 22px; }
+
+.catalog-intro,
+.catalog-hint,
+.catalog-credit { color: var(--muted); line-height: 1.5; }
+
+.catalog-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 20px 0;
+  padding: 16px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.catalog-facts dt { color: var(--muted); }
+.catalog-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.catalog-status { min-height: 1.5em; }
+.catalog-status.ok { color: var(--ok); }
+.catalog-status.err { color: var(--bad); }
+
+@media (max-width: 480px) {
+  .catalog-facts { grid-template-columns: 1fr; gap: 2px; }
+  .catalog-facts dd { margin-bottom: 8px; }
+}

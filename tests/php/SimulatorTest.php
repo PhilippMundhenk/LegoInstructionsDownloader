@@ -114,4 +114,26 @@ final class SimulatorTest extends TestCase
         $this->assertSame($product, Simulator::picture('10001_Prod.jpg', false), 'the same file gives the same picture');
         $this->assertNotSame($product, Simulator::picture('10002_Prod.png', false));
     }
+
+    public function testRebrickableDumps(): void
+    {
+        $r = $this->sim->handle('GET', '/media/downloads/sets.csv.gz', 'http://sim');
+        $this->assertSame([200, ['Last-Modified' => Simulator::DUMP_DATE]], [$r[0], $r[3]]);
+        $csv = (string) gzdecode($r[2]);
+        $this->assertStringStartsWith("set_num,name,year,theme_id,num_parts,img_url\n", $csv);
+        $this->assertStringContainsString('6080-1,Old Castle,1984,2,679,http://sim/media/sets/6080-1.jpg', $csv);
+        $this->assertSame(200, $this->sim->handle('HEAD', '/broken/media/downloads/inventory_parts.csv.gz', 'http://sim')[0]);
+        $this->assertSame(500, $this->sim->handle('GET', '/broken/media/downloads/inventory_parts.csv.gz', 'http://sim')[0]);
+        $parts = $this->sim->handle('GET', '/broken/media/downloads/inventory_parts.csv.gz', 'http://sim');
+        $this->assertSame('simulated failure', $parts[2]);
+        $ok = (string) gzdecode($this->sim->handle('GET', '/broken/media/downloads/inventory_sets.csv.gz', 'http://sim')[2]);
+        $this->assertStringStartsWith('inventory_id,set_num,quantity', $ok);
+        $this->assertStringStartsWith('set_num,', $this->sim->handle('GET', '/corrupt/media/downloads/sets.csv.gz', 'http://sim')[2], 'not gzip');
+        $wrong = (string) gzdecode($this->sim->handle('GET', '/wrongcols/media/downloads/sets.csv.gz', 'http://sim')[2]);
+        $this->assertStringStartsWith('set_number,', $wrong);
+        $this->assertStringContainsString('http://sim/wrongcols/media/sets/', $wrong);
+        $this->assertSame(404, $this->sim->handle('GET', '/media/downloads/nothing.csv.gz', 'http://sim')[0]);
+        $this->assertSame([200, 'image/jpeg'], array_slice($this->sim->handle('GET', '/media/parts/elements/3001-4.jpg', 'x'), 0, 2));
+        $this->assertSame(200, $this->sim->handle('GET', '/broken/media/sets/6080-1.jpg', 'x')[0]);
+    }
 }

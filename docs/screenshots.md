@@ -40,3 +40,12 @@ download runs, the dialog shows what is happening and the page behind it is lock
 | --- | --- |
 | ![The add dialog on a phone](screenshots/add-light.png) | ![The add dialog while downloading](screenshots/add-busy-light.png) |
 | ![The add dialog on a phone, dark](screenshots/add-dark.png) | ![The add dialog while downloading, dark](screenshots/add-busy-dark.png) |
+
+## Catalog
+
+The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
+automatic update and the button to update it now.
+
+| Light | Dark |
+| --- | --- |
+| ![The catalog page, light](screenshots/catalog-light.png) | ![The catalog page, dark](screenshots/catalog-dark.png) |

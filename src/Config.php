@@ -28,6 +28,12 @@ final class Config
         'backfill' => ['enabled' => true, 'delay_ms' => 2000, 'retry_days' => 30],
         'log' => ['file' => '/var/log/studstash.log'],
         'web' => ['public_prefix' => '/downloads'],
+        // local catalog (#18): refresh_days 0 = download only when asked for in the UI
+        'catalog' => [
+            'base_url' => 'https://cdn.rebrickable.com/media/downloads',
+            'refresh_days' => 0,
+            'backfill' => true,
+        ],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
