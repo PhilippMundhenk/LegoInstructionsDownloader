@@ -26,7 +26,7 @@ final class I18n
         'status.network_error',
         'add.cancel', 'add.close', 'add.looking_up', 'add.looking_up_n', 'add.done', 'add.added', 'add.no_instructions',
         'add.error.empty', 'add.error.invalid', 'add.error.not_found', 'add.error.partial', 'add.error.failed', 'add.error.network',
-        'add.choose', 'add.pieces', 'add.owned',
+        'add.choose', 'add.pieces', 'add.owned', 'add.already',
         'count.set', 'count.sets',
     ];
 

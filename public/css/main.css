@@ -149,7 +149,7 @@ a { color: var(--link); }
 }
 
 .btn:hover:not(:disabled) { filter: brightness(1.06); }
-.btn:disabled { cursor: progress; opacity: 0.8; }
+.btn:disabled { cursor: not-allowed; opacity: 0.45; filter: grayscale(0.4); }
 
 .icon-btn {
   display: inline-flex;
@@ -698,7 +698,8 @@ input.big-input {
   letter-spacing: 0.04em;
 }
 
-.dialog.is-busy input.big-input { opacity: 0.85; }
+.dialog.is-busy { cursor: progress; }
+.dialog.is-busy input.big-input { opacity: 0.45; cursor: not-allowed; }
 
 .hint {
   margin: 8px 0 0;

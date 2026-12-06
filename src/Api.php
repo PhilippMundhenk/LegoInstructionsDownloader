@@ -115,7 +115,7 @@ final class Api
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
         }
         return match ($action) {
-            'download' => $this->download($id, trim((string) ($post['source'] ?? ''))),
+            'download' => $this->download($id, trim((string) ($post['source'] ?? '')), ($post['only_new'] ?? '') === '1'),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             default => $this->sold($id, trim((string) ($post['sold'] ?? ''))),
@@ -138,8 +138,11 @@ final class Api
         return strcasecmp($originHost, (string) ($server['HTTP_HOST'] ?? '')) === 0;
     }
 
-    /** @param string $only the name of the one source to use (advanced mode), '' for all of them */
-    private function download(string $raw, string $only): Response
+    /**
+     * @param string $only the name of the one source to use (advanced mode), '' for all of them
+     * @param bool $onlyNew the add dialog: sets already in the collection are named, not downloaded again
+     */
+    private function download(string $raw, string $only, bool $onlyNew = false): Response
     {
         $ids = [];
         foreach (array_filter(array_map('trim', explode(',', $raw))) as $part) {
@@ -151,6 +154,17 @@ final class Api
         }
         if ($ids === []) {
             return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
+        }
+        $owned = [];
+        foreach ($onlyNew ? $ids : [] as $key => $id) {
+            $dir = $this->library->dirOf($id);
+            $info = $dir === null ? null : $this->library->info($dir, $id);
+            if ($info !== null) {
+                $owned[$key] = ['name' => $info['title'], 'number' => $info['number'], 'quantity' => $info['quantity']];
+            }
+        }
+        if ($owned !== []) {
+            return Response::json(409, ['ok' => false, 'error' => 'Already in the collection: ' . implode(', ', array_keys($owned)), 'owned' => $owned]);
         }
         $choices = [];
         foreach ($ids as $key => $id) {

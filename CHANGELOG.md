@@ -59,6 +59,9 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Add dialog (#63): the box and both buttons are visibly disabled while a download runs; a set
+  already in the collection is named ("You already have …") instead of being downloaded again
+  (`only_new=1` on `api.php?action=download` answers 409 with `owned`)
 - Add-set dialog (#12): a round + button opens one box with a short label and a hint; Enter or
   *Download* adds the set while the page is locked (modal, `aria-busy`, Escape only when idle) and
   shows what is happening; the new sets are highlighted after the reload; plain-words messages
