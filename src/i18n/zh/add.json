@@ -30,5 +30,7 @@
   "add.source_auto": "自动（依次尝试所有来源）",
   "add.error.source": "%s 已在设置中关闭。请选择其他来源或“自动”。",
   "add.another_copy": "再添加一套 %s",
-  "add.copy_added": "%s：你现在有 %d 套。"
+  "add.copy_added": "%s：你现在有 %d 套。",
+  "add.files": "正在下载 %s 的说明书：第 %d 个，共 %d 个文件…",
+  "add.storing": "正在保存 %s…"
 }

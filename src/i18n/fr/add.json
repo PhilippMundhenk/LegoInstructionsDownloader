@@ -30,5 +30,7 @@
   "add.source_auto": "Automatique (toutes les sources tour à tour)",
   "add.error.source": "%s est désactivé dans les réglages. Choisis une autre source ou Automatique.",
   "add.another_copy": "Ajouter un autre exemplaire de %s",
-  "add.copy_added": "%s : tu as maintenant %d exemplaires."
+  "add.copy_added": "%s : tu as maintenant %d exemplaires.",
+  "add.files": "Téléchargement des instructions de %s : %d sur %d fichiers…",
+  "add.storing": "Enregistrement de %s…"
 }

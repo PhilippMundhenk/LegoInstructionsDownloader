@@ -30,5 +30,7 @@
   "add.source_auto": "Automatic (every source in turn)",
   "add.error.source": "%s is switched off in the settings. Choose another source or Automatic.",
   "add.another_copy": "Add another copy of %s",
-  "add.copy_added": "%s: you now have %d copies."
+  "add.copy_added": "%s: you now have %d copies.",
+  "add.files": "Downloading the instructions for %s: %d of %d files…",
+  "add.storing": "Saving %s…"
 }

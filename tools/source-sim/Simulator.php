@@ -120,6 +120,10 @@ final class Simulator
             if (is_array($set) && in_array($file, $set['missing'] ?? [], true)) {
                 return [404, 'text/plain', 'not found'];
             }
+            // a slow set (#57): every one of its files takes slow_ms, so progress can be watched
+            if (is_array($set) && isset($set['slow_ms']) && in_array(pathinfo($file, PATHINFO_FILENAME), [...$set['instructions'] ?? [], ...array_map(fn (string $i): string => pathinfo($i, PATHINFO_FILENAME), $set['images'] ?? [])], true)) {
+                usleep((int) $set['slow_ms'] * 1000);
+            }
         }
         if (str_ends_with($file, '.pdf')) {
             return [200, 'application/pdf', self::pdf("simulated instructions $file")];
