@@ -17,12 +17,19 @@ permissions:
 
 jobs:
   bench:
-    name: Catalog on the full dumps
-    runs-on: ubuntu-latest
+    name: Catalog on the full dumps (${{ matrix.os }})
+    # x86 like most servers, and Arm like a Raspberry Pi or many small NAS boxes (#22)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: PHP (the Arm image may not have it)
+        run: command -v php || (sudo apt-get update -q && sudo apt-get install -y -q php-cli)
       - name: Benchmark
         run: |
           php -v | head -1

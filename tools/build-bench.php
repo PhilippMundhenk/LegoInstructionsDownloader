@@ -24,7 +24,7 @@ $row = static function (string $what, string $value): void {
     echo "| $what | $value |\n";
     fwrite(STDERR, "$what: $value\n");
 };
-echo "| Measurement | Result |\n| --- | --- |\n";
+echo "\n" . PHP_OS . ' ' . php_uname('m') . ', PHP ' . PHP_VERSION . "\n\n| Measurement | Result |\n| --- | --- |\n";
 $dir = $catalog->dir();
 memory_reset_peak_usage();
 $t = microtime(true);
@@ -35,6 +35,7 @@ $row('Build index size', sprintf('%s sets, %.1f MB', number_format($sets), files
 // synthetic collections: the parts of N sets drawn with a fixed seed from the build index
 $lines = file("$dir/" . BuildIndex::FILE, FILE_IGNORE_NEW_LINES) ?: [];
 mt_srand(22);
+$collections = [];
 foreach ([10, 50, 300] as $n) {
     $owned = [];
     $picked = [];
@@ -46,6 +47,13 @@ foreach ([10, 50, 300] as $n) {
             $owned[$key] = ($owned[$key] ?? 0) + (int) $qty;
         }
     }
+    $collections[$n] = [$owned, $picked];
+}
+// the samples are drawn: the index is no longer held, so the peak below is the search's
+unset($lines, $f);
+gc_collect_cycles();
+$base = memory_get_usage(true);
+foreach ($collections as $n => [$owned, $picked]) {
     $pieces = array_sum($owned);
     foreach ([[0, false], [5, false], [20, false], [5, true]] as [$max, $ignore]) {
         $b = new Buildable(sys_get_temp_dir() . '/bench-' . getmypid(), $catalog);
@@ -57,7 +65,7 @@ foreach ([10, 50, 300] as $n) {
         $b->find($owned, $max, $ignore, $picked);
         $row(
             sprintf('%d sets owned (%s pieces, %s part/colour pairs), up to %d missing%s', $n, number_format($pieces), number_format(count($owned)), $max, $ignore ? ', any colour' : ''),
-            sprintf('%.2f s, %d found, peak %.1f MB; cached %.1f ms', $s, count($r['results']), memory_get_peak_usage(true) / 1e6, (microtime(true) - $t) * 1000),
+            sprintf('%.2f s, %d found, %.1f MB memory; cached %.1f ms', $s, count($r['results']), (memory_get_peak_usage(true) - $base) / 1e6, (microtime(true) - $t) * 1000),
         );
     }
 }
