@@ -58,7 +58,7 @@
 <?php if (!$advanced): ?>
     <p class="wish-hint" id="wish-simple"><?= $t('wishlist.simple_hint') ?></p>
 <?php endif; ?>
-    <p class="wish-share">
+    <p class="wish-sharebar">
         <a class="btn btn-big" id="wish-share-link" href="wishlist-share.php"><?= $t('wishlist.share') ?></a>
         <button class="btn btn-big" id="wish-print" type="button"><?= $t('wishlist.print') ?></button>
     </p>

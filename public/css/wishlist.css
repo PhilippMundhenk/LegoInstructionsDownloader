@@ -3,8 +3,8 @@
 .wish-title { margin: 0 0 8px; font-size: 22px; }
 .wish-intro, .wish-hint, .wish-note, .wish-facts { color: var(--muted); }
 .wish-form { display: grid; gap: 8px; margin: 16px 0 24px; }
-.wish-actions, .wish-share { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
-.wish-share .btn { text-decoration: none; }
+.wish-actions, .wish-sharebar { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.wish-sharebar .btn { text-decoration: none; }
 .wish-message { min-height: 1.5em; margin: 4px 0; font-weight: 600; overflow-wrap: anywhere; }
 .wish-message.ok { color: var(--ok); }
 .wish-message.err { color: var(--bad); }
@@ -33,7 +33,7 @@
 .wish-disclaimer { margin-top: 32px; font-size: 12px; }
 
 @media print {
-  .topbar, .footer, .skip-link, .wish-form, .wish-buttons, .wish-share, .wish-hint, .toast { display: none !important; }
+  .topbar, .footer, .skip-link, .wish-form, .wish-buttons, .wish-sharebar, .wish-hint, .toast { display: none !important; }
   body { background: #fff; color: #000; }
   .wish-item { box-shadow: none; border-color: #999; break-inside: avoid; }
   .wish-intro, .wish-note, .wish-facts, .wish-state { color: #333; }
