@@ -27,6 +27,17 @@ final class SimulatorTest extends TestCase
         $this->assertStringContainsString('srcset="http://sim/cdn/product-assets/product.img.pri/10001_Prod.jpg?q=80 1x', $body);
     }
 
+    public function testThumbnailsAndLdrawRenders(): void
+    {
+        $get = fn (string $path): int => $this->sim->handle('GET', $path, 'http://sim')[0];
+        $this->assertSame(404, $get('/media/parts/elements/4073-14.jpg'), 'the full picture is gone');
+        $this->assertSame(200, $get('/media/thumbs/parts/elements/4073-14.jpg/250x250p.jpg'));
+        $this->assertSame(404, $get('/media/thumbs/parts/elements/3024-0.jpg/250x250p.jpg'));
+        $this->assertSame(404, $get('/media/thumbs/parts/elements/3001-4.jpg'), 'a thumbnail needs its size');
+        $this->assertSame(200, $get('/media/parts/ldraw/0/3024.png'));
+        $this->assertSame(404, $get('/media/parts/ldraw/4/3001.png'));
+    }
+
     public function testSlowPicturesButFastDumps(): void
     {
         $start = microtime(true);

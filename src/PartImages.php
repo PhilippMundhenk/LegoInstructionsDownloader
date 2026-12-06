@@ -11,7 +11,10 @@ namespace Studstash;
  */
 final class PartImages
 {
+    /** A picture that does not exist is not asked for again for a week… */
     private const RETRY = 7 * 86400;
+    /** …one that failed for a passing reason (no answer, HTTP 429 or 5xx) after an hour (#119). */
+    private const RETRY_TRANSIENT = 3600;
     /** At most this many pictures are fetched from the CDN at the same time (#118). */
     public const SLOTS = 4;
     /** How long a request waits for a free slot before it answers 503 (the browser tries later). */
@@ -23,6 +26,8 @@ final class PartImages
         private readonly HttpClient $http,
         private readonly Log $log,
         private readonly int $waitMs = self::WAIT_MS,
+        /** where LDraw renders of parts live when the catalog has no URL, e.g. https://cdn.rebrickable.com (#119) */
+        private readonly string $cdnBase = '',
     ) {
     }
 
@@ -49,7 +54,9 @@ final class PartImages
         }
         $dir = $this->dataDir . '/cache/part-images';
         $file = $dir . '/' . sha1("$part\t$color");
-        if (is_file("$file.none") && time() - (int) filemtime("$file.none") < self::RETRY) {
+        clearstatcache(true, "$file.none");
+        $retry = @file_get_contents("$file.none") === 'transient' ? self::RETRY_TRANSIENT : self::RETRY;
+        if (is_file("$file.none") && time() - (int) filemtime("$file.none") < $retry) {
             return new Response(404, 'no picture', 'text/plain');
         }
         if (is_file("$file.img")) {
@@ -98,6 +105,31 @@ final class PartImages
         return null;
     }
 
+    /**
+     * The URLs to try for a picture, in order (#119): the catalog's URL; for a part on Rebrickable's
+     * CDN also its thumbnail (/media/thumbs/…/250x250p.jpg), which exists for elements whose full
+     * picture is gone; then Rebrickable's LDraw render of the part in that colour.
+     *
+     * @return list<string>
+     */
+    public static function candidates(?string $url, string $part, string $color, string $cdnBase): array
+    {
+        $out = [];
+        $origin = rtrim($cdnBase, '/');
+        if ($url !== null && preg_match('#^https?://#', $url)) {
+            $out[] = $url;
+            // the CDN may sit below a path (a mirror, the simulator)
+            if (preg_match('#^(https?://[^/]+(?:/[^?\#]*?)?)/media/(parts/[^?\#]+\.(jpg|png))$#i', $url, $m)) {
+                $out[] = "{$m[1]}/media/thumbs/{$m[2]}/250x250p.{$m[3]}";
+                $origin = $m[1];
+            }
+        }
+        if (preg_match('#^https?://[^/\s]+(/\S*)?$#', $origin) && preg_match('/^-?[0-9]{1,6}$/', $color)) {
+            $out[] = "$origin/media/parts/ldraw/" . rawurlencode($color) . '/' . rawurlencode($part) . '.png';
+        }
+        return array_values(array_unique($out));
+    }
+
     private function fetch(string $part, string $color, string $dir, string $file): ?string
     {
         $url = match ($color) {
@@ -105,19 +137,39 @@ final class PartImages
             'set' => ($this->catalog->set($part)['img_url'] ?? '') ?: null,
             default => $this->catalog->partImages([[$part, $color]])["$part\t$color"] ?? null,
         };
-        $response = $url !== null && preg_match('#^https?://#', $url) ? $this->http->get($url) : null;
-        if ($response === null || $response['status'] !== 200 || self::type($response['body']) === null) {
-            if ($url !== null) {
-                $this->log->line('parts', "no picture for $part in colour $color from $url");
+        $urls = in_array($color, ['fig', 'set'], true) ? ($url !== null && preg_match('#^https?://#', $url) ? [$url] : []) : self::candidates($url, $part, $color, $this->cdnBase);
+        $transient = false;
+        $why = [];
+        foreach ($urls as $candidate) {
+            $response = $this->http->get($candidate);
+            if ($response['status'] === 200 && self::type($response['body']) !== null) {
+                if (is_dir($dir) || @mkdir($dir, 0777, true)) {
+                    AtomicFile::write("$file.img", $response['body']);
+                    @unlink("$file.none");
+                }
+                return $response['body'];
             }
-            if (is_dir($dir) || @mkdir($dir, 0777, true)) {
-                @touch("$file.none");
-            }
-            return null;
+            $status = $response['status'];
+            $transient = $transient || $status === 0 || $status === 429 || $status >= 500;
+            $why[] = ($status === 0 ? ($response['error'] !== '' ? $response['error'] : 'no answer') : "HTTP $status") . " from $candidate";
+        }
+        if ($urls !== []) {
+            $this->log->line('parts', 'no picture for ' . $this->describe($part, $color) . ': ' . implode('; ', $why) . ($transient ? ' (tried again in an hour)' : ''));
         }
         if (is_dir($dir) || @mkdir($dir, 0777, true)) {
-            AtomicFile::write("$file.img", $response['body']);
+            file_put_contents("$file.none", $transient ? 'transient' : 'missing');
         }
-        return $response['body'];
+        return null;
+    }
+
+    /** "43722 Wedge Plate 3 x 2 Right in Lime (27)" for the log. */
+    private function describe(string $part, string $color): string
+    {
+        if ($color === 'fig' || $color === 'set') {
+            return "$color $part";
+        }
+        $name = $this->catalog->parts([$part])[$part]['name'] ?? '';
+        $colour = $this->catalog->colors()[$color]['name'] ?? null;
+        return trim("$part $name") . ' in ' . ($colour !== null ? "$colour ($color)" : "colour $color");
     }
 }
