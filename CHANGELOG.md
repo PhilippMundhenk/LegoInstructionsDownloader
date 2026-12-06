@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Backup and restore (#34): `backup.php` downloads the collection as one zip (text files, tags,
+  loose parts and minifigures, brands and `config.json` without the admin PIN; `media=1` adds PDFs
+  and pictures; the catalog, caches and locks are never included) and, in advanced mode, restores such
+  a zip: checked first, only paths of the data layout and known file types are accepted (no traversal,
+  no scripts, no links, no zip bombs), nothing is overwritten without asking, the PIN of the
+  installation is kept. Zip files are read and written in PHP (no zip extension needed). Nothing is
+  stored by this feature, so there is nothing to migrate or backfill
 - Instructions viewer (#25): a booklet opens in the page (`viewer.php`) with the bundled pdf.js
   (no CDN, works offline), big previous/next buttons, swipe and arrow keys, zoom and a page box; the
   last page is remembered per set and per browser (localStorage); booklets made from page scans

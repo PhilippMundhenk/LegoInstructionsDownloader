@@ -96,6 +96,18 @@ hand or imported), minifigures from the catalog or your own with a photo.
 | --- | --- |
 | ![Loose parts, light](screenshots/loose-light.png) | ![Loose parts, dark](screenshots/loose-dark.png) |
 
+## Backup and restore
+
+The export as one zip (settings and text files, optionally with the PDFs and pictures) is open to
+everybody. In advanced mode the page also restores such a zip: it is checked first and the page
+says what is new, what is the same and what differs; nothing is written before the next click.
+In simple mode (phone) the restore is not offered.
+
+| Light | Dark |
+| --- | --- |
+| ![Backup and restore after checking a backup, light](screenshots/backup-light.png) | ![Backup and restore after checking a backup, dark](screenshots/backup-dark.png) |
+| ![Backup in simple mode on a phone, light](screenshots/backup-phone-light.png) | ![Backup in simple mode on a phone, dark](screenshots/backup-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
