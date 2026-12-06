@@ -6,7 +6,7 @@ Date: 2026-12-06 · Status: accepted
 
 Studstash keeps a household's brick collection: sets of several brands (#21), each with
 instructions, pictures and text metadata, later a parts inventory (#19), tags (#20), a local catalog
-from Rebrickable's CSV dumps (#18) and settings. Everything stays local. People look at, back up and
+from Rebrickable's CSV dumps (#18) and the configuration. Everything stays local. People look at, back up and
 fix this data with a file manager, `grep` and a text editor, often on a NAS share (SMB/NFS), so the
 format must be readable without the app. The collection is small (hundreds of sets); only the
 catalog is large: Rebrickable's dumps are about 150 MB unpacked, `inventory_parts.csv` alone
@@ -31,7 +31,7 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
 ```
 <data>/
   studstash.txt                 storage format version: "format: 1"
-  settings.txt                  settings changed in the UI (key: value)
+  config.json                   configuration, every key with its value
   sets/<brand>/<number>/        one folder per set
     set.txt                     metadata (key: value)
     parts.tsv                   parts inventory (#19), optional
@@ -85,6 +85,7 @@ source: lego.com
 source_url: https://www.lego.com/en-us/service/building-instructions/31099
 added: 2026-12-06
 updated: 2026-12-06
+quantity: 1
 sold: 2026-09-28
 tag: location=Basement
 tag: status=Built
@@ -97,7 +98,10 @@ migrated_from: data.json
 - A thumbnail is the picture with the PDF's base name (`6308552.png`).
 - `image` names the main picture; without it the picture is found by name (`<number>_Prod*`,
   `*Prod*`, `*WEB_PRI*`, `<number>_Box1*`).
-- `sold` is present only for sold sets; its value is the date.
+- `quantity` is the number of copies owned (#29), 1 when missing. Copies of one set share one
+  folder; their instructions are the same.
+- `sold` is present only for sold sets; its value is the date. It applies to all copies; selling
+  one of several copies lowers `quantity` instead.
 - `source` records where the data came from (#15): `lego.com`, another source, or `manual` for
   sets added by hand.
 - Brands without an online catalog (most non-LEGO brands, #21) are added by hand: the add dialog
@@ -123,8 +127,8 @@ fig-001234	-	1	0	minifig
 
 `kind` is `part` or `minifig`. `color` is the Rebrickable colour id (`-` for minifigures). Parts of
 non-LEGO brands carry their brand's numbers and stay separate in the parts library (#21). The
-house-wide parts library is computed from all `parts.tsv` of sets without `sold`; a computed copy
-may be kept in `cache/`.
+house-wide parts library is computed from all `parts.tsv` of sets without `sold`, each line
+multiplied by the set's `quantity`; a computed copy may be kept in `cache/`.
 
 ### Tags (#20)
 
@@ -140,12 +144,33 @@ value: Kid 1
 A set carries `tag: <group>=<value>` lines in `set.txt`. Renaming a value rewrites the sets that
 use it (under the lock below).
 
-### Settings
+### Configuration
 
-`settings.txt` (`key: value`) holds what the UI changes (language default, mode, mandatory tags,
-schedules). Environment variables (`STUDSTASH_*`, the old names as fallback) give the defaults and
-the things the UI must not change (paths, PIN hash on first start). A setting in `settings.txt`
-wins over its environment default.
+`config.json` in the data folder holds the whole configuration, grouped in sections:
+
+```json
+{
+  "lego": { "locale": "de-de", "base_url": "https://www.lego.com" },
+  "http": { "timeout": 30 },
+  "log": { "file": "/var/log/studstash.log" },
+  "web": { "public_prefix": "/downloads" }
+}
+```
+
+- The first start writes the file with every key and its default; a newer version adds its new keys
+  with their defaults and keeps the values and unknown keys already there.
+- Optional features (labeler integration #35, admin PIN #14, catalog refresh #18) get their own
+  section, switched off by default, and are switched on and configured there.
+- An environment variable `STUDSTASH_<SECTION>_<KEY>` (for example `STUDSTASH_LEGO_LOCALE`)
+  overrides a single key; it is not written to the file. The variable names of earlier versions
+  (`LEGO_LOCALE`, `LEGO_LOG_FILE`) still work as fallbacks.
+- Only the data folder itself comes from the environment (`STUDSTASH_DATA_DIR`, falling back to
+  `DOWNLOADS_DIR`), because the file lives in it.
+- Changes in the advanced UI are written back atomically; keys overridden by the environment are
+  shown read-only there.
+- JSON instead of `key: value` because the configuration is nested and typed (numbers, booleans,
+  lists); it is still one readable, hand-editable file. A file that does not parse is left
+  untouched and the defaults are used, with an error in the log.
 
 ### Catalog dumps (#18)
 
