@@ -14,7 +14,7 @@ services:
             - GID=1000 # make sure that mount is accessible for this user
             - LEGO_LOCALE=de-de
         volumes:
-            - /path/to/mount:/downloads
+            - /path/to/mount:/data # an existing /downloads mount keeps working
         logging:
             driver: json-file
             options:

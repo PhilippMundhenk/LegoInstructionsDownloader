@@ -1,55 +1,45 @@
-FROM python:3-bookworm
+# syntax=docker/dockerfile:1
 
-# DOWNLOADS_DIR and LEGO_LOG_FILE are the fallback names, so compose files that set them keep
-# working; STUDSTASH_DATA_DIR and STUDSTASH_LOG_FILE win when set.
-ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=Etc/UTC \
-    LEGO_LOG_FILE=/var/log/lego.log \
-    DOWNLOADS_DIR=/downloads
+# Stage 1 runs on the builder's own architecture: it syntax-checks the PHP files (a broken file
+# fails the build, not the first request) and assembles the tree the runtime stage copies.
+FROM --platform=$BUILDPLATFORM alpine:3.22 AS build
+RUN apk add --no-cache php83-cli
+WORKDIR /src
+COPY public/ public/
+COPY src/ src/
+COPY bin/ bin/
+RUN find public src bin -name '*.php' -print0 | xargs -0 -n1 php83 -l >/dev/null \
+ && mkdir -p /out && cp -r public /out/html && cp -r src bin /out/ \
+ && chmod -R a+rX,go-w /out
 
-RUN apt-get update && apt-get -y install tzdata && apt-get -y clean
-
-RUN apt-get -y update && apt-get -y upgrade && apt-get -y clean
-RUN apt-get -y install \
-        curl \
+# Stage 2: Alpine, lighttpd and php-cgi. Every PHP extension the app uses is installed:
+# curl (sources), mbstring (search text), ctype; json is built into PHP.
+FROM alpine:3.22
+RUN apk add --no-cache \
         lighttpd \
-        php-cgi \
-        php-cli \
-        php-curl \
-        php-mbstring \
-        && apt-get -y clean
+        php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-openssl \
+        su-exec tini tzdata \
+ && ln -s php83 /usr/bin/php \
+ && mkdir -p /var/log/studstash /data \
+ && chmod 1777 /var/log/studstash && chmod 777 /data
 
-# photos and PDFs of booklets are uploaded to the "add a set" form: PHP's default of 2 MB per file
-# is too small (the limit a person can reach is uploads.max_mb in config.json, 100 MB)
-RUN for d in /etc/php/*/cgi/conf.d; do printf '%s\n' 'upload_max_filesize = 100M' 'post_max_size = 512M' 'max_file_uploads = 60' > "$d/99-studstash.ini"; done
+COPY docker/lighttpd.conf /etc/lighttpd/lighttpd.conf
+COPY docker/studstash.ini /etc/php83/conf.d/99-studstash.ini
+# public/ is the document root; src/ and bin/ sit next to it, as in the repository. The code is
+# owned by root: the web process cannot change it.
+COPY --from=build /out/ /var/www/
+COPY start.sh /start.sh
+RUN chmod 755 /start.sh
 
-RUN cp /etc/lighttpd/conf-available/05-auth.conf /etc/lighttpd/conf-enabled/
-RUN cp /etc/lighttpd/conf-available/15-fastcgi-php.conf /etc/lighttpd/conf-enabled/
-RUN cp /etc/lighttpd/conf-available/10-fastcgi.conf /etc/lighttpd/conf-enabled/
-# Debian's php config passes only PATH, SHELL and USER to php-cgi; without that list php-cgi gets
-# the whole environment, so the STUDSTASH_* settings and their fallbacks reach the app
-RUN sed -i '/"bin-copy-environment"/,/),/d' /etc/lighttpd/conf-enabled/15-fastcgi-php.conf \
- && ! grep -q bin-copy-environment /etc/lighttpd/conf-enabled/15-fastcgi-php.conf
-RUN echo 'dir-listing.activate = "enable"' >> /etc/lighttpd/lighttpd.conf
-# the configuration and the lock files in the data folder are not for the browser
-RUN printf '%s\n' '$HTTP["url"] =~ "^/downloads/(config\.json|locks/)" {' '  url.access-deny = ( "" )' '}' >> /etc/lighttpd/lighttpd.conf
-RUN mkdir -p /var/run/lighttpd
-RUN touch /var/run/lighttpd/php-fastcgi.socket
-RUN chown -R www-data /var/run/lighttpd
+ENV TZ=Etc/UTC
 
-# public/ is the document root; src/ and bin/ sit next to it, as in the repository
-COPY public/ /var/www/html/
-COPY src/ /var/www/src/
-COPY bin/ /var/www/bin/
-RUN chown -R www-data /var/www/
-
-RUN ln -s /downloads /var/www/html/downloads
-
+# Where the sets live: /data. A volume mounted at the old /downloads is used instead when it holds
+# something (start.sh); STUDSTASH_DATA_DIR and the old DOWNLOADS_DIR name any other folder.
+# The container starts as root only to match the folder's owner: start.sh then drops to UID:GID
+# (default 1000:1000), so lighttpd and php-cgi never run as root. `--user N:N` skips even that.
 EXPOSE 80
 
-COPY start.sh /
-RUN chmod u+x start.sh
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${STUDSTASH_PORT:-80}/api.php?action=health" || exit 1
 
-HEALTHCHECK --interval=30s --timeout=5s CMD curl -fsS http://localhost/api.php?action=health >/dev/null || exit 1
-
-CMD ["bash", "-c", "/start.sh"]
+ENTRYPOINT ["/sbin/tini", "--", "/start.sh"]

@@ -1,8 +1,8 @@
 name: CI
 
+# pushes to main and tags run this through release.yml (workflow_call), which publishes the image
+# when it passes; pull requests run it directly
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -84,6 +84,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build
         run: docker build -t studstash:ci .
+      - name: Image size
+        run: |
+          docker image ls studstash:ci
+          size=$(docker image inspect studstash:ci --format '{{.Size}}')
+          echo "Image size: $((size / 1000000)) MB ($size bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: TEMPORARY size of the previous (Debian) image
+        continue-on-error: true
+        run: |
+          docker pull ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
+          docker image ls ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
+          size=$(docker image inspect ghcr.io/philippmundhenk/legoinstructionsdownloader:latest --format '{{.Size}}')
+          echo "Previous image size: $((size / 1000000)) MB ($size bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Smoke test
         run: sh tools/container-smoke.sh studstash:ci
       - name: Compose file is valid

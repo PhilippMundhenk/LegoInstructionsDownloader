@@ -18,7 +18,7 @@ echo "static checks on $DF"
 
 # Required apt packages. Dockerfile uses backslash continuations so each pkg
 # sits on its own line — match the word, not a one-line install command.
-for pkg in lighttpd php-cgi php-cli php-curl php-mbstring curl tzdata; do
+for pkg in lighttpd php83-cgi php83-curl php83-mbstring php83-ctype su-exec tini tzdata; do
     if grep -qw -- "$pkg" "$DF"; then
         ok "Dockerfile installs $pkg"
     else
@@ -29,36 +29,58 @@ done
 # Every folder the runtime needs must be COPY'd into the image: public/ is the
 # document root, src/ and bin/ sit next to it (public/*.php require ../src).
 for dir in public src bin; do
-    if grep -qE "^COPY\s+$dir/\s+/var/www/" "$DF"; then
+    if grep -qE "^COPY\s+$dir/\s+$dir/" "$DF"; then
         ok "Dockerfile copies $dir/"
     else
         bad "Dockerfile does NOT copy $dir/"
     fi
 done
-if grep -qE '^COPY\s+public/\s+/var/www/html/' "$DF"; then
+if grep -qE 'cp -r public /out/html' "$DF" && grep -qE 'COPY --from=build /out/ /var/www/' "$DF" \
+   && grep -qF 'server.document-root = "/var/www/html"' "$ROOT/docker/lighttpd.conf"; then
     ok "public/ is the lighttpd document root"
 else
-    bad "public/ is not copied to /var/www/html/"
+    bad "public/ is not the document root /var/www/html/"
 fi
 if grep -qE '^COPY\s+start\.sh' "$DF"; then
     ok "Dockerfile copies start.sh"
 else
     bad "Dockerfile does NOT copy start.sh"
 fi
-if grep -qF 'config\.json|locks/' "$DF"; then
+if grep -qF 'config\.json|locks/' "$ROOT/docker/lighttpd.conf"; then
     ok "config.json and locks/ in the data folder are not served"
 else
     bad "config.json or locks/ would be served under /downloads/"
 fi
 
-if grep -qE 'ln -s /downloads' "$DF"; then
-    ok "Dockerfile creates /downloads symlink under docroot"
+if grep -qE 'alias.url = \( "/downloads/"' "$ROOT/docker/lighttpd.conf"; then
+    ok "the data folder is served under /downloads/"
 else
-    bad "Dockerfile does NOT create /downloads symlink"
+    bad "lighttpd.conf does NOT serve the data folder under /downloads/"
+fi
+if grep -vE '^\s*#' "$ROOT/docker/lighttpd.conf" | grep -q 'bin-copy-environment'; then
+    bad "php-cgi gets a list of environment variables: the STUDSTASH_* settings would not reach the app"
+else
+    ok "php-cgi gets the whole environment"
+fi
+if grep -q 'upload_max_filesize = 100M' "$ROOT/docker/studstash.ini" && grep -qE 'studstash\.ini' "$DF"; then
+    ok "uploads of 100 MB are allowed"
+else
+    bad "the PHP upload limit is not set"
+fi
+if grep -qE '^FROM (alpine|--platform=\$BUILDPLATFORM alpine)' "$DF" && ! grep -qE '^FROM (python|php|debian|ubuntu)' "$DF"; then
+    ok "slim base image"
+else
+    bad "the image is not based on Alpine"
+fi
+if [ "$(grep -c '^FROM ' "$DF")" -ge 2 ]; then ok "multi-stage build"; else bad "single-stage build"; fi
+if grep -qE '^ENTRYPOINT .*start\.sh' "$DF" && grep -q 'su-exec' "$ROOT/start.sh"; then
+    ok "the web server runs as a non-root user (su-exec in start.sh)"
+else
+    bad "no privilege drop"
 fi
 
 # start.sh must be executable AND must be the container entrypoint.
-if grep -qE 'chmod[^#]+start\.sh' "$DF"; then
+if grep -qE 'chmod[^#]+start\.sh' "$DF" && [ -x "$ROOT/start.sh" ]; then
     ok "start.sh is made executable"
 else
     bad "start.sh is not chmod'd in Dockerfile"
@@ -69,16 +91,6 @@ else
     bad "start.sh is not the container entrypoint"
 fi
 
-# Fallback env vars read by src/Config.php and start.sh. The ENV block spans multiple
-# lines via backslash continuation — match on the assignment, not the ENV
-# keyword on the same line.
-for var in LEGO_LOG_FILE DOWNLOADS_DIR; do
-    if grep -qE "^\s*$var=" "$DF"; then
-        ok "ENV $var is set"
-    else
-        bad "ENV $var is not set"
-    fi
-done
 
 # Healthcheck guards against silent boot failures in compose.
 if grep -q HEALTHCHECK "$DF"; then
