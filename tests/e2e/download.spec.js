@@ -78,7 +78,7 @@ test('several numbers with commas or spaces, and a variant', async ({ page }) =>
   const seen = [];
   page.on('request', (r) => { if (r.url().includes('action=download')) seen.push(r.postData()); });
   await addAndReload(page, '10002 6080-1,  10011', { enter: true });
-  expect(seen).toEqual(['set_id=10002', 'set_id=6080-1', 'set_id=10011']);
+  expect(seen).toEqual(['set_id=10002&only_new=1', 'set_id=6080-1&only_new=1', 'set_id=10011&only_new=1']);
   for (const id of ['10002', '6080-1', '10011']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
   await expect(page.locator('.card[data-id="lego/6080-1"] .card-id')).toHaveText('#6080-1');
   await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
@@ -96,7 +96,11 @@ test('the page is locked while the download runs, with what is happening', async
   await expect(dialog(page)).toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('#add-submit')).toBeDisabled();
   await expect(page.locator('#add-cancel')).toBeDisabled();
-  await expect(page.locator('#add-number')).toHaveJSProperty('readOnly', true);
+  await expect(page.locator('#add-number')).toBeDisabled();
+  // visibly locked, not only disabled
+  for (const el of ['#add-number', '#add-cancel', '#add-submit']) {
+    expect(Number(await page.locator(el).evaluate((e) => getComputedStyle(e).opacity)), el).toBeLessThan(0.6);
+  }
   // Escape does not close it, Enter does not send twice, and the page behind does not react
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeVisible();
@@ -120,6 +124,22 @@ test('one set: the progress names it', async ({ page }) => {
   const reloaded = page.waitForEvent('load');
   release();
   await reloaded;
+});
+
+test('a set already in the collection is named, not downloaded again', async ({ page }) => {
+  await page.goto('/');
+  await add(page, '31099');
+  await expect(errors(page)).toHaveText('You already have Propellerflugzeug (31099), so it was not downloaded again.');
+  await expect(page.locator('#add-number')).toHaveValue('');
+  expect(log()).not.toContain('[lego/31099] looking up');
+  // together with a new one: the new one is added, the owned one named
+  await add(page, '30640 10002');
+  await expect(errors(page)).toHaveText('You already have Cute Pug (30640), so it was not downloaded again.');
+  await expect(page.locator('#add-cancel')).toHaveText('Close');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#add-cancel').click();
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/10002"]')).toHaveClass(/is-new/);
 });
 
 test('an unknown set gets a friendly message and the box keeps the number', async ({ page }) => {

@@ -69,5 +69,6 @@
   "add.choose": "Plusieurs sets ont le numéro %s. Lequel est le tien ?",
   "add.choose_label": "Choisis le set",
   "add.pieces": "%d pièces",
-  "add.owned": "déjà dans ta collection"
+  "add.owned": "déjà dans ta collection",
+  "add.already": "Tu as déjà %s (%s), il n'a donc pas été téléchargé une nouvelle fois."
 }

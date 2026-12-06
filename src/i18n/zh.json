@@ -69,5 +69,6 @@
   "add.choose": "有多个套装的编号是 %s。你的是哪一个？",
   "add.choose_label": "选择套装",
   "add.pieces": "%d 块",
-  "add.owned": "已在你的收藏中"
+  "add.owned": "已在你的收藏中",
+  "add.already": "你已经有 %s（%s），所以没有再次下载。"
 }

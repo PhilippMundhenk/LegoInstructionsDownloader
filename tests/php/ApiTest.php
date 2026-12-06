@@ -111,6 +111,20 @@ final class ApiTest extends TestCase
         $this->assertSame(['invalid', 'abc'], [$bad->data()['kind'], $bad->data()['invalid']]);
     }
 
+    public function testOnlyNewNamesOwnedSetsInsteadOfDownloading(): void
+    {
+        $this->file('sets/lego/10002/set.txt', "name: Tiny Car\nquantity: 2\n");
+        $r = $this->post('download', ['set_id' => '10002, 30640, 10001', 'only_new' => '1']);
+        $this->assertSame(409, $r->status);
+        $this->assertSame([
+            'lego/10002' => ['name' => 'Tiny Car', 'number' => '10002', 'quantity' => 2],
+            'lego/30640' => ['name' => 'Cute Pug', 'number' => '30640', 'quantity' => 1],
+        ], $r->data()['owned']);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/10001", 'nothing is downloaded');
+        $this->assertSame(200, $this->post('download', ['set_id' => '10001', 'only_new' => '1'])->status);
+        $this->assertSame(200, $this->post('download', ['set_id' => '10002'])->status, 'without only_new an owned set is refreshed');
+    }
+
     public function testErrorKinds(): void
     {
         $this->assertSame('not_found', Api::errorKind('no source knows this set (lego.com: HTTP 404)'));

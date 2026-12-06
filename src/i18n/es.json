@@ -69,5 +69,6 @@
   "add.choose": "Varios sets tienen el número %s. ¿Cuál es el tuyo?",
   "add.choose_label": "Elige el set",
   "add.pieces": "%d piezas",
-  "add.owned": "ya está en tu colección"
+  "add.owned": "ya está en tu colección",
+  "add.already": "Ya tienes %s (%s), así que no se volvió a descargar."
 }

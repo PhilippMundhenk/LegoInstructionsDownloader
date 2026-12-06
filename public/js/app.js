@@ -56,7 +56,8 @@
         busy = on;
         dialog.setAttribute('aria-busy', on ? 'true' : 'false');
         dialog.classList.toggle('is-busy', on);
-        addInput.readOnly = on;
+        // visibly locked: the box and both buttons are disabled until the download has finished
+        addInput.disabled = on;
         addSubmit.disabled = on;
         addCancel.disabled = on;
         progress.hidden = !on;
@@ -124,13 +125,20 @@
         if (busy) e.preventDefault();
     });
 
-    /** One set: null when it was added, a list of variants to choose from, else the message for the person. */
+    /**
+     * One set: null when it was added; {choices} when several variants share the number; {message}
+     * when it is already in the collection (not kept in the box); else the message for the person.
+     */
     async function addOne(number) {
         let data;
         try {
-            data = await post('download', { set_id: number });
+            data = await post('download', { set_id: number, only_new: '1' });
         } catch (err) {
             return tr('add.error.network');
+        }
+        if (data.owned) {
+            const o = Object.values(data.owned)[0];
+            return { message: tr('add.already', o.name, o.number) };
         }
         if (data.needs_choice) return { number: number, choices: Object.values(data.choices)[0] };
         if (data.ok) {
@@ -168,10 +176,14 @@
             if (answer !== null) {
                 failed.push(numbers[i]);
                 if (typeof answer === 'string') messages.push(answer);
-                else pending = pending || answer;
+                else if (answer.choices) pending = pending || answer;
+                else {
+                    failed.pop();
+                    messages.push(answer.message);
+                }
             }
         }
-        if (failed.length === 0) {
+        if (failed.length === 0 && messages.length === 0) {
             progressText.textContent = tr('add.done');
             dialog.close();
             return;

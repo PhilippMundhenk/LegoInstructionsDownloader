@@ -38,7 +38,7 @@ const SCREENS = [
   ['add-busy', 'desktop', async (page) => {
     await page.route('**/api.php?action=download', () => {});
     await page.locator('#add-open').click();
-    await page.locator('#add-number').fill('10014');
+    await page.locator('#add-number').fill('10003');
     await page.locator('#add-submit').click();
     await page.locator('#add-dialog[aria-busy="true"]').waitFor();
   }],
