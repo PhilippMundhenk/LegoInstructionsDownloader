@@ -180,6 +180,8 @@ a { color: var(--link); }
 
 input[type="text"],
 input[type="search"],
+input[type="number"],
+input[type="password"],
 select {
   min-height: var(--target);
   padding: 0 14px;
@@ -192,6 +194,8 @@ select {
 
 input[type="text"]:focus-visible,
 input[type="search"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="password"]:focus-visible,
 select:focus-visible {
   outline-offset: 0;
   border-color: var(--primary);
@@ -964,6 +968,35 @@ input.big-input {
 /* .card makes a column; the form is a row that wraps */
 .tags-page .tag-new-group { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
 .tag-new-group .section-title { flex-basis: 100%; margin: 0; }
+
+/* ---------- settings (#90) ---------- */
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  font-weight: 600;
+}
+
+.settings-section { display: grid; gap: 14px; margin-bottom: 16px; padding: 16px; }
+.settings-section .section-title { margin: 0; }
+.setting { display: grid; gap: 4px; }
+.setting-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+.setting-key { color: var(--muted); font-size: 12px; font-weight: 400; }
+.setting-badge {
+  padding: 0 8px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.setting input[type="text"], .setting input[type="number"] { max-width: 520px; }
+.setting input[readonly] { opacity: 0.8; }
+.setting .hint, .setting .form-status { margin: 0; }
+.form-status.ok { color: var(--ok); }
+.form-status.err { color: var(--bad); }
+.pin-change { display: grid; gap: 6px; max-width: 320px; }
 
 /* ---------- toasts and footer ---------- */
 

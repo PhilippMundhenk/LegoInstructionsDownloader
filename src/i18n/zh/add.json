@@ -1,7 +1,7 @@
 {
   "add.open": "添加套装",
   "add.title": "添加套装",
-  "add.label": "套装编号",
+  "add.label": "套装编号或名称",
   "add.hint": "编号印在盒子上，例如 31099。不知道？输入名称，例如 castle。",
   "add.submit": "下载",
   "add.cancel": "取消",

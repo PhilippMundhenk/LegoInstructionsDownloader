@@ -30,7 +30,7 @@ test('the + button opens one box; Cancel and Escape close it', async ({ page }) 
   expect(fab.width).toBeGreaterThanOrEqual(64);
   await page.locator('#add-open').click();
   await expect(dialog(page)).toBeVisible();
-  await expect(page.locator('label[for="add-number"]')).toHaveText('Set number');
+  await expect(page.locator('label[for="add-number"]')).toHaveText('Set number or name');
   await expect(page.locator('#add-hint')).toContainText('It is on the box, for example 31099.');
   await page.locator('#add-cancel').click();
   await expect(dialog(page)).toBeHidden();

@@ -83,6 +83,9 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
                 <?php endforeach; ?>
                 </div>
             </fieldset>
+            <?php if ($advanced): ?>
+            <a class="menu-link" href="settings.php"><?= $t('settings.title') ?></a>
+            <?php endif; ?>
             <form class="lang-switch" method="get" action="">
                 <label class="section-title" for="lang"><?= $t('lang.label') ?></label>
                 <select id="lang" name="lang">

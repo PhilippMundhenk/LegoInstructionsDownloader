@@ -1,7 +1,7 @@
 {
   "add.open": "Añadir un set",
   "add.title": "Añadir un set",
-  "add.label": "Número del set",
+  "add.label": "Número o nombre del set",
   "add.hint": "Está en la caja, por ejemplo 31099. ¿No lo sabes? Escribe el nombre, por ejemplo castillo.",
   "add.submit": "Descargar",
   "add.cancel": "Cancelar",

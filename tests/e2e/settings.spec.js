@@ -1,0 +1,74 @@
+// The settings page (#90): every key of config.json, saved at once; the admin PIN; read only in
+// simple mode and for what the container sets.
+import { test, expect, readData, axe, reloadedBy } from './fixtures.js';
+
+const config = () => JSON.parse(readData('config.json'));
+
+test('settings are saved at once and checked', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#app-menu summary').click();
+  await page.locator('.menu-link').click();
+  await expect(page).toHaveURL(/settings\.php$/);
+  await axe(page, 'settings');
+  const scans = page.locator('#setting-sources-brickinstructions');
+  await scans.check();
+  await expect(scans.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
+  expect(config().sources.brickinstructions).toBe(true);
+  const days = page.locator('#setting-backfill-retry_days');
+  await days.fill('14');
+  await days.press('Tab');
+  await expect(days.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
+  expect(config().backfill.retry_days).toBe(14);
+  // set by the environment of the test server: shown, not changeable
+  await expect(page.locator('#setting-http-delay_ms')).toHaveAttribute('readonly', '');
+  const url = page.locator('#setting-catalog-base_url');
+  await url.fill('ftp://example.org');
+  await url.press('Tab');
+  await expect(url.locator('xpath=..').locator('.form-status')).toHaveText('Must be a web address (http:// or https://)');
+  await url.fill('https://example.org/downloads/');
+  await url.press('Tab');
+  await expect(url).toHaveValue('https://example.org/downloads');
+  // what the container sets cannot be changed here
+  await expect(page.locator('#setting-log-file')).toHaveAttribute('readonly', '');
+  // the network fails
+  await page.route('**/settings-api.php?action=set', (route) => route.abort(), { times: 1 });
+  await scans.uncheck();
+  await expect(scans.locator('xpath=..').locator('.form-status')).toContainText('Network error:');
+});
+
+test('the admin PIN is set, checked and removed', async ({ page }) => {
+  await page.goto('/settings.php');
+  await expect(page.locator('#pin-current')).toHaveCount(0);
+  await page.locator('#pin-new').fill('12');
+  await page.locator('#pin-change button').click();
+  await expect(page.locator('#pin-status')).toHaveText('A PIN has 4 to 12 digits.');
+  await page.locator('#pin-new').fill('2468');
+  await reloadedBy(page, () => page.locator('#pin-change button').click());
+  expect(config().admin.pin).toBe('2468');
+  // this browser stays in advanced mode with the new PIN
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'advanced');
+  await expect(page.locator('.mode-switch')).toHaveAttribute('data-pin', '1');
+  await page.locator('#pin-current').fill('1111');
+  await page.locator('#pin-new').fill('');
+  await page.locator('#pin-change button').click();
+  await expect(page.locator('#pin-status')).toHaveText('That PIN is not right.');
+  await page.locator('#pin-current').fill('2468');
+  await reloadedBy(page, () => page.locator('#pin-change button').click());
+  expect(config().admin.pin).toBe('');
+  await expect(page.locator('#pin-current')).toHaveCount(0);
+});
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('shows the settings without a way to change them', async ({ page }) => {
+    await page.goto('/settings.php');
+    await expect(page.locator('.page-intro')).toHaveText('The settings can be changed in advanced mode.');
+    await expect(page.locator('#setting-sources-brickinstructions')).toBeDisabled();
+    await expect(page.locator('#setting-http-delay_ms')).toHaveAttribute('readonly', '');
+    await expect(page.locator('#pin-change')).toHaveCount(0);
+    await page.locator('#app-menu summary').click();
+    await expect(page.locator('.menu-link')).toHaveCount(0);
+    await axe(page, 'settings simple');
+  });
+});

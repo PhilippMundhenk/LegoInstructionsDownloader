@@ -168,7 +168,8 @@ refuses such requests too. **Advanced mode** (*Menu, Mode, Advanced*) adds the m
 (rename, mark as sold, delete, links to catalog sites) and *Show sold sets*. The choice is kept
 per browser.
 
-To keep children out of advanced mode, set an admin PIN in `config.json` in the data folder
+*Menu, Settings* (advanced mode) shows and changes every setting of `config.json`, including the
+admin PIN. To keep children out of advanced mode, set an admin PIN in `config.json` in the data folder
 (`"admin": { "pin": "2468" }`) or with `STUDSTASH_ADMIN_PIN`. Switching to advanced mode then asks
 for it; changing the PIN sends every browser back to simple mode. The PIN only guards the page in
 your home network; it is no replacement for keeping Studstash off the internet.

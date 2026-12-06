@@ -223,3 +223,12 @@ and a filter shows the sets with one tag.
 | Light | Dark |
 | --- | --- |
 | ![The tags page, light](screenshots/tags-light.png) | ![The tags page, dark](screenshots/tags-dark.png) |
+
+## Settings
+
+Every setting of `config.json` in advanced mode, saved at once; what the container's environment
+sets is shown read only. The admin PIN is set, changed or removed here.
+
+| Light | Dark |
+| --- | --- |
+| ![Settings, light](screenshots/settings-light.png) | ![Settings, dark](screenshots/settings-dark.png) |
