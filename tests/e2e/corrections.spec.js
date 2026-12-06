@@ -13,6 +13,18 @@ async function withCatalog(page) {
   expect((await res.json()).result).toBe('updated');
 }
 
+// The page posts to parts-api.php and then swaps the server-rendered [data-refresh] region in. Until
+// that swap happened, the old elements are still on the page: a checkbox shows the state the click
+// just gave it, and anything typed into a form meanwhile is lost with the swap (#106). So mark the
+// region before the action and wait until it was replaced and the save response was OK.
+async function savedBy(page, action) {
+  await page.locator('[data-refresh]').evaluate((el) => { el.dataset.stale = '1'; });
+  const saved = page.waitForResponse((res) => res.url().includes('parts-api.php') && res.request().method() === 'POST');
+  await action();
+  expect((await saved).ok()).toBe(true);
+  await expect(page.locator('[data-refresh][data-stale]')).toHaveCount(0);
+}
+
 const summary = (page) => page.locator('#parts-summary');
 
 test('spares and adjustments of a set', async ({ page }) => {
@@ -25,7 +37,7 @@ test('spares and adjustments of a set', async ({ page }) => {
   await page.goto('/set.php?id=lego%2F10002');
   const spares = page.getByLabel('Count the spare parts from the box');
   await expect(spares).toBeChecked();
-  await spares.uncheck();
+  await savedBy(page, () => spares.uncheck());
   await expect(page.getByLabel('Count the spare parts from the box')).not.toBeChecked();
   expect(readData('sets/lego/10002/set.txt')).toContain('spares: no\n');
 
@@ -36,7 +48,7 @@ test('spares and adjustments of a set', async ({ page }) => {
   await form.locator('select[name="color"]').selectOption({ label: 'Black' });
   await form.locator('input[name="quantity"]').fill('-1');
   await form.locator('input[name="note"]').fill('lost under the sofa');
-  await form.getByRole('button', { name: 'Add' }).click();
+  await savedBy(page, () => form.getByRole('button', { name: 'Add' }).click());
   await expect(page.locator('.correction')).toHaveCount(1);
   await expect(page.locator('.correction')).toContainText('-1');
   await expect(page.locator('.correction')).toContainText('lost under the sofa');
@@ -47,9 +59,9 @@ test('spares and adjustments of a set', async ({ page }) => {
   await expect(page.locator('.part-row', { hasText: '3024' }).filter({ hasText: 'Black' }).locator('.corrected')).toHaveText('corrected');
 
   await page.goto('/set.php?id=lego%2F10002');
-  await page.locator('.correction').getByRole('button', { name: 'Remove' }).click();
+  await savedBy(page, () => page.locator('.correction').getByRole('button', { name: 'Remove' }).click());
   await expect(page.locator('.correction')).toHaveCount(0);
-  await page.getByLabel('Count the spare parts from the box').check();
+  await savedBy(page, () => page.getByLabel('Count the spare parts from the box').check());
   await expect(page.getByLabel('Count the spare parts from the box')).toBeChecked();
 });
 
