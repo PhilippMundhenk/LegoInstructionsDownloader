@@ -34,7 +34,7 @@ test('sets that can be built, in any colour, with the sets owned, and their want
   await page.reload();
   await expect(page.locator('#build-summary')).toContainText('(saved result)');
   await page.goto('/build.php?missing=0');
-  await expect(page.locator('.empty')).toHaveText('No set fits. Allow more missing pieces or any colour.');
+  await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces or any colour.');
   expect((await page.request.get('/parts-export.php?format=bricklink&list=build&set=99999-1')).status()).toBe(404);
 });
 
@@ -64,7 +64,7 @@ test('a MOC from a parts list file, its wanted list, and its removal', async ({ 
 
 test('without a catalog there is nothing to compare', async ({ page }) => {
   await page.goto('/build.php');
-  await expect(page.locator('.empty')).toContainText('Parts lists come from the local catalog.');
+  await expect(page.locator('main > .empty')).toContainText('Parts lists come from the local catalog.');
 });
 
 test.describe('simple mode', () => {
