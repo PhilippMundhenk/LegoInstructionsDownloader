@@ -35,6 +35,7 @@ final class I18n
         'add.error.source', 'add.another_copy', 'add.copy_added',
         'tags.where', 'tags.for', 'tags.selected',
         'add.files', 'add.storing',
+        'add.searching', 'add.search_question', 'add.search_none', 'add.search_no_catalog', 'add.search_year', 'add.search_all_years',
         'manual.error.name', 'manual.error.brand_name', 'manual.error.exists', 'manual.error.failed', 'manual.saving',
         'count.set', 'count.sets', 'pwa.offline', 'pwa.updated',
     ];

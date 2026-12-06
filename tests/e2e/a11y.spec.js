@@ -19,7 +19,7 @@ for (const theme of ['light', 'dark']) {
       // the add dialog: idle, with an error, and locked while it downloads
       await page.locator('#add-open').click();
       await axe(page, `add dialog ${theme} ${device}`);
-      await page.locator('#add-number').fill('abc');
+      await page.locator('#add-number').fill('1;id');
       await page.locator('#add-submit').click();
       await expect(page.locator('#add-error')).not.toBeEmpty();
       await axe(page, `add dialog error ${theme} ${device}`);

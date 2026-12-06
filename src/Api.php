@@ -123,6 +123,9 @@ final class Api
         if ($action === 'catalog' && $this->catalog !== null) {
             return Response::json(200, ['ok' => true] + $this->catalog->status());
         }
+        if ($action === 'search_sets') {
+            return $this->searchSets(trim((string) ($post['q'] ?? '')));
+        }
         if ($action === 'tags') {
             return Response::json(200, ['ok' => true, 'groups' => (new Tags($this->library))->groups()]);
         }
@@ -209,6 +212,24 @@ final class Api
         }
         $this->log->line('api', "switched to $mode mode");
         return Response::json(200, ['ok' => true, 'advanced' => $mode === 'advanced'], ['Set-Cookie: ' . $this->mode->setCookie($mode === 'advanced')]);
+    }
+
+    /** Sets of the local catalog by name or number, for the add dialog (#24); read only, both modes. */
+    private function searchSets(string $query): Response
+    {
+        $catalog = new Catalog($this->library->dataDir);
+        if (!$catalog->available()) {
+            return Response::json(200, ['ok' => true, 'available' => false, 'sets' => []]);
+        }
+        $sets = array_map(fn (array $s): array => [
+            'set_num' => $s['set_num'],
+            'name' => $s['name'],
+            'year' => $s['year'] === '' ? null : (int) $s['year'],
+            'pieces' => $s['num_parts'] === '' ? null : (int) $s['num_parts'],
+            // the picture comes through Studstash (part-image.php caches it), never from the browser
+            'image' => $s['img_url'] === '' ? null : 'part-image.php?set=' . rawurlencode($s['set_num']),
+        ], mb_strlen($query) < 2 ? [] : $catalog->searchSets($query));
+        return Response::json(200, ['ok' => true, 'available' => true, 'sets' => $sets]);
     }
 
     /** @param array<string, mixed> $post */

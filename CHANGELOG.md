@@ -166,6 +166,9 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Add a set by name or picture (#24): words instead of a number search the local catalog
+  (`api.php?action=search_sets`); the dialog shows the sets with big pictures, newest first, with a
+  year filter, and a tap adds the set
 - Cards of sets with missing or lost parts show *Incomplete: N missing*, linking to the set page (#105)
 - The add dialog counts the files of a download ("2 of 7 files") from `api.php?action=progress` (#57)
 - Tags (#20): tag groups with values on a new *Tags* page (advanced mode: create, rename, delete,

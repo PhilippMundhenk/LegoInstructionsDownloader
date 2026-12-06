@@ -778,6 +778,36 @@ input.big-input {
 
 .add-copy-note { margin: 0; font-weight: 600; }
 
+/* a set by name (#24): big pictures to tap */
+.search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.btn.search-result {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.search-result img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.search-result span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.search-year { margin-left: 8px; }
+
 /* adding by hand (#61) */
 .btn-link {
   display: inline-flex;

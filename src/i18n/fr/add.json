@@ -2,7 +2,7 @@
   "add.open": "Ajouter un set",
   "add.title": "Ajouter un set",
   "add.label": "Numéro du set",
-  "add.hint": "Il est sur la boîte, par exemple 31099. Plusieurs numéros : sépare-les par des espaces ou des virgules.",
+  "add.hint": "Il est sur la boîte, par exemple 31099. Tu ne le connais pas ? Tape le nom, par exemple château.",
   "add.submit": "Télécharger",
   "add.cancel": "Annuler",
   "add.close": "Fermer",
@@ -32,5 +32,11 @@
   "add.another_copy": "Ajouter un autre exemplaire de %s",
   "add.copy_added": "%s : tu as maintenant %d exemplaires.",
   "add.files": "Téléchargement des instructions de %s : %d sur %d fichiers…",
-  "add.storing": "Enregistrement de %s…"
+  "add.storing": "Enregistrement de %s…",
+  "add.searching": "Recherche de « %s » dans le catalogue…",
+  "add.search_question": "C'est l'un de ceux-ci ? Touche ton set.",
+  "add.search_none": "Rien trouvé pour « %s ». Essaie un autre mot ou le numéro sur la boîte.",
+  "add.search_no_catalog": "La recherche par nom a besoin du catalogue. Télécharge-le sur la page Catalogue en mode avancé, ou tape le numéro sur la boîte.",
+  "add.search_year": "Année",
+  "add.search_all_years": "Toutes les années"
 }

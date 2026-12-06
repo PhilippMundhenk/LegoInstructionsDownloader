@@ -2,7 +2,7 @@
   "add.open": "Set hinzufügen",
   "add.title": "Set hinzufügen",
   "add.label": "Set-Nummer",
-  "add.hint": "Sie steht auf der Schachtel, zum Beispiel 31099. Mehrere Nummern: mit Leerzeichen oder Kommas trennen.",
+  "add.hint": "Sie steht auf der Schachtel, zum Beispiel 31099. Weißt du sie nicht? Tippe den Namen, zum Beispiel Burg.",
   "add.submit": "Herunterladen",
   "add.cancel": "Abbrechen",
   "add.close": "Schließen",
@@ -32,5 +32,11 @@
   "add.another_copy": "Noch ein Exemplar von %s hinzufügen",
   "add.copy_added": "%s: Du hast jetzt %d Exemplare.",
   "add.files": "Lade die Anleitungen für %s: %d von %d Dateien…",
-  "add.storing": "%s wird gespeichert…"
+  "add.storing": "%s wird gespeichert…",
+  "add.searching": "Suche „%s“ im Katalog…",
+  "add.search_question": "Ist es eins davon? Tippe auf dein Set.",
+  "add.search_none": "Nichts gefunden für „%s“. Versuche ein anderes Wort oder die Nummer auf der Schachtel.",
+  "add.search_no_catalog": "Für die Suche nach Namen wird der Katalog gebraucht. Lade ihn im erweiterten Modus auf der Seite Katalog, oder tippe die Nummer auf der Schachtel.",
+  "add.search_year": "Jahr",
+  "add.search_all_years": "Alle Jahre"
 }

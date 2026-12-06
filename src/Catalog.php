@@ -181,6 +181,38 @@ final class Catalog
     }
 
     /**
+     * Sets by name or number (#24, "fire station"): every word in the name, or the number; the
+     * number first, then newest first. Reads the set index buckets of the catalog.
+     *
+     * @return list<array{set_num: string, name: string, year: string, num_parts: string, img_url: string}>
+     */
+    public function searchSets(string $query, int $limit = 24): array
+    {
+        $query = mb_strtolower(trim($query));
+        $words = preg_split('/\s+/', $query) ?: [];
+        if ($query === '') {
+            return [];
+        }
+        $found = [];
+        foreach (glob($this->dir() . '/index/sets/*.tsv') ?: [] as $file) {
+            foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                $num = strtolower($f[0]);
+                $name = mb_strtolower($f[1] ?? '');
+                $rank = $num === $query || CatalogIndex::base($num) === $query ? 0 : null;
+                if ($rank === null && array_filter($words, fn (string $w): bool => !str_contains($name, $w)) === []) {
+                    $rank = 1;
+                }
+                if ($rank !== null) {
+                    $found[] = [$rank, ['set_num' => $f[0], 'name' => $f[1] ?? '', 'year' => $f[2] ?? '', 'num_parts' => $f[4] ?? '', 'img_url' => $f[5] ?? '']];
+                }
+            }
+        }
+        usort($found, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: strcmp($b[1]['year'], $a[1]['year']) ?: strnatcmp($a[1]['set_num'], $b[1]['set_num']));
+        return array_column(array_slice($found, 0, $limit), 1);
+    }
+
+    /**
      * Picture URLs of several parts in their colours, each bucket file read once.
      *
      * @param list<array{0: string, 1: string}> $pairs part and colour
