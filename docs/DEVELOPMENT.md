@@ -30,7 +30,9 @@ reads `config.json` with its environment overrides. `CatalogUpdater` downloads t
 dumps, `CatalogIndex` builds their lookup files, `Catalog` answers lookups and `CatalogBackfill` fills
 sets from it ([ADR 0002](adr/0002-catalog-index.md)). `PartsInventory` reads and writes parts lists,
 `PartsLibrary` sums them over the owned sets, `PartImages` and `PartsExport` serve
-`public/part-image.php` and `public/parts-export.php`; `SetPage` renders one set (`public/set.php`).
+`public/part-image.php` and `public/parts-export.php`; `SetPage` renders one set (`public/set.php`). `Corrections`, `LooseParts`, `LooseMinifigs` and
+`PartsImport` keep the manual corrections (#47), served by `PartsApi` (`public/parts-api.php`) and
+`LoosePage` (`public/loose.php`).
 
 ## Commands
 

@@ -149,6 +149,38 @@ final class Catalog
     }
 
     /**
+     * Parts whose number starts with $query or whose name holds every word of it; the exact number
+     * first. Scans the parts index (a few MB), so it is meant for a search box, not a loop.
+     *
+     * @return list<array{part_num: string, name: string, cat_id: string, material: string}>
+     */
+    public function searchParts(string $query, int $limit = 20): array
+    {
+        $query = mb_strtolower(trim($query));
+        $words = preg_split('/\s+/', $query) ?: [];
+        if ($query === '') {
+            return [];
+        }
+        $found = [];
+        foreach (glob($this->dir() . '/index/parts/*.tsv') ?: [] as $file) {
+            foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                $num = strtolower($f[0]);
+                $name = mb_strtolower($f[1] ?? '');
+                $rank = $num === $query ? 0 : (str_starts_with($num, $query) ? 1 : null);
+                if ($rank === null && array_filter($words, fn (string $w): bool => !str_contains($name, $w)) === []) {
+                    $rank = 2;
+                }
+                if ($rank !== null) {
+                    $found[] = [$rank, ['part_num' => $f[0], 'name' => $f[1] ?? '', 'cat_id' => $f[2] ?? '', 'material' => $f[3] ?? '']];
+                }
+            }
+        }
+        usort($found, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: strnatcmp($a[1]['part_num'], $b[1]['part_num']));
+        return array_column(array_slice($found, 0, $limit), 1);
+    }
+
+    /**
      * Picture URLs of several parts in their colours, each bucket file read once.
      *
      * @param list<array{0: string, 1: string}> $pairs part and colour

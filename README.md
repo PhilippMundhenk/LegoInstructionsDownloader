@@ -40,6 +40,11 @@ more) are planned, see below.
   from the catalog (`parts.tsv` in each set's folder), also for sets you had before.
 - **Copies of a set**: a set's page (linked from the parts library) shows its parts list and how
   many copies you own; with two copies its parts count twice in the parts library.
+- **Corrections and loose parts**: on a set's page choose whether its spare parts count and add
+  or remove parts (lost, given away, extra); the *Loose parts* page keeps parts bought on their own
+  (Pick a Brick, BrickLink orders, imported from a BrickLink XML or Rebrickable CSV file) and
+  minifigures from outside a set, from the catalog or your own with a photo. All of it counts in
+  the parts library and stays in plain text files a catalog update never touches.
 - **Local catalog** of sets, parts, colours and minifigures from Rebrickable's free downloads,
   fetched on the *Catalog* page (link in the footer) and kept on your server. It fills in the
   year, theme and piece count of your sets, including sets you had before; names you gave a set

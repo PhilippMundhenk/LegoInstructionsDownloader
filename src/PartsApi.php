@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/**
+ * The endpoints of the manual part corrections behind public/parts-api.php?action=… (#47): spares
+ * and adjustments of a set, loose parts lots with imports, loose minifigures, and the part search.
+ * Changes need POST with the X-Studstash header and the same origin, as in Api.
+ */
+final class PartsApi
+{
+    /** @param ?\Closure(string): bool $isUpload is_uploaded_file, replaceable in tests */
+    public function __construct(
+        private readonly Library $library,
+        private readonly Catalog $catalog,
+        private readonly Log $log,
+        private readonly ?\Closure $isUpload = null,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $query $_GET
+     * @param array<string, mixed> $post
+     * @param array<string, mixed> $server
+     * @param array<string, mixed> $files
+     */
+    public function handle(string $method, string $action, array $query, array $post, array $server, array $files = []): Response
+    {
+        if ($action === 'search') {
+            return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
+        }
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove'];
+        if (!in_array($action, $actions, true)) {
+            return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
+        }
+        if ($method !== 'POST') {
+            return Response::json(405, ['ok' => false, 'error' => 'POST required']);
+        }
+        if (!Api::sameOrigin($server)) {
+            return Response::json(403, ['ok' => false, 'error' => 'Cross-site request refused']);
+        }
+        $p = static fn (string $key): string => trim((string) ($post[$key] ?? ''));
+        $corrections = new Corrections($this->library);
+        $lots = new LooseParts($this->library->dataDir);
+        $figs = new LooseMinifigs($this->library->dataDir, $this->catalog);
+        $r = match ($action) {
+            'spares' => in_array($p('count'), ['0', '1'], true) ? $corrections->setSpares($p('set_id'), $p('count') === '1') : ['ok' => false, 'error' => 'count must be 0 or 1'],
+            'adjust_add' => $corrections->add($p('set_id'), $post),
+            'adjust_remove' => $corrections->remove($p('set_id'), $p('index')),
+            'lot_create' => $lots->create($p('name'), $p('source'), $p('date')),
+            'lot_delete' => $lots->delete($p('lot')),
+            'lot_add' => $lots->addPart($p('lot'), $post),
+            'lot_remove' => $lots->removePart($p('lot'), $p('index')),
+            'lot_import' => $this->import($lots, $post, $files),
+            'fig_add' => $this->addFig($figs, $post, $files),
+            'fig_delete' => $figs->delete($p('fig')),
+            'fig_part_add' => $figs->addPart($p('fig'), $post),
+            default => $figs->removePart($p('fig'), $p('index')),
+        };
+        $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($r['slug'] ?? '')));
+        $this->log->line('parts', $r['ok'] ? "$action $subject" : "$action $subject refused: {$r['error']}");
+        return $r['ok']
+            ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
+            : Response::json(400, ['ok' => false, 'error' => $r['error']]);
+    }
+
+    /**
+     * A new lot from an uploaded BrickLink XML or Rebrickable CSV file.
+     *
+     * @param array<string, mixed> $post @param array<string, mixed> $files
+     * @return array{ok: bool, error: ?string, slug?: ?string}
+     */
+    private function import(LooseParts $lots, array $post, array $files): array
+    {
+        $file = $this->upload($files['file'] ?? null);
+        if (!is_array($file)) {
+            return ['ok' => false, 'error' => $file ?? 'No file given'];
+        }
+        $rows = PartsImport::parse((string) file_get_contents($file['path']), $this->catalog->colors());
+        if (is_string($rows)) {
+            return ['ok' => false, 'error' => Meta::clean($file['name']) . ": $rows"];
+        }
+        $name = trim((string) ($post['name'] ?? ''));
+        return $lots->create($name !== '' ? $name : (string) preg_replace('/\.[A-Za-z]+$/', '', $file['name']), trim((string) ($post['source'] ?? '')), trim((string) ($post['date'] ?? '')), $rows);
+    }
+
+    /**
+     * @param array<string, mixed> $post @param array<string, mixed> $files
+     * @return array{ok: bool, error: ?string, slug?: ?string}
+     */
+    private function addFig(LooseMinifigs $figs, array $post, array $files): array
+    {
+        $photo = $this->upload($files['photo'] ?? null);
+        if (is_string($photo)) {
+            return ['ok' => false, 'error' => $photo];
+        }
+        return $figs->add($post, $photo);
+    }
+
+    /**
+     * One uploaded file: its path and name, null when none was sent, a string when it was refused.
+     *
+     * @return array{path: string, name: string}|string|null
+     */
+    private function upload(mixed $entry): array|string|null
+    {
+        if (!is_array($entry) || !isset($entry['tmp_name']) || (int) ($entry['error'] ?? 0) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        $name = Meta::clean((string) ($entry['name'] ?? ''));
+        if ((int) ($entry['error'] ?? 0) !== UPLOAD_ERR_OK) {
+            return "$name was not uploaded completely";
+        }
+        $path = (string) $entry['tmp_name'];
+        return ($this->isUpload ?? 'is_uploaded_file')($path) ? ['path' => $path, 'name' => $name] : "$name is not an uploaded file";
+    }
+}

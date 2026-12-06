@@ -65,6 +65,10 @@ const SCREENS = [
     await page.locator('#viewer-canvas:visible').waitFor();
     await page.waitForLoadState('networkidle');
   }],
+  ['loose', 'desktop', async (page) => {
+    await page.goto(BASE + '/loose.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');
@@ -109,6 +113,12 @@ async function seed() {
   if (!data.ok) throw new Error(`seeding failed: ${data.error}`);
   const catalog = await (await fetch(`${BASE}/api.php?action=catalog_refresh`, { method: 'POST', headers: { 'X-Studstash': '1' } })).json();
   if (!catalog.ok) throw new Error(`catalog failed: ${catalog.error}`);
+  // a loose parts lot and a minifigure for the loose parts screen
+  const parts = (action, form) => fetch(`${BASE}/parts-api.php?action=${action}`, { method: 'POST', headers: { 'X-Studstash': '1' }, body: new URLSearchParams(form) });
+  await parts('lot_create', { name: 'Pick a Brick', source: 'Store', date: '2026-11-20' });
+  await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3001', color: '4', quantity: '24', note: 'one cup' });
+  await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3023', color: '71', quantity: '40' });
+  await parts('fig_add', { catalog: 'fig-000001', source: 'Gift', date: '2026-08-14' });
 }
 
 async function shoot(browser, name, device, theme, before) {

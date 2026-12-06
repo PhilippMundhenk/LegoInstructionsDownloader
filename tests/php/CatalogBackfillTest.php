@@ -111,7 +111,7 @@ final class CatalogBackfillTest extends TestCase
         $this->backfill()->run();
         $pug = PartsInventory::read("{$this->dir}/30640/parts.tsv");
         $this->assertSame(['rebrickable', '30640-1', '1'], [$pug['meta']['source'], $pug['meta']['set'], $pug['meta']['version']]);
-        $this->assertSame([['part' => '3003', 'color' => '15', 'quantity' => 3, 'spare' => false, 'kind' => 'part', 'note' => '']], $pug['rows']);
+        $this->assertSame([['part' => '3003', 'color' => '15', 'quantity' => 3, 'spare' => false, 'kind' => 'part', 'note' => '', 'date' => '']], $pug['rows']);
         $this->assertSame('1', PartsInventory::read("{$this->dir}/sets/lego/31099/parts.tsv")['meta']['version'], 'the chosen inventory version');
         $this->assertSame('bricklink', PartsInventory::read("{$this->dir}/sets/lego/10002/parts.tsv")['meta']['source'], 'another source is kept');
         $this->assertFileDoesNotExist("{$this->dir}/sets/lego/375/parts.tsv");

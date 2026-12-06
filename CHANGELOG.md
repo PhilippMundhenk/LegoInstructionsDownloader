@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Release runs on main no longer cancel each other: the running one finishes (tests and `edge` image), newer pushes queue; only pull-request runs are replaced (#77)
 - New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)
 - Container and release (#11, closes #4): the image is built in two stages on Alpine 3.22 (lighttpd,
   php-cgi 8.3, tini) instead of `python:3-bookworm`; image size 416 MB before (1.59 GB
@@ -43,6 +44,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Manual part corrections (#47): per set, spares on or off (`spares: no`) and signed changes in
+  `parts-adjust.tsv` with note and date; loose parts lots in `loose-parts/<lot>.tsv`, created by
+  hand or imported from BrickLink XML / Rebrickable CSV; loose minifigures in
+  `loose-minifigs/<slug>/` from the catalog or custom with a photo and parts; all summed in the
+  parts library, corrected rows marked; part search from the catalog; `parts-api.php`
 - Copies of a set (#29): `quantity` in `set.txt` is edited on the new set page (`set.php?id=…`,
   linked from the parts library) through `api.php?action=quantity`, and the parts library
   multiplies the set's parts by it; the set page also lists the set's parts

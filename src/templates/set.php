@@ -9,6 +9,8 @@
  * @var array<string, array{name: string, rgb: string}> $colors
  * @var array<string, string> $names part or figure number => name
  * @var array<string, string> $images "part<TAB>color" => URL (only whether one exists matters here)
+ * @var list<array<string, mixed>> $adjust lines of parts-adjust.tsv
+ * @var array<string, string> $corrections strings of corrections.js
  * @var array<string, string> $strings
  * @var string $assetVersion
  * @var \Closure(string): string $e
@@ -16,6 +18,7 @@
  */
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/set.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page set-page">
     <p><a href="parts.php"><?= $t('setpage.back') ?></a></p>
 <?php if ($set === null): ?>
@@ -82,6 +85,39 @@
     <?php endforeach; ?>
     </ul>
 <?php endif; ?>
+
+    <section class="corrections" id="corrections" data-refresh aria-labelledby="corrections-title">
+        <h3 id="corrections-title" class="set-parts-title"><?= $t('corrections.title') ?></h3>
+        <p class="set-parts-note"><?= $t('corrections.intro') ?></p>
+        <label class="corrections-spares">
+            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?>>
+            <?= $t('corrections.count_spares') ?>
+        </label>
+        <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
+        <?php if ($adjust !== []): ?>
+        <ul class="corrections-list">
+        <?php foreach ($adjust as $i => $row): ?>
+            <li class="correction">
+                <span class="correction-qty"><?= $row['quantity'] > 0 ? '+' : '' ?><?= (int) $row['quantity'] ?></span>
+                <span class="part-num"><?= $e($row['part']) ?></span>
+                <span><?= $e($names[$row['part']] ?? '') ?></span>
+                <span class="part-color"><?= $e($colors[$row['color']]['name'] ?? $row['color']) ?><?= $row['spare'] ? ' · ' . $t('setpage.spare') : '' ?></span>
+                <span class="correction-note"><?= $e($row['note']) ?><?= $row['date'] !== '' ? ' · ' . $e($row['date']) : '' ?></span>
+                <button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button>
+            </li>
+        <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+        <form class="corrections-form" data-action="adjust_add">
+            <input type="hidden" name="set_id" value="<?= $e($set['id']) ?>">
+            <?php $signed = true; $prefix = 'adjust'; include __DIR__ . '/part-fields.php'; ?>
+            <label class="field field--check"><input type="checkbox" name="spare" value="1"> <?= $t('corrections.is_spare') ?></label>
+            <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <datalist id="part-suggestions"></datalist>
+    </section>
 <?php endif; ?>
 </main>
+<script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script id="set-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

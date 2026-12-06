@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash\Tests;
+
+use Studstash\Catalog;
+use Studstash\Library;
+use Studstash\Log;
+use Studstash\PartsApi;
+use Studstash\Response;
+use Studstash\SourceSim\Simulator;
+
+final class PartsApiTest extends TestCase
+{
+    use CatalogFixture;
+
+    private const OK = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
+
+    private function api(): PartsApi
+    {
+        return new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), fn (string $path): bool => str_starts_with($path, $this->dir));
+    }
+
+    private function post(string $action, array $post, array $files = []): Response
+    {
+        return $this->api()->handle('POST', $action, [], $post, self::OK, $files);
+    }
+
+    public function testRefusals(): void
+    {
+        $this->assertSame(404, $this->api()->handle('GET', 'nope', [], [], [])->status);
+        $this->assertSame(405, $this->api()->handle('GET', 'lot_create', [], ['name' => 'x'], self::OK)->status);
+        $this->assertSame(403, $this->api()->handle('POST', 'lot_create', [], ['name' => 'x'], ['HTTP_HOST' => 'x'])->status);
+        $this->assertSame(403, $this->api()->handle('POST', 'lot_create', [], ['name' => 'x'], self::OK + ['HTTP_ORIGIN' => 'https://evil.example'])->status);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/loose-parts");
+        $this->assertSame('count must be 0 or 1', $this->post('spares', ['set_id' => '6080', 'count' => 'x'])->data()['error']);
+    }
+
+    public function testSearchAndSetCorrections(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/6080/set.txt', "name: Castle\n");
+        $search = $this->api()->handle('GET', 'search', ['q' => 'plate 1 x'], [], []);
+        $this->assertSame(['3023', '3024', '4073'], array_column($search->data()['parts'], 'part_num'));
+        $this->assertSame(['ok' => true], $this->post('spares', ['set_id' => '6080', 'count' => '0'])->data());
+        $this->assertSame(['ok' => true], $this->post('adjust_add', ['set_id' => '6080', 'part' => '3001', 'color' => '4', 'quantity' => '-2', 'note' => 'lost'])->data());
+        $this->assertSame(['ok' => true], $this->post('adjust_remove', ['set_id' => '6080', 'index' => '0'])->data());
+        $bad = $this->post('adjust_add', ['set_id' => '6080', 'part' => '3001', 'color' => '4', 'quantity' => '0']);
+        $this->assertSame(400, $bad->status);
+        $log = (string) file_get_contents("{$this->dir}/log");
+        $this->assertStringContainsString('[parts] adjust_add 6080', $log);
+        $this->assertStringContainsString('[parts] adjust_add 6080 refused: Quantity must be a whole number other than 0', $log);
+    }
+
+    public function testLotsAndImports(): void
+    {
+        $this->installCatalog();
+        $r = $this->post('lot_create', ['name' => 'Order 1', 'date' => '2026-11-02']);
+        $this->assertSame(['ok' => true, 'slug' => '2026-11-order-1'], $r->data());
+        $this->assertTrue($this->post('lot_add', ['lot' => '2026-11-order-1', 'part' => '3001', 'color' => '4', 'quantity' => '5'])->data()['ok']);
+        $this->assertTrue($this->post('lot_remove', ['lot' => '2026-11-order-1', 'index' => '0'])->data()['ok']);
+        $this->assertTrue($this->post('lot_delete', ['lot' => '2026-11-order-1'])->data()['ok']);
+
+        $csv = $this->file('upload-1', "Part,Color,Quantity\n3001,4,3\n");
+        $import = $this->post('lot_import', ['source' => 'Rebrickable'], ['file' => ['tmp_name' => $csv, 'name' => 'my parts.csv', 'error' => UPLOAD_ERR_OK]]);
+        $this->assertSame(gmdate('Y-m') . '-my-parts', $import->data()['slug']);
+        $xml = $this->file('upload-2', '<INVENTORY><ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>3001</ITEMID><COLOR>5</COLOR><MINQTY>2</MINQTY></ITEM></INVENTORY>');
+        $this->assertTrue($this->post('lot_import', ['name' => 'BL'], ['file' => ['tmp_name' => $xml, 'name' => 'a.xml', 'error' => UPLOAD_ERR_OK]])->data()['ok']);
+        $this->assertStringContainsString("3001\t4\t2\t", (string) file_get_contents("{$this->dir}/loose-parts/" . gmdate('Y-m') . '-bl.tsv'));
+
+        $broken = $this->file('upload-3', "nothing\n");
+        $this->assertStringStartsWith('b.csv: Not a Rebrickable CSV', $this->post('lot_import', [], ['file' => ['tmp_name' => $broken, 'name' => 'b.csv', 'error' => UPLOAD_ERR_OK]])->data()['error']);
+        $this->assertSame('No file given', $this->post('lot_import', [])->data()['error']);
+        $this->assertSame('No file given', $this->post('lot_import', [], ['file' => ['tmp_name' => '', 'name' => '', 'error' => UPLOAD_ERR_NO_FILE]])->data()['error']);
+        $this->assertSame('c.csv was not uploaded completely', $this->post('lot_import', [], ['file' => ['tmp_name' => '', 'name' => 'c.csv', 'error' => UPLOAD_ERR_PARTIAL]])->data()['error']);
+        $this->assertSame('d.csv is not an uploaded file', $this->post('lot_import', [], ['file' => ['tmp_name' => '/etc/passwd', 'name' => 'd.csv', 'error' => UPLOAD_ERR_OK]])->data()['error']);
+    }
+
+    public function testMinifigures(): void
+    {
+        $this->installCatalog();
+        $photo = $this->file('upload-photo', (string) base64_decode(Simulator::PNG));
+        $r = $this->post('fig_add', ['name' => 'Factory Figure', 'source' => 'LEGOLAND'], ['photo' => ['tmp_name' => $photo, 'name' => 'me.png', 'error' => UPLOAD_ERR_OK]]);
+        $this->assertSame(['ok' => true, 'slug' => 'factory-figure'], $r->data());
+        $this->assertTrue($this->post('fig_part_add', ['fig' => 'factory-figure', 'part' => '3626c', 'color' => '14', 'quantity' => '1'])->data()['ok']);
+        $this->assertTrue($this->post('fig_part_remove', ['fig' => 'factory-figure', 'index' => '0'])->data()['ok']);
+        $this->assertTrue($this->post('fig_add', ['catalog' => 'fig-000002'])->data()['ok']);
+        $this->assertSame('e.png is not an uploaded file', $this->post('fig_add', ['name' => 'x'], ['photo' => ['tmp_name' => '/tmp/x', 'name' => 'e.png', 'error' => UPLOAD_ERR_OK]])->data()['error']);
+        $this->assertTrue($this->post('fig_delete', ['fig' => 'factory-figure'])->data()['ok']);
+    }
+}

@@ -16,13 +16,13 @@ final class PartsInventoryTest extends TestCase
         $this->assertNull(PartsInventory::read("{$this->dir}/none.tsv"));
         $file = "{$this->dir}/parts.tsv";
         $rows = [
-            ['part' => '3001', 'color' => '4', 'quantity' => 2, 'spare' => false, 'kind' => 'part', 'note' => "extra\tbricks"],
-            ['part' => 'fig-000001', 'color' => '-', 'quantity' => 1, 'spare' => false, 'kind' => 'minifig', 'note' => ''],
-            ['part' => '3024', 'color' => '15', 'quantity' => -1, 'spare' => true, 'kind' => 'part', 'note' => 'given away'],
+            ['part' => '3001', 'color' => '4', 'quantity' => 2, 'spare' => false, 'kind' => 'part', 'note' => "extra\tbricks", 'date' => '2026-12-06'],
+            ['part' => 'fig-000001', 'color' => '-', 'quantity' => 1, 'spare' => false, 'kind' => 'minifig', 'note' => '', 'date' => ''],
+            ['part' => '3024', 'color' => '15', 'quantity' => -1, 'spare' => true, 'kind' => 'part', 'note' => 'given away', 'date' => ''],
         ];
         $this->assertTrue(PartsInventory::write($file, ['source' => "rebrickable\nx", 'set' => '6080-1'], $rows, true));
         $text = (string) file_get_contents($file);
-        $this->assertStringStartsWith("# source: rebrickable x\n# set: 6080-1\npart\tcolor\tquantity\tspare\tkind\tnote\n3001\t4\t2\t0\tpart\textra bricks\n", $text);
+        $this->assertStringStartsWith("# source: rebrickable x\n# set: 6080-1\npart\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t2\t0\tpart\textra bricks\t2026-12-06\n", $text);
         $read = PartsInventory::read($file);
         $this->assertSame(['source' => 'rebrickable x', 'set' => '6080-1'], $read['meta']);
         $rows[0]['note'] = 'extra bricks';
@@ -37,8 +37,8 @@ final class PartsInventoryTest extends TestCase
         $file = $this->file('p.tsv', "\u{FEFF}# set: 1-1\r\nquantity\tpart\tspare\n\n# a comment line\n3\t3001\ttrue\nx\t3002\t0\n4\t\t0\n5\t3003\n");
         $read = PartsInventory::read($file);
         $this->assertSame([
-            ['part' => '3001', 'color' => '-', 'quantity' => 3, 'spare' => true, 'kind' => 'part', 'note' => ''],
-            ['part' => '3003', 'color' => '-', 'quantity' => 5, 'spare' => false, 'kind' => 'part', 'note' => ''],
+            ['part' => '3001', 'color' => '-', 'quantity' => 3, 'spare' => true, 'kind' => 'part', 'note' => '', 'date' => ''],
+            ['part' => '3003', 'color' => '-', 'quantity' => 5, 'spare' => false, 'kind' => 'part', 'note' => '', 'date' => ''],
         ], $read['rows']);
     }
 

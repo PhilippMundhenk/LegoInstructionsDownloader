@@ -18,7 +18,7 @@ final class PartsInventory
     private const MAX_DEPTH = 3;
 
     /**
-     * @return array{meta: array<string, string>, rows: list<array{part: string, color: string, quantity: int, spare: bool, kind: string, note: string}>}|null
+     * @return array{meta: array<string, string>, rows: list<array{part: string, color: string, quantity: int, spare: bool, kind: string, note: string, date: string}>}|null
      *         null when the file does not exist or cannot be read
      */
     public static function read(string $file): ?array
@@ -57,6 +57,7 @@ final class PartsInventory
                 'spare' => in_array(strtolower($get('spare')), ['1', 'true', 'yes'], true),
                 'kind' => $get('kind') === 'minifig' ? 'minifig' : 'part',
                 'note' => $get('note'),
+                'date' => $get('date'),
             ];
         }
         return ['meta' => $meta, 'rows' => $rows];
@@ -66,7 +67,8 @@ final class PartsInventory
      * Writes a parts list atomically.
      *
      * @param array<string, string> $meta written as "# key: value" lines
-     * @param list<array{part: string, color: string, quantity: int, spare: bool, kind: string, note?: string}> $rows
+     * @param list<array{part: string, color: string, quantity: int, spare: bool, kind: string, note?: string, date?: string}> $rows
+     * @param bool $withNote the files a person edits also carry a note and the date of the change
      */
     public static function write(string $file, array $meta, array $rows, bool $withNote = false): bool
     {
@@ -74,11 +76,12 @@ final class PartsInventory
         foreach ($meta as $key => $value) {
             $text .= "# $key: " . Meta::clean($value) . "\n";
         }
-        $text .= implode("\t", $withNote ? [...self::COLUMNS, 'note'] : self::COLUMNS) . "\n";
+        $text .= implode("\t", $withNote ? [...self::COLUMNS, 'note', 'date'] : self::COLUMNS) . "\n";
         foreach ($rows as $r) {
             $fields = [$r['part'], $r['color'], (string) $r['quantity'], $r['spare'] ? '1' : '0', $r['kind']];
             if ($withNote) {
                 $fields[] = $r['note'] ?? '';
+                $fields[] = $r['date'] ?? '';
             }
             $text .= implode("\t", array_map(fn (string $f): string => str_replace(["\t", "\r", "\n"], ' ', $f), $fields)) . "\n";
         }

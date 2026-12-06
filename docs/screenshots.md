@@ -69,6 +69,15 @@ sides, a box to jump to a page and zoom. On a phone a swipe turns the page.
 | ![The viewer, light](screenshots/viewer-light.png) | ![The viewer, dark](screenshots/viewer-dark.png) |
 | ![The viewer on a phone, light](screenshots/viewer-phone-light.png) | ![The viewer on a phone, dark](screenshots/viewer-phone-dark.png) |
 
+## Loose parts
+
+Parts and minifigures that belong to no set: lots from Pick a Brick or BrickLink orders (added by
+hand or imported), minifigures from the catalog or your own with a photo.
+
+| Light | Dark |
+| --- | --- |
+| ![Loose parts, light](screenshots/loose-light.png) | ![Loose parts, dark](screenshots/loose-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the

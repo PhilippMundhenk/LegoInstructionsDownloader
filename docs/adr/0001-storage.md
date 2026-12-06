@@ -159,10 +159,14 @@ Corrections a person makes live in files that no import touches, with the same c
   parts; a line with `spare` `0` and the spare's part keeps a spare as a normal part.
 
   ```
-  part	color	quantity	spare	kind	note
-  3001	4	-1	1	part	spare given away
-  3023	15	4	0	part	extra plates
+  part	color	quantity	spare	kind	note	date
+  3001	4	-1	1	part	spare given away	2026-12-06
+  3023	15	4	0	part	extra plates	2026-12-06
   ```
+
+  The files a person edits through the app carry a `date` column with the day of the change.
+  `spares: no` in `set.txt` leaves the set's spare parts out of the parts library (they count by
+  default).
 
 - `loose-parts/<lot>.tsv`: parts bought on their own (Pick a Brick, BrickLink orders, bulk lots),
   one file per lot named by the user (`loose-parts/2026-11-pick-a-brick.tsv`), with an optional

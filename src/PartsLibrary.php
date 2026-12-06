@@ -6,7 +6,10 @@ namespace Studstash;
 
 /**
  * The house-wide parts library (#19, docs/adr/0001-storage.md): the parts.tsv of every set that is
- * not sold, times the set's quantity, summed per part and colour. A minifigure counts as its parts
+ * not sold, times the set's quantity (without its spares when the set says `spares: no`), plus its
+ * corrections in parts-adjust.tsv once, plus the loose parts lots and loose minifigures (#47),
+ * summed per part and colour; negative totals count as zero. Sources are keyed by set id,
+ * "@lot/<slug>" and "@fig/<slug>". A minifigure counts as its parts
  * (from the catalog's inventory of the figure). Names, colours, categories and pictures come from
  * the catalog.
  */
@@ -21,7 +24,7 @@ final class PartsLibrary
 
     /**
      * @return array{
-     *   rows: list<array{part: string, color: string, quantity: int, spare: int, sets: array<string, int>, name: string, cat_id: string, image: bool}>,
+     *   rows: list<array{part: string, color: string, quantity: int, spare: int, sets: array<string, int>, corrected: bool, name: string, cat_id: string, image: bool}>,
      *   sets: array<string, string>,
      *   missing: list<string>
      * } rows sorted by part and colour; sets that count (id => title); counted sets without parts.tsv
@@ -38,21 +41,31 @@ final class PartsLibrary
             $id = SetId::parse($set['id']);
             $dir = $id === null ? null : $this->library->dirOf($id);
             $list = $dir === null ? null : PartsInventory::read("$dir/parts.tsv");
+            $adjust = $dir === null ? [] : (PartsInventory::read("$dir/" . Corrections::FILE)['rows'] ?? []);
             if ($list === null) {
                 $missing[] = $set['id'];
-                continue;
-            }
-            $sets[$set['id']] = $set['title'];
-            $times = max(1, (int) $set['quantity']);
-            foreach ($list['rows'] as $r) {
-                if ($r['kind'] === 'minifig') {
-                    foreach ($this->figParts($r['part']) as $p) {
-                        $this->add($sum, $p['num'], $p['color'], $p['quantity'] * $r['quantity'] * $times, $p['spare'], $set['id']);
-                    }
+                if ($adjust === []) {
                     continue;
                 }
-                $this->add($sum, $r['part'], $r['color'], $r['quantity'] * $times, $r['spare'], $set['id']);
             }
+            $sets[$set['id']] = $set['title'];
+            $spares = $this->library->meta((string) $dir, $id)?->get('spares') !== 'no';
+            $this->addList($sum, $list['rows'] ?? [], max(1, (int) $set['quantity']), $set['id'], $spares);
+            // corrections count once, for all copies together
+            $this->addList($sum, $adjust, 1, $set['id'], true, true);
+        }
+        foreach ((new LooseParts($this->library->dataDir))->all() as $lot) {
+            $sets["@lot/{$lot['slug']}"] = $lot['name'];
+            $this->addList($sum, $lot['rows'], 1, "@lot/{$lot['slug']}", true);
+        }
+        foreach ((new LooseMinifigs($this->library->dataDir, $this->catalog))->all() as $fig) {
+            $key = "@fig/{$fig['slug']}";
+            $sets[$key] = $fig['name'];
+            $rows = $fig['rows'];
+            if ($rows === [] && $fig['catalog'] !== '') {
+                $rows = [['part' => $fig['catalog'], 'color' => '-', 'quantity' => 1, 'spare' => false, 'kind' => 'minifig']];
+            }
+            $this->addList($sum, $rows, $fig['quantity'], $key, true);
         }
         $rows = array_values(array_filter($sum, fn (array $r): bool => $r['quantity'] > 0));
         usort($rows, fn (array $a, array $b): int => strnatcmp($a['part'], $b['part']) ?: strnatcmp($a['color'], $b['color']));
@@ -67,11 +80,34 @@ final class PartsLibrary
         return ['rows' => $rows, 'sets' => $sets, 'missing' => $missing];
     }
 
+    /**
+     * Adds a parts list $times over; minifigures count as their parts.
+     *
+     * @param array<string, array<string, mixed>> $sum
+     * @param list<array<string, mixed>> $rows
+     */
+    private function addList(array &$sum, array $rows, int $times, string $source, bool $spares, bool $corrected = false): void
+    {
+        foreach ($rows as $r) {
+            if ($r['spare'] && !$spares) {
+                continue;
+            }
+            if ($r['kind'] === 'minifig') {
+                foreach ($this->figParts($r['part']) as $p) {
+                    $this->add($sum, $p['num'], $p['color'], $p['quantity'] * $r['quantity'] * $times, $p['spare'], $source, $corrected);
+                }
+                continue;
+            }
+            $this->add($sum, $r['part'], $r['color'], $r['quantity'] * $times, $r['spare'], $source, $corrected);
+        }
+    }
+
     /** @param array<string, array<string, mixed>> $sum */
-    private function add(array &$sum, string $part, string $color, int $quantity, bool $spare, string $setId): void
+    private function add(array &$sum, string $part, string $color, int $quantity, bool $spare, string $setId, bool $corrected = false): void
     {
         $key = "$part\t$color";
-        $sum[$key] ??= ['part' => $part, 'color' => $color, 'quantity' => 0, 'spare' => 0, 'sets' => []];
+        $sum[$key] ??= ['part' => $part, 'color' => $color, 'quantity' => 0, 'spare' => 0, 'sets' => [], 'corrected' => false];
+        $sum[$key]['corrected'] = $sum[$key]['corrected'] || $corrected;
         $sum[$key]['quantity'] += $quantity;
         $sum[$key]['spare'] += $spare ? $quantity : 0;
         $sum[$key]['sets'][$setId] = ($sum[$key]['sets'][$setId] ?? 0) + $quantity;
