@@ -140,7 +140,7 @@ final class SetPageTest extends TestCase
         $this->assertStringContainsString('<input type="checkbox" data-action="spares" data-set-id="lego/6080">', $html, 'spares off: not checked');
         $this->assertStringContainsString('<span class="correction-qty">-1</span>', $html);
         $this->assertStringContainsString('<span class="correction-qty">+2</span>', $html);
-        $this->assertStringContainsString('<span>Brick 2 x 4</span>', $html);
+        $this->assertStringContainsString('<span class="part-line-name">Brick 2 x 4</span>', $html);
         $this->assertStringContainsString('Red · spare</span>', $html);
         $this->assertStringContainsString('&lt;lost&gt; · 2026-12-01', $html);
         $this->assertStringContainsString('data-action="adjust_remove" data-set-id="lego/6080" data-index="1"', $html);

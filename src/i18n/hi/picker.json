@@ -1,0 +1,10 @@
+{
+  "picker.label": "पार्ट",
+  "picker.placeholder": "पार्ट नंबर, एलिमेंट ID या शब्द",
+  "picker.help": "पार्ट नंबर (3626c), निर्देश-पुस्तिका की पार्ट्स सूची या Pick a Brick का एलिमेंट ID (4183167; रंग अपने आप भर जाता है), BrickLink नंबर या शब्द (torso police) लिखें। शब्दों का क्रम मायने नहीं रखता।",
+  "picker.minifig_parts": "मिनीफ़िगर के पार्ट",
+  "picker.no_results": "कोई पार्ट नहीं मिला।",
+  "picker.chosen": "चुना गया: %s %s",
+  "picker.element": "एलिमेंट ID %s",
+  "picker.unknown": "अज्ञात पार्ट"
+}

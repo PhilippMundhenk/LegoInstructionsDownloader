@@ -14,6 +14,7 @@
  * @var int $missingTotal
  * @var array<string, string> $binOf "part<TAB>color" => the bin it goes into (#45)
  * @var array<string, bool> $figImages minifigure number => whether the catalog has its picture
+ * @var bool $catalogReady whether the catalog is installed
  * @var array<string, string> $corrections strings of corrections.js
  * @var ?array<string, mixed> $model3d the 3D block (#42), ModelPage::block()
  * @var array<string, string> $strings
@@ -25,6 +26,7 @@
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/set.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/picker.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page set-page">
     <?php /* back to where the set was opened from (set.js uses the referrer); the collection otherwise (#120) */ ?>
     <p><a id="set-back" class="set-back" href="./"><?= $t('setpage.back') ?></a></p>
@@ -133,18 +135,7 @@
         </label>
         <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
         <?php if ($adjust !== []): ?>
-        <ul class="corrections-list">
-        <?php foreach ($adjust as $i => $row): ?>
-            <li class="correction">
-                <span class="correction-qty"><?= $row['quantity'] > 0 ? '+' : '' ?><?= (int) $row['quantity'] ?></span>
-                <span class="part-num"><?= $e($row['part']) ?></span>
-                <span><?= $e($names[$row['part']] ?? '') ?></span>
-                <span class="part-color"><?= $e($colors[$row['color']]['name'] ?? $row['color']) ?><?= $row['spare'] ? ' · ' . $t('setpage.spare') : '' ?></span>
-                <span class="correction-note"><?= $e($row['note']) ?><?= $row['date'] !== '' ? ' · ' . $e($row['date']) : '' ?></span>
-                <?php if ($advanced): ?><button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button><?php endif; ?>
-            </li>
-        <?php endforeach; ?>
-        </ul>
+        <?php $rows = $adjust; $action = 'adjust_remove'; $key = 'set-id'; $slug = $set['id']; $signed = true; include __DIR__ . '/part-lines.php'; ?>
         <?php endif; ?>
         <?php if ($advanced): ?>
         <form class="corrections-form" data-action="adjust_add">
@@ -155,7 +146,6 @@
             <p class="form-status" role="status" aria-live="polite"></p>
         </form>
         <?php endif; ?>
-        <datalist id="part-suggestions"></datalist>
     </section>
 <?php endif; ?>
 </main>

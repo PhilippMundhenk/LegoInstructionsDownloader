@@ -47,6 +47,8 @@ final class CatalogBackfill
             $counts['checked']++;
             $counts[$result]++;
         }
+        // element IDs saved in parts lists before the catalog knew them (#134)
+        Elements::run($this->library->dataDir, $this->catalog, $this->log);
         if ($counts['checked'] > 0) {
             $this->log->line('backfill', "catalog: {$counts['checked']} sets checked, {$counts['filled']} filled, "
                 . "{$counts['ambiguous']} ambiguous, {$counts['unknown']} not in the catalog");

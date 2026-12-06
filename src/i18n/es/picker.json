@@ -1,0 +1,10 @@
+{
+  "picker.label": "Pieza",
+  "picker.placeholder": "Número de pieza, ID de elemento o palabras",
+  "picker.help": "Escribe un número de pieza (3626c), un ID de elemento de la lista de piezas de las instrucciones o de Pick a Brick (4183167; el color se rellena), un número de BrickLink o palabras (torso policía). El orden de las palabras no importa.",
+  "picker.minifig_parts": "Piezas de minifiguras",
+  "picker.no_results": "No se encontró ninguna pieza.",
+  "picker.chosen": "Elegida: %s %s",
+  "picker.element": "ID de elemento %s",
+  "picker.unknown": "pieza desconocida"
+}

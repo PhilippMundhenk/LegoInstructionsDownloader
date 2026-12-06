@@ -157,6 +157,28 @@ const SCREENS = [
     await page.goto(BASE + '/loose.php');
     await page.waitForLoadState('networkidle');
   }],
+  // the part picker (#134): words in any order, the result list with pictures
+  ['picker', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/loose.php');
+    await page.locator('.loose-lot input[name="part"]').fill('brick');
+    await page.locator('.loose-lot .part-picker-item').first().waitFor();
+    await page.locator('.loose-lot .part-picker-results').scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+  }],
+  ['picker-phone', 'phone', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/loose.php');
+    await page.locator('.loose-lot input[name="part"]').fill('brick');
+    await page.locator('.loose-lot .part-picker-item').first().waitFor();
+    await page.locator('.loose-lot .part-picker-results').scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+  }],
+  ['loose-phone', 'phone', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/loose.php');
+    await page.waitForLoadState('networkidle');
+  }],
   // backup and restore (#34): the export, and the restore form in advanced mode with a checked backup
   ['backup', 'desktop', async (page) => {
     await advanced(page);
@@ -300,6 +322,8 @@ async function seed() {
   await parts('lot_create', { name: 'Pick a Brick', source: 'Store', date: '2026-11-20' });
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3001', color: '4', quantity: '24', note: 'one cup' });
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3023', color: '71', quantity: '40' });
+  await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '2780', color: '0', quantity: '6', note: 'a long part name and a long note must wrap inside their own columns' });
+  await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '302301', color: '-', quantity: '2' });
   await parts('fig_add', { catalog: 'fig-000001', source: 'Gift', date: '2026-08-14' });
   // a lost brick and a lost spare, for the set page and the missing parts screen
   await parts('missing', { set_id: 'lego/6080', part: '3001', color: '4', spare: '0', kind: 'part', quantity: '2' });

@@ -54,7 +54,10 @@ final class LoosePageTest extends TestCase
         $html = $this->render();
         $this->assertStringContainsString('<h4>&lt;Pick&gt; a Brick</h4>', $html);
         $this->assertStringContainsString('store · 2026-11-20 · 12 pieces', $html);
-        $this->assertStringContainsString('<span class="part-num">3001</span><span>Brick 2 x 4</span><span class="part-color">Red</span><span class="correction-note">cup</span>', $html);
+        $this->assertStringContainsString('<span class="part-line-name">Brick 2 x 4</span>', $html);
+        $this->assertStringContainsString('Red</span>', $html);
+        $this->assertStringContainsString('<span class="correction-note">cup</span>', $html);
+        $this->assertStringContainsString('data-picker', $html, 'the part picker');
         $this->assertStringContainsString('data-action="lot_remove" data-lot="2026-11-pick-a-brick" data-index="0"', $html);
         $this->assertStringContainsString('data-confirm="Delete &lt;Pick&gt; a Brick? This cannot be undone."', $html);
         $this->assertStringContainsString('<option value="71">Light Bluish Gray</option>', $html);

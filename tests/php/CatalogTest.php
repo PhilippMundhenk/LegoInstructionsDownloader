@@ -120,6 +120,34 @@ final class CatalogTest extends TestCase
         $this->assertSame('Minifig Head', $this->catalog->searchParts('3626c')[0]['name']);
     }
 
+    public function testSearchPartsWordsElementsAndColours(): void
+    {
+        $this->installCatalog();
+        $parts = fn (string $q): array => array_column($this->catalog->searchParts($q), 'part_num');
+        $this->assertSame(['970c00'], $parts('legs minifig'));
+        $this->assertSame(['970c00'], $parts('MINIFIG Légs'), 'any order, case and accents');
+        $this->assertSame(['3001'], $parts('BRÏCK 2 x 4'));
+        $this->assertSame([], $parts('zzz'));
+        $this->assertSame([['3001', '14']], array_map(fn (array $p): array => [$p['part_num'], $p['color_id']], $this->catalog->searchParts('3001 yellow')), 'a colour word');
+        $this->assertSame(['3001', '3003'], $parts('brick red'));
+        $element = $this->catalog->searchParts('300121');
+        $this->assertSame([['3001', '4', '300121']], array_map(fn (array $p): array => [$p['part_num'], $p['color_id'], $p['element']], $element), 'an element ID gives part and colour');
+        $this->assertSame('Bricks', $element[0]['category']);
+    }
+
+    public function testPartColorsAndMinifigCategories(): void
+    {
+        $this->installCatalog();
+        $colors = $this->catalog->partColors('3001');
+        sort($colors, SORT_NUMERIC);
+        $this->assertSame(['0', '1', '4', '14', '71'], $colors);
+        $this->assertSame(['14'], $this->catalog->partColors('3626c'));
+        $this->assertSame([], $this->catalog->partColors('nope'));
+        $this->assertSame([['59', 'Minifig Heads', '3626c'], ['60', 'Minifig Upper Body', '973c01'], ['61', 'Minifig Lower Body', '970c00']], array_map(fn (array $c): array => [$c['id'], $c['name'], $c['sample']], $this->catalog->minifigCategories()));
+        $this->assertSame(['3626c'], array_column($this->catalog->partsInCategory('59'), 'part_num'));
+        $this->assertSame([], $this->catalog->partsInCategory('999'));
+    }
+
     public function testSearchSets(): void
     {
         $this->assertSame([], $this->catalog->searchSets('castle'));
@@ -129,6 +157,7 @@ final class CatalogTest extends TestCase
         $this->assertSame(['375-2'], array_column($this->catalog->searchSets('castle yellow'), 'set_num'), 'every word');
         $this->assertSame(['375-1', '375-2'], array_column($this->catalog->searchSets('375'), 'set_num'), 'by number');
         $this->assertSame('6080-1', $this->catalog->searchSets('6080-1')[0]['set_num']);
+        $this->assertSame(['6080-1', '375-1', '375-2'], array_column($this->catalog->searchSets('CÄSTLE'), 'set_num'), 'accents');
         $this->assertCount(1, $this->catalog->searchSets('castle', 1));
         $this->assertSame('http://sim/media/sets/6080-1.jpg', $this->catalog->searchSets('old castle')[0]['img_url']);
         $this->assertSame('', $this->catalog->searchSets('og title')[0]['img_url']);

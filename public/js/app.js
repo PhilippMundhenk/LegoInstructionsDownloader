@@ -520,11 +520,11 @@
     const brandFilter = document.getElementById('brand-filter');
     const tagFilter = document.getElementById('tag-filter');
     function applyFilters() {
-        const q = search.value.trim().toLowerCase();
+        const q = window.StudstashMatch.words(search.value);
         const b = brandFilter ? brandFilter.value : '';
         const tag = tagFilter ? tagFilter.value : '';
         for (const it of items) {
-            const text = !q || it.dataset.number.toLowerCase().includes(q) || it.dataset.title.includes(q);
+            const text = window.StudstashMatch.matches(it.dataset.number + ' ' + it.dataset.title, q);
             it.hidden = !text || (b !== '' && it.dataset.brand !== b) || (tag !== '' && !it.dataset.tags.split('|').includes(tag));
         }
         refreshCount();

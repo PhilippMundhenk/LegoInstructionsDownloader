@@ -65,6 +65,24 @@ final class PartsApiTest extends TestCase
         $this->assertStringContainsString('[parts] adjust_add 6080 refused: Quantity must be a whole number other than 0', $log);
     }
 
+    public function testPickerEndpointsAndElementIds(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/6080/set.txt', "name: Castle\n");
+        $get = fn (string $action, array $query): array => $this->api()->handle('GET', $action, $query, [], [])->data();
+        $this->assertSame(['3001'], array_column($get('search', ['q' => '300121'])['parts'], 'part_num'));
+        $this->assertSame(['Black', 'Blue', 'Light Bluish Gray', 'Red', 'Yellow'], array_column($get('colors', ['part' => '3001'])['colors'], 'name'));
+        $this->assertSame(['59', '60', '61'], array_column($get('categories', [])['categories'], 'id'));
+        $this->assertSame(['3626c'], array_column($get('browse', ['cat' => '59'])['parts'], 'part_num'));
+        $this->assertSame([], $get('colors', ['part' => 'nope'])['colors']);
+        // an element ID in the part field becomes part and colour
+        $this->assertSame(['ok' => true], $this->post('adjust_add', ['set_id' => '6080', 'part' => '300121', 'color' => '1', 'quantity' => '2'])->data());
+        $this->assertStringContainsString("3001\t4\t2\t0\tpart\telement 300121\t", (string) file_get_contents("{$this->dir}/sets/lego/6080/parts-adjust.tsv"));
+        $this->assertTrue($this->post('lot_create', ['name' => 'Lot', 'date' => '2026-11-20'])->data()['ok']);
+        $this->assertTrue($this->post('lot_add', ['lot' => '2026-11-lot', 'part' => '302301', 'color' => '-', 'quantity' => '1'])->data()['ok']);
+        $this->assertStringContainsString("3023\t1\t1", (string) file_get_contents("{$this->dir}/loose-parts/2026-11-lot.tsv"));
+    }
+
     public function testMissingParts(): void
     {
         $this->installCatalog();

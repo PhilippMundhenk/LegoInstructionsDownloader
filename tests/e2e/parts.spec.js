@@ -49,6 +49,20 @@ test('lists the parts of the owned sets and filters them', async ({ page }) => {
   await expect(page.locator('#parts-none')).toBeVisible();
 });
 
+test('the search matches all words in any order, ignoring case and accents', async ({ page }) => {
+  await withCatalog(page);
+  await page.goto('/parts.php');
+  await page.locator('#parts-search').fill('black brick');
+  const n = await rows(page).count();
+  expect(n).toBeGreaterThan(0);
+  await page.locator('#parts-search').fill('BRÍCK  Black');
+  await expect(rows(page)).toHaveCount(n);
+  await page.locator('#parts-search').fill('blue plate');
+  await expect(rows(page)).toHaveCount(2);
+  await page.locator('#parts-search').fill('plate blue extra');
+  await expect(page.locator('#parts-none')).toBeVisible();
+});
+
 test('opens with a set chosen, and a missing picture leaves an empty tile', async ({ page }) => {
   await withCatalog(page);
   await page.route(/part-image\.php\?part=3003/, (route) => route.fulfill({ status: 404, body: 'no picture' }));

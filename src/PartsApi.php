@@ -31,8 +31,14 @@ final class PartsApi
     /** @param array<string, mixed> $cookie */
     public function handle(string $method, string $action, array $query, array $post, array $server, array $files = [], array $cookie = []): Response
     {
-        if ($action === 'search') {
-            return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
+        // the part picker (#134): reads only, so also open in simple mode
+        if (in_array($action, ['search', 'colors', 'categories', 'browse'], true)) {
+            return Response::json(200, ['ok' => true] + match ($action) {
+                'search' => ['parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))],
+                'colors' => ['colors' => $this->colorsOf((string) ($query['part'] ?? ''))],
+                'categories' => ['categories' => $this->catalog->minifigCategories()],
+                default => ['parts' => $this->catalog->partsInCategory((string) ($query['cat'] ?? ''))],
+            });
         }
         $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete'];
         if (!in_array($action, $actions, true)) {
@@ -49,6 +55,10 @@ final class PartsApi
             return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
         }
         $p = static fn (string $key): string => trim((string) ($post[$key] ?? ''));
+        // an element ID typed as the part number becomes part and colour (#134)
+        if (in_array($action, ['adjust_add', 'lot_add', 'fig_part_add'], true)) {
+            $post = Elements::resolveInput($this->catalog, $post);
+        }
         $corrections = new Corrections($this->library);
         $lots = new LooseParts($this->library->dataDir);
         $figs = new LooseMinifigs($this->library->dataDir, $this->catalog);
@@ -81,6 +91,24 @@ final class PartsApi
         return $r['ok']
             ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
             : Response::json(400, ['ok' => false, 'error' => $r['error']]);
+    }
+
+    /**
+     * The colours a part exists in, for the picker's colour list.
+     *
+     * @return list<array{id: string, name: string, rgb: string}>
+     */
+    private function colorsOf(string $part): array
+    {
+        $all = $this->catalog->colors();
+        $out = [];
+        foreach ($this->catalog->partColors($part) as $id) {
+            if (isset($all[$id])) {
+                $out[] = ['id' => $id, 'name' => $all[$id]['name'], 'rgb' => $all[$id]['rgb']];
+            }
+        }
+        usort($out, fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+        return $out;
     }
 
     /**

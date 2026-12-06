@@ -42,7 +42,7 @@ final class PartsPage
             $strings[$key] = $i18n->t($key);
         }
         $filters = self::filters($query + ['set' => $selected], $totals['sets']);
-        $matching = self::matching($totals['rows'], $filters);
+        $matching = self::matching($totals['rows'], $filters, array_map(fn (array $c): string => $c['name'], $colors), $categories);
         return Page::render('parts', [
             'available' => $available,
             'tagOptions' => $library->tagOptions(),
@@ -71,7 +71,7 @@ final class PartsPage
     {
         $totals = $catalog->available() ? $library->totals($tag) : ['rows' => [], 'sets' => [], 'missing' => []];
         $filters = self::filters($query, $totals['sets']);
-        $matching = self::matching($totals['rows'], $filters);
+        $matching = self::matching($totals['rows'], $filters, array_map(fn (array $c): string => $c['name'], $catalog->colors()), $catalog->categories());
         $offset = max(0, min(count($matching), (int) ($query['offset'] ?? 0)));
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));
@@ -107,16 +107,18 @@ final class PartsPage
      *
      * @param list<array<string, mixed>> $rows
      * @param array{q: string, color: string, cat: string, set: string} $filters
+     * @param array<string, string> $colorNames colour id => name, searched too (#134)
+     * @param array<string, string> $categoryNames category id => name, searched too
      * @return list<array<string, mixed>>
      */
-    public static function matching(array $rows, array $filters): array
+    public static function matching(array $rows, array $filters, array $colorNames = [], array $categoryNames = []): array
     {
-        $q = mb_strtolower($filters['q']);
+        $q = TextMatch::words($filters['q']);
         $out = [];
         foreach ($rows as $r) {
             $r['shown'] = $filters['set'] === '' ? (int) $r['quantity'] : (int) ($r['sets'][$filters['set']] ?? 0);
             if ($r['shown'] > 0
-                && ($q === '' || str_contains(mb_strtolower($r['part'] . ' ' . $r['name']), $q))
+                && ($q === [] || TextMatch::matchesWords(TextMatch::normalize($r['part'] . ' ' . $r['name'] . ' ' . ($colorNames[$r['color']] ?? '') . ' ' . ($categoryNames[$r['cat_id']] ?? '')), $q))
                 && ($filters['color'] === '' || $r['color'] === $filters['color'])
                 && ($filters['cat'] === '' || $r['cat_id'] === $filters['cat'])) {
                 $out[] = $r;

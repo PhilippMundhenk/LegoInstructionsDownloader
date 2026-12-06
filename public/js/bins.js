@@ -15,12 +15,12 @@
     if (main) new MutationObserver(paint).observe(main, { childList: true, subtree: true });
     document.addEventListener('input', (event) => {
         if (event.target.id !== 'bins-find') return;
-        const q = event.target.value.trim().toLowerCase();
+        const q = window.StudstashMatch.words(event.target.value);
         let shown = 0;
         for (const row of document.querySelectorAll('#bins-find-list .part-row')) {
-            row.hidden = q === '' || !row.dataset.search.includes(q);
+            row.hidden = q.length === 0 || !window.StudstashMatch.matches(row.dataset.search, q);
             if (!row.hidden) shown += 1;
         }
-        document.getElementById('bins-find-none').hidden = q === '' || shown > 0;
+        document.getElementById('bins-find-none').hidden = q.length === 0 || shown > 0;
     });
 })();

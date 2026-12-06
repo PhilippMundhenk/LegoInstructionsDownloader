@@ -8,6 +8,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Part picker (#134) on every parts list form (set corrections, loose lots, loose minifigures): one search
+  box for a part number, a LEGO element ID (the colour is filled in from `elements.csv`), a BrickLink
+  number that equals the Rebrickable one, or words, with a help text; the minifigure categories (heads,
+  upper body, lower body, headwear, accessories) come first with pictures, and the colour list shows
+  only the colours the part exists in (a colour word works too: `3001 yellow`). One shared matcher
+  (`TextMatch`, `match.js`: all words, any order, case and accents ignored) now serves every search box
+  (collection, set search in the add dialog, parts library, minifigures, bins, picker). Every parts list
+  of the correction pages is one grid (picture, quantity, number, name, colour, note, actions at the
+  right; stacked on phones). Migration: lines saved with an element ID in loose lots, loose minifigures
+  and set corrections become part and colour (the ID stays in the note) when the backfill runs or the
+  catalog is installed; lines that cannot be resolved are marked "unknown part"
 - Tag filter on the parts library, the missing parts, the minifigures and the bins pages (#100): the same
   select as on the collection page (`?tag=group=value`) counts only the parts of the sets with that tag; the
   exports follow it. Loose parts and figures carry no tags and are left out; the suggested bin scheme stays

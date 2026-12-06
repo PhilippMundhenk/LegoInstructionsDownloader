@@ -11,7 +11,9 @@ declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 
 use Studstash\Backfill;
+use Studstash\Catalog;
 use Studstash\Config;
+use Studstash\Elements;
 use Studstash\Log;
 
 set_time_limit(0);
@@ -29,6 +31,8 @@ if (($args[0] ?? '') !== '') {
 }
 $config = Config::load($env);
 $log = new Log($config->logFile());
+// element IDs in parts lists become part and colour (#134); cheap, so not tied to backfill.enabled
+Elements::run($config->dataDir, new Catalog($config->dataDir), $log);
 if ($auto && !$config->get('backfill', 'enabled')) {
     $log->line('backfill', 'switched off (backfill.enabled in config.json), not started');
     exit(0);

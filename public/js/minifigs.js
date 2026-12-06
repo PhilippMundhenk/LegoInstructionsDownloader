@@ -16,10 +16,10 @@
     }
 
     function apply() {
-        const q = search.value.trim().toLowerCase();
+        const q = window.StudstashMatch.words(search.value);
         let shown = 0;
         for (const row of document.querySelectorAll('#minifigs-list .fig-row')) {
-            const visible = (q === '' || row.dataset.search.includes(q))
+            const visible = window.StudstashMatch.matches(row.dataset.search, q)
                 && (source.value === '' || row.dataset.source === source.value || (source.value === 'lost' && row.dataset.lost === '1'));
             row.hidden = !visible;
             if (visible) shown += 1;

@@ -1,0 +1,10 @@
+{
+  "picker.label": "零件",
+  "picker.placeholder": "零件编号、元素 ID 或关键词",
+  "picker.help": "输入零件编号（3626c）、说明书零件清单或 Pick a Brick 上的元素 ID（4183167，颜色会自动填入）、BrickLink 编号，或关键词（torso police）。关键词顺序不限。",
+  "picker.minifig_parts": "人仔零件",
+  "picker.no_results": "没有找到零件。",
+  "picker.chosen": "已选择：%s %s",
+  "picker.element": "元素 ID %s",
+  "picker.unknown": "未知零件"
+}
