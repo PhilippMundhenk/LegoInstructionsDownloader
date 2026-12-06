@@ -51,7 +51,7 @@ final class PartsLibraryTest extends TestCase
         $this->assertSame(['lego/6080' => 2], $this->row($totals, '970c00', '0')['sets']);
         $this->assertFalse($this->row($totals, '3062b', '47')['image']);
         $this->assertNull($this->row($totals, 'fig-000001', '-'), 'figures count as their parts');
-        $this->assertSame(['3001', '3003', '3023', '3024', '3062b', '3626c', '4073', '970c00', '973c01'], array_values(array_unique(array_column($totals['rows'], 'part'))), 'sorted by number');
+        $this->assertSame(['970c00', '973c01', '3001', '3003', '3023', '3024', '3062b', '3626c', '4073'], array_values(array_unique(array_column($totals['rows'], 'part'))), 'natural order of the numbers');
     }
 
     public function testNegativeTotalsAndUnknownPartsAndFigures(): void
