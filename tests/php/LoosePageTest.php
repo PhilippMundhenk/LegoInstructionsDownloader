@@ -29,7 +29,6 @@ final class LoosePageTest extends TestCase
         $this->assertStringContainsString('No loose minifigures yet.', $html);
         $this->assertStringContainsString('data-action="lot_import"', $html);
         $this->assertStringContainsString('<script src="js/corrections.js?v=3"></script>', $html);
-        $this->assertStringContainsString('<option value="-">No colour</option>', $html);
     }
 
     public function testLotsAndFigures(): void
@@ -49,6 +48,7 @@ final class LoosePageTest extends TestCase
         $this->assertStringContainsString('data-action="lot_remove" data-lot="2026-11-pick-a-brick" data-index="0"', $html);
         $this->assertStringContainsString('data-confirm="Delete &lt;Pick&gt; a Brick? This cannot be undone."', $html);
         $this->assertStringContainsString('<option value="71">Light Bluish Gray</option>', $html);
+        $this->assertStringContainsString('<option value="-">No colour</option>', $html);
         $this->assertStringContainsString('src="/downloads/loose-minifigs/factory/photo.png"', $html);
         $this->assertStringContainsString('Factory <span class="loose-badge">custom</span>', $html);
         $this->assertStringContainsString('Sample Knight <span class="loose-badge">fig-000001</span>', $html);
