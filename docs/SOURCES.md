@@ -29,6 +29,24 @@ Advanced mode can ask for one source: `POST api.php?action=download` with `sourc
 `GET api.php?action=sources` lists the sources and whether they are on. The choice in the page waits
 for the advanced UI (#14).
 
+## Other brands and sets added by hand (#21)
+
+Nanoblock, Blocki and most other brands have no machine-readable catalog or manual download that
+could be checked (the sites were unreachable from the container, or are shops without a manuals
+API), so they are added by hand: `POST api.php?action=add` (multipart, `X-Studstash: 1`) with
+`brand` (a built-in brand or one from `brands/`), `name`, optional `number` (made from the name when
+empty), `instructions[]` (PDFs and JPEG photos of a paper booklet, in the order they are sent) and
+an optional `cover` (JPEG or PNG). PDFs are stored as `instruction-N.pdf`; photos as `page-NNN.jpg`
+and made into `booklet.pdf` (its first page is the cover when none is sent). The set records
+`source: manual`. File types are checked by content, not by name or the browser's type; a file is
+at most `uploads.max_mb` (100) MB. `GET action=brands` lists the brands, `POST action=brand` adds
+one (`brands/<slug>.txt`). An existing set is never overwritten (HTTP 409).
+
+Not implemented: **Cobi** (`cobi.pl/en/manuals-catalog`) and **Lumibricks**
+(`manuals.lumibricks.com`) as sources. Lumibricks could not be reached from the development
+container and Cobi's catalog was not analysed, so there is nothing to write a tested parser against;
+both are open as a follow-up. Brickset theme pages can be a link-out later.
+
 ## Variants
 
 lego.com and the scan archive only know the bare number, so `6080-2` is looked up as `6080`.

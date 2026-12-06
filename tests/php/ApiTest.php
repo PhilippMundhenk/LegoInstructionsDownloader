@@ -6,6 +6,10 @@ namespace Studstash\Tests;
 
 use Studstash\Api;
 use Studstash\Config;
+use Studstash\Library;
+use Studstash\Log;
+use Studstash\ManualSets;
+use Studstash\SourceSim\Simulator;
 use Studstash\I18n;
 use Studstash\Response;
 
@@ -148,6 +152,78 @@ final class ApiTest extends TestCase
         $this->file('sets/lego/6080/set.txt', "name: Mine\n");
         $this->assertSame(200, $api->handle('POST', 'download', ['set_id' => '6080'], self::OK)->status);
         $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/6080-1");
+    }
+
+    /** an Api that accepts the files of the tests as uploads, as PHP would after a real upload */
+    private function uploadApi(): Api
+    {
+        $log = new Log("{$this->dir}/studstash.log");
+        $library = new Library($this->dir, '/downloads', $log);
+        return new Api($library, $log, new I18n('en'), fn () => null, [], null, new ManualSets($library, $log), is_file(...));
+    }
+
+    /** @return array<string, mixed> one entry of $_FILES with several files */
+    private function files(array $paths, array $errors = []): array
+    {
+        return [
+            'name' => array_map('basename', $paths),
+            'tmp_name' => $paths,
+            'error' => $errors + array_fill(0, count($paths), UPLOAD_ERR_OK),
+        ];
+    }
+
+    public function testAddASetByHand(): void
+    {
+        $api = $this->uploadApi();
+        $pdf = $this->file('up/a.pdf', '%PDF-1.4');
+        $jpg = $this->file('up/p.jpg', (string) base64_decode(Simulator::JPEG));
+        $png = $this->file('up/front.png', (string) base64_decode(Simulator::PNG));
+        $files = ['instructions' => $this->files([$pdf, $jpg]), 'cover' => ['name' => 'front.png', 'tmp_name' => $png, 'error' => 0]];
+        $r = $api->handle('POST', 'add', ['brand' => 'nanoblock', 'number' => 'NBH-9', 'name' => 'Sample Bird'], self::OK, $files);
+        $this->assertSame(['ok' => true, 'id' => 'nanoblock/NBH-9'], $r->data());
+        $this->assertFileExists("{$this->dir}/sets/nanoblock/NBH-9/cover.png");
+        $this->assertFileExists("{$this->dir}/sets/nanoblock/NBH-9/instruction-1.pdf");
+
+        // no number: made from the name, and numbered on when it exists
+        $noCover = ['cover' => ['name' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE]];
+        $first = $api->handle('POST', 'add', ['name' => "Grandma's Castle"], self::OK, $noCover)->data();
+        $second = $api->handle('POST', 'add', ['brand' => 'custom', 'name' => "Grandma's Castle"], self::OK, [])->data();
+        $this->assertSame(['custom/grandma-s-castle', 'custom/grandma-s-castle-2'], [$first['id'], $second['id']]);
+        $this->assertSame(409, $api->handle('POST', 'add', ['brand' => 'nanoblock', 'number' => 'NBH-9', 'name' => 'Again'], self::OK, [])->status);
+    }
+
+    public function testAddRefusals(): void
+    {
+        $api = $this->uploadApi();
+        $post = fn (array $fields, array $files = [], array $server = self::OK): Response => $api->handle('POST', 'add', $fields, $server, $files);
+        $this->assertSame(403, $post(['name' => 'x'], [], ['HTTP_HOST' => 'x'])->status, 'no X-Studstash header');
+        $this->assertSame(405, $api->handle('GET', 'add', ['name' => 'x'], self::OK)->status);
+        $this->assertSame([400, 'Unknown brand: acme'], [$post(['brand' => 'acme', 'name' => 'x'])->status, $post(['brand' => 'acme', 'name' => 'x'])->data()['error']]);
+        $this->assertSame('Invalid set number: ../x', $post(['number' => '../x', 'name' => 'x'])->data()['error']);
+        $this->assertSame('Invalid set number: abc', $post(['brand' => 'lego', 'number' => 'abc', 'name' => 'x'])->data()['error']);
+        $this->assertSame('A set needs a name', $post(['name' => ' '])->data()['error']);
+
+        $pdf = $this->file('up/a.pdf', '%PDF-1.4');
+        $big = ['instructions' => $this->files([$pdf], [UPLOAD_ERR_INI_SIZE]), 'cover' => ['name' => 'c.png', 'tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE]];
+        $this->assertSame('a.pdf is larger than the server accepts (upload_max_filesize, post_max_size)', $post(['name' => 'x'], $big)->data()['error']);
+        $partial = ['instructions' => $this->files([$pdf], [UPLOAD_ERR_PARTIAL])];
+        $this->assertSame('a.pdf was not uploaded completely (error 3)', $post(['name' => 'x'], $partial)->data()['error']);
+        $badCover = ['cover' => ['name' => 'c.png', 'tmp_name' => $pdf, 'error' => UPLOAD_ERR_CANT_WRITE]];
+        $this->assertSame('c.png was not uploaded completely (error 7)', $post(['name' => 'x'], $badCover)->data()['error']);
+        $this->assertSame('a.pdf is not an uploaded file', $this->api->handle('POST', 'add', ['name' => 'x'], self::OK, ['instructions' => $this->files([$pdf])])->data()['error'], 'a path that PHP did not receive');
+        $this->assertSame('x is not an uploaded file', $this->api->handle('POST', 'add', ['name' => 'x'], self::OK, ['instructions' => ['name' => 'x', 'tmp_name' => '/etc/passwd', 'error' => 0]])->data()['error']);
+        $this->assertSame([], glob("{$this->dir}/sets/custom/*") ?: []);
+    }
+
+    public function testBrands(): void
+    {
+        $this->assertSame(['lego', 'nanoblock', 'blocki', 'cobi', 'mouldking', 'custom'], array_column($this->api->handle('GET', 'brands', [], [])->data()['brands'], 'id'));
+        $this->assertSame(200, $this->post('brand', ['name' => 'Sluban'])->status);
+        $list = $this->api->handle('GET', 'brands', [], [])->data()['brands'];
+        $this->assertSame(['id' => 'sluban', 'name' => 'Sluban', 'built_in' => false], end($list));
+        $this->assertSame([400, 'The brand sluban exists already'], [$this->post('brand', ['name' => 'Sluban'])->status, $this->post('brand', ['name' => 'Sluban'])->data()['error']]);
+        $this->assertSame(400, $this->post('brand', ['brand' => '../x', 'name' => 'x'])->status);
+        $this->assertSame(403, $this->post('brand', ['name' => 'Evil'], ['HTTP_HOST' => 'x'])->status);
     }
 
     public function testSourcesAreListed(): void

@@ -67,3 +67,34 @@ test('the sources are listed and one can be chosen for a download', async ({ pag
   const ok = await page.request.post('/api.php?action=download', form({ set_id: '6081', source: 'archive.org' }));
   expect((await ok.json()).sources).toEqual({ 'lego/6081': 'archive.org' });
 });
+
+test('a set is added by hand with a PDF, photos and a cover; refusals leave nothing behind', async ({ page }) => {
+  await page.goto('/');
+  const send = (fields, files) => page.evaluate(async ({ fields, files }) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(fields)) body.append(key, value);
+    for (const f of files) body.append(f.field, new Blob([new Uint8Array(f.bytes)]), f.name);
+    const res = await fetch('/api.php?action=add', { method: 'POST', headers: { 'X-Studstash': '1' }, body });
+    return { status: res.status, data: await res.json() };
+  }, { fields, files });
+  const jpeg = [...Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')];
+  const pdf = [...Buffer.from('%PDF-1.4\n')];
+  const ok = await send({ brand: 'nanoblock', number: 'NBH-9', name: 'Sample Bird' }, [
+    { field: 'instructions[]', name: 'manual.pdf', bytes: pdf },
+    { field: 'instructions[]', name: 'p1.jpg', bytes: jpeg },
+    { field: 'instructions[]', name: 'p2.jpg', bytes: jpeg },
+    { field: 'cover', name: 'front.jpg', bytes: jpeg },
+  ]);
+  expect(ok).toEqual({ status: 200, data: { ok: true, id: 'nanoblock/NBH-9' } });
+  expect(exists('sets/nanoblock/NBH-9/booklet.pdf')).toBe(true);
+  expect(exists('sets/nanoblock/NBH-9/cover.jpg')).toBe(true);
+  const bad = await send({ name: 'Nope' }, [{ field: 'instructions[]', name: 'x.pdf', bytes: [...Buffer.from('not a pdf')] }]);
+  expect(bad.status).toBe(400);
+  expect(bad.data.error).toBe('x.pdf is neither a PDF nor a JPEG photo');
+  expect(exists('sets/custom/nope')).toBe(false);
+  expect((await send({ brand: 'nanoblock', number: 'NBH-9', name: 'Again' }, [])).status).toBe(409);
+  const forged = await page.request.post('/api.php?action=add', { multipart: { name: 'Evil' } });
+  expect(forged.status()).toBe(403);
+  await page.goto('/');
+  await expect(page.locator('.card[data-id="nanoblock/NBH-9"] .card-title')).toHaveText('Sample Bird');
+});

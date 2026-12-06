@@ -18,6 +18,15 @@ final class LibraryTest extends TestCase
         $this->lib = new Library($this->dir, '/downloads', new Log("{$this->dir}/test.log"));
     }
 
+    public function testBrandNamesComeFromTheBuiltInsAndTheBrandFiles(): void
+    {
+        $this->file('brands/sluban.txt', "name: Sluban\n");
+        foreach (['nanoblock/NBH-1', 'sluban/S-1', 'ghost/G-1', 'lego/31099'] as $id) {
+            $this->file("sets/$id/set.txt", "name: x\n");
+        }
+        $this->assertSame(['ghost', 'LEGO', 'Nanoblock', 'Sluban'], array_column($this->lib->list(), 'brand_name'));
+    }
+
     public function testSetWithoutInstructionsSaysSoAndNamesWhereToLook(): void
     {
         $this->file('sets/lego/6083/set.txt', "name: Old Lighthouse\nsource: lego.com\ninstructions_missing: 2026-12-06\n");

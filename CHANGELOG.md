@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Other brands and sets added by hand (#21): `api.php?action=add` stores uploaded PDFs and JPEG
+  photos of a paper booklet (made into one PDF) and a cover for a set of any brand; brands are
+  built in (LEGO, Nanoblock, Blocki, Cobi, Mould King, Other) or added in `brands/`
+  (`action=brand`, `action=brands`); sets carry `brand_name`; `uploads.max_mb` in `config.json`;
+  the container allows uploads of up to 100 MB
 - Weekly source check (#17): `source-check.yml` looks up reference sets on the real sites, fails
   when a page changed, and opens or closes the issue "Source check failed: <source>". References in
   `tools/source-check/references.json`, documented in `docs/SOURCES.md`

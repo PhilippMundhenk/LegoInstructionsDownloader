@@ -58,6 +58,13 @@ final class ConfigTest extends TestCase
         $this->assertSame('https://archive.org', $env->baseUrl('sources', 'archive_org_base_url'), 'only http and https');
     }
 
+    public function testUploadLimitInBytes(): void
+    {
+        $this->assertSame(100 * 1048576, Config::load(['STUDSTASH_DATA_DIR' => $this->dir])->uploadMaxBytes());
+        $this->assertSame(5 * 1048576, Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_UPLOADS_MAX_MB' => '5'])->uploadMaxBytes());
+        $this->assertSame(1048576, Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_UPLOADS_MAX_MB' => '-3'])->uploadMaxBytes(), 'at least 1 MB');
+    }
+
     public function testCompleteFileIsNotRewritten(): void
     {
         Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);

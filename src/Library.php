@@ -10,11 +10,14 @@ final class Library
     public const FORMAT = '1';
     private const LEGACY_NUMBER = '/^[0-9]{1,8}$/';
 
+    private Brands $brands;
+
     public function __construct(
         public readonly string $dataDir,
         private readonly string $publicPrefix = '/downloads',
         private readonly ?Log $log = null,
     ) {
+        $this->brands = new Brands($dataDir);
     }
 
     /** @return list<array<string, mixed>> every set, sorted by brand and number */
@@ -89,6 +92,7 @@ final class Library
         return [
             'id' => $id->id(),
             'brand' => $id->brand,
+            'brand_name' => $this->brands->name($id->brand) ?? $id->brand,
             'number' => $id->number,
             'title' => ($meta->get('name') ?? '') !== '' ? (string) $meta->get('name') : "Set {$id->number}",
             'image' => $image === null ? null : $base . '/' . rawurlencode($image),

@@ -202,6 +202,7 @@ use it (under the lock below).
   "lego": { "locale": "de-de", "base_url": "https://www.lego.com" },
   "http": { "timeout": 30, "delay_ms": 1000 },
   "sources": { "archive_org": true, "brickinstructions": false },
+  "uploads": { "max_mb": 100 },
   "log": { "file": "/var/log/studstash.log" },
   "web": { "public_prefix": "/downloads" }
 }
