@@ -195,6 +195,7 @@
         }
         if (failed.length === 0 && messages.length === 0) {
             progressText.textContent = tr('add.done');
+            await askMandatory();
             dialog.close();
             return;
         }
@@ -207,6 +208,69 @@
         showChoices(pending);
         showCopies(copies);
     });
+
+    // ---- tags (#20) ----
+    const TAGS = JSON.parse(document.getElementById('tag-groups').textContent);
+    const tagsBox = document.getElementById('add-tags');
+
+    async function saveTags(ids, assign) {
+        const params = new URLSearchParams({ set_ids: ids.join(',') });
+        for (const [group, value] of Object.entries(assign)) params.append('tags[' + group + ']', value);
+        try {
+            const res = await fetch('api.php?action=tags_set', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json', 'X-Studstash': '1' },
+                body: params.toString(),
+            });
+            return await res.json();
+        } catch (err) {
+            return { ok: false, error: tr('add.error.network') };
+        }
+    }
+
+    // Mandatory tag groups: after adding, big buttons ask for a value of each before the dialog
+    // closes (children choose where the set goes); resolves once the tags are saved
+    function askMandatory() {
+        const groups = Object.entries(TAGS).filter(([, g]) => g.mandatory && g.values.length > 0);
+        if (groups.length === 0 || added.length === 0) return Promise.resolve();
+        progress.hidden = true;
+        const chosen = {};
+        return new Promise((resolve) => {
+            const parts = [];
+            const error = document.createElement('p');
+            error.className = 'add-error';
+            error.setAttribute('role', 'alert');
+            for (const [slug, group] of groups) {
+                const question = document.createElement('p');
+                question.className = 'choices-question';
+                question.textContent = tr('tags.where', group.name);
+                const row = document.createElement('div');
+                row.className = 'tag-buttons';
+                row.setAttribute('role', 'group');
+                row.setAttribute('aria-label', group.name);
+                for (const value of group.values) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn btn-big tag-choice';
+                    b.textContent = value;
+                    b.setAttribute('aria-pressed', 'false');
+                    b.addEventListener('click', async () => {
+                        chosen[slug] = value;
+                        for (const other of row.children) other.setAttribute('aria-pressed', other === b ? 'true' : 'false');
+                        if (Object.keys(chosen).length < groups.length) return;
+                        const r = await saveTags(added.map((a) => a.id), chosen);
+                        if (r.ok) resolve();
+                        else error.textContent = r.error;
+                    });
+                    row.append(b);
+                }
+                parts.push(question, row);
+            }
+            tagsBox.replaceChildren(...parts, error);
+            tagsBox.hidden = false;
+            tagsBox.querySelector('button').focus();
+        });
+    }
 
     // A set already owned (#29, #63): a button adds one more copy; it only ever adds, so it works
     // in simple mode too
@@ -314,6 +378,8 @@
                 const r = await send('add', body);
                 if (r.data.ok) {
                     added.push({ id: r.data.id, number: r.data.id.split('/')[1], missing: false });
+                    manualProgress.hidden = true;
+                    await askMandatory();
                     dialog.close();
                     return;
                 }
@@ -355,17 +421,99 @@
 
     // search and brand filter (#61) together
     const brandFilter = document.getElementById('brand-filter');
+    const tagFilter = document.getElementById('tag-filter');
     function applyFilters() {
         const q = search.value.trim().toLowerCase();
         const b = brandFilter ? brandFilter.value : '';
+        const tag = tagFilter ? tagFilter.value : '';
         for (const it of items) {
             const text = !q || it.dataset.number.toLowerCase().includes(q) || it.dataset.title.includes(q);
-            it.hidden = !text || (b !== '' && it.dataset.brand !== b);
+            it.hidden = !text || (b !== '' && it.dataset.brand !== b) || (tag !== '' && !it.dataset.tags.split('|').includes(tag));
         }
         refreshCount();
     }
     search.addEventListener('input', applyFilters);
     if (brandFilter) brandFilter.addEventListener('change', applyFilters);
+    if (tagFilter) tagFilter.addEventListener('change', applyFilters);
+
+    // ---- the tag dialog for one set (card menu) or the selected ones (#20) ----
+    const tagDialog = document.getElementById('tag-dialog');
+    const tagError = document.getElementById('tag-error');
+    let tagIds = [];
+
+    function openTagDialog(ids, current) {
+        tagIds = ids;
+        tagError.textContent = '';
+        document.getElementById('tag-for').textContent = tr('tags.for', ids.length);
+        for (const select of tagDialog.querySelectorAll('.tag-select')) {
+            // one set: its tags; several: nothing changes unless a group is set
+            select.querySelector('option[value="__keep"]').hidden = current !== null;
+            select.value = current === null ? '__keep' : (current[select.dataset.group] || '');
+        }
+        tagDialog.showModal();
+        tagDialog.querySelector('.tag-select').focus();
+    }
+
+    document.getElementById('tag-cancel').addEventListener('click', () => tagDialog.close());
+    document.getElementById('tag-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const assign = {};
+        for (const select of tagDialog.querySelectorAll('.tag-select')) {
+            if (select.value !== '__keep') assign[select.dataset.group] = select.value;
+        }
+        const r = await saveTags(tagIds, assign);
+        if (r.ok) window.location.reload();
+        else tagError.textContent = r.error;
+    });
+
+    function tagsOf(card) {
+        return Object.fromEntries(card.dataset.tags.split('|').filter((t) => t.includes('=')).map((t) => [t.slice(0, t.indexOf('=')), t.slice(t.indexOf('=') + 1)]));
+    }
+
+    // ---- selecting several cards to tag them together ----
+    const selectStart = document.getElementById('select-start');
+    const selectBar = document.getElementById('select-bar');
+    const selectCount = document.getElementById('select-count');
+    const selectTag = document.getElementById('select-tag');
+    const selected = () => items.filter((it) => it.classList.contains('is-selected'));
+
+    function refreshSelection() {
+        const n = selected().length;
+        selectCount.textContent = tr('tags.selected', n);
+        selectTag.disabled = n === 0;
+    }
+
+    function endSelection() {
+        cards.classList.remove('selecting');
+        for (const it of items) {
+            it.classList.remove('is-selected');
+            it.removeAttribute('aria-selected');
+        }
+        selectBar.hidden = true;
+    }
+
+    if (selectStart) {
+        selectStart.addEventListener('click', () => {
+            cards.classList.add('selecting');
+            for (const it of items) it.setAttribute('aria-selected', 'false');
+            selectBar.hidden = false;
+            refreshSelection();
+        });
+        document.getElementById('select-cancel').addEventListener('click', endSelection);
+        selectTag.addEventListener('click', () => openTagDialog(selected().map((it) => it.dataset.id), null));
+        // while selecting, a click on a card selects it instead of opening anything
+        cards.addEventListener('click', (e) => {
+            if (!cards.classList.contains('selecting')) return;
+            const card = e.target.closest('.card');
+            if (!card) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const on = !card.classList.contains('is-selected');
+            card.classList.toggle('is-selected', on);
+            card.setAttribute('aria-selected', on ? 'true' : 'false');
+            refreshSelection();
+        }, true);
+    }
 
     // "Show sold sets": kept in a cookie so the server renders the same state next time
     if (showSoldBox) showSoldBox.addEventListener('change', () => {
@@ -407,6 +555,9 @@
         if (e.target.closest('.card-menu-btn')) {
             e.stopPropagation();
             toggleMenu(card);
+        } else if (e.target.closest('.card-tags-edit')) {
+            closeAllMenus(null);
+            openTagDialog([card.dataset.id], tagsOf(card));
         } else if (e.target.closest('.card-rename')) {
             closeAllMenus(null);
             startRename(card);

@@ -85,6 +85,9 @@ more) are planned, see below.
 - **Log view** with the last output of the downloader, and an empty page that tells you what it
   sees when the downloads folder is missing or unreadable.
 
+- **Tags.** Sort your sets with your own tag groups, for example *Location* (living room, kids
+  room) or *Status* (built, in the box), and filter the grid by them. A group can be required for
+  new sets; the add dialog then asks for it with big buttons.
 - **Other brands and your own booklets.** In advanced mode, *Add by hand* takes a set of any
   brand with its name, PDFs or photos of the booklet pages and a picture of the box. A brand
   filter appears once there is more than one brand.

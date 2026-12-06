@@ -33,6 +33,7 @@ final class I18n
         'add.choose', 'add.pieces', 'add.owned', 'add.already',
         'pin.wrong', 'mode.failed',
         'add.error.source', 'add.another_copy', 'add.copy_added',
+        'tags.where', 'tags.for', 'tags.selected',
         'manual.error.name', 'manual.error.brand_name', 'manual.error.exists', 'manual.error.failed', 'manual.saving',
         'count.set', 'count.sets', 'pwa.offline', 'pwa.updated',
     ];

@@ -43,6 +43,12 @@ const SCREENS = [
     await page.reload();
     await page.locator('.card').nth(1).locator('.card-menu-btn').click();
   }],
+  // tag groups and their values (#20, advanced mode)
+  ['tags', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/tags.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['add', 'phone', async (page) => {
     await page.locator('#add-open').click();
     await page.locator('#add-number').fill('10014');
@@ -213,6 +219,14 @@ async function seed() {
   await parts('bin_create', { name: 'Small plates', location: 'Drawer 1' });
   await parts('bin_rule_add', { bin: 'small-plates', part: '3024' });
   await parts('missing', { set_id: 'lego/6080', part: 'fig-000001', color: '-', spare: '0', kind: 'minifig', quantity: '1' });
+  // tag groups and tags on some sets (#20)
+  const api = (action, form) => fetch(`${BASE}/api.php?action=${action}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN }, body: new URLSearchParams(form).toString() });
+  await api('tag_group_add', { name: 'Location' });
+  for (const value of ['Living room', 'Kids room', 'Attic']) await api('tag_value_add', { group: 'location', value });
+  await api('tag_group_add', { name: 'Status' });
+  for (const value of ['Built', 'In box']) await api('tag_value_add', { group: 'status', value });
+  await api('tags_set', { set_ids: 'lego/6080,lego/10001,lego/10011', 'tags[location]': 'Kids room', 'tags[status]': 'Built' });
+  await api('tags_set', { set_ids: 'lego/10002,lego/10014', 'tags[location]': 'Attic', 'tags[status]': 'In box' });
 }
 
 async function shoot(browser, name, device, theme, before) {
