@@ -23,7 +23,7 @@ final class LoosePageTest extends TestCase
     public function testEmpty(): void
     {
         $html = $this->render();
-        $this->assertStringContainsString('<title>Loose parts · Studstash</title>', $html);
+        $this->assertStringContainsString('<title>Loose parts and minifigures · Studstash</title>', $html);
         $this->assertStringContainsString('<a class="nav-link" href="loose.php" aria-current="page">Loose parts</a>', $html);
         $this->assertStringContainsString('No lots yet.', $html);
         $this->assertStringContainsString('No loose minifigures yet.', $html);
@@ -52,7 +52,7 @@ final class LoosePageTest extends TestCase
         $this->assertStringContainsString('src="/downloads/loose-minifigs/factory/photo.png"', $html);
         $this->assertStringContainsString('Factory <span class="loose-badge">custom</span>', $html);
         $this->assertStringContainsString('Sample Knight <span class="loose-badge">fig-000001</span>', $html);
-        $this->assertStringContainsString("Counts with the catalog's parts", $html);
+        $this->assertStringContainsString('Counts with the catalog&#039;s parts', $html);
         $this->assertStringContainsString('Neuer Posten', $this->render('de'));
     }
 }
