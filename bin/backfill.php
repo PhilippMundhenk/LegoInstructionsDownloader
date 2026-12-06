@@ -15,6 +15,7 @@ use Studstash\Catalog;
 use Studstash\Config;
 use Studstash\Elements;
 use Studstash\Log;
+use Studstash\LooseMinifigs;
 
 set_time_limit(0);
 $args = array_slice($argv, 1);
@@ -33,6 +34,8 @@ $config = Config::load($env);
 $log = new Log($config->logFile());
 // element IDs in parts lists become part and colour (#134); cheap, so not tied to backfill.enabled
 Elements::run($config->dataDir, new Catalog($config->dataDir), $log);
+// figures saved with the old example number of the form field become the person's own figures (#143)
+(new LooseMinifigs($config->dataDir, new Catalog($config->dataDir)))->clearPlaceholderNumbers();
 if ($auto && !$config->get('backfill', 'enabled')) {
     $log->line('backfill', 'switched off (backfill.enabled in config.json), not started');
     exit(0);

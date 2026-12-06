@@ -14,5 +14,15 @@
   "minifigs.lost": "Perdida",
   "minifigs.lost_n": "%d perdidas",
   "minifigs.of": "de %d perdidas",
-  "minifigs.none": "Ninguna minifigura coincide."
+  "minifigs.none": "Ninguna minifigura coincide.",
+  "minifigs.how_title": "¿De dónde vienen las figuras?",
+  "minifigs.how_auto": "Las figuras de tus sets se encuentran automáticamente en el catálogo, con su cantidad. No tienes que introducirlas.",
+  "minifigs.how_add": "¿Montaste una figura en otro sitio, por ejemplo en una estación de minifiguras? Añádela abajo: como figura del catálogo por su número, o como figura propia con nombre, foto y, si quieres, sus piezas.",
+  "minifigs.manage_title": "Tus minifiguras sueltas",
+  "minifigs.catalog_help": "Un número de catálogo se ve así: fig-012345. Déjalo vacío para una figura propia.",
+  "minifigs.edit": "Editar",
+  "minifigs.save": "Guardar",
+  "minifigs.remove_photo": "Quitar la foto",
+  "minifigs.new_photo": "Foto nueva",
+  "minifigs.parts_title": "Piezas de esta figura"
 }

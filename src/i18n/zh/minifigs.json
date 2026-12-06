@@ -14,5 +14,15 @@
   "minifigs.lost": "丢失",
   "minifigs.lost_n": "丢失 %d 个",
   "minifigs.of": "（共 %d 个）丢失",
-  "minifigs.none": "没有匹配的人仔。"
+  "minifigs.none": "没有匹配的人仔。",
+  "minifigs.how_title": "人仔从哪里来？",
+  "minifigs.how_auto": "属于你套装的人仔会自动从目录中找到，包括数量，无需手动输入。",
+  "minifigs.how_add": "在别处拼的人仔，例如在人仔站？请在下面添加：按编号添加目录人仔，或添加自己的人仔，填写名称、照片，也可以附上零件。",
+  "minifigs.manage_title": "你的单独人仔",
+  "minifigs.catalog_help": "目录编号形如 fig-012345。自己的人仔请留空。",
+  "minifigs.edit": "编辑",
+  "minifigs.save": "保存",
+  "minifigs.remove_photo": "删除照片",
+  "minifigs.new_photo": "新照片",
+  "minifigs.parts_title": "这个人仔的零件"
 }

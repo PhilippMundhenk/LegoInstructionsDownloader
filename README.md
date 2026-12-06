@@ -54,9 +54,10 @@ more) are planned, see below.
   many copies you own; with two copies its parts count twice in the parts library.
 - **Corrections and loose parts**: on a set's page choose whether its spare parts count and add
   or remove parts (lost, given away, extra); the *Loose parts* page keeps parts bought on their own
-  (Pick a Brick, BrickLink orders, imported from a BrickLink XML or Rebrickable CSV file) and
-  minifigures from outside a set, from the catalog or your own with a photo. All of it counts in
-  the parts library and stays in plain text files a catalog update never touches.
+  (Pick a Brick, BrickLink orders, imported from a BrickLink XML or Rebrickable CSV file); name,
+  source, date and note of a lot can be changed afterwards. Loose minifigures live on the
+  *Minifigures* tab (below). All of it counts in the parts library and stays in plain text files
+  a catalog update never touches.
 - **Minifigures** (*Minifigures* tab of the parts page): every minifigure in the house, from your
   sets and loose ones, with pictures and where each came from; search, filter, and mark the lost
   ones, which then no longer count in the parts library.

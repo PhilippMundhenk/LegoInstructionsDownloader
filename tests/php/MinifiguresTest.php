@@ -55,6 +55,32 @@ final class MinifiguresTest extends TestCase
         $this->assertSame(['lego/10001', 1, 0], [$pilotSet['set_id'], $pilotSet['quantity'], $pilotSet['lost']]);
     }
 
+    /** #143: a figure added by hand shows up, and is found by its own name, number, source and note */
+    public function testLooseFiguresAreListedAndSearchable(): void
+    {
+        $this->installCatalog();
+        $figs = new LooseMinifigs($this->dir, new Catalog($this->dir));
+        $figs->add(['name' => 'Pirate Captain', 'source' => 'Convention', 'date' => '2026-09', 'note' => 'signed']);
+        $figs->add(['catalog' => 'fig-000002', 'note' => 'from grandma']);
+        $all = (new Minifigures(new Library($this->dir), new Catalog($this->dir)))->all();
+        $this->assertSame(['Pirate Captain', 'Sample Pilot, Blue'], array_column($all, 'name'));
+        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '5', '/downloads');
+        $this->assertStringContainsString('data-source="loose"', $html);
+        foreach (['data-search="pirate captain  ', 'convention', 'signed', 'sample pilot, blue fig-000002', 'from grandma'] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+        $this->assertStringContainsString('2 minifigures, 0 lost', $html);
+        // the forms to add and edit are on this page, and not for children
+        $this->assertStringContainsString('data-action="fig_add"', $html);
+        $this->assertStringContainsString('data-action="fig_update"', $html);
+        $this->assertStringContainsString('found automatically', $html);
+        $this->assertStringNotContainsString('value="fig-000001"', $html, 'the example number is never a value');
+        $simple = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [], '5', '/downloads');
+        $this->assertStringNotContainsString('data-action="fig_add"', $simple);
+        $this->assertStringNotContainsString('data-action="fig_update"', $simple);
+        $this->assertStringContainsString('Pirate Captain', $simple);
+    }
+
     public function testLostLooseFiguresAndTheLibrary(): void
     {
         $this->collection();
@@ -124,8 +150,8 @@ final class MinifiguresTest extends TestCase
         $this->assertStringContainsString('aria-pressed="true" data-action="fig_lost" data-fig="pilot">Verloren</button>', $html);
         $this->assertStringContainsString('max="4" step="1" value="1" data-action="missing"', $html);
         $this->assertStringContainsString('Aus Set <a href="set.php?id=lego%2F6080">6080 Set 6080</a>', $html);
-        $this->assertStringContainsString('<a class="fig-badge" href="loose.php">Einzeln</a> Gift · 2026-08-14', $html);
-        $this->assertStringContainsString('data-search="sample knight fig-000001 6080 set 6080 "', $html);
+        $this->assertStringContainsString('<a class="fig-badge" href="#fig-pilot">Einzeln</a> Gift · 2026-08-14', $html);
+        $this->assertStringContainsString('data-search="sample knight fig-000001 6080 set 6080  "', $html);
         $this->assertStringContainsString('data-source="loose" data-lost="1"', $html);
         $this->assertStringContainsString('<script src="js/minifigs.js?v=5"></script>', $html);
         $this->assertStringContainsString('"missing.failed":', $html);

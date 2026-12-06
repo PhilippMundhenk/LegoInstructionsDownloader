@@ -16,6 +16,11 @@
     // the server renders the new state; swapping it in keeps the rest of the page as it is
     async function refresh() {
         const root = document.querySelector('[data-refresh]');
+        // the minifigures page lists the same figures above the forms: load the whole page again
+        if (root.dataset.refresh === 'reload') {
+            window.location.reload();
+            return;
+        }
         const html = await (await fetch(window.location.href, { headers: { Accept: 'text/html' } })).text();
         const fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(root.id);
         root.replaceWith(fresh);

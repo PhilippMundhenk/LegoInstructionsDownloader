@@ -23,7 +23,7 @@ final class LooseParts
     }
 
     /**
-     * @return array<string, array{slug: string, name: string, source: string, date: string, rows: list<array<string, mixed>>}>
+     * @return array<string, array{slug: string, name: string, source: string, date: string, note: string, rows: list<array<string, mixed>>}>
      *         by slug, sorted by date, newest first
      */
     public function all(): array
@@ -38,6 +38,7 @@ final class LooseParts
                     'name' => ($list['meta']['name'] ?? '') !== '' ? $list['meta']['name'] : $slug,
                     'source' => $list['meta']['source'] ?? '',
                     'date' => $list['meta']['date'] ?? '',
+                    'note' => $list['meta']['note'] ?? '',
                     'rows' => $list['rows'],
                 ];
             }
@@ -74,6 +75,25 @@ final class LooseParts
         return PartsInventory::write($this->file($slug), $meta, $rows, true)
             ? ['ok' => true, 'error' => null, 'slug' => $slug]
             : ['ok' => false, 'error' => 'Could not write the lot', 'slug' => null];
+    }
+
+    /**
+     * Changes the name, source, date and note of a lot (#131); its parts and its file name stay.
+     *
+     * @return array{ok: bool, error: ?string}
+     */
+    public function update(string $slug, string $name, string $source, string $date, string $note): array
+    {
+        $name = mb_substr(Meta::clean($name), 0, 100);
+        $date = trim($date);
+        if ($name === '') {
+            return ['ok' => false, 'error' => 'The lot needs a name'];
+        }
+        if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return ['ok' => false, 'error' => 'Date must look like 2026-12-31'];
+        }
+        $meta = ['name' => $name, 'source' => mb_substr(Meta::clean($source), 0, 100), 'date' => $date, 'note' => mb_substr(Meta::clean($note), 0, 200)];
+        return $this->edit($slug, fn (array $rows): array => $rows, $meta);
     }
 
     /** @return array{ok: bool, error: ?string} */
@@ -117,9 +137,10 @@ final class LooseParts
 
     /**
      * @param \Closure(list<array<string, mixed>>): (list<array<string, mixed>>|string) $change
+     * @param ?array<string, string> $meta replaces the lot's `# key: value` lines
      * @return array{ok: bool, error: ?string}
      */
-    private function edit(string $slug, \Closure $change): array
+    private function edit(string $slug, \Closure $change, ?array $meta = null): array
     {
         $list = preg_match(self::SLUG, $slug) ? PartsInventory::read($this->file($slug)) : null;
         if ($list === null) {
@@ -128,7 +149,7 @@ final class LooseParts
         $lock = Lock::acquire($this->dataDir, "loose-parts/$slug");
         $list = PartsInventory::read($this->file($slug)) ?? $list;
         $rows = $change($list['rows']);
-        $ok = is_array($rows) && PartsInventory::write($this->file($slug), $list['meta'], $rows, true);
+        $ok = is_array($rows) && PartsInventory::write($this->file($slug), $meta ?? $list['meta'], $rows, true);
         $lock?->release();
         if (is_string($rows)) {
             return ['ok' => false, 'error' => $rows];

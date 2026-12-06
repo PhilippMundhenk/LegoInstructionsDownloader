@@ -1,6 +1,6 @@
 {
-  "loose.title": "Einzelteile und Minifiguren",
-  "loose.intro": "Teile und Minifiguren, die zu keinem Set gehören: Pick a Brick, BrickLink-Bestellungen, Kiloware, Minifiguren aus einer LEGOLAND Minifigure Factory. Sie zählen in der Teilebibliothek mit.",
+  "loose.title": "Einzelteile",
+  "loose.intro": "Teile, die zu keinem Set gehören: Pick a Brick, BrickLink-Bestellungen, Kiloware. Sie zählen in der Teilebibliothek mit. Einzelne Minifiguren findest du unter Minifiguren.",
   "loose.lots": "Posten",
   "loose.new_lot": "Neuer Posten",
   "loose.name": "Name",
@@ -24,5 +24,8 @@
   "loose.add_fig": "Minifigur hinzufügen",
   "loose.no_figs": "Noch keine einzelnen Minifiguren.",
   "loose.custom": "eigene",
-  "loose.catalog_parts": "Zählt mit den Katalogteilen dieser Figur, bis du ihre Teile einträgst."
+  "loose.catalog_parts": "Zählt mit den Katalogteilen dieser Figur, bis du ihre Teile einträgst.",
+  "loose.note": "Notiz",
+  "loose.edit": "Bearbeiten",
+  "loose.save": "Speichern"
 }

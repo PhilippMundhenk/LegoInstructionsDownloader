@@ -40,7 +40,7 @@ final class PartsApi
                 default => ['parts' => $this->catalog->partsInCategory((string) ($query['cat'] ?? ''))],
             });
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'lot_update', 'fig_add', 'fig_update', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -71,7 +71,9 @@ final class PartsApi
             'lot_add' => $lots->addPart($p('lot'), $post),
             'lot_remove' => $lots->removePart($p('lot'), $p('index')),
             'lot_import' => $this->import($lots, $post, $files),
+            'lot_update' => $lots->update($p('lot'), $p('name'), $p('source'), $p('date'), $p('note')),
             'fig_add' => $this->addFig($figs, $post, $files),
+            'fig_update' => $this->updateFig($figs, $p('fig'), $post, $files),
             'fig_delete' => $figs->delete($p('fig')),
             'fig_part_add' => $figs->addPart($p('fig'), $post),
             'bin_create' => (new Bins($this->library->dataDir))->create($p('name'), $p('location'), $p('note')),
@@ -180,6 +182,19 @@ final class PartsApi
             return ['ok' => false, 'error' => $photo];
         }
         return $figs->add($post, $photo);
+    }
+
+    /**
+     * @param array<string, mixed> $post @param array<string, mixed> $files
+     * @return array{ok: bool, error: ?string}
+     */
+    private function updateFig(LooseMinifigs $figs, string $slug, array $post, array $files): array
+    {
+        $photo = $this->upload($files['photo'] ?? null);
+        if (is_string($photo)) {
+            return ['ok' => false, 'error' => $photo];
+        }
+        return $figs->update($slug, $post, $photo, ($post['remove_photo'] ?? '') === '1');
     }
 
     /**

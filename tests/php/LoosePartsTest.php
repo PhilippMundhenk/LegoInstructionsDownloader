@@ -8,6 +8,20 @@ use Studstash\LooseParts;
 
 final class LoosePartsTest extends TestCase
 {
+    public function testEveryFieldOfALotCanBeEdited(): void
+    {
+        $lots = new LooseParts($this->dir);
+        $slug = (string) $lots->create('Old name', 'store', '2026-11-20')['slug'];
+        $lots->addPart($slug, ['part' => '3001', 'color' => '4', 'quantity' => '2']);
+        $this->assertSame(['ok' => true, 'error' => null], $lots->update($slug, 'New name', 'online', '2026-12-01', 'gift'));
+        $lot = $lots->all()[$slug];
+        $this->assertSame(['New name', 'online', '2026-12-01', 'gift', 1], [$lot['name'], $lot['source'], $lot['date'], $lot['note'], count($lot['rows'])]);
+        $this->assertStringStartsWith("# name: New name\n# source: online\n# date: 2026-12-01\n# note: gift\npart\t", (string) file_get_contents("{$this->dir}/loose-parts/$slug.tsv"));
+        $this->assertSame('The lot needs a name', $lots->update($slug, ' ', '', '2026-12-01', '')['error']);
+        $this->assertSame('Date must look like 2026-12-31', $lots->update($slug, 'x', '', 'soon', '')['error']);
+        $this->assertSame('No such lot', $lots->update('nope', 'x', '', '', '')['error']);
+    }
+
     public function testLots(): void
     {
         $lots = new LooseParts($this->dir);

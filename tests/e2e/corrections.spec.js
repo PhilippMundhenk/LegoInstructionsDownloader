@@ -5,8 +5,6 @@ import { resolve } from 'node:path';
 import { test, expect, readData, exists, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
 
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-
 async function withCatalog(page) {
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
@@ -109,40 +107,6 @@ test('loose parts lots, imports and deleting', async ({ page }) => {
   await expect(page.locator('.loose-lot')).toHaveCount(1);
   await page.locator('.loose-lot .correction').getByRole('button', { name: 'Remove' }).click();
   await expect(page.locator('.loose-lot')).toContainText('0 pieces');
-});
-
-test('loose minifigures: custom with a photo and parts, and from the catalog', async ({ page }) => {
-  await withCatalog(page);
-  await page.goto('/loose.php');
-  const add = page.locator('form[data-action="fig_add"]');
-  await add.getByLabel('Name').fill('Astronaut with my name');
-  await add.getByLabel('Source').fill('LEGOLAND Minifigure Factory');
-  await add.locator('input[name="photo"]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
-  await add.getByRole('button', { name: 'Add minifigure' }).click();
-  const fig = page.locator('.loose-fig', { hasText: 'Astronaut' });
-  await expect(fig.locator('.loose-badge')).toHaveText('custom');
-  expect(await fig.locator('img.loose-photo').evaluate((img) => img.naturalWidth)).toBe(1);
-  await fig.locator('input[name="part"]').fill('3626c');
-  await fig.locator('select[name="color"]').selectOption({ label: 'Yellow' });
-  await fig.getByRole('button', { name: 'Add' }).click();
-  await expect(page.locator('.loose-fig', { hasText: 'Astronaut' }).locator('.correction')).toContainText('Minifig Head');
-
-  await add.locator('input[name="catalog"]').fill('fig-000002');
-  await add.getByRole('button', { name: 'Add minifigure' }).click();
-  await expect(page.locator('.loose-fig', { hasText: 'Sample Pilot' })).toContainText("Counts with the catalog's parts");
-  await add.locator('input[name="catalog"]').fill('fig-999999');
-  await add.getByRole('button', { name: 'Add minifigure' }).click();
-  await expect(add.locator('.form-status')).toHaveText('Could not save: The catalog has no minifigure fig-999999');
-
-  await page.goto('/parts.php');
-  await expect(page.locator('.part-row', { hasText: '3626c' }).locator('.part-sets')).toContainText('Astronaut with my name ×1, Sample Pilot, Blue ×1');
-
-  await page.goto('/loose.php');
-  await page.locator('.loose-fig', { hasText: 'Astronaut' }).locator('.correction').getByRole('button', { name: 'Remove' }).click();
-  await expect(page.locator('.loose-fig', { hasText: 'Astronaut' }).locator('.correction')).toHaveCount(0);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.locator('.loose-fig', { hasText: 'Astronaut' }).getByRole('button', { name: 'Delete' }).click();
-  await expect(page.locator('.loose-fig')).toHaveCount(1);
 });
 
 test('the part picker: element ID, words, minifigure categories, colours of the part', async ({ page }) => {

@@ -14,5 +14,15 @@
   "minifigs.lost": "Verloren",
   "minifigs.lost_n": "%d verloren",
   "minifigs.of": "von %d verloren",
-  "minifigs.none": "Keine Minifiguren passen."
+  "minifigs.none": "Keine Minifiguren passen.",
+  "minifigs.how_title": "Woher kommen die Figuren?",
+  "minifigs.how_auto": "Figuren, die zu deinen Sets gehören, werden automatisch aus dem Katalog gefunden, mit ihrer Anzahl. Du musst sie nicht eingeben.",
+  "minifigs.how_add": "Eine Figur woanders gebaut, zum Beispiel an einer Minifiguren-Station? Füge sie unten hinzu: als Katalogfigur über ihre Nummer oder als eigene Figur mit Namen, Foto und, wenn du willst, ihren Teilen.",
+  "minifigs.manage_title": "Deine einzelnen Minifiguren",
+  "minifigs.catalog_help": "Eine Katalognummer sieht so aus: fig-012345. Lass das Feld leer für eine eigene Figur.",
+  "minifigs.edit": "Bearbeiten",
+  "minifigs.save": "Speichern",
+  "minifigs.remove_photo": "Foto entfernen",
+  "minifigs.new_photo": "Neues Foto",
+  "minifigs.parts_title": "Teile dieser Figur"
 }

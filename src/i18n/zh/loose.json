@@ -1,6 +1,6 @@
 {
-  "loose.title": "散件和散装人仔",
-  "loose.intro": "不属于任何套装的零件和人仔：Pick a Brick、BrickLink 订单、散装批次、LEGOLAND 人仔工厂的人仔。它们计入零件库。",
+  "loose.title": "散件",
+  "loose.intro": "不属于任何套装的零件：Pick a Brick、BrickLink 订单、散装批次。它们计入零件库。单独的人仔在“人仔”标签页。",
   "loose.lots": "批次",
   "loose.new_lot": "新批次",
   "loose.name": "名称",
@@ -24,5 +24,8 @@
   "loose.add_fig": "添加人仔",
   "loose.no_figs": "还没有散装人仔。",
   "loose.custom": "自制",
-  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。"
+  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。",
+  "loose.note": "备注",
+  "loose.edit": "编辑",
+  "loose.save": "保存"
 }

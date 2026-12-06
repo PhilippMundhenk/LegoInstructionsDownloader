@@ -18,7 +18,7 @@ final class Minifigures
     /**
      * @return list<array{
      *   fig: string, name: string, quantity: int, lost: int, image: bool, loose: bool,
-     *   set_id: string, set_number: string, set_title: string, slug: string, photo: ?string, origin: string, spare: bool
+     *   set_id: string, set_number: string, set_title: string, slug: string, photo: ?string, origin: string, note: string, spare: bool
      * }> sorted by name; an entry per figure and where it came from
      * @param string $tag only the figures of sets with this tag ("group=value", #100)
      */
@@ -43,7 +43,7 @@ final class Minifigures
                 $out[] = $this->entry($r['part'], '') + [
                     'quantity' => $quantity, 'lost' => min($quantity, $lost[MissingParts::key($r)] ?? 0), 'loose' => false,
                     'set_id' => $set['id'], 'set_number' => $set['number'], 'set_title' => $set['title'],
-                    'slug' => '', 'photo' => null, 'origin' => '', 'spare' => $r['spare'],
+                    'slug' => '', 'photo' => null, 'origin' => '', 'note' => '', 'spare' => $r['spare'],
                 ];
             }
         }
@@ -52,7 +52,7 @@ final class Minifigures
             $out[] = $this->entry($fig['catalog'], $fig['name']) + [
                 'quantity' => $fig['quantity'], 'lost' => $fig['lost'], 'loose' => true,
                 'set_id' => '', 'set_number' => '', 'set_title' => '',
-                'slug' => $fig['slug'], 'photo' => $fig['photo'], 'origin' => implode(' · ', array_filter([$fig['source'], $fig['date']])), 'spare' => false,
+                'slug' => $fig['slug'], 'photo' => $fig['photo'], 'origin' => implode(' · ', array_filter([$fig['source'], $fig['date']])), 'note' => $fig['note'], 'spare' => false,
             ];
         }
         usort($out, fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']) ?: strnatcmp($a['set_number'], $b['set_number']));
