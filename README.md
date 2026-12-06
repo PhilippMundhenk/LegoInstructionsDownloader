@@ -25,6 +25,12 @@ more) are planned, see below.
   nothing else happens in between; the new set is then highlighted in the grid. Several numbers,
   separated by spaces or commas, work too. If a number is wrong or not found, the box says so in
   plain words and keeps what you typed.
+- **Read the instructions in the page.** Tap a booklet on a card and it opens in a built-in
+  viewer: big *previous* and *next* buttons on both sides, swipe on a phone or tablet, arrow keys on
+  a computer, zoom, and a box to jump to a page. The viewer remembers the page you were on, for
+  each set and in each browser, and offers to start over. It works offline (the viewer is part of
+  the image, nothing is loaded from the internet), also for booklets made from page scans. *Download
+  PDF* is in the viewer and in the card menu.
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.

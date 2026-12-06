@@ -30,6 +30,18 @@ final class SetPageTest extends TestCase
         }
     }
 
+    public function testLinksToTheViewerOnlyWithInstructions(): void
+    {
+        $this->file('sets/lego/6080/set.txt', "name: Castle\n");
+        $this->file('sets/lego/6080/a.pdf', '%PDF-1.4');
+        $this->file('sets/lego/6080/b.pdf', '%PDF-1.4');
+        $this->file('sets/lego/6081/set.txt', "name: Harbor\n");
+        [, $html] = $this->render('lego/6080');
+        $this->assertStringContainsString('href="viewer.php?id=lego%2F6080&amp;doc=2">Open instructions 2</a>', $html);
+        [, $none] = $this->render('lego/6081');
+        $this->assertStringNotContainsString('viewer.php', $none);
+    }
+
     public function testSetWithItsPartsAndCopies(): void
     {
         $this->installCatalog();

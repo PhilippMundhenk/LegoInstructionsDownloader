@@ -48,6 +48,12 @@ final class SimulatorTest extends TestCase
         [$status, $type, $body] = $this->sim->handle('HEAD', '/cdn/product-assets/product.bi.core.pdf/6000001.pdf', 'http://sim');
         $this->assertSame([200, 'application/pdf'], [$status, $type]);
         $this->assertStringStartsWith('%PDF-1.4', $body);
+        // a real PDF of four pages, which the viewer draws
+        $this->assertSame(4, preg_match_all('#/Type /Page /#', $body));
+        $this->assertStringContainsString('(Step 3) Tj', $body);
+        $this->assertStringContainsString('simulated instructions 6000001.pdf', $body);
+        $this->assertSame(2, preg_match_all('#/Type /Page /#', Simulator::pdf('a (b) \\ c', 2)));
+        $this->assertStringContainsString('(a \\(b\\) \\\\ c) Tj', Simulator::pdf('a (b) \\ c', 2));
         $this->assertSame('image/png', $this->sim->handle('GET', '/cdn/product-assets/product.bi.core.png/6000001.png', 'x')[1]);
         [, $type, $body] = $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10001_Prod.jpg', 'x');
         $this->assertSame('image/jpeg', $type);

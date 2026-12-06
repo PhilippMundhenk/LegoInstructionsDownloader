@@ -1,0 +1,98 @@
+/* The instructions viewer (#25). Colours and components from docs/BRANDING.md (tokens in main.css). */
+.viewer-page { max-width: 1400px; }
+.viewer-page a.btn { text-decoration: none; }
+
+.viewer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.viewer-title { flex: 1 1 200px; margin: 0; font-size: 18px; }
+.viewer-number { color: var(--muted); font-family: var(--mono); }
+.viewer-docs { display: flex; flex-wrap: wrap; gap: 8px; }
+.viewer-docs .btn[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* big buttons on both sides of the page: easy to hit with a child's thumb */
+.viewer {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  gap: 8px;
+  height: calc(100vh - 250px);
+  height: calc(100dvh - 250px);
+  min-height: 360px;
+}
+
+.viewer-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.viewer-turn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.viewer-turn:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.viewer-stage {
+  display: flex;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+/* margin: auto centres the page and still lets a zoomed page scroll to its top left */
+.viewer-stage canvas { flex: none; margin: auto; background: #FFFFFF; box-shadow: var(--shadow); }
+.viewer-message { margin: auto; color: var(--muted); text-align: center; }
+.viewer-message[hidden], .viewer-stage canvas[hidden] { display: none; }
+
+.viewer-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+}
+
+.viewer-resume[hidden] { display: none; }
+
+.viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+.viewer-jump { display: flex; gap: 8px; }
+.viewer-jump input {
+  width: 84px;
+  min-height: var(--target);
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+
+.viewer-status { font-variant-numeric: tabular-nums; font-weight: 600; }
+.viewer-zoom { display: flex; gap: 8px; }
+
+@media (max-width: 600px) {
+  .viewer { grid-template-columns: 52px minmax(0, 1fr) 52px; height: calc(100dvh - 300px); }
+}

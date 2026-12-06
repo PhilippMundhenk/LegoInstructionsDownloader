@@ -55,6 +55,8 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
         $this->assertStringContainsString('<span class="brand-badge">LEGO</span>', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Instructions 2 for set 31099</span>', $html);
+        $this->assertStringContainsString('<a class="instruction" href="viewer.php?id=lego%2F31099&amp;doc=2">', $html);
+        $this->assertStringContainsString('href="/downloads/31099/6308553.pdf" download>Download PDF 2</a>', $html);
         $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html);
         $this->assertStringContainsString('<title>Studstash</title>', $html);
         $this->assertStringContainsString('<dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">', $html);
