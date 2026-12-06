@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Import of an existing collection (#28), advanced mode (`import.php`, linked in the footer): a
+  Rebrickable CSV, a Brickset CSV (owned sets; wanted ones are shown, not imported), a BrickLink
+  XML (sets only; read without an XML extension and without ever expanding entities, a DOCTYPE is
+  refused) or a plain list of numbers (optionally with the copies) is read, shown as a preview with
+  new, already owned (also under the other way of writing the variant) and ambiguous sets, and
+  the chosen new sets go into the download queue with their copies, which are recorded when the
+  set arrives and never replace a number somebody set. Nothing is written by the preview. Old
+  data needs nothing: an import only adds sets (docs/import.md)
 - Persistent download queue (#32, backend of #57): jobs are text files in `<data>/queue/`, one
   worker (`bin/queue.php`, started by the app, at container start and hourly) downloads them one at
   a time with retries after 30 s, 2 min, 10 min and 1 h, and a job that was running when the container

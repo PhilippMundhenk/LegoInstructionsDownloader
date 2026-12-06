@@ -31,7 +31,7 @@ final class QueueTest extends TestCase
         }
         $this->assertCount(1, $q->all());
         $text = (string) file_get_contents("{$this->dir}/queue/{$a['id']}.txt");
-        $this->assertStringContainsString("set: lego/10001\norigin: add\nsource: \nstate: queued\nattempts: 0\n", $text);
+        $this->assertStringContainsString("set: lego/10001\norigin: add\nsource: \nstate: queued\nquantity: 1\nattempts: 0\n", $text);
         $this->assertStringContainsString('[lego/10001] queued (add)', (string) file_get_contents("{$this->dir}/studstash.log"));
     }
 

@@ -123,6 +123,8 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 <?php if ($advanced): ?>
         <span aria-hidden="true">·</span>
         <a href="status.php"><?= $t('footer.status') ?></a>
+        <span aria-hidden="true">·</span>
+        <a href="import.php"><?= $t('footer.import') ?></a>
 <?php endif; ?>
         <span aria-hidden="true">·</span>
         <a href="<?= $e(\Studstash\Config::PROJECT_URL) ?>" rel="noopener noreferrer"><?= $t('footer.source') ?></a>

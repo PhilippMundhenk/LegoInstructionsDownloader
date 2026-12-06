@@ -11,6 +11,7 @@ namespace Studstash;
  *     set: lego/10001
  *     origin: add            (add, backfill, import, wishlist, repair)
  *     source:                (one source of the chain, empty: all of them)
+ *     quantity: 1            (copies to record when the set arrives, from an import)
  *     state: queued          (queued, running, done, failed)
  *     attempts: 0
  *     next_at: 1796500000    (not before; backoff after a failed attempt)
@@ -62,7 +63,7 @@ final class Queue
      *
      * @return array{ok: bool, id: ?string, duplicate: bool, error: ?string}
      */
-    public function enqueue(string $rawSet, string $origin, string $source = '', ?int $now = null): array
+    public function enqueue(string $rawSet, string $origin, string $source = '', ?int $now = null, int $quantity = 1): array
     {
         $set = SetId::parse($rawSet);
         if ($set === null || !in_array($origin, self::ORIGINS, true) || ($source !== '' && !preg_match('/^[a-z0-9._-]{1,40}$/', $source))) {
@@ -81,7 +82,7 @@ final class Queue
             $now ??= time();
             $id = gmdate('YmdHis', $now) . '-' . bin2hex(random_bytes(3));
             $meta = Meta::parse('');
-            foreach (['set' => $set->id(), 'origin' => $origin, 'source' => $source, 'state' => 'queued', 'attempts' => '0', 'next_at' => (string) $now, 'created' => gmdate('Y-m-d\TH:i:s\Z', $now), 'updated' => gmdate('Y-m-d\TH:i:s\Z', $now)] as $k => $v) {
+            foreach (['set' => $set->id(), 'origin' => $origin, 'source' => $source, 'state' => 'queued', 'quantity' => (string) max(1, min(Library::MAX_QUANTITY, $quantity)), 'attempts' => '0', 'next_at' => (string) $now, 'created' => gmdate('Y-m-d\TH:i:s\Z', $now), 'updated' => gmdate('Y-m-d\TH:i:s\Z', $now)] as $k => $v) {
                 $meta->set($k, $v);
             }
             if (!AtomicFile::write($this->file($id), $meta->toString())) {
@@ -97,7 +98,7 @@ final class Queue
     /**
      * Every job, oldest first.
      *
-     * @return list<array{id: string, set: string, origin: string, source: string, state: string, attempts: int, next_at: int, phase: string, done: int, total: int, result: string, error: string, created: string, updated: string}>
+     * @return list<array{id: string, set: string, origin: string, source: string, state: string, quantity: int, attempts: int, next_at: int, phase: string, done: int, total: int, result: string, error: string, created: string, updated: string}>
      */
     public function all(): array
     {
@@ -303,6 +304,7 @@ final class Queue
             'origin' => (string) $meta->get('origin'),
             'source' => (string) $meta->get('source'),
             'state' => (string) $meta->get('state'),
+            'quantity' => max(1, (int) $meta->get('quantity')),
             'attempts' => (int) $meta->get('attempts'),
             'next_at' => (int) $meta->get('next_at'),
             'phase' => (string) $meta->get('phase'),

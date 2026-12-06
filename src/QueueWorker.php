@@ -14,7 +14,7 @@ final class QueueWorker
 {
     /**
      * @param \Closure(?string): ?Downloader $downloader the downloader for one source (null: the whole chain), null for a source that is off
-     * @param ?\Closure(SetId): void $after called after a set was downloaded (the catalog fills in what it knows)
+     * @param ?\Closure(SetId, array<string, mixed>): void $after called after a set was downloaded with its job (the catalog fills in what it knows, an import sets the copies)
      * @param \Closure(int): void $sleep waits that many seconds
      */
     public function __construct(
@@ -41,7 +41,15 @@ final class QueueWorker
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $sets);
         };
-        $after = function (SetId $id) use ($config, $library, $catalog, $log): void {
+        $after = function (SetId $id, array $job) use ($config, $library, $catalog, $log): void {
+            if ($job['quantity'] > 1) {
+                // the copies of an import; never replaces a number somebody set
+                $library->change($id->id(), function (Meta $meta) use ($job): void {
+                    if (!$meta->has('quantity')) {
+                        $meta->set('quantity', (string) $job['quantity']);
+                    }
+                });
+            }
             if ($config->get('catalog', 'backfill') === true && $catalog->available()) {
                 (new CatalogBackfill($library, $catalog, $log))->one($id);
             }
@@ -108,7 +116,7 @@ final class QueueWorker
         $r = $downloader->download($id);
         Progress::clear($data, $id);
         if ($r['ok'] && $this->after !== null) {
-            ($this->after)($id);
+            ($this->after)($id, $job);
         }
         // "no source knows this set" is final; a server error or an unreachable source is tried again
         $error = (string) $r['error'];

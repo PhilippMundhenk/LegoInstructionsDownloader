@@ -147,6 +147,17 @@ button each, and the latest log lines.
 | ![The status page, light](screenshots/status-light.png) | ![The status page, dark](screenshots/status-dark.png) |
 | ![The status page on a phone, light](screenshots/status-phone-light.png) | ![The status page on a phone, dark](screenshots/status-phone-dark.png) |
 
+## Import
+
+Advanced mode only: bring in the sets you already own from a Rebrickable or Brickset CSV, a BrickLink
+XML or a plain list of numbers. The page shows what is new, what is already in the collection and
+what needs a choice; only the new sets you select are put in the download queue.
+
+| Light | Dark |
+| --- | --- |
+| ![Import after checking a list, light](screenshots/import-light.png) | ![Import after checking a list, dark](screenshots/import-dark.png) |
+| ![Import on a phone, light](screenshots/import-phone-light.png) | ![Import on a phone, dark](screenshots/import-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
