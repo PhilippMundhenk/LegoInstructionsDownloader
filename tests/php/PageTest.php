@@ -43,7 +43,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
         $this->assertStringContainsString('<span class="pdf-badge">PDF</span>', $html);
         $this->assertStringContainsString('<div class="no-image">No image</div>', $html);
-        $this->assertStringContainsString('<div class="instructions-empty">No instructions found.</div>', $html);
+        $this->assertMatchesRegularExpression('#<div class="instructions-empty">\s*No instructions found\.\s*</div>#', $html);
         $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
         $this->assertStringContainsString('#10001</div>', $html, 'sold without a date shows no date');
         $this->assertStringContainsString('<span id="count" class="count">1 set</span>', $html);
