@@ -1,0 +1,197 @@
+# 0001. Plain text files in one data folder, one folder per set
+
+Date: 2026-12-06 · Status: accepted
+
+## Context
+
+Studstash keeps a household's brick collection: sets of several brands (#21), each with
+instructions, pictures and text metadata, later a parts inventory (#19), tags (#20), a local catalog
+from Rebrickable's CSV dumps (#18) and settings. Everything stays local. People look at, back up and
+fix this data with a file manager, `grep` and a text editor, often on a NAS share (SMB/NFS), so the
+format must be readable without the app. The collection is small (hundreds of sets); only the
+catalog is large (about a million inventory lines).
+
+Earlier versions wrote three layouts, all as `/downloads/<number>/` with only digits as name, and
+those folders must keep working without manual steps:
+
+| Version | Marker files | Title from |
+| --- | --- | --- |
+| v1 (API era) | `data.json` (lego.com search response) | `display_title`, `de-de` first; `data.json` also names the canonical PDFs, so duplicate language copies are hidden |
+| v2 (scraper) | `name.txt` (+ `id.txt`, the raw HTML page, also stored as `<number>`) | `name.txt` |
+| v0 (oldest) | none, only PDFs and pictures | raw HTML page if present, else `Set <number>` |
+| any | `sold.txt` (ISO date) | sold marker |
+
+## Decision
+
+### Data folder
+
+One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/downloads`):
+
+```
+<data>/
+  studstash.txt                 storage format version: "format: 1"
+  settings.txt                  settings changed in the UI (key: value)
+  sets/<brand>/<number>/        one folder per set
+    set.txt                     metadata (key: value)
+    parts.tsv                   parts inventory (#19), optional
+    missing.tsv                 missing or lost parts (#26), optional, same columns
+    *.pdf, *.png, *.jpg         instructions, their thumbnails, pictures
+  tags/<group>.txt              tag groups and their values (#20)
+  brands/<brand>.txt            brands added by the user (#21), optional
+  catalog/rebrickable/          catalog dumps (#18)
+  cache/                        derived data, safe to delete
+  locks/                        lock files
+  <number>/                     a folder of an earlier version, until it is migrated
+```
+
+Names starting with `.` and Synology's `@eaDir` are never sets. Downloads write into a hidden
+`sets/<brand>/.tmp-*` folder first.
+
+### Set identity
+
+A set is `<brand>/<number>`, for example `lego/31099`, `lego/6080-1`, `nanoblock/NBH-123`,
+`blocki/KB0123`, `custom/grandmas-castle`. This string is the id in URLs, forms, logs and in
+`set.txt`, and the relative folder under `sets/`.
+
+- `brand`: lower-case slug `[a-z][a-z0-9-]{0,31}`. Built in: `lego`, `nanoblock`, `blocki`, `cobi`,
+  `mouldking`, `custom`; more in `brands/`.
+- `number`: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` (no dots, no slashes, so it can never leave its
+  folder). For LEGO: digits with an optional variant, `^[0-9]{1,8}(-[0-9]{1,3})?$`. A folder
+  without a variant (`31099`) stays without one; #16 adds variants where the user picks one. The
+  catalog links use `-1` when no variant is known.
+- A bare number typed by the user (`31099`) means `lego/31099`.
+
+### `set.txt`
+
+UTF-8 text, one `key: value` per line, keys `[a-z_]+`, values on one line (line breaks in input
+are collapsed to spaces). A key may repeat to form a list. Lines starting with `#` are comments.
+Unknown keys are kept when the app rewrites the file, so newer and hand-made keys survive.
+
+```
+id: lego/31099
+brand: lego
+number: 31099
+name: Propeller Plane
+year: 2019
+theme: Creator 3-in-1
+pieces: 128
+image: 31099_Prod.jpg
+instruction: 6308552.pdf
+instruction: 6308553.pdf
+source: lego.com
+source_url: https://www.lego.com/en-us/service/building-instructions/31099
+added: 2026-12-06
+updated: 2026-12-06
+sold: 2026-09-28
+tag: location=Basement
+tag: status=Built
+migrated_from: data.json
+```
+
+- `instruction` lists the instructions to show, in order. Without it every PDF in the folder is
+  shown (sorted naturally); this is how hand-copied PDFs keep appearing. Listed files that are
+  missing are skipped; when none of them exists, all PDFs are shown.
+- A thumbnail is the picture with the PDF's base name (`6308552.png`).
+- `image` names the main picture; without it the picture is found by name (`<number>_Prod*`,
+  `*Prod*`, `*WEB_PRI*`, `<number>_Box1*`).
+- `sold` is present only for sold sets; its value is the date.
+- `source` records where the data came from (#15).
+- Text that is longer than a line (notes, descriptions) goes into its own file, `notes.txt`.
+
+`grep` works as expected: `grep -l "^theme: Technic" sets/*/*/set.txt`, `grep -c "^sold:"
+sets/*/*/set.txt`, `grep -l "^tag: location=Basement" sets/*/*/set.txt`.
+
+### `parts.tsv` (#19)
+
+Tab-separated with a header line, one line per part and colour, Rebrickable numbering (the catalog
+maps other numbering):
+
+```
+part	color	quantity	spare	kind
+3001	4	2	0	part
+3001	4	1	1	part
+fig-001234	-	1	0	minifig
+```
+
+`kind` is `part` or `minifig`. `color` is the Rebrickable colour id (`-` for minifigures). Parts of
+non-LEGO brands carry their brand's numbers and stay separate in the parts library (#21). The
+house-wide parts library is computed from all `parts.tsv` of sets without `sold`; a computed copy
+may be kept in `cache/`.
+
+### Tags (#20)
+
+`tags/<group>.txt` per tag group, the file name is the group's slug:
+
+```
+name: Location
+mandatory: yes
+value: Basement
+value: Kid 1
+```
+
+A set carries `tag: <group>=<value>` lines in `set.txt`. Renaming a value rewrites the sets that
+use it (under the lock below).
+
+### Settings
+
+`settings.txt` (`key: value`) holds what the UI changes (language default, mode, mandatory tags,
+schedules). Environment variables (`STUDSTASH_*`, the old names as fallback) give the defaults and
+the things the UI must not change (paths, PIN hash on first start). A setting in `settings.txt`
+wins over its environment default.
+
+### Catalog dumps (#18)
+
+`catalog/rebrickable/` holds the unpacked CSV files (`sets.csv`, `themes.csv`, `parts.csv`,
+`colors.csv`, `inventories.csv`, `inventory_parts.csv`, `inventory_minifigs.csv`, `minifigs.csv`,
+`elements.csv`), a `meta.txt` (`downloaded: <date>`, `source: <url>` per file) and `index/` with
+sorted lookup files built after the download (for example set number to inventory id), so lookups
+need neither a database nor reading the whole dump. A refresh downloads into
+`catalog/.tmp-rebrickable-*`, checks the files, then swaps the folders by rename and deletes the
+old one; a failed refresh leaves the previous catalog in place. #18 measures the lookups on the
+full dump and adds the numbers here.
+
+### Writes and locking
+
+- Every file is written atomically: write `<file>.tmp-<random>` in the same folder, flush, then
+  `rename()` over the target. A reader sees the old or the new file, never half of one.
+- A new set is downloaded into `sets/<brand>/.tmp-<number>-<random>/` and renamed into place when
+  its `set.txt` is written, so a broken download never shows as a card. A download for an existing
+  set writes its files into the set folder and updates `set.txt` last, keeping the user's name,
+  `sold`, tags and `added`.
+- Read-modify-write of a set (rename, sold, tags, download) holds an exclusive `flock()` on
+  `locks/<brand>/<number>.lock`; the migration holds `locks/migrate.lock`. Locks are advisory and
+  per host; that is enough for one Studstash container per data folder, which is the supported
+  setup.
+
+### Old folders
+
+Migration runs at container start (`bin/migrate.php`, logged) and is idempotent. For every
+top-level folder whose name is a LEGO number and that contains `data.json`, `name.txt` or at least
+one PDF or picture:
+
+1. It writes `set.txt` into the old folder: `name` from `name.txt`, else `data.json`, else the raw
+   HTML page, else `Set <number>`; `sold` from `sold.txt`; the canonical PDFs of `data.json` as
+   `instruction` lines (duplicate language copies stay on disk but are not shown);
+   `added` from the folder's modification date; `migrated_from`.
+2. It renames the folder to `sets/lego/<number>/`. When the target exists or the rename fails
+   (permissions, another file system), the folder stays where it is and the error is logged.
+
+The old marker files (`data.json`, `name.txt`, `id.txt`, `sold.txt`, the raw page) are kept, never
+deleted, but no longer read once `set.txt` exists. Until a folder is migrated, the app reads it
+in place with the rules of its version, so nothing disappears when the migration could not run;
+a change to such a set writes `set.txt` into the old folder.
+
+## Consequences
+
+- The data folder is self-describing: a person can read, back up, grep and repair it, and a set
+  folder can be copied between installations.
+- Several brands, variants and custom sets fit without special cases; folder names never come from
+  free text.
+- Downloaded file URLs move from `/downloads/<number>/…` to `/downloads/sets/lego/<number>/…`;
+  bookmarks to single PDFs of earlier versions break once a set is migrated.
+- Going back to an earlier version after the migration hides the migrated sets from it (they are
+  no longer at the top level) but loses nothing; moving the folders back restores them.
+- No database: listing reads one small file per set, fine for thousands of sets. The catalog is
+  the only large data and gets prebuilt index files instead (#18).
+- `flock()` is unreliable on some network file systems. With one container per data folder the
+  locks only order requests of that container, where they work.
