@@ -216,6 +216,18 @@ final class BuildableTest extends TestCase
         $none = $render(['missing' => '0']);
         $this->assertStringContainsString('No set fits.', $none);
 
+        // a line the catalog does not know gets an empty picture tile
+        $index = $this->dir . '/' . Catalog::DIR . '/' . BuildIndex::FILE;
+        file_put_contents($index, "99999-1\tHand made\t2026\t1\t3001,14=1\t3001=1\n", FILE_APPEND);
+        touch($index, time() + 5);
+        $this->assertStringContainsString('<span class="build-img part-img--none" aria-hidden="true"></span>', $render(['missing' => '0']));
+        // while another process builds the index, the page says so
+        unlink(dirname($index) . '/version.txt');
+        $held = Lock::acquire($this->dir, 'build-index');
+        $this->assertStringContainsString('The catalog is still being prepared for this.', $render([]));
+        $held?->release();
+        BuildIndex::ensure(new Catalog($this->dir));
+
         // the wanted lists behind the export links
         $parts = new PartsLibrary($library, new Catalog($this->dir));
         $this->assertSame([['part' => '3001', 'color' => '71', 'quantity' => 2]], BuildPage::wanted(['set' => '30699-1'], $parts, $library, new Catalog($this->dir)));
