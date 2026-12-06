@@ -18,7 +18,7 @@ async function pickMode(page, mode) {
 test('simple mode is the default: add, browse and open, nothing that changes data', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'simple');
-  await expect(page.locator('.card')).toHaveCount(3);
+  await expect(page.locator('#cards > .card:visible')).toHaveCount(3);
   await expect(page.locator('.card-menu')).toHaveCount(0);
   await expect(page.locator('#show-sold')).toHaveCount(0);
   await expect(page.locator('#add-open')).toBeVisible();
