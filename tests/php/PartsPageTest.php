@@ -95,6 +95,14 @@ final class PartsPageTest extends TestCase
         $this->assertSame(1, $cat['shown'], 'only 3001 is a brick; an unknown set and colour are ignored');
         $this->assertSame(['q' => '', 'color' => '', 'cat' => '', 'set' => ''], PartsPage::filters(['q' => ['x'], 'cat' => 'x'], []));
         $this->assertSame(0, PartsPage::fragment($library, new Catalog("{$this->dir}/none"), new I18n('en'), '', [])->data()['shown'], 'no catalog');
+        // a row from a loose lot, corrected and with lost pieces
+        $this->file('loose-parts/pick.tsv', "# name: Pick a Brick\npart\tcolor\tquantity\tspare\tkind\n3001\t4\t2\t0\tpart\n");
+        $this->file('sets/lego/7696/parts-adjust.tsv', "part\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t1\t0\tpart\t\t2026-12-06\n");
+        $this->file('sets/lego/7696/missing.tsv', "part\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t2\t0\tpart\t\t2026-12-06\n");
+        $row = PartsPage::fragment(new PartsLibrary(new Library($this->dir), $catalog), $catalog, new I18n('en'), '', ['q' => '3001'])->data()['html'];
+        $this->assertStringContainsString('<a href="loose.php">Pick a Brick</a> ×2', $row);
+        $this->assertStringContainsString('<span class="corrected">corrected</span>', $row);
+        $this->assertStringContainsString('<span class="lost">', $row);
     }
 
     /** #121: the totals are computed once and kept while nothing they depend on changes */
