@@ -39,7 +39,7 @@ final class TagsTest extends TestCase
         $this->assertSame('The tag basement exists already', $this->tags->addValue('location', 'basement')['error']);
         $this->assertSame('A tag needs a name', $this->tags->addValue('location', ' ')['error']);
         $this->assertSame('No tag group nope', $this->tags->addValue('nope', 'x')['error']);
-        $this->assertSame('No tag group nope', $this->tags->addValue('../nope', 'x')['error'], 'no path traversal');
+        $this->assertSame('No tag group ../nope', $this->tags->addValue('../nope', 'x')['error'], 'no path traversal');
         $groups = $this->tags->groups();
         $this->assertSame(['location', 'ort-u', array_keys($groups)[2]], array_keys($groups), 'sorted by name');
         $this->assertSame(['name' => 'Location', 'mandatory' => true, 'values' => ['Basement', 'Kid 1']], $groups['location']);
