@@ -13,11 +13,12 @@ final class PartsPage
     /**
      * @param array<string, string> $cookie
      * @param string $selected a set id from ?set=, preselected in the set filter
+     * @param string $tag the tag filter from ?tag= (#100), already checked by Tags::filter()
      */
-    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $selected = '', ?Mode $mode = null): string
+    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $selected = '', ?Mode $mode = null, string $tag = ''): string
     {
         $available = $catalog->available();
-        $totals = $available ? $library->totals() : ['rows' => [], 'sets' => [], 'missing' => []];
+        $totals = $available ? $library->totals($tag) : ['rows' => [], 'sets' => [], 'missing' => []];
         $colors = $catalog->colors();
         $categories = $catalog->categories();
         $used = static function (array $rows, string $key, array $names): array {
@@ -34,6 +35,8 @@ final class PartsPage
         }
         return Page::render('parts', [
             'available' => $available,
+            'tagOptions' => $library->tags()->options(),
+            'tag' => $tag,
             'totals' => $totals,
             'colors' => $colors,
             'colorOptions' => $used($totals['rows'], 'color', array_map(fn (array $c): string => $c['name'], $colors)),

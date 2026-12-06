@@ -8,6 +8,8 @@
  * @var array<string, array{name: string, rgb: string}> $colors
  * @var array<string, string> $names
  * @var array<string, string> $images "part<TAB>color" => URL (only whether one exists matters here)
+ * @var array<string, string> $tagOptions tags for the filter (#100)
+ * @var string $tag
  * @var string $assetVersion
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -16,6 +18,7 @@
 <main id="main" class="page parts-page missing-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
     <?php $tab = 'missing'; include __DIR__ . '/parts-tabs.php'; ?>
+    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
     <p class="parts-intro"><?= $t('missing.intro') ?></p>
 <?php if ($sets === []): ?>
     <p class="empty"><?= $t('missing.empty') ?></p>
@@ -24,8 +27,8 @@
         <span class="count"><?= $t('missing.summary', [count($sets), $pieces]) ?></span>
         <span class="parts-export">
             <span class="section-title"><?= $t('missing.export') ?></span>
-            <a class="btn" href="parts-export.php?format=rebrickable&amp;list=missing" download><?= $t('parts.export_rebrickable') ?></a>
-            <a class="btn" href="parts-export.php?format=bricklink&amp;list=missing" download><?= $t('parts.export_bricklink') ?></a>
+            <a class="btn" href="parts-export.php?format=rebrickable&amp;list=missing<?= $tag !== '' ? '&amp;tag=' . $e(rawurlencode($tag)) : '' ?>" download><?= $t('parts.export_rebrickable') ?></a>
+            <a class="btn" href="parts-export.php?format=bricklink&amp;list=missing<?= $tag !== '' ? '&amp;tag=' . $e(rawurlencode($tag)) : '' ?>" download><?= $t('parts.export_bricklink') ?></a>
         </span>
     </div>
     <?php foreach ($sets as $set): ?>

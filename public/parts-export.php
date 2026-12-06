@@ -27,7 +27,7 @@ $build = ($_GET['list'] ?? '') === 'build';
 $rows = $build ? BuildPage::wanted($_GET, $library, $sets, $catalog) : null;
 $response = $build && $rows === null
     ? new Studstash\Response(404, 'no such set or MOC', 'text/plain')
-    : PartsExport::respond($library, $catalog, $format, $missing, $rows);
+    : PartsExport::respond($library, $catalog, $format, $missing, $rows, $library->tags()->filter($_GET['tag'] ?? ''));
 http_response_code($response->status);
 header('Content-Type: ' . $response->contentType);
 header('X-Content-Type-Options: nosniff');

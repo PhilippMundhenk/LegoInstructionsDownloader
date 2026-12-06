@@ -35,6 +35,46 @@ final class Tags
         return $out;
     }
 
+    /**
+     * The tags the sets that are not sold carry, for the tag filter of the parts pages (#100): value
+     * "group=value" (as on the collection page) => label "Group name: value", by value.
+     *
+     * @return array<string, string>
+     */
+    public function options(): array
+    {
+        $groups = $this->groups();
+        $out = [];
+        foreach ($this->library->list() as $set) {
+            if ($set['sold']) {
+                continue;
+            }
+            foreach ($set['tags'] as $group => $value) {
+                if (isset($groups[$group])) {
+                    $out["$group=$value"] = $groups[$group]['name'] . ': ' . $value;
+                }
+            }
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** The filter from ?tag=: itself when some set carries that tag, else '' (no filter). */
+    public function filter(mixed $raw): string
+    {
+        return is_string($raw) && isset($this->options()[$raw]) ? $raw : '';
+    }
+
+    /** Whether a set (Library::list() entry) carries the tag "group=value"; no filter matches all. @param array<string, mixed> $set */
+    public static function matches(array $set, string $filter): bool
+    {
+        if ($filter === '') {
+            return true;
+        }
+        $pos = strpos($filter, '=');
+        return $pos > 0 && ($set['tags'][substr($filter, 0, $pos)] ?? null) === substr($filter, $pos + 1);
+    }
+
     /** @return array<string, string> group => value of a set's set.txt (lines of unknown groups too) */
     public static function ofMeta(Meta $meta): array
     {

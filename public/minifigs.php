@@ -30,4 +30,5 @@ header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'js/minifigs.js', 'css/main.css', 'css/parts.css', 'css/corrections.css']));
 $catalog = new Catalog($config->dataDir);
-echo MinifigsPage::render(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, new I18n($locale), $_COOKIE, $version, $config->publicPrefix(), Mode::fromConfig($config));
+$sets = new Library($config->dataDir, $config->publicPrefix(), $log);
+echo MinifigsPage::render($sets, $catalog, new I18n($locale), $_COOKIE, $version, $config->publicPrefix(), Mode::fromConfig($config), (new Studstash\Tags($sets))->filter($_GET['tag'] ?? ''));

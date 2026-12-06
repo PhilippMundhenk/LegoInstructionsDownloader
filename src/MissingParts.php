@@ -100,12 +100,16 @@ final class MissingParts
     /**
      * Every set that is not sold and misses parts, in the library's order.
      *
+     * @param string $tag only the sets with this tag ("group=value", #100)
      * @return list<array{id: string, number: string, title: string, rows: list<array<string, mixed>>}>
      */
-    public function incomplete(): array
+    public function incomplete(string $tag = ''): array
     {
         $out = [];
         foreach ($this->library->list() as $set) {
+            if (!Tags::matches($set, $tag)) {
+                continue;
+            }
             $id = SetId::parse($set['id']);
             $dir = $id === null ? null : $this->library->dirOf($id);
             $rows = $set['sold'] || $dir === null ? [] : self::read($dir);
@@ -122,14 +126,14 @@ final class MissingParts
      *
      * @return list<array{part: string, color: string, quantity: int}>
      */
-    public function wanted(Catalog $catalog): array
+    public function wanted(Catalog $catalog, string $tag = ''): array
     {
         $sum = [];
         $add = static function (string $part, string $color, int $quantity) use (&$sum): void {
             $sum["$part\t$color"] ??= ['part' => $part, 'color' => $color, 'quantity' => 0];
             $sum["$part\t$color"]['quantity'] += $quantity;
         };
-        foreach ($this->incomplete() as $set) {
+        foreach ($this->incomplete($tag) as $set) {
             foreach ($set['rows'] as $r) {
                 if ($r['kind'] !== 'minifig') {
                     $add($r['part'], $r['color'], $r['quantity']);

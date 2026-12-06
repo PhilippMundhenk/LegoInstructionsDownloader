@@ -8,9 +8,9 @@ namespace Studstash;
 final class MissingPage
 {
     /** @param array<string, string> $cookie */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null): string
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null, string $tag = ''): string
     {
-        $sets = (new MissingParts($library))->incomplete();
+        $sets = (new MissingParts($library))->incomplete($tag);
         $rows = array_merge([], ...array_column($sets, 'rows'));
         $names = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
         foreach ($rows as $r) {
@@ -19,6 +19,8 @@ final class MissingPage
             }
         }
         return Page::render('missing', [
+            'tagOptions' => (new Tags($library))->options(),
+            'tag' => $tag,
             'sets' => $sets,
             'pieces' => array_sum(array_column($rows, 'quantity')),
             'colors' => $catalog->colors(),

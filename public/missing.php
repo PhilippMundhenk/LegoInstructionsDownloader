@@ -30,4 +30,5 @@ header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'css/main.css', 'css/parts.css']));
 $catalog = new Catalog($config->dataDir);
-echo MissingPage::render(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, new I18n($locale), $_COOKIE, $version, Mode::fromConfig($config));
+$sets = new Library($config->dataDir, $config->publicPrefix(), $log);
+echo MissingPage::render($sets, $catalog, new I18n($locale), $_COOKIE, $version, Mode::fromConfig($config), (new Studstash\Tags($sets))->filter($_GET['tag'] ?? ''));

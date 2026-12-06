@@ -88,7 +88,7 @@ more) are planned, see below.
 - **Add a set by name.** Do not know the number? Type the name, for example *castle*, and tap
   your set among the pictures (needs the local catalog).
 - **Tags.** Sort your sets with your own tag groups, for example *Location* (living room, kids
-  room) or *Status* (built, in the box), and filter the grid by them. A group can be required for
+  room) or *Status* (built, in the box), and filter the grid and the parts pages by them (for example only the parts in the kids room). A group can be required for
   new sets; the add dialog then asks for it with big buttons.
 - **Sets in 3D.** A set with an LDraw model gets *View in 3D* on its page: turn it with a finger or
   the mouse, zoom, and build it up step by step. In advanced mode the set page fetches the model

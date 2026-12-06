@@ -14,6 +14,8 @@
  * @var array<string, string> $categoryOptions
  * @var array<string, string> $corrections strings of corrections.js
  * @var bool $advanced bins are made and changed in advanced mode only (#14)
+ * @var array<string, string> $tagOptions tags for the filter (#100)
+ * @var string $tag
  * @var string $assetVersion
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -26,6 +28,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
 <main id="main" class="page parts-page bins-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
     <?php $tab = 'bins'; include __DIR__ . '/parts-tabs.php'; ?>
+    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
     <p class="parts-intro"><?= $t('bins.intro') ?></p>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>

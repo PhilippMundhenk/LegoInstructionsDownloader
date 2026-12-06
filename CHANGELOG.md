@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Tag filter on the parts library, the missing parts, the minifigures and the bins pages (#100): the same
+  select as on the collection page (`?tag=group=value`) counts only the parts of the sets with that tag; the
+  exports follow it. Loose parts and figures carry no tags and are left out; the suggested bin scheme stays
+  about the whole house
 - Wishlist (#27), `wishlist.php` (footer link): wanted LEGO sets in the text file `wishlist.tsv`
   (id, date, name, note), apart from the owned sets (not counted, searched or listed with them;
   included in backups). Everybody can add a wish (simple mode too, a number already owned or with

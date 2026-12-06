@@ -52,6 +52,16 @@ the count; search, colour, category and set filters, and the exports.
 | ![The parts library, light](screenshots/parts-light.png) | ![The parts library, dark](screenshots/parts-dark.png) |
 | ![The parts library on a phone, light](screenshots/parts-phone-light.png) | ![The parts library on a phone, dark](screenshots/parts-phone-dark.png) |
 
+## Parts of the sets with a tag
+
+The tag filter (the same as on the collection page) counts only the parts of the sets that carry the
+tag, for example everything in the kids room. It is also on the missing parts, minifigures and bins pages.
+
+| Light | Dark |
+| --- | --- |
+| ![The parts of one tag, light](screenshots/parts-tag-light.png) | ![The parts of one tag, dark](screenshots/parts-tag-dark.png) |
+| ![The parts of one tag on a phone, light](screenshots/parts-tag-phone-light.png) | ![The parts of one tag on a phone, dark](screenshots/parts-tag-phone-dark.png) |
+
 ## Set
 
 One set: its picture and details, the copies owned and its parts list; a part marked as missing

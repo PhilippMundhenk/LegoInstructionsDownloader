@@ -11,14 +11,16 @@ final class MinifigsPage
     public const JS_KEYS = ['missing.failed', 'status.network_error'];
 
     /** @param array<string, string> $cookie */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $publicPrefix, ?Mode $mode = null): string
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $publicPrefix, ?Mode $mode = null, string $tag = ''): string
     {
-        $figs = (new Minifigures($library, $catalog))->all();
+        $figs = (new Minifigures($library, $catalog))->all($tag);
         $strings = [];
         foreach (self::JS_KEYS as $key) {
             $strings[$key] = $i18n->t($key);
         }
         return Page::render('minifigs', [
+            'tagOptions' => (new Tags($library))->options(),
+            'tag' => $tag,
             'figs' => $figs,
             'total' => array_sum(array_column($figs, 'quantity')),
             'lost' => array_sum(array_column($figs, 'lost')),
