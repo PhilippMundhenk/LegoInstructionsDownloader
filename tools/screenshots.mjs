@@ -23,7 +23,6 @@ const DEVICES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
-  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
   'tablet-landscape': { viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true },
 };
 
