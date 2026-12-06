@@ -17,10 +17,11 @@ env:
 permissions:
   contents: read
 
-# runs for main replace each other (parallel pushes of :edge collide); tag runs always finish
+# one run per ref at a time (parallel pushes of :edge would collide); tag runs always finish
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # main: let the running run finish (tests + edge image), newer pushes queue; PRs: newest wins
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   notes:

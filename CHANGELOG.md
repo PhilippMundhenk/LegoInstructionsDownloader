@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Release runs on main no longer cancel each other: the running one finishes (tests and `edge` image), newer pushes queue; only pull-request runs are replaced (#77)
 - New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)
 - Container and release (#11, closes #4): the image is built in two stages on Alpine 3.22 (lighttpd,
   php-cgi 8.3, tini) instead of `python:3-bookworm`; image size 416 MB before (1.59 GB
