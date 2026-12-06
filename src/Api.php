@@ -73,7 +73,11 @@ final class Api
      * @param array<string, mixed> $files $_FILES
      */
     /** Changes that simple mode refuses on the server (#14): nothing in simple mode deletes or changes data. */
-    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair', 'queue_retry', 'queue_remove'];
+    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair', 'queue_retry', 'queue_remove',
+        'tag_group_add', 'tag_group_mandatory', 'tag_group_remove', 'tag_value_add', 'tag_value_rename', 'tag_value_remove'];
+
+    /** The tag actions (#20); tags_set is allowed in simple mode but only ever adds a tag there. */
+    public const TAG_ACTIONS = ['tag_group_add', 'tag_group_mandatory', 'tag_group_remove', 'tag_value_add', 'tag_value_rename', 'tag_value_remove', 'tags_set'];
 
     /** @param array<string, mixed> $cookie */
     public function handle(string $method, string $action, array $post, array $server, array $files = [], array $cookie = []): Response
@@ -119,10 +123,13 @@ final class Api
         if ($action === 'catalog' && $this->catalog !== null) {
             return Response::json(200, ['ok' => true] + $this->catalog->status());
         }
+        if ($action === 'tags') {
+            return Response::json(200, ['ok' => true, 'groups' => (new Tags($this->library))->groups()]);
+        }
         if ($action === 'mode' && $method === 'GET') {
             return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair', 'queue_retry', 'queue_remove'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair', 'queue_retry', 'queue_remove', ...self::TAG_ACTIONS], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -137,6 +144,9 @@ final class Api
         $advanced = $this->advanced($cookie);
         if (!$advanced && (in_array($action, self::ADVANCED_ONLY, true) || ($action === 'download' && trim((string) ($post['source'] ?? '')) !== ''))) {
             return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
+        }
+        if (in_array($action, self::TAG_ACTIONS, true)) {
+            return $this->tagsAction($action, $post, $advanced);
         }
         if (($action === 'queue_retry' || $action === 'queue_remove') && $this->queue !== null) {
             return $this->queueChange($action, trim((string) ($post['job'] ?? '')));
@@ -199,6 +209,41 @@ final class Api
         }
         $this->log->line('api', "switched to $mode mode");
         return Response::json(200, ['ok' => true, 'advanced' => $mode === 'advanced'], ['Set-Cookie: ' . $this->mode->setCookie($mode === 'advanced')]);
+    }
+
+    /** @param array<string, mixed> $post */
+    private function tagsAction(string $action, array $post, bool $advanced): Response
+    {
+        $tags = new Tags($this->library);
+        $p = static fn (string $key): string => trim((string) ($post[$key] ?? ''));
+        if ($action === 'tags_set') {
+            $assign = is_array($post['tags'] ?? null) ? array_map('strval', $post['tags']) : [];
+            $result = [];
+            foreach (array_filter(array_map('trim', explode(',', $p('set_ids')))) as $id) {
+                $r = $tags->setTags($id, $assign, !$advanced);
+                if (!$r['ok']) {
+                    return Response::json(400, ['ok' => false, 'error' => "$id: {$r['error']}"]);
+                }
+                $result[$id] = $r['tags'];
+            }
+            if ($result === []) {
+                return Response::json(400, ['ok' => false, 'error' => 'No set ID given']);
+            }
+            $this->log->line('api', 'tags of ' . implode(', ', array_keys($result)) . ' set');
+            return Response::json(200, ['ok' => true, 'tags' => $result]);
+        }
+        $r = match ($action) {
+            'tag_group_add' => $tags->addGroup($p('name'), $p('mandatory') === '1'),
+            'tag_group_mandatory' => $tags->setMandatory($p('group'), $p('mandatory') === '1'),
+            'tag_group_remove' => $tags->removeGroup($p('group')),
+            'tag_value_add' => $tags->addValue($p('group'), $p('value')),
+            'tag_value_rename' => $tags->renameValue($p('group'), $p('value'), $p('new')),
+            default => $tags->removeValue($p('group'), $p('value')),
+        };
+        $this->log->line('api', $r['ok'] ? "$action {$p('group')}{$p('name')} {$p('value')}" : "$action refused: {$r['error']}");
+        return $r['ok']
+            ? Response::json(200, ['ok' => true, 'groups' => $tags->groups()] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
+            : Response::json(400, ['ok' => false, 'error' => $r['error']]);
     }
 
     /** @param array<string, mixed> $server */

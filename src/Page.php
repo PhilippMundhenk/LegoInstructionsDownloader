@@ -19,6 +19,7 @@ final class Page
      */
     public const NAV = [
         ['id' => 'sets', 'href' => './', 'label' => 'nav.sets'],
+        ['id' => 'tags', 'href' => 'tags.php', 'label' => 'nav.tags'],
         ['id' => 'parts', 'href' => 'parts.php', 'label' => 'nav.parts'],
         ['id' => 'loose', 'href' => 'loose.php', 'label' => 'nav.loose'],
         ['id' => 'catalog', 'href' => 'catalog.php', 'label' => 'nav.catalog'],
