@@ -41,6 +41,27 @@ class HttpClient
     }
 
     /**
+     * The first bytes of a URL (a range request; a server that ignores it sends everything and the
+     * answer is cut), to check that a file is what it claims to be without downloading it.
+     *
+     * @return array{status: int, body: string, error: string}
+     */
+    public function peek(string $url, int $bytes = 1024): array
+    {
+        $this->throttle($url);
+        $ch = $this->handle($url);
+        curl_setopt($ch, CURLOPT_RANGE, '0-' . ($bytes - 1));
+        $body = curl_exec($ch);
+        $result = [
+            'status' => (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
+            'body' => is_string($body) ? substr($body, 0, $bytes) : '',
+            'error' => curl_error($ch),
+        ];
+        curl_close($ch);
+        return $result;
+    }
+
+    /**
      * Downloads every URL to its file, $parallel at a time. A file appears only when complete.
      *
      * @param array<string, string> $targets URL => file

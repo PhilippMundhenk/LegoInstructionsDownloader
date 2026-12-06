@@ -1,0 +1,41 @@
+name: Source check
+
+# Downloads the reference sets (tools/source-check/references.json) from the real sources every
+# week and fails when a page changed. Opens "Source check failed: <source>" and closes it again.
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Reference sets against the real sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the sources
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work php:8.2-cli \
+            php bin/source-check.php --json source-check-results.json | tee source-check.log
+      - name: Open, update or close the issues
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/source-check-report.sh source-check-results.json source-check.log
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-check
+          path: |
+            source-check-results.json
+            source-check.log
+          if-no-files-found: ignore

@@ -82,4 +82,16 @@ final class HttpClientTest extends TestCase
         $this->assertGreaterThanOrEqual(0.33, microtime(true) - $start);
         $this->assertSame([null, null, 'HTTP 404'], array_values($results));
     }
+
+    public function testPeekReadsTheStartOfAFile(): void
+    {
+        $http = new HttpClient(5, 0);
+        $pdf = SimServer::url() . '/cdn/product-assets/product.bi.core.pdf/6000001.pdf';
+        $this->assertSame(['status' => 200, 'body' => '%PDF', 'error' => ''], $http->peek($pdf, 4));
+        $this->assertStringStartsWith('%PDF-1.4', $http->peek($pdf)['body']);
+        $this->assertSame(404, $http->peek(SimServer::url() . '/nothing')['status']);
+        $down = $http->peek('http://127.0.0.1:9/a.pdf');
+        $this->assertSame([0, ''], [$down['status'], $down['body']]);
+        $this->assertNotSame('', $down['error']);
+    }
 }

@@ -108,6 +108,23 @@ already complete is not looked up again unless the user asks.
 Environment: `STUDSTASH_SOURCES_ARCHIVE_ORG`, `STUDSTASH_SOURCES_BRICKINSTRUCTIONS`,
 `STUDSTASH_HTTP_DELAY_MS`, and the `..._BASE_URL` keys (the tests point them at the simulator).
 
+## Weekly check against the real sites
+
+`.github/workflows/source-check.yml` runs every Monday (and on demand: Actions, "Source check",
+Run workflow). `bin/source-check.php` looks up the reference sets in
+`tools/source-check/references.json` on the real sites and checks, per reference, that a name is
+found, that there are at least the expected number of PDFs, page scans and pictures, and that the
+first PDF, scan and picture start like the real thing (a partial request, nothing large is
+downloaded). The list has a recent set with several booklets, a large set, an old set that lego.com
+answers without instructions, and the old sets of the other two sources. It also checks the
+opt-in scan source; that does not switch it on for anybody.
+
+The run is red when a reference fails. `tools/source-check-report.sh` then opens the issue
+"Source check failed: <source>" (label `area: sources`) with the problems and the log, comments on it
+in the next red run, and closes it when the source is green again. To add a reference, add a line to
+the JSON file; keys are `source`, `set`, `label`, `name` (default true), `min_pdfs`, `min_scans`,
+`min_images`. Locally: `php bin/source-check.php` (needs network; not part of the test suites).
+
 ## Adding a source
 
 Implement `Source` (`name()` and `lookup(SetId): SourceResult`, throw `SourceException` with a
