@@ -121,6 +121,25 @@ final class SimulatorTest extends TestCase
         $this->assertNotSame($product, Simulator::picture('10002_Prod.png', false));
     }
 
+    public function testCatalogPicturesAreGreyShapesByCategory(): void
+    {
+        $pictures = [];
+        foreach (['3001-4', '3023-15', '3062b-47', '2780-0', '3626c-14', '973c01-4', '970c00-1', 'sticker-001--1', 'unknown-0'] as $file) {
+            [$status, $type, $body] = $this->sim->handle('GET', "/media/parts/elements/$file.jpg", 'x');
+            $info = (array) getimagesizefromstring($body);
+            $this->assertSame([200, 'image/jpeg', 128, 128, 'image/png'], [$status, $type, $info[0], $info[1], $info['mime']], $file);
+            $pictures[$file] = $body;
+        }
+        $this->assertCount(9, array_unique($pictures), 'every category and size has its own shape');
+        $this->assertSame($pictures['3001-4'], $this->sim->handle('GET', '/broken/media/parts/elements/3001-14.jpg', 'x')[2], 'grey in every colour');
+        $bare = new Simulator(dirname(__DIR__, 2) . '/tools/source-sim/sets.json', '/nonexistent');
+        $this->assertSame($pictures['unknown-0'], $bare->partPicture('3001'), 'without dumps every part is a plain brick');
+        [, , $fig] = $this->sim->handle('GET', '/media/sets/fig-000001.jpg', 'x');
+        $this->assertSame(Simulator::minifigPicture(), $fig);
+        [, , $set] = $this->sim->handle('GET', '/media/sets/6080-1.jpg', 'x');
+        $this->assertSame(Simulator::picture('6080-1.jpg', false), $set);
+    }
+
     public function testRebrickableDumps(): void
     {
         $r = $this->sim->handle('GET', '/media/downloads/sets.csv.gz', 'http://sim');
