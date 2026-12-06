@@ -88,33 +88,31 @@ final class ManualSets
         foreach (['id' => $id->id(), 'brand' => $id->brand, 'number' => $id->number, 'name' => $name] as $key => $value) {
             $meta->set($key, $value);
         }
+        // [source, file name in the set folder]; the photos become a booklet, the first one its cover
+        $copies = [];
         $instructions = [];
         foreach ($pdfs as $i => $path) {
-            $file = 'instruction-' . ($i + 1) . '.pdf';
-            if (!@copy($path, "$tmp/$file")) {
-                return $this->refuse(500, "Cannot write $file");
-            }
-            $instructions[] = $file;
+            $copies[] = [$path, $instructions[] = 'instruction-' . ($i + 1) . '.pdf'];
         }
         $image = null;
+        foreach ($photos as $i => $path) {
+            $copies[] = [$path, sprintf('page-%03d.jpg', $i + 1)];
+        }
         if ($photos !== []) {
-            foreach ($photos as $i => $path) {
-                if (!@copy($path, sprintf('%s/page-%03d.jpg', $tmp, $i + 1))) {
-                    return $this->refuse(500, 'Cannot write the photos');
-                }
-            }
-            $booklet = PdfBooklet::fromJpegs($photos);
-            if ($booklet === null || !AtomicFile::write("$tmp/booklet.pdf", $booklet) || !@copy($photos[0], "$tmp/booklet.jpg")) {
-                return $this->refuse(500, 'Cannot make a booklet of the photos');
-            }
+            $copies[] = [$photos[0], $image = 'booklet.jpg'];
             $instructions[] = 'booklet.pdf';
-            $image = 'booklet.jpg';
         }
         if ($cover !== null) {
-            $image = "cover.{$cover['ext']}";
-            if (!@copy($cover['path'], "$tmp/$image")) {
-                return $this->refuse(500, 'Cannot write the cover picture');
+            $copies[] = [$cover['path'], $image = "cover.{$cover['ext']}"];
+        }
+        foreach ($copies as [$from, $file]) {
+            if (!@copy($from, "$tmp/$file")) {
+                return $this->refuse(500, "Cannot write $file");
             }
+        }
+        // the photos passed the JPEG check, so the booklet can be made
+        if ($photos !== [] && !AtomicFile::write("$tmp/booklet.pdf", (string) PdfBooklet::fromJpegs($photos))) {
+            return $this->refuse(500, 'Cannot write the booklet');
         }
         $meta->set('image', $image);
         $meta->setAll('instruction', $instructions);
