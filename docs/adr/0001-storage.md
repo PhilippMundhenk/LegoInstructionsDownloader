@@ -37,7 +37,7 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
     set.txt                     metadata (key: value)
     parts.tsv                   parts inventory from the catalog (#19), optional
     parts-adjust.tsv            manual corrections to it (#47), optional
-    missing.tsv                 missing or lost parts (#26), optional, same columns
+    missing.tsv                 missing or lost parts (#26), optional, same columns + note, date
     *.pdf, *.png, *.jpg         instructions, their thumbnails, pictures
   loose-parts/<lot>.tsv         parts not tied to a set (#47)
   loose-minifigs/<slug>/        minifigures not from a set (#47): minifig.txt, parts.tsv, photo
@@ -187,8 +187,24 @@ Corrections a person makes live in files that no import touches, with the same c
   date: 2026-08-14
   ```
 
+### Missing and lost parts (#26)
+
+`sets/<brand>/<number>/missing.tsv` lists the parts of a set that are missing or lost, in the
+columns of `parts-adjust.tsv` (`part color quantity spare kind note date`). Each line names one
+line of the set's `parts.tsv` (part, colour, spare, kind) and how many of it are missing, for all
+copies together (at most the line's quantity times `quantity`); a minifigure line means the
+whole figure. A set with lines there is incomplete. Lines with a quantity of 0 or less are
+ignored, a catalog refresh never touches the file, and sets without it are complete, so sets of
+earlier versions need no migration.
+
+```
+part	color	quantity	spare	kind	note	date
+3001	4	2	0	part		2026-12-06
+fig-000001	-	1	0	minifig		2026-12-06
+```
+
 The house-wide parts library is the sum over all sets without `sold` of
-`parts.tsv` × the set's `quantity` + `parts-adjust.tsv`, plus all `loose-parts/*.tsv`, plus the
+`parts.tsv` × the set's `quantity` + `parts-adjust.tsv` − `missing.tsv`, plus all `loose-parts/*.tsv`, plus the
 `parts.tsv` of every loose minifigure × its `quantity` (a catalog figure without one uses the
 catalog's inventory);
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays

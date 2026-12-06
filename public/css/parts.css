@@ -92,3 +92,25 @@
 }
 
 .part-qty .corrected { color: var(--warn); font-size: 12px; }
+
+/* The views of the parts area (library, missing, ...) */
+.parts-tabs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+.parts-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.parts-tabs a:hover { color: var(--fg); }
+.parts-tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--primary); }
+
+.part-qty .lost { color: var(--bad); font-size: 12px; }
+
+.missing-set { margin: 0 0 24px; }
+.missing-set-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px; font-size: 17px; }
+.missing-set-title a { font-variant-numeric: tabular-nums; }
+.missing-set-count { color: var(--bad); font-size: 14px; font-weight: 600; }

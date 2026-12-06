@@ -32,7 +32,9 @@ sets from it ([ADR 0002](adr/0002-catalog-index.md)). `PartsInventory` reads and
 `PartsLibrary` sums them over the owned sets, `PartImages` and `PartsExport` serve
 `public/part-image.php` and `public/parts-export.php`; `SetPage` renders one set (`public/set.php`). `Corrections`, `LooseParts`, `LooseMinifigs` and
 `PartsImport` keep the manual corrections (#47), served by `PartsApi` (`public/parts-api.php`) and
-`LoosePage` (`public/loose.php`).
+`LoosePage` (`public/loose.php`). `MissingParts` keeps the missing parts of a set (#26),
+`MissingPage` lists them (`public/missing.php`); the pages of the parts area share the tabs of
+`templates/parts-tabs.php`.
 
 ## Commands
 

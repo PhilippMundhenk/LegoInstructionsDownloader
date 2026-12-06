@@ -10,6 +10,8 @@
  * @var array<string, string> $names part or figure number => name
  * @var array<string, string> $images "part<TAB>color" => URL (only whether one exists matters here)
  * @var list<array<string, mixed>> $adjust lines of parts-adjust.tsv
+ * @var array<string, int> $missing missing pieces by inventory line (MissingParts::key)
+ * @var int $missingTotal
  * @var array<string, string> $corrections strings of corrections.js
  * @var array<string, string> $strings
  * @var string $assetVersion
@@ -30,6 +32,7 @@
         <?php endif; ?>
         <div>
             <h2 class="set-title"><?= $e($set['title']) ?></h2>
+            <p id="set-incomplete" class="set-incomplete"<?= $missingTotal === 0 ? ' hidden' : '' ?>><a href="missing.php"><?= $t('missing.incomplete', [$missingTotal]) ?></a></p>
             <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>
             <form id="quantity-form" class="set-quantity" data-id="<?= $e($set['id']) ?>">
                 <label class="section-title" for="quantity"><?= $t('setpage.quantity_label') ?></label>
@@ -50,7 +53,8 @@
     </p>
     <?php endif; ?>
 
-    <h3 class="set-parts-title"><?= $t('setpage.parts') ?></h3>
+    <section id="set-parts" data-id="<?= $e($set['id']) ?>" aria-labelledby="set-parts-title">
+    <h3 id="set-parts-title" class="set-parts-title"><?= $t('setpage.parts') ?></h3>
 <?php if ($parts === null || $parts['rows'] === []): ?>
     <p class="empty"><?= $t('setpage.no_parts') ?></p>
 <?php else: ?>
@@ -61,9 +65,15 @@
         <?php endif; ?>
         <a href="parts.php?set=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('setpage.in_library') ?></a>
     </p>
+    <p class="set-parts-note"><?= $t('missing.hint') ?></p>
+    <p id="missing-status" class="form-status" role="status" aria-live="polite"></p>
     <ul class="parts-list">
-    <?php foreach ($parts['rows'] as $row): $color = $colors[$row['color']] ?? null; ?>
-        <li class="part-row">
+    <?php foreach ($parts['rows'] as $row):
+        $color = $colors[$row['color']] ?? null;
+        $lost = $missing[\Studstash\MissingParts::key($row)] ?? 0;
+        $max = $row['quantity'] * (int) $set['quantity'];
+        $data = ' data-part="' . $e($row['part']) . '" data-color="' . $e($row['color']) . '" data-spare="' . ($row['spare'] ? '1' : '0') . '" data-kind="' . $e($row['kind']) . '"'; ?>
+        <li class="part-row<?= $lost > 0 ? ' part-row--missing' : '' ?>">
             <?php if (isset($images[$row['part'] . "\t" . $row['color']])): ?>
                 <img class="part-img" loading="lazy" src="part-image.php?part=<?= $e(rawurlencode($row['part'])) ?>&amp;color=<?= $e(rawurlencode($row['color'])) ?>" alt="" width="64" height="64">
             <?php else: ?>
@@ -81,10 +91,19 @@
                 <strong class="qty"><?= (int) $row['quantity'] ?></strong>
                 <?php if ($row['spare']): ?><span class="spare"><?= $t('setpage.spare') ?></span><?php endif; ?>
             </div>
+            <div class="part-missing">
+                <button class="btn btn-small missing-toggle" type="button" aria-pressed="<?= $lost > 0 ? 'true' : 'false' ?>"<?= $data ?>><?= $t('missing.mark') ?></button>
+                <?php if ($lost > 0 && $max > 1): ?>
+                    <label class="missing-count"><input type="number" min="0" max="<?= (int) $max ?>" step="1" value="<?= (int) $lost ?>"<?= $data ?>> <?= $t('missing.of', [$max]) ?></label>
+                <?php elseif ($lost > 0): ?>
+                    <span class="missing-count"><?= $t('missing.n', [$lost]) ?></span>
+                <?php endif; ?>
+            </div>
         </li>
     <?php endforeach; ?>
     </ul>
 <?php endif; ?>
+    </section>
 
     <section class="corrections" id="corrections" data-refresh aria-labelledby="corrections-title">
         <h3 id="corrections-title" class="set-parts-title"><?= $t('corrections.title') ?></h3>

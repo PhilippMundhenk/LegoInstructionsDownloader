@@ -207,5 +207,20 @@
   "loose.add_fig": "Add minifigure",
   "loose.no_figs": "No loose minifigures yet.",
   "loose.custom": "custom",
-  "loose.catalog_parts": "Counts with the catalog's parts of this figure until you list its parts."
+  "loose.catalog_parts": "Counts with the catalog's parts of this figure until you list its parts.",
+  "parttabs.label": "Parts views",
+  "parttabs.library": "Library",
+  "parttabs.missing": "Missing",
+  "missing.title": "Missing parts",
+  "missing.intro": "Parts marked as missing or lost on a set's page. The parts library does not count them. Export them as a wanted list to order them.",
+  "missing.empty": "No set misses parts. Mark missing parts on a set's page.",
+  "missing.summary": "%d incomplete sets, %d pieces missing",
+  "missing.export": "Wanted list",
+  "missing.n": "%d missing",
+  "missing.incomplete": "Incomplete: %d pieces missing",
+  "missing.hint": "Lost a part? Press “Missing” next to it. The set then shows as incomplete and the part goes on the wanted list.",
+  "missing.mark": "Missing",
+  "missing.of": "of %d missing",
+  "missing.failed": "Could not save: %s",
+  "parts.lost": "%d missing"
 }

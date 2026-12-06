@@ -207,5 +207,20 @@
   "loose.add_fig": "Ajouter la minifigurine",
   "loose.no_figs": "Pas encore de minifigurines détachées.",
   "loose.custom": "personnelle",
-  "loose.catalog_parts": "Compte avec les pièces du catalogue de cette figurine tant que vous n'indiquez pas ses pièces."
+  "loose.catalog_parts": "Compte avec les pièces du catalogue de cette figurine tant que vous n'indiquez pas ses pièces.",
+  "parttabs.label": "Vues des pièces",
+  "parttabs.library": "Inventaire",
+  "parttabs.missing": "Manquantes",
+  "missing.title": "Pièces manquantes",
+  "missing.intro": "Pièces marquées comme manquantes ou perdues sur la page d'un set. L'inventaire des pièces ne les compte pas. Exportez-les en liste de souhaits pour les commander.",
+  "missing.empty": "Aucun set n'a de pièces manquantes. Marquez les pièces manquantes sur la page d'un set.",
+  "missing.summary": "%d sets incomplets, %d pièces manquantes",
+  "missing.export": "Liste de souhaits",
+  "missing.n": "%d manquantes",
+  "missing.incomplete": "Incomplet : %d pièces manquantes",
+  "missing.hint": "Une pièce perdue ? Appuyez sur « Manquante » à côté. Le set apparaît alors incomplet et la pièce va dans la liste de souhaits.",
+  "missing.mark": "Manquante",
+  "missing.of": "sur %d manquantes",
+  "missing.failed": "Impossible d'enregistrer : %s",
+  "parts.lost": "%d manquantes"
 }

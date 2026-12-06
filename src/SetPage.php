@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Studstash;
 
-/** Renders one set's page (src/templates/set.php): its copies (#29) and its parts list (#19). */
+/** Renders one set's page (src/templates/set.php): its copies (#29), its parts list (#19) with the missing parts (#26). */
 final class SetPage
 {
     /** Keys public/js/set.js uses; they go into the page's own JSON (#set-i18n). */
-    public const JS_KEYS = ['setpage.saved', 'setpage.failed', 'setpage.counted', 'status.network_error'];
+    public const JS_KEYS = ['setpage.saved', 'setpage.failed', 'setpage.counted', 'status.network_error', 'missing.failed'];
 
     /**
      * @param array<string, string> $cookie
@@ -26,6 +26,7 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
+            'missing' => [], 'missingTotal' => 0,
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
@@ -40,9 +41,14 @@ final class SetPage
             }
             $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
             $vars['adjust'] = (new Corrections($library))->list($id->id());
+            // missing and lost parts (#26) by inventory line
+            foreach (MissingParts::read((string) $dir) as $r) {
+                $vars['missing'][MissingParts::key($r)] = $r['quantity'];
+            }
+            $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
         return [$info === null ? 404 : 200, $html];
     }
 
