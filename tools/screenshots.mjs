@@ -24,6 +24,9 @@ const DEVICES = {
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 };
 
+/** Advanced mode (#14) for the screens that show editing; the others show simple mode, the default. */
+const advanced = (page) => page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: BASE + '/' }]);
+
 /** Screens: name, device, and what to do before the picture. */
 const SCREENS = [
   ['collection', 'desktop', async () => {}],
@@ -34,7 +37,7 @@ const SCREENS = [
   }],
   // advanced mode (#14): the menu on a card
   ['card-menu', 'desktop', async (page) => {
-    await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: BASE + '/' }]);
+    await advanced(page);
     await page.reload();
     await page.locator('.card').nth(1).locator('.card-menu-btn').click();
   }],
@@ -59,6 +62,7 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
   }],
   ['set', 'desktop', async (page) => {
+    await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/set.php?id=lego/6080');
     await page.waitForLoadState('networkidle');
   }],
@@ -78,10 +82,12 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
   }],
   ['loose', 'desktop', async (page) => {
+    await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/loose.php');
     await page.waitForLoadState('networkidle');
   }],
   ['catalog', 'desktop', async (page) => {
+    await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');
   }],
