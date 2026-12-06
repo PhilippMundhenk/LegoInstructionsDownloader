@@ -7,6 +7,8 @@
  * @var array<string, array<string, mixed>> $figs
  * @var array<string, array{name: string}> $colors
  * @var array<string, string> $names
+ * @var array<string, string> $images "part<TAB>color" => URL
+ * @var bool $catalogReady
  * @var string $photoBase
  * @var array<string, string> $corrections
  * @var string $assetVersion
@@ -14,20 +16,16 @@
  * @var \Closure(string, array): string $t
  * @var bool $advanced forms and remove buttons only in advanced mode (#14, #81)
  */
-$lines = function (array $rows, string $action, string $key, string $slug) use ($e, $t, $names, $colors, $advanced): string {
-    $out = '<ul class="corrections-list">';
-    foreach ($rows as $i => $row) {
-        $out .= '<li class="correction"><span class="correction-qty">' . (int) $row['quantity'] . '</span>'
-            . '<span class="part-num">' . $e($row['part']) . '</span><span>' . $e($names[$row['part']] ?? '') . '</span>'
-            . '<span class="part-color">' . $e($colors[$row['color']]['name'] ?? $row['color']) . '</span>'
-            . '<span class="correction-note">' . $e($row['note']) . '</span>'
-            // changing loose parts is an advanced-mode change (#14, #81)
-            . ($advanced ? '<button class="btn btn-small" type="button" data-action="' . $e($action) . '" data-' . $e($key) . '="' . $e($slug) . '" data-index="' . (int) $i . '">' . $t('corrections.remove') . '</button>' : '') . '</li>';
-    }
-    return $out . '</ul>';
+$lines = function (array $rows, string $action, string $key, string $slug) use ($e, $t, $names, $colors, $images, $catalogReady, $advanced): string {
+    $signed = false;
+    ob_start();
+    include __DIR__ . '/part-lines.php';
+    return (string) ob_get_clean();
 };
 ?><link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/picker.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page loose-page" data-refresh>
     <h2 class="loose-heading"><?= $t('loose.title') ?></h2>
     <p class="loose-intro"><?= $t('loose.intro') ?></p>
@@ -125,6 +123,5 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
         </article>
     <?php endforeach; ?>
     </section>
-    <datalist id="part-suggestions"></datalist>
 </main>
 <script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

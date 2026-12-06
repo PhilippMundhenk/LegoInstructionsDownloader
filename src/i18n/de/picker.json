@@ -1,0 +1,10 @@
+{
+  "picker.label": "Teil",
+  "picker.placeholder": "Teilenummer, Element-ID oder Wörter",
+  "picker.help": "Gib eine Teilenummer (3626c), eine Element-ID aus der Teileliste der Anleitung oder von Pick a Brick (4183167; die Farbe wird ergänzt), eine BrickLink-Nummer oder Wörter ein (Torso Polizei). Die Reihenfolge der Wörter ist egal.",
+  "picker.minifig_parts": "Minifiguren-Teile",
+  "picker.no_results": "Kein Teil gefunden.",
+  "picker.chosen": "Gewählt: %s %s",
+  "picker.element": "Element-ID %s",
+  "picker.unknown": "unbekanntes Teil"
+}

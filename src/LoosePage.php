@@ -16,7 +16,15 @@ final class LoosePage
         foreach ([...$lots, ...$figs] as $item) {
             array_push($partNums, ...array_column($item['rows'], 'part'));
         }
+        $pairs = [];
+        foreach ([...$lots, ...$figs] as $item) {
+            foreach ($item['rows'] as $r) {
+                $pairs[] = [$r['part'], $r['color']];
+            }
+        }
         return Page::render('loose', [
+            'images' => $catalog->partImages($pairs),
+            'catalogReady' => $catalog->available(),
             'lots' => $lots,
             'figs' => $figs,
             'colors' => $catalog->colors(),
@@ -24,6 +32,6 @@ final class LoosePage
             'photoBase' => $publicPrefix . '/loose-minifigs/',
             'corrections' => SetPage::correctionStrings($i18n),
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'loose', ['js/corrections.js'], $i18n->t('loose.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'loose', ['js/picker.js', 'js/corrections.js'], $i18n->t('loose.title'), $mode);
     }
 }

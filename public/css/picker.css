@@ -1,0 +1,52 @@
+/* The part picker and the parts list grid (#134). Colours and components from docs/BRANDING.md. */
+.part-picker { flex: 1 1 100%; position: relative; }
+.part-picker label { display: grid; gap: 4px; }
+.part-picker input[type="search"] {
+  box-sizing: border-box; width: 100%; min-height: var(--target); padding: 0 10px;
+  border: 1px solid var(--muted); border-radius: 10px; background: var(--field); color: var(--fg); font: inherit;
+}
+.part-picker-help { margin: 0; color: var(--muted); font-size: 14px; }
+.part-picker-chosen { margin: 0; font-weight: 600; }
+.part-picker-cats, .part-picker-results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.part-picker-cats { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.part-picker-results { max-height: 340px; overflow-y: auto; }
+.part-picker-cat, .part-picker-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--target); padding: 6px 10px;
+  text-align: left; font: inherit; color: var(--fg); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+}
+.part-picker-cat:hover, .part-picker-item:hover, .part-picker-cat:focus-visible, .part-picker-item:focus-visible { border-color: var(--primary); }
+.part-picker-img { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; border-radius: 6px; background: #fff; }
+.part-picker-img--none { background: var(--field); border: 1px dashed var(--line); box-sizing: border-box; }
+.part-picker-text { display: grid; min-width: 0; }
+.part-picker-text small { color: var(--muted); }
+.part-picker-none { color: var(--muted); padding: 8px 2px; }
+
+/* one grid for every parts list: picture, quantity, number, name, colour, note, actions */
+.part-lines .part-line {
+  display: grid; align-items: center; gap: 4px 12px;
+  grid-template-columns: 48px 5ch 11ch minmax(0, 1fr) minmax(8rem, 12rem) minmax(6rem, 12rem) auto;
+}
+.part-line-img { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; background: #fff; }
+.part-line-img--none { display: block; background: var(--field); border: 1px dashed var(--line); box-sizing: border-box; }
+.part-line .correction-qty { text-align: right; }
+.part-line-name { min-width: 0; overflow-wrap: anywhere; }
+.part-line-unknown { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--bad); border-radius: 999px; color: var(--bad); font-size: 12px; }
+.part-line .part-color { display: flex; align-items: center; gap: 6px; }
+.part-line .correction-note { flex: none; overflow-wrap: anywhere; }
+.part-line-actions { justify-self: end; display: flex; align-items: center; }
+.part-line .swatch { flex: 0 0 auto; }
+
+@media (max-width: 720px) {
+  .part-lines .part-line {
+    grid-template-columns: 48px 1fr auto;
+    grid-template-areas: "img num act" "qty name act" "qty color act" "qty note act";
+  }
+  .part-line-img { grid-area: img; }
+  .part-line .part-num { grid-area: num; }
+  .part-line .correction-qty { grid-area: qty; text-align: left; align-self: start; }
+  .part-line-name { grid-area: name; }
+  .part-line .part-color { grid-area: color; }
+  .part-line .correction-note { grid-area: note; }
+  .part-line-actions { grid-area: act; }
+}

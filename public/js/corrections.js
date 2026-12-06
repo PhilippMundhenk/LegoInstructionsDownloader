@@ -1,14 +1,12 @@
 // Manual part corrections (#47) on the set page and the loose parts page: every form and button
 // with data-action posts to parts-api.php; when it worked, the part of the page marked
-// data-refresh is fetched again and swapped in. Part number fields suggest parts from the local
-// catalog. Strings come from <script id="corrections-i18n">.
+// data-refresh is fetched again and swapped in. The part picker (picker.js) searches the local catalog. Strings come from <script id="corrections-i18n">.
 (function () {
     'use strict';
     const strings = document.getElementById('corrections-i18n');
     const region = document.querySelector('[data-refresh]');
     if (!strings || !region) return;
     const I18N = JSON.parse(strings.textContent);
-    let timer = null;
 
     function tr(key, ...args) {
         let i = 0;
@@ -70,23 +68,7 @@
                 send(box.dataset.action, body, root.querySelector('#corrections-status'));
             });
         }
-        const list = root.querySelector('#part-suggestions');
-        for (const input of root.querySelectorAll('input[list="part-suggestions"]')) {
-            input.addEventListener('input', () => {
-                window.clearTimeout(timer);
-                timer = window.setTimeout(async () => {
-                    const q = input.value.trim();
-                    if (q.length < 2) return;
-                    const data = await (await fetch('parts-api.php?action=search&q=' + encodeURIComponent(q))).json();
-                    list.replaceChildren(...data.parts.map((p) => {
-                        const option = document.createElement('option');
-                        option.value = p.part_num;
-                        option.label = p.name;
-                        return option;
-                    }));
-                }, 250);
-            });
-        }
+        if (window.StudstashPicker) window.StudstashPicker.bind(root, tr);
     }
 
     bind(region);

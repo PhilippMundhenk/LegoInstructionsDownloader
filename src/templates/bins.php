@@ -45,7 +45,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
         <p class="empty" id="bins-find-none" hidden><?= $t('parts.filtered_empty') ?></p>
         <ul class="parts-list" id="bins-find-list">
         <?php foreach ($rows as $row): $color = $colors[$row['color']] ?? null; ?>
-            <li class="part-row" hidden data-search="<?= $e(mb_strtolower($row['part'] . ' ' . $row['name'] . ' ' . ($color['name'] ?? ''))) ?>">
+            <li class="part-row" hidden data-search="<?= $e($row['part'] . ' ' . $row['name'] . ' ' . ($color['name'] ?? '')) ?>">
                 <?php if ($row['image']): ?>
                     <img class="part-img" loading="lazy" src="part-image.php?part=<?= $e(rawurlencode($row['part'])) ?>&amp;color=<?= $e(rawurlencode($row['color'])) ?>" alt="" width="64" height="64">
                 <?php else: ?>

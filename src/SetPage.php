@@ -26,7 +26,7 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
-            'labels' => $labels, 'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [], 'model3d' => null,
+            'labels' => $labels, 'catalogReady' => false, 'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [], 'model3d' => null,
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
@@ -55,8 +55,9 @@ final class SetPage
                     $vars['figImages'][$r['part']] = ($fig['img_url'] ?? '') !== '';
                 }
             }
-            $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
             $vars['adjust'] = (new Corrections($library))->list($id->id());
+            $vars['catalogReady'] = $catalog->available();
+            $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], [...$rows, ...$vars['adjust']]));
             // missing and lost parts (#26) by inventory line
             foreach (MissingParts::read((string) $dir) as $r) {
                 $vars['missing'][MissingParts::key($r)] = $r['quantity'];
@@ -64,7 +65,7 @@ final class SetPage
             $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'sets', array_merge(['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], self::labelScripts($labels, $mode, $cookie)), $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'sets', array_merge(['js/set.js', 'js/picker.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], self::labelScripts($labels, $mode, $cookie)), $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
         return [$info === null ? 404 : 200, $html];
     }
 
@@ -83,7 +84,7 @@ final class SetPage
     public static function correctionStrings(I18n $i18n): array
     {
         $out = [];
-        foreach (['corrections.saving', 'corrections.failed', 'status.network_error'] as $key) {
+        foreach (['corrections.saving', 'corrections.failed', 'status.network_error', 'picker.no_results', 'picker.chosen', 'picker.element'] as $key) {
             $out[$key] = $i18n->t($key);
         }
         return $out;

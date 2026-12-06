@@ -48,7 +48,7 @@
         $data = $fig['loose']
             ? ' data-action="fig_lost" data-fig="' . $e($fig['slug']) . '"'
             : ' data-action="missing" data-set-id="' . $e($fig['set_id']) . '" data-part="' . $e($fig['fig']) . '" data-color="-" data-spare="' . ($fig['spare'] ? '1' : '0') . '" data-kind="minifig"';
-        $search = mb_strtolower(implode(' ', [$fig['name'], $fig['fig'], $fig['set_number'], $fig['set_title'], $fig['origin']])); ?>
+        $search = (implode(' ', [$fig['name'], $fig['fig'], $fig['set_number'], $fig['set_title'], $fig['origin']])); ?>
         <li class="part-row fig-row<?= $fig['lost'] > 0 ? ' part-row--missing' : '' ?>" data-search="<?= $e($search) ?>" data-source="<?= $fig['loose'] ? 'loose' : 'set' ?>" data-lost="<?= $fig['lost'] > 0 ? '1' : '0' ?>">
             <?php if ($fig['photo'] !== null): ?>
                 <img class="part-img" loading="lazy" src="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>" alt="" width="64" height="64">

@@ -43,7 +43,7 @@ test('spares and adjustments of a set', async ({ page }) => {
 
   const form = page.locator('form[data-action="adjust_add"]');
   await form.locator('input[name="part"]').fill('plate');
-  await expect(page.locator('#part-suggestions option')).toHaveCount(3);
+  await expect(form.locator('.part-picker-results li')).toHaveCount(3);
   await form.locator('input[name="part"]').fill('3024');
   await form.locator('select[name="color"]').selectOption({ label: 'Black' });
   await form.locator('input[name="quantity"]').fill('-1');
@@ -143,6 +143,71 @@ test('loose minifigures: custom with a photo and parts, and from the catalog', a
   page.once('dialog', (dialog) => dialog.accept());
   await page.locator('.loose-fig', { hasText: 'Astronaut' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.locator('.loose-fig')).toHaveCount(1);
+});
+
+test('the part picker: element ID, words, minifigure categories, colours of the part', async ({ page }) => {
+  await withCatalog(page);
+  await page.request.post('/parts-api.php?action=lot_create', { headers: API_HEADERS, form: { name: 'Lot', date: '2026-11-01' } });
+  await page.goto('/loose.php');
+  const lot = page.locator('.loose-lot');
+  const input = lot.locator('input[name="part"]');
+  const colors = lot.locator('select[name="color"] option');
+  await expect(lot.locator('.part-picker-help')).toContainText('element ID');
+
+  // an element ID fills in the part and its colour
+  await input.fill('300121');
+  const item = lot.locator('.part-picker-item');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('Element ID 300121');
+  await item.click();
+  await expect(input).toHaveValue('3001');
+  await expect(lot.locator('select[name="color"]')).toHaveValue('4');
+  await expect(lot.locator('.part-picker-chosen')).toHaveText('Chosen: 3001 Brick 2 x 4');
+  // only the colours the part exists in (and "no colour")
+  await expect(colors).toHaveText(['Black', 'Blue', 'Light Bluish Gray', 'Red', 'Yellow', 'No colour']);
+  await savedBy(page, () => lot.getByRole('button', { name: 'Add' }).click());
+  await expect(page.locator('.loose-lot .correction')).toContainText('Brick 2 x 4');
+  await expect(page.locator('.loose-lot .correction .part-color')).toHaveText('Red');
+  expect(readData('loose-parts/2026-11-lot.tsv')).toContain('3001\t4\t1\t0\tpart');
+
+  // words in any order and a colour word
+  await input.fill('legs minifig');
+  await expect(lot.locator('.part-picker-item')).toHaveCount(1);
+  await expect(lot.locator('.part-picker-item')).toContainText('970c00');
+  await input.fill('3001 yellow');
+  await lot.locator('.part-picker-item').click();
+  await expect(lot.locator('select[name="color"]')).toHaveValue('14');
+  await input.fill('zzz');
+  await expect(lot.locator('.part-picker-none')).toHaveText('No part found.');
+
+  // the minifigure categories come first, with pictures
+  await input.fill('');
+  await input.focus();
+  await expect(lot.locator('.part-picker-cat')).toHaveText(['Minifig Heads', 'Minifig Upper Body', 'Minifig Lower Body']);
+  await expect(lot.locator('.part-picker-cat img').first()).toHaveAttribute('src', /part-image\.php\?part=3626c/);
+  await lot.locator('.part-picker-cat', { hasText: 'Minifig Heads' }).click();
+  await lot.locator('.part-picker-item', { hasText: '3626c' }).click();
+  await expect(colors).toHaveText(['Yellow', 'No colour']);
+  await axe(page, 'part picker');
+});
+
+test('every parts row is one grid, the actions at the right', async ({ page }) => {
+  await withCatalog(page);
+  await page.request.post('/parts-api.php?action=lot_create', { headers: API_HEADERS, form: { name: 'Lot', date: '2026-11-01' } });
+  await page.request.post('/parts-api.php?action=lot_add', { headers: API_HEADERS, form: { lot: '2026-11-lot', part: '3001', color: '4', quantity: '2' } });
+  await page.request.post('/parts-api.php?action=lot_add', { headers: API_HEADERS, form: { lot: '2026-11-lot', part: '2780', color: '0', quantity: '1', note: 'a very long note that wraps inside its own column and never pushes the button away' } });
+  await page.request.post('/parts-api.php?action=lot_add', { headers: API_HEADERS, form: { lot: '2026-11-lot', part: 'nosuchpart', color: '-', quantity: '1' } });
+  await page.goto('/loose.php');
+  await expect(page.locator('.part-line')).toHaveCount(3);
+  await expect(page.locator('.part-line-unknown')).toHaveText('unknown part');
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 800 }]) {
+    await page.setViewportSize(size);
+    const rights = await page.locator('.part-line-actions button').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().right)));
+    expect(new Set(rights).size).toBe(1);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const lefts = await page.locator('.part-line .part-num').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(new Set(lefts).size).toBe(1);
 });
 
 test('a network error is shown', async ({ page }) => {

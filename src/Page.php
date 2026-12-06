@@ -114,7 +114,7 @@ final class Page
             'theme' => self::theme($cookie),
             'active' => $active,
             'nav' => self::NAV,
-            'scripts' => array_merge(['js/pwa.js'], $bare ? [] : ['js/chrome.js'], $scripts),
+            'scripts' => array_merge(['js/pwa.js'], $bare ? [] : ['js/chrome.js', 'js/match.js'], $scripts),
             'bare' => $bare,
             'appVersion' => self::appVersion(),
             'assetVersion' => $assetVersion,

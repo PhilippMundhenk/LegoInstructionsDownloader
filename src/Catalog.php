@@ -149,60 +149,155 @@ final class Catalog
     }
 
     /**
-     * Parts whose number starts with $query or whose name holds every word of it; the exact number
-     * first. Scans the parts index (a few MB), so it is meant for a search box, not a loop.
+     * The part picker's search (#134): one query for a part number, an element ID, or words. Words
+     * (TextMatch: all of them, any order, case and accents ignored) are looked for in the number,
+     * the name and the category; a word that is no part of the text may name a colour the part
+     * exists in ("3626 yellow"). An element ID comes first, with its colour. Scans the parts index
+     * (a few MB), so it is meant for a search box, not a loop.
      *
-     * @return list<array{part_num: string, name: string, cat_id: string, material: string}>
+     * @return list<array{part_num: string, name: string, cat_id: string, material: string, category: string, color_id: ?string, element: ?string}>
      */
     public function searchParts(string $query, int $limit = 20): array
     {
-        $query = mb_strtolower(trim($query));
-        $words = preg_split('/\s+/', $query) ?: [];
-        if ($query === '') {
+        $words = TextMatch::words($query);
+        if ($words === []) {
             return [];
         }
+        $q = implode(' ', $words);
+        $categories = $this->categories();
+        $make = fn (array $f, ?string $color = null, ?string $element = null): array => [
+            'part_num' => $f[0], 'name' => $f[1] ?? '', 'cat_id' => $f[2] ?? '', 'material' => $f[3] ?? '',
+            'category' => $categories[$f[2] ?? ''] ?? '', 'color_id' => $color, 'element' => $element,
+        ];
         $found = [];
+        $pending = [];
+        $elementId = preg_match('/^[0-9]{5,9}$/', $q) ? $this->element($q) : null;
+        $element = $elementId === null ? null : $this->part($elementId['part_num']);
+        if ($element !== null) {
+            $found[] = [-1, $make([$element['part_num'], $element['name'], $element['cat_id'], $element['material']], $elementId['color_id'], $q)];
+        }
         foreach (glob($this->dir() . '/index/parts/*.tsv') ?: [] as $file) {
             foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
                 $f = explode("\t", $line);
-                $num = strtolower($f[0]);
-                $name = mb_strtolower($f[1] ?? '');
-                $rank = $num === $query ? 0 : (str_starts_with($num, $query) ? 1 : null);
-                if ($rank === null && array_filter($words, fn (string $w): bool => !str_contains($name, $w)) === []) {
-                    $rank = 2;
+                if ($element !== null && $f[0] === $element['part_num']) {
+                    continue;
                 }
+                $num = TextMatch::normalize($f[0]);
+                $text = $num . ' ' . TextMatch::normalize(($f[1] ?? '') . ' ' . ($categories[$f[2] ?? ''] ?? ''));
+                $rank = $num === $q ? 0 : (str_starts_with($num, $q) ? 1 : (TextMatch::matchesWords($text, $words) ? 2 : null));
                 if ($rank !== null) {
-                    $found[] = [$rank, ['part_num' => $f[0], 'name' => $f[1] ?? '', 'cat_id' => $f[2] ?? '', 'material' => $f[3] ?? '']];
+                    $found[] = [$rank, $make($f)];
+                } elseif (count($words) > 1 && count($pending) < 400) {
+                    $left = array_values(array_filter($words, fn (string $w): bool => !str_contains($text, $w)));
+                    if (count($left) < count($words)) {
+                        $pending[] = [$f, $left];
+                    }
                 }
+            }
+        }
+        $colors = null;
+        foreach ($pending as [$f, $left]) {
+            $colors ??= array_map(fn (array $c): string => TextMatch::normalize($c['name']), $this->colors());
+            $ids = array_keys(array_filter($colors, fn (string $name): bool => TextMatch::matchesWords($name, $left)));
+            $have = array_values(array_intersect($ids, $this->partColors($f[0])));
+            if ($have !== []) {
+                $found[] = [3, $make($f, (string) $have[0])];
             }
         }
         usort($found, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: strnatcmp($a[1]['part_num'], $b[1]['part_num']));
         return array_column(array_slice($found, 0, $limit), 1);
     }
 
+    /** @return list<string> the ids of the colours a part exists in (from the inventories' pictures) */
+    public function partColors(string $partNum): array
+    {
+        $out = [];
+        foreach ($this->lookup('images', $partNum) as $f) {
+            $out[$f[1]] = true;
+        }
+        return array_map('strval', array_keys($out));
+    }
+
     /**
-     * Sets by name or number (#24, "fire station"): every word in the name, or the number; the
-     * number first, then newest first. Reads the set index buckets of the catalog.
+     * The categories that hold minifigure parts, in the figure's own order (heads, upper body,
+     * lower body, headwear and hair, hip, accessories, then the rest), each with a part to show as
+     * its picture.
+     *
+     * @return list<array{id: string, name: string, sample: string}>
+     */
+    public function minifigCategories(): array
+    {
+        $order = ['head' => 0, 'upper' => 1, 'torso' => 1, 'lower' => 2, 'leg' => 2, 'headwear' => 3, 'hair' => 3, 'hip' => 4, 'accessor' => 5];
+        $chosen = [];
+        foreach ($this->categories() as $id => $name) {
+            $text = TextMatch::normalize($name);
+            if (!str_contains($text, 'minifig')) {
+                continue;
+            }
+            $rank = 9;
+            foreach ($order as $word => $r) {
+                if (str_contains($text, $word)) {
+                    $rank = min($rank, $r);
+                }
+            }
+            $chosen[(string) $id] = [$rank, ['id' => (string) $id, 'name' => $name, 'sample' => '']];
+        }
+        // one pass over the parts: the first part of each category is its picture
+        foreach (glob($this->dir() . '/index/parts/*.tsv') ?: [] as $file) {
+            foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                $cat = $f[2] ?? '';
+                if (isset($chosen[$cat]) && ($chosen[$cat][1]['sample'] === '' || strnatcmp($f[0], $chosen[$cat][1]['sample']) < 0)) {
+                    $chosen[$cat][1]['sample'] = $f[0];
+                }
+            }
+        }
+        $out = array_values($chosen);
+        usort($out, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: strnatcasecmp($a[1]['name'], $b[1]['name']));
+        return array_column($out, 1);
+    }
+
+    /**
+     * The parts of a category, by number.
+     *
+     * @return list<array{part_num: string, name: string, cat_id: string, material: string, category: string, color_id: ?string, element: ?string}>
+     */
+    public function partsInCategory(string $catId, int $limit = 60): array
+    {
+        $category = $this->categories()[$catId] ?? '';
+        $out = [];
+        foreach (glob($this->dir() . '/index/parts/*.tsv') ?: [] as $file) {
+            foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                if (($f[2] ?? '') === $catId) {
+                    $out[] = ['part_num' => $f[0], 'name' => $f[1] ?? '', 'cat_id' => $catId, 'material' => $f[3] ?? '', 'category' => $category, 'color_id' => null, 'element' => null];
+                }
+            }
+        }
+        usort($out, fn (array $a, array $b): int => strnatcmp($a['part_num'], $b['part_num']));
+        return array_slice($out, 0, $limit);
+    }
+
+    /**
+     * Sets by name or number (#24, "fire station"): every word of the query (TextMatch) in the
+     * number and name, or the number itself; the number first, then newest first. Reads the set
+     * index buckets of the catalog.
      *
      * @return list<array{set_num: string, name: string, year: string, num_parts: string, img_url: string}>
      */
     public function searchSets(string $query, int $limit = 24): array
     {
-        $query = mb_strtolower(trim($query));
-        $words = preg_split('/\s+/', $query) ?: [];
-        if ($query === '') {
+        $words = TextMatch::words($query);
+        if ($words === []) {
             return [];
         }
+        $q = implode(' ', $words);
         $found = [];
         foreach (glob($this->dir() . '/index/sets/*.tsv') ?: [] as $file) {
             foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
                 $f = explode("\t", $line);
                 $num = strtolower($f[0]);
-                $name = mb_strtolower($f[1] ?? '');
-                $rank = $num === $query || CatalogIndex::base($num) === $query ? 0 : null;
-                if ($rank === null && array_filter($words, fn (string $w): bool => !str_contains($name, $w)) === []) {
-                    $rank = 1;
-                }
+                $rank = $num === $q || CatalogIndex::base($num) === $q ? 0 : (TextMatch::matchesWords(TextMatch::normalize($num . ' ' . ($f[1] ?? '')), $words) ? 1 : null);
                 if ($rank !== null) {
                     $found[] = [$rank, ['set_num' => $f[0], 'name' => $f[1] ?? '', 'year' => $f[2] ?? '', 'num_parts' => $f[4] ?? '', 'img_url' => $f[5] ?? '']];
                 }
