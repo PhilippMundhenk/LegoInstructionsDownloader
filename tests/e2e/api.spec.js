@@ -40,6 +40,9 @@ test('set files, styles and the icon are served', async ({ page }) => {
     ['/js/app.js', 'javascript'],
     ['/icons/icon.svg', 'image/svg+xml'],
     ['/manifest.webmanifest', 'application/manifest+json'],
+    ['/sw.js', 'javascript'],
+    ['/js/pwa.js', 'javascript'],
+    ['/offline.html', 'text/html'],
     ['/downloads/sets/lego/30640/30640_Prod.png', 'image/png'],
     ['/downloads/sets/lego/30640/1200001.pdf', 'application/pdf'],
   ]) {

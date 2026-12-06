@@ -238,5 +238,7 @@
   "pin.wrong": "Ce code PIN n'est pas le bon.",
   "catalog.advanced_only": "Passe en mode avancé dans le menu pour télécharger ou mettre à jour le catalogue.",
   "card.copies": "%d exemplaires",
-  "menu.set_page": "Pièces et exemplaires"
+  "menu.set_page": "Pièces et exemplaires",
+  "pwa.offline": "Hors ligne. Les pages et notices déjà ouvertes continuent de fonctionner.",
+  "pwa.updated": "Studstash a été mis à jour. Rechargez la page pour utiliser la nouvelle version."
 }

@@ -24,6 +24,22 @@ final class Page
         ['id' => 'catalog', 'href' => 'catalog.php', 'label' => 'nav.catalog'],
     ];
 
+    /**
+     * The version of the app for the service worker (#33): the newest change time of the scripts,
+     * styles and the worker itself. A new release changes it, which makes browsers install a new
+     * worker and drop what the old one saved.
+     */
+    public static function appVersion(): string
+    {
+        static $version = null;
+        if ($version === null) {
+            $root = dirname(__DIR__) . '/public';
+            $files = array_merge(glob("$root/js/*.js") ?: [], glob("$root/css/*.css") ?: [], ["$root/sw.js", "$root/manifest.webmanifest", "$root/offline.html"]);
+            $version = (string) max(1, ...array_map(fn (string $f): int => (int) @filemtime($f), $files));
+        }
+        return $version;
+    }
+
     /** Theme choices of the switch; "system" follows prefers-color-scheme. */
     public const THEMES = ['system', 'light', 'dark'];
 
@@ -80,8 +96,9 @@ final class Page
             'theme' => self::theme($cookie),
             'active' => $active,
             'nav' => self::NAV,
-            'scripts' => $bare ? $scripts : array_merge(['js/chrome.js'], $scripts),
+            'scripts' => array_merge(['js/pwa.js'], $bare ? [] : ['js/chrome.js'], $scripts),
             'bare' => $bare,
+            'appVersion' => self::appVersion(),
             'assetVersion' => $assetVersion,
             'title' => $title,
             'advanced' => $advanced,

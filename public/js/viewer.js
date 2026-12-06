@@ -397,6 +397,10 @@
             fail();
             return;
         }
+        // the service worker (#33) keeps the PDF that is open, to read it offline later
+        if (root.dataset.kind === 'pdf' && navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'keep', url: root.dataset.src });
+        }
         input.max = String(count);
         for (const control of [input, fitButton]) control.disabled = false;
         const asked = parseInt(new URLSearchParams(location.search).get('page'), 10);
