@@ -39,6 +39,7 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
     missing.tsv                 missing or lost parts (#26), optional, same columns
     *.pdf, *.png, *.jpg         instructions, their thumbnails, pictures
   loose-parts/<lot>.tsv         parts not tied to a set (#47)
+  loose-minifigs/<slug>/        minifigures not from a set (#47): minifig.txt, parts.tsv, photo
   tags/<group>.txt              tag groups and their values (#20)
   brands/<brand>.txt            brands added by the user (#21), optional
   catalog/rebrickable/          catalog dumps (#18)
@@ -133,7 +134,7 @@ non-LEGO brands carry their brand's numbers and stay separate in the parts libra
 `parts.tsv` is only ever written from a source (catalog, BrickLink, PDF parts list) and may be
 replaced by a refresh, so nothing typed by a person goes into it.
 
-### Manual part corrections and loose parts (#47)
+### Manual part corrections, loose parts and minifigures (#47)
 
 Corrections a person makes live in files that no import touches, with the same columns as
 `parts.tsv` plus a free-text `note`:
@@ -152,8 +153,25 @@ Corrections a person makes live in files that no import touches, with the same c
   one file per lot named by the user (`loose-parts/2026-11-pick-a-brick.tsv`), with an optional
   `# key: value` header for `name`, `date`, `source` and `brand` (default `lego`).
 
+- `loose-minifigs/<slug>/`: a minifigure not from a set (a LEGOLAND Minifigure Factory figure, a
+  single bought figure). `minifig.txt` in the `set.txt` format with `name`, `catalog` (the
+  Rebrickable `fig-…` number when it is a catalog figure, empty for a custom one), `quantity`,
+  `photo` (a picture in the folder, optional), `source`, `date` and `note`; an optional
+  `parts.tsv` lists its pieces. The slug follows the rules of a set number.
+
+  ```
+  name: Astronaut with my name
+  catalog:
+  quantity: 1
+  photo: front.jpg
+  source: LEGOLAND Minifigure Factory
+  date: 2026-08-14
+  ```
+
 The house-wide parts library is the sum over all sets without `sold` of
-`parts.tsv` × the set's `quantity` + `parts-adjust.tsv`, plus all `loose-parts/*.tsv`;
+`parts.tsv` × the set's `quantity` + `parts-adjust.tsv`, plus all `loose-parts/*.tsv`, plus the
+`parts.tsv` of every loose minifigure × its `quantity` (a catalog figure without one uses the
+catalog's inventory);
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
 grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv`.
 

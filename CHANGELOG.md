@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - Storage design in `docs/adr/0001-storage.md`: one folder per set with a `set.txt`, brands and
-  variants, quantity, parts inventories with manual corrections and loose parts, tags,
+  variants, quantity, parts inventories with manual corrections, loose parts and loose minifigures, tags,
   `config.json`, catalog dumps, atomic writes and locking, migration of old folders (#8)
 - Studstash icon (hand-drawn SVG), favicon, apple-touch and web app icons, web app manifest,
   social preview, and `docs/BRANDING.md` with the light and dark palette and its WCAG AA contrast
