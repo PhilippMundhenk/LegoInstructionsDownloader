@@ -163,7 +163,7 @@ final class PageTest extends TestCase
         $html = $page([Mode::COOKIE => 'advanced'], ['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false]);
         $this->assertStringContainsString('<option value="archive.org">archive.org</option>', $html);
         $this->assertStringNotContainsString('brickinstructions.com</option>', $html);
-        $this->assertStringContainsString('<span class="missing-badge">No instructions found</span>', $html);
+        $this->assertStringContainsString('<span class="instructions-empty missing-badge">No instructions found</span>', $html);
         $this->assertStringContainsString('href="https://archive.org/search?query=lego+10004"', $html);
         $this->assertStringNotContainsString('id="add-source"', $page([Mode::COOKIE => 'advanced'], ['lego.com' => true]), 'one source: nothing to choose');
         $simple = $page([], ['lego.com' => true, 'archive.org' => true]);
