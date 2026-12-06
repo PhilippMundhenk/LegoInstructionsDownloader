@@ -1,7 +1,7 @@
 {
   "picker.label": "Part",
   "picker.placeholder": "Part number, element ID or words",
-  "picker.help": "Type a part number (3626c), an element ID from an instruction parts list or Pick a Brick (4183167; the colour is filled in), a BrickLink number, or words (torso police). The order of the words does not matter.",
+  "picker.help": "Type a part number (3626c), an element ID from an instruction parts list or Pick a Brick (4183167; the colour is filled in), a BrickLink number, or words (torso police). The words can come in any sequence.",
   "picker.minifig_parts": "Minifigure parts",
   "picker.no_results": "No part found.",
   "picker.chosen": "Chosen: %s %s",

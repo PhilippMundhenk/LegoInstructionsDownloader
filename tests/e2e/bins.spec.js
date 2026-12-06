@@ -26,7 +26,7 @@ test('suggested bins, own bins, find a part and the set page', async ({ page }) 
   // find a part: nothing shows until something is typed
   await expect(page.locator('#bins-find-list .part-row:visible')).toHaveCount(0);
   await page.locator('#bins-find').fill('plate 1 x 2');
-  await expect(page.locator('#bins-find-list .part-row:visible .part-bin')).toHaveText(['Bin: Blue', 'Bin: Everything else']);
+  await expect(page.locator('#bins-find-list .part-row:visible .part-bin')).toHaveText(['Bin: Blue', 'Bin: Everything else', 'Bin: Blue']); // 3024 matches too: its number holds the 2
   await page.locator('#bins-find').fill('nothing like it');
   await expect(page.locator('#bins-find-none')).toBeVisible();
 

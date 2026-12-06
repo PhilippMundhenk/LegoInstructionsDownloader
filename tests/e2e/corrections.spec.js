@@ -175,6 +175,7 @@ test('the part picker: element ID, words, minifigure categories, colours of the 
   await expect(lot.locator('.part-picker-item')).toHaveCount(1);
   await expect(lot.locator('.part-picker-item')).toContainText('970c00');
   await input.fill('3001 yellow');
+  await expect(lot.locator('.part-picker-item')).toContainText('3001');
   await lot.locator('.part-picker-item').click();
   await expect(lot.locator('select[name="color"]')).toHaveValue('14');
   await input.fill('zzz');
