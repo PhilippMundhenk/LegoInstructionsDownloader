@@ -121,6 +121,8 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
         <span aria-hidden="true">·</span>
         <a href="backup.php"><?= $t('footer.backup') ?></a>
         <span aria-hidden="true">·</span>
+        <a href="wishlist.php"><?= $t('footer.wishlist') ?></a>
+        <span aria-hidden="true">·</span>
         <a href="stats.php"><?= $t('footer.stats') ?></a>
 <?php if ($advanced): ?>
         <span aria-hidden="true">·</span>

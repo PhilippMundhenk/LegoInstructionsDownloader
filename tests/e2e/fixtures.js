@@ -94,7 +94,7 @@ export async function axe(page, what) {
  * code that ran just before it is saved by goto() before the page is loaded again.
  */
 export async function reloadedBy(page, action) {
-  const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('/api.php'));
+  const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('api.php'));
   let seen;
   const requested = new Promise((r) => { seen = r; });
   await page.route(isPage, (route) => {

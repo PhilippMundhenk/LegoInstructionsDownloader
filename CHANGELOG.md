@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Wishlist (#27), `wishlist.php` (footer link): wanted LEGO sets in the text file `wishlist.tsv`
+  (id, date, name, note), apart from the owned sets (not counted, searched or listed with them;
+  included in backups). Everybody can add a wish (simple mode too, a number already owned or with
+  several variants is explained); in advanced mode *Got it* puts the set in the download queue
+  and the worker takes it off the list when it has arrived (a failed download stays wanted
+  and shows why), *Remove* drops it. `wishlist-share.php` is a read-only page to hand around or print
+  (no buttons, no navigation, print style), sets that arrived are left out. New file only: nothing
+  to migrate or backfill
 - Collection statistics (#30), `stats.php` in every mode (footer link): sets, copies, pieces and
   minifigures in the house, sets per theme (top ten, the rest as "other"), year (by decade when
   there are more than twenty years) and brand, and per value of every tag group (sets without a

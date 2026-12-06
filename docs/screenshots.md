@@ -168,6 +168,17 @@ in the house and the oldest and largest sets. Open in every mode; sold sets are 
 | ![The statistics page, light](screenshots/stats-light.png) | ![The statistics page, dark](screenshots/stats-dark.png) |
 | ![The statistics page on a phone, light](screenshots/stats-phone-light.png) | ![The statistics page on a phone, dark](screenshots/stats-phone-dark.png) |
 
+## Wishlist
+
+Wanted sets, kept apart from the sets you own. Everybody can add a wish; in advanced mode *Got it*
+downloads the set through the queue and takes it off the list, *Remove* drops it. The share page is
+read-only and prints cleanly.
+
+| Light | Dark |
+| --- | --- |
+| ![The wishlist, light](screenshots/wishlist-light.png) | ![The wishlist, dark](screenshots/wishlist-dark.png) |
+| ![The share page on a phone, light](screenshots/wishlist-share-light.png) | ![The share page on a phone, dark](screenshots/wishlist-share-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
