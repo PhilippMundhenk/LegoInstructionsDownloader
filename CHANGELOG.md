@@ -32,6 +32,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Copies of a set (#29): `quantity` in `set.txt` is edited on the new set page (`set.php?id=…`,
+  linked from the parts library) through `api.php?action=quantity`, and the parts library
+  multiplies the set's parts by it; the set page also lists the set's parts
 - Parts per set and the parts library (#19): `parts.tsv` per set from the catalog (latest
   inventory version or `inventory_version` in `set.txt`, spares, minifigures, multipacks
   expanded), written for existing sets too; the *Parts* page sums all owned, not sold sets per

@@ -51,6 +51,14 @@ the count; search, colour, category and set filters, and the exports.
 | ![The parts library, light](screenshots/parts-light.png) | ![The parts library, dark](screenshots/parts-dark.png) |
 | ![The parts library on a phone, light](screenshots/parts-phone-light.png) | ![The parts library on a phone, dark](screenshots/parts-phone-dark.png) |
 
+## Set
+
+One set: its picture and details, the copies owned and its parts list.
+
+| Light | Dark |
+| --- | --- |
+| ![A set's page, light](screenshots/set-light.png) | ![A set's page, dark](screenshots/set-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the

@@ -1,0 +1,79 @@
+<?php
+/**
+ * One set inside the layout: its copies and its parts list. Variables come from SetPage::render();
+ * every value is escaped with $e or $t.
+ *
+ * @var ?array<string, mixed> $set Library::info(), null when the set does not exist
+ * @var ?\Studstash\Meta $meta
+ * @var ?array{meta: array<string, string>, rows: list<array<string, mixed>>} $parts
+ * @var array<string, array{name: string, rgb: string}> $colors
+ * @var array<string, string> $names part or figure number => name
+ * @var array<string, string> $images "part<TAB>color" => URL (only whether one exists matters here)
+ * @var array<string, string> $strings
+ * @var string $assetVersion
+ * @var \Closure(string): string $e
+ * @var \Closure(string, array): string $t
+ */
+?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/set.css?v=<?= $e($assetVersion) ?>">
+<main id="main" class="page set-page">
+    <p><a href="parts.php"><?= $t('setpage.back') ?></a></p>
+<?php if ($set === null): ?>
+    <p class="empty"><?= $t('setpage.not_found') ?></p>
+<?php else: ?>
+    <div class="set-head">
+        <?php if ($set['image'] !== null): ?>
+            <img class="set-picture" src="<?= $e($set['image']) ?>" alt="">
+        <?php endif; ?>
+        <div>
+            <h2 class="set-title"><?= $e($set['title']) ?></h2>
+            <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>
+            <form id="quantity-form" class="set-quantity" data-id="<?= $e($set['id']) ?>">
+                <label class="section-title" for="quantity"><?= $t('setpage.quantity_label') ?></label>
+                <div class="set-quantity-row">
+                    <input id="quantity" name="quantity" type="number" min="1" max="<?= \Studstash\Library::MAX_QUANTITY ?>" step="1" value="<?= (int) $set['quantity'] ?>" required>
+                    <button class="btn btn-primary" type="submit"><?= $t('setpage.save') ?></button>
+                </div>
+                <p id="quantity-status" class="set-status" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="set-parts-title"><?= $t('setpage.parts') ?></h3>
+<?php if ($parts === null || $parts['rows'] === []): ?>
+    <p class="empty"><?= $t('setpage.no_parts') ?></p>
+<?php else: ?>
+    <p class="set-parts-note">
+        <span id="counted"><?= $t('setpage.counted', [(int) $set['quantity']]) ?></span>
+        <?php if (($parts['meta']['version'] ?? '') !== ''): ?>
+            <?= $t('setpage.version', [$parts['meta']['version'], (string) count(preg_split('/\s+/', trim($parts['meta']['versions'] ?? '1')) ?: [1])]) ?>
+        <?php endif; ?>
+        <a href="parts.php?set=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('setpage.in_library') ?></a>
+    </p>
+    <ul class="parts-list">
+    <?php foreach ($parts['rows'] as $row): $color = $colors[$row['color']] ?? null; ?>
+        <li class="part-row">
+            <?php if (isset($images[$row['part'] . "\t" . $row['color']])): ?>
+                <img class="part-img" loading="lazy" src="part-image.php?part=<?= $e(rawurlencode($row['part'])) ?>&amp;color=<?= $e(rawurlencode($row['color'])) ?>" alt="" width="64" height="64">
+            <?php else: ?>
+                <span class="part-img part-img--none" aria-hidden="true"></span>
+            <?php endif; ?>
+            <div class="part-info">
+                <div><span class="part-num"><?= $e($row['part']) ?></span> <span class="part-name"><?= $e($names[$row['part']] ?? '') ?></span></div>
+                <?php if ($row['kind'] === 'minifig'): ?>
+                    <div class="part-color"><?= $t('setpage.minifig') ?></div>
+                <?php else: ?>
+                    <div class="part-color"><span class="swatch" data-rgb="<?= $e($color['rgb'] ?? '') ?>"></span><?= $e($color['name'] ?? $row['color']) ?></div>
+                <?php endif; ?>
+            </div>
+            <div class="part-qty">
+                <strong class="qty"><?= (int) $row['quantity'] ?></strong>
+                <?php if ($row['spare']): ?><span class="spare"><?= $t('setpage.spare') ?></span><?php endif; ?>
+            </div>
+        </li>
+    <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+<?php endif; ?>
+</main>
+<script id="set-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

@@ -125,5 +125,21 @@
   "parts.export": "निर्यात",
   "parts.export_rebrickable": "Rebrickable CSV",
   "parts.export_bricklink": "BrickLink XML",
-  "parts.filtered_empty": "कोई पार्ट मेल नहीं खाता।"
+  "parts.filtered_empty": "कोई पार्ट मेल नहीं खाता।",
+  "setpage.back": "← पार्ट्स",
+  "setpage.not_found": "यह सेट मौजूद नहीं है।",
+  "setpage.year": "%s",
+  "setpage.theme": "%s",
+  "setpage.pieces": "%s पार्ट्स",
+  "setpage.quantity_label": "आपके पास प्रतियाँ",
+  "setpage.save": "सहेजें",
+  "setpage.saved": "सहेजा गया: %d प्रतियाँ।",
+  "setpage.failed": "सहेजा नहीं जा सका: %s",
+  "setpage.parts": "इस सेट के पार्ट्स",
+  "setpage.no_parts": "अभी कोई पार्ट्स सूची नहीं। कैटलॉग सेट को जानता हो तो उससे भरी जाती है।",
+  "setpage.counted": "प्रति प्रति; पार्ट्स लाइब्रेरी इन्हें %d बार गिनती है।",
+  "setpage.version": "इन्वेंटरी संस्करण %s, कुल %s में से।",
+  "setpage.in_library": "पार्ट्स लाइब्रेरी में दिखाएँ",
+  "setpage.minifig": "मिनीफ़िगर",
+  "setpage.spare": "अतिरिक्त"
 }

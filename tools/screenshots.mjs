@@ -50,6 +50,10 @@ const SCREENS = [
     await page.goto(BASE + '/parts.php');
     await page.waitForLoadState('networkidle');
   }],
+  ['set', 'desktop', async (page) => {
+    await page.goto(BASE + '/set.php?id=lego/6080');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');

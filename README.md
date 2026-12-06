@@ -32,6 +32,8 @@ more) are planned, see below.
   part and colour, with picture, colour, category and the sets it comes from; search, filter by
   colour, category or set, and export as a Rebrickable CSV or BrickLink XML list. Parts lists come
   from the catalog (`parts.tsv` in each set's folder), also for sets you had before.
+- **Copies of a set**: a set's page (linked from the parts library) shows its parts list and how
+  many copies you own; with two copies its parts count twice in the parts library.
 - **Local catalog** of sets, parts, colours and minifigures from Rebrickable's free downloads,
   fetched on the *Catalog* page (link in the footer) and kept on your server. It fills in the
   year, theme and piece count of your sets, including sets you had before; names you gave a set
