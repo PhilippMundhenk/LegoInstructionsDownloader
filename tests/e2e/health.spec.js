@@ -24,7 +24,8 @@ test('the status page shows the facts and the sets with problems', async ({ page
   put('sets/lego/10009/.keep', '');
   put('source-check.txt', 'checked: 2026-12-01T06:00:00Z\nok\tlego.com\t10001\t\nFAIL\tarchive.org\t6080\t\tfirst PDF is not a real file of its kind\n');
   await page.goto('/');
-  await page.locator('.footer-links').getByRole('link', { name: 'Status' }).click();
+  await page.locator('#menu-open').click();
+  await page.locator('#drawer .drawer-link', { hasText: 'Status' }).click();
   await expect(page).toHaveTitle('Status · Studstash');
   const facts = page.locator('#health-facts');
   await expect(facts.locator('[data-field="version"]')).toHaveText('dev');
@@ -122,7 +123,7 @@ test.describe('simple mode', () => {
     await page.goto('/status.php');
     await expect(page.locator('#health-simple')).toBeVisible();
     await expect(page.locator('#health-facts')).toHaveCount(0);
-    await expect(page.locator('.footer-links').getByRole('link', { name: 'Status' })).toHaveCount(0);
+    await expect(page.locator('#drawer .drawer-link', { hasText: 'Status' })).toHaveCount(0);
     const status = await page.request.get('/api.php?action=status');
     expect(status.status()).toBe(403);
     expect((await status.json()).kind).toBe('simple_mode');

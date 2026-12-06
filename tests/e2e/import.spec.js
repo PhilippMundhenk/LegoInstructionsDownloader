@@ -12,7 +12,8 @@ const row = (page, number) => page.locator('#import-rows tr', { hasText: number 
 
 test('a Rebrickable file is previewed, the new sets are queued and downloaded with their copies', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.footer-links').getByRole('link', { name: 'Import' }).click();
+  await page.locator('#menu-open').click();
+  await page.locator('#drawer .drawer-link', { hasText: 'Import' }).click();
   await expect(page).toHaveTitle('Import a collection · Studstash');
   await upload(page, 'sets.csv', REBRICKABLE);
   await page.getByRole('button', { name: 'Check the list' }).click();
@@ -109,7 +110,7 @@ test.describe('simple mode', () => {
     await page.goto('/import.php');
     await expect(page.locator('#import-simple')).toBeVisible();
     await expect(page.locator('#import-form')).toHaveCount(0);
-    await expect(page.locator('.footer-links').getByRole('link', { name: 'Import' })).toHaveCount(0);
+    await expect(page.locator('#drawer .drawer-link', { hasText: 'Import' })).toHaveCount(0);
     for (const action of ['preview', 'apply']) {
       const r = await page.request.post(`/import-api.php?action=${action}`, { form: { text: '10001', 'items[]': 'lego/10001' }, headers: API_HEADERS });
       expect(r.status(), action).toBe(403);

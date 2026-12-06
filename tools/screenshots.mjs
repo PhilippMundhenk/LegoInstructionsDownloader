@@ -23,6 +23,7 @@ const DEVICES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
   'tablet-landscape': { viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true },
 };
 
@@ -33,9 +34,16 @@ const advanced = (page) => page.context().addCookies([{ name: 'studstash_mode', 
 const SCREENS = [
   ['collection', 'desktop', async () => {}],
   ['phone', 'phone', async () => {}],
+  // the drawer on a phone and the bar at 820 px (#125)
+  ['drawer', 'phone', async (page) => {
+    await page.locator('#menu-open').click();
+    await page.locator('#drawer').waitFor();
+    await page.waitForTimeout(300);
+  }],
+  ['tablet', 'tablet', async () => {}],
   ['menu', 'desktop', async (page) => {
-    await page.locator('#app-menu summary').click();
-    await page.locator('.app-menu-panel').waitFor();
+    await page.locator('#menu-open').click();
+    await page.locator('#drawer').waitFor();
   }],
   // advanced mode (#14): the menu on a card
   ['card-menu', 'desktop', async (page) => {

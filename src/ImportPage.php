@@ -21,6 +21,6 @@ final class ImportPage
         foreach (self::JS_KEYS as $key) {
             $strings[$key] = $i18n->t($key);
         }
-        return Page::render('import', ['strings' => $strings, 'assetVersion' => $assetVersion, 'formats' => ImportParser::FORMATS], $i18n, $cookie, $assetVersion, 'sets', ['js/import.js'], $i18n->t('import.title'), $mode);
+        return Page::render('import', ['strings' => $strings, 'assetVersion' => $assetVersion, 'formats' => ImportParser::FORMATS], $i18n, $cookie, $assetVersion, 'import', ['js/import.js'], $i18n->t('import.title'), $mode);
     }
 }

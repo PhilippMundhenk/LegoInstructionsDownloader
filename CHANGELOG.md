@@ -201,6 +201,10 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Navigation for phones (#125, #115): the menu button opens a side drawer with every page grouped
+  (collection, parts, manage), the current page marked, simple mode reduced to what children need,
+  and the mode, theme and language below; Statistics and Wishlist are in the bar, Import, Backup,
+  Status and Settings in the drawer; the bar never wraps and leaves what does not fit to the drawer
 - Settings page (#90, *Menu, Settings* in advanced mode): every key of `config.json` with labels in six
   languages, saved at once through `settings-api.php`, environment and container keys read only;
   the admin PIN is set, changed or removed there (the current PIN is needed). The add box is labelled

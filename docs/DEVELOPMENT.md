@@ -119,7 +119,7 @@ the menu (theme, language), toasts in `#status`, and the footer with the disclai
 2. Add `public/<page>.php`: load the config and the locale as `public/index.php` does, then
    `echo Page::render('<page>', $vars, $i18n, $_COOKIE, $version, '<page>', ['js/<page>.js'], $title);`
    with the same security headers.
-3. Add the link to `Page::NAV` (`id`, `href`, label key) and the label to `src/i18n/<lang>/core.json` in all six languages.
+3. Add the link to `Page::NAV` (`id`, `href`, label key, `group` in the drawer, `top` for the bar on wide screens, `advanced` when simple mode hides it) and the label to `src/i18n/<lang>/core.json` in all six languages.
    Strings the script needs go into `I18n::JS_KEYS`.
 4. Colours only from the tokens at the top of `css/main.css` (docs/BRANDING.md); components
    (`.btn`, `.btn-primary`, `.icon-btn`, `.section-title`, `.card`, `.empty`, `.toast`) are shared.

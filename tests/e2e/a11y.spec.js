@@ -10,7 +10,7 @@ for (const theme of ['light', 'dark']) {
       await page.goto('/');
       await page.locator('#show-sold').check();
       await axe(page, `collection ${theme} ${device}`);
-      await page.locator('#app-menu summary').click();
+      await page.locator('#menu-open').click();
       await axe(page, `app menu ${theme} ${device}`);
       await page.keyboard.press('Escape');
       await page.locator('.card[data-id="lego/30640"] .card-menu-btn').click();
@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark']) {
     // the opposite system setting, so the explicit choice is what is checked
     await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
     await page.goto('/');
-    await page.locator('#app-menu summary').click();
+    await page.locator('#menu-open').click();
     await page.locator(`input[name="theme"][value="${theme}"]`).check();
     await axe(page, `picked ${theme}`);
   });

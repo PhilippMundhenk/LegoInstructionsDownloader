@@ -32,7 +32,7 @@ final class SettingsPageTest extends TestCase
         $this->assertStringContainsString('No PIN is set', $html);
         $this->assertStringContainsString('<form id="pin-change"', $html);
         $this->assertStringNotContainsString('id="pin-current"', $html);
-        $this->assertStringContainsString('<a class="menu-link" href="settings.php">Settings</a>', $html);
+        $this->assertStringContainsString('<a class="drawer-link" href="settings.php" aria-current="page">Settings</a>', $html);
         $this->assertStringContainsString('<script src="js/settings.js?v=3"></script>', $html);
     }
 
@@ -43,7 +43,7 @@ final class SettingsPageTest extends TestCase
         $this->assertStringNotContainsString('<form id="pin-change"', $simple);
         $this->assertStringContainsString('data-key="delay_ms" readonly>', $simple);
         $this->assertStringContainsString('data-key="brickinstructions" disabled>', $simple);
-        $this->assertStringNotContainsString('menu-link', $simple);
+        $this->assertStringNotContainsString('href="settings.php"', $simple);
         $pin = new Mode('2468');
         file_put_contents("{$this->dir}/config.json", '{"admin": {"pin": "2468"}}');
         $html = $this->render([Mode::COOKIE => $pin->cookieValue()], [], 'de');

@@ -25,7 +25,7 @@ final class WishlistPage
             'busy' => in_array('downloading', array_column($items, 'state'), true),
             'strings' => $strings,
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'sets', ['js/wishlist.js'], $i18n->t('wishlist.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'wishlist', ['js/wishlist.js'], $i18n->t('wishlist.title'), $mode);
     }
 
     /**

@@ -1,9 +1,11 @@
-// The chrome every page shares (src/templates/layout.php): the menu in the brand bar with the
-// theme and language switches. Loaded on every page before the page's own script.
+// The chrome every page shares (src/templates/layout.php): the side drawer with every page and the
+// mode, theme and language switches (#125), and the bar's navigation, which never wraps. Loaded on
+// every page before the page's own script.
 (function () {
     'use strict';
     const root = document.documentElement;
-    const menu = document.getElementById('app-menu');
+    const drawer = document.getElementById('drawer');
+    const menuOpen = document.getElementById('menu-open');
     const lang = document.getElementById('lang');
     const YEAR = 365 * 24 * 3600;
     const BAR = { light: '#2A6FDB', dark: '#1E1E1E' };
@@ -96,14 +98,35 @@
     // closed without the right PIN: the switch shows the mode the page is in
     pinDialog.addEventListener('close', () => showMode(current));
 
-    // the menu closes on a click elsewhere and on Escape, with the focus back on its button
-    document.addEventListener('click', (e) => {
-        if (menu.open && !menu.contains(e.target)) menu.open = false;
+    // ---- the drawer: a modal dialog, so the focus stays in it and Escape closes it ----
+    menuOpen.addEventListener('click', () => {
+        drawer.showModal();
+        menuOpen.setAttribute('aria-expanded', 'true');
+        (drawer.querySelector('[aria-current="page"]') || drawer.querySelector('a')).focus();
     });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && menu.open) {
-            menu.open = false;
-            menu.querySelector('summary').focus();
+    document.getElementById('menu-close').addEventListener('click', () => drawer.close());
+    // a click on the backdrop (outside the panel) closes it too
+    drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) drawer.close();
+    });
+    drawer.addEventListener('close', () => {
+        menuOpen.setAttribute('aria-expanded', 'false');
+        menuOpen.focus();
+    });
+
+    // ---- the bar's navigation never wraps: what does not fit is left to the drawer ----
+    const nav = document.querySelector('.nav ul');
+    function fitNav() {
+        const items = Array.from(nav.children);
+        for (const li of items) li.hidden = false;
+        const right = nav.getBoundingClientRect().right;
+        // from the first item that does not fit, the rest is hidden, so the order stays
+        let cut = false;
+        for (const li of items) {
+            if (!cut && li.getBoundingClientRect().right > right + 1) cut = true;
+            li.hidden = cut;
         }
-    });
+    }
+    fitNav();
+    window.addEventListener('resize', fitNav);
 })();

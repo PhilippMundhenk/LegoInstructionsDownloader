@@ -14,7 +14,7 @@ final class StatsPage
             'stats' => $stats->compute(),
             'assetVersion' => $assetVersion,
             'n' => static fn (int $v): string => number_format($v, 0, '', "\u{202F}"),
-        ], $i18n, $cookie, $assetVersion, 'sets', [], $i18n->t('stats.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'stats', [], $i18n->t('stats.title'), $mode);
     }
 
     /**
