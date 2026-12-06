@@ -45,4 +45,3 @@
 /* Missing and lost parts (#26) */
 .set-incomplete { margin: 0 0 4px; }
 .set-incomplete a { color: var(--bad); font-weight: 600; }
-.set-incomplete[hidden] { display: none; }

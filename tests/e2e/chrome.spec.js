@@ -114,3 +114,18 @@ test('cards fit a phone screen in two columns with large targets', async ({ page
   const menuBtn = await page.locator('.card-menu-btn').first().boundingBox();
   expect(menuBtn.height).toBeGreaterThanOrEqual(44);
 });
+
+test('the hidden attribute wins over component classes', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    for (const [tag, cls] of [['button', 'btn btn-primary'], ['div', 'app-menu-panel'], ['span', 'segment']]) {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.hidden = true;
+      el.textContent = 'x';
+      el.dataset.probe = '1';
+      document.querySelector('main').append(el);
+    }
+  });
+  for (const el of await page.locator('[data-probe]').all()) await expect(el).toBeHidden();
+});

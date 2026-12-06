@@ -133,6 +133,7 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
 - Sources in the page (#52): advanced mode chooses the source in the add dialog (automatic or one
   enabled source); a set kept without instructions shows "No instructions found" and, in advanced
   mode, where to look; a set number already owned offers "Add another copy" (`api.php?action=add_copy`,

@@ -79,6 +79,10 @@
 
 * { box-sizing: border-box; }
 
+/* The hidden attribute always wins: component classes that set display (flex, grid, inline-flex)
+   would otherwise show elements the page has hidden, as happened with .btn and .viewer-item. */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   background: var(--bg);
@@ -429,8 +433,6 @@ input[type="checkbox"] {
   border-radius: 8px;
 }
 
-.empty[hidden] { display: none; }
-
 /* ---------- cards ---------- */
 
 .cards {
@@ -462,7 +464,6 @@ input[type="checkbox"] {
 /* lifts the card above its neighbours so the open menu is not painted under the next row */
 .card.menu-open { z-index: 10; }
 
-.card[hidden],
 .cards:not(.show-sold) .card.is-sold { display: none; }
 
 .card.deleting { opacity: 0.5; pointer-events: none; }
@@ -583,8 +584,6 @@ input[type="checkbox"] {
   border-radius: 10px;
   box-shadow: var(--shadow-pop);
 }
-
-.card-menu-popover[hidden] { display: none; }
 
 .card-menu-item {
   display: flex;
@@ -744,8 +743,6 @@ input.big-input {
   font-weight: 600;
 }
 
-.add-progress[hidden] { display: none; }
-
 .add-error:not(:empty) {
   margin-top: 16px;
   padding: 10px 14px;
@@ -762,8 +759,6 @@ input.big-input {
   gap: 10px;
   margin-top: 16px;
 }
-
-.add-choices[hidden] { display: none; }
 
 .add-copy-note { margin: 0; font-weight: 600; }
 

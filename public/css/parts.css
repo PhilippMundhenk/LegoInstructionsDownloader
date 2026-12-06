@@ -53,8 +53,6 @@
   box-shadow: var(--shadow);
 }
 
-.part-row[hidden] { display: none; }
-
 .part-img {
   display: block;
   width: 64px;
@@ -85,8 +83,6 @@
 .part-qty { text-align: right; display: grid; justify-items: end; }
 .part-qty .qty { font-size: 20px; font-variant-numeric: tabular-nums; }
 .part-qty .spare { color: var(--muted); font-size: 12px; }
-.part-qty .spare[hidden] { display: none; }
-
 @media (max-width: 480px) {
   .parts-list { grid-template-columns: 1fr; }
 }
