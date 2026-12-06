@@ -246,8 +246,8 @@ test('page scans without a PDF are shown as pictures', async ({ page }) => {
   await expect(status(page)).toHaveText('Page 2 of 3');
   await drawn(page);
   // unreadable scans
-  writeFileSync(resolve(dir, 'scan-002.jpg'), 'not a picture');
-  await page.goto('/viewer.php?id=lego%2F10090&page=2');
+  writeFileSync(resolve(dir, 'scan-003.jpg'), 'not a picture');
+  await page.goto('/viewer.php?id=lego%2F10090&page=3');
   await expect(page.locator('#viewer-message')).toHaveText('These instructions could not be opened. Download the PDF instead.');
 });
 

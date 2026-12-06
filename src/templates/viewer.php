@@ -54,7 +54,7 @@ $chevron = static fn (string $d): string => '<svg viewBox="0 0 24 24" width="40"
     </p>
 
     <div class="viewer-controls">
-        <form id="viewer-jump" class="viewer-jump">
+        <form id="viewer-jump" class="viewer-jump" novalidate>
             <label class="visually-hidden" for="viewer-page"><?= $t('viewer.page_label') ?></label>
             <input id="viewer-page" type="number" min="1" step="1" inputmode="numeric" disabled>
             <button class="btn" type="submit"><?= $t('viewer.go') ?></button>
