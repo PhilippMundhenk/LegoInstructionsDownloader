@@ -35,6 +35,7 @@ final class ApiTest extends TestCase
             'STUDSTASH_SOURCES_BRICKINSTRUCTIONS_BASE_URL' => SimServer::url(),
             'STUDSTASH_HTTP_TIMEOUT' => '5',
             'STUDSTASH_HTTP_DELAY_MS' => '0',
+            'STUDSTASH_QUEUE_AUTOSTART' => '0',
         ]), new I18n('en'));
         $this->file('30640/name.txt', 'Cute Pug');
     }

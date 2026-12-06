@@ -239,7 +239,13 @@ final class BackfillTest extends TestCase
         $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LEGO_BASE_URL' => SimServer::url(), 'STUDSTASH_SOURCES_ARCHIVE_ORG' => '0', 'STUDSTASH_HTTP_DELAY_MS' => '0', 'STUDSTASH_BACKFILL_DELAY_MS' => '0']);
         $this->file('10002/name.txt', 'x');
         (new Migrator($this->lib, $this->log))->run();
+        $config = Config::load(['STUDSTASH_QUEUE_AUTOSTART' => '0', 'STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LEGO_BASE_URL' => SimServer::url(), 'STUDSTASH_SOURCES_ARCHIVE_ORG' => '0', 'STUDSTASH_HTTP_DELAY_MS' => '0', 'STUDSTASH_BACKFILL_DELAY_MS' => '0']);
         $this->assertSame(1, Backfill::fromConfig($config, $this->log)->run()['checked']);
+        // the download is a job of the queue; the worker does it and writes the outcome into the state
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/10002/6000011.pdf");
+        $this->assertSame('queued', (new BackfillState("{$this->dir}/backfill.tsv"))->read()['lego/10002']['status']);
+        $this->assertSame(1, \Studstash\QueueWorker::fromConfig($config, $this->log)->run()['done']);
         $this->assertFileExists("{$this->dir}/sets/lego/10002/6000011.pdf");
+        $this->assertSame('done', (new BackfillState("{$this->dir}/backfill.tsv"))->read()['lego/10002']['status']);
     }
 }

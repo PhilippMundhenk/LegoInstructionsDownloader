@@ -1,0 +1,20 @@
+{
+  "queue.title": "डाउनलोड कतार",
+  "queue.empty": "कतार में कुछ नहीं है।",
+  "queue.summary": "%d प्रतीक्षा में, %d चल रहे, %d विफल",
+  "queue.state.queued": "प्रतीक्षा में",
+  "queue.state.running": "डाउनलोड हो रहा है",
+  "queue.state.done": "पूरा",
+  "queue.state.failed": "विफल",
+  "queue.files": "फ़ाइलें: %d / %d",
+  "queue.phase.lookup": "खोज रहा है",
+  "queue.phase.files": "फ़ाइलें डाउनलोड हो रही हैं",
+  "queue.phase.storing": "सहेज रहा है",
+  "queue.attempt": "प्रयास %d",
+  "queue.next_try": "अगला प्रयास %s",
+  "queue.retry": "फिर कोशिश करें",
+  "queue.remove": "हटाएँ",
+  "queue.retry_all": "सभी विफल फिर कोशिश करें",
+  "queue.clear": "पूरे हुए साफ़ करें",
+  "queue.simple_hint": "सेट एक के बाद एक डाउनलोड होते हैं, दोबारा कोशिश के साथ। काम रीस्टार्ट के बाद भी बने रहते हैं।"
+}

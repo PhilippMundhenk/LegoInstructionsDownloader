@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Persistent download queue (#32, backend of #57): jobs are text files in `<data>/queue/`, one
+  worker (`bin/queue.php`, started by the app, at container start and hourly) downloads them one at
+  a time with retries after 30 s, 2 min, 10 min and 1 h, and a job that was running when the container
+  stopped is queued again. The backfill of existing sets now goes through it (its state file knows
+  `queued`; the worker writes the outcome). `download` with `queue=1` queues several numbers;
+  `api.php?action=queue` lists the jobs with their progress per file, `action=progress&set_id=` tells
+  what one download does (lookup, files done of all, saving), `queue_retry` / `queue_remove` are
+  advanced mode. The status page lists the queue with *Try again* and *Remove*. `queue.autostart`
+  in `config.json` switches off the start of the worker by the app. Details in docs/queue.md. Old data
+  needs nothing: the queue starts empty
 - Status page and health check (#36): `status.php` (advanced mode, linked in the footer) shows the
   version, the data folder with its disk use and the largest sets, the catalog date, the state of the
   fill-in of existing sets (backfill and catalog backfill) with a button to run it, the last source

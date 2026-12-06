@@ -27,6 +27,7 @@ final class Health
         private readonly string $version,
         private readonly ?Backfill $backfill = null,
         private readonly ?CatalogUpdater $catalog = null,
+        private readonly ?Queue $queue = null,
     ) {
     }
 
@@ -38,6 +39,7 @@ final class Health
             Version::current(),
             Backfill::fromConfig($config, $log),
             CatalogUpdater::fromConfig($config, $log),
+            new Queue($config->dataDir, $log),
         );
     }
 
@@ -67,6 +69,7 @@ final class Health
         $all = is_dir($dir) ? @disk_total_space($dir) : false;
         $backfill = $this->backfill?->status() ?? ['counts' => ['done' => 0, 'missing' => 0, 'error' => 0], 'ambiguous' => [], 'running' => false];
         $catalog = $this->catalog?->status();
+        $queue = $this->queue?->status(0) ?? ['running' => false, 'counts' => ['queued' => 0, 'running' => 0, 'done' => 0, 'failed' => 0]];
         $problems = $scan['problems'];
         foreach ($backfill['ambiguous'] as $id) {
             if (!self::has($problems, $id, 'variant')) {
@@ -95,6 +98,7 @@ final class Health
                 'sets' => $scan['catalog'],
             ],
             'backfill' => ['running' => $backfill['running'], 'counts' => $backfill['counts']],
+            'queue' => ['running' => $queue['running'], 'counts' => $queue['counts']],
             'source_check' => SourceCheckLog::forDataDir($dir)->read(),
             'log' => $this->logLines(25),
             'problems' => $problems,

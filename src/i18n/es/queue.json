@@ -1,0 +1,20 @@
+{
+  "queue.title": "Cola de descargas",
+  "queue.empty": "No hay nada en la cola.",
+  "queue.summary": "%d en espera, %d en curso, %d fallidas",
+  "queue.state.queued": "en espera",
+  "queue.state.running": "descargando",
+  "queue.state.done": "hecha",
+  "queue.state.failed": "fallida",
+  "queue.files": "%d de %d archivos",
+  "queue.phase.lookup": "buscando",
+  "queue.phase.files": "descargando archivos",
+  "queue.phase.storing": "guardando",
+  "queue.attempt": "intento %d",
+  "queue.next_try": "próximo intento %s",
+  "queue.retry": "Reintentar",
+  "queue.remove": "Quitar",
+  "queue.retry_all": "Reintentar todas las fallidas",
+  "queue.clear": "Borrar las terminadas",
+  "queue.simple_hint": "Los sets se descargan uno tras otro, con reintentos. Las tareas sobreviven a un reinicio."
+}

@@ -11,6 +11,9 @@ final class HealthPage
     public const JS_KEYS = [
         'health.repairing', 'health.repaired', 'health.repair_failed', 'health.backfill_started',
         'health.backfill_failed', 'health.backfill_running', 'status.network_error',
+        'queue.empty', 'queue.summary', 'queue.state.queued', 'queue.state.running', 'queue.state.done', 'queue.state.failed',
+        'queue.files', 'queue.phase.lookup', 'queue.phase.files', 'queue.phase.storing', 'queue.attempt', 'queue.next_try',
+        'queue.retry', 'queue.remove',
     ];
 
     /** @param array<string, string> $cookie */

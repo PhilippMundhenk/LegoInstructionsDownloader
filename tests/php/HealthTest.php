@@ -38,6 +38,7 @@ final class HealthTest extends TestCase
             'STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL' => SimServer::url(),
             'STUDSTASH_HTTP_TIMEOUT' => '5',
             'STUDSTASH_HTTP_DELAY_MS' => '0',
+            'STUDSTASH_QUEUE_AUTOSTART' => '0',
         ]), new I18n('en'));
     }
 
@@ -282,7 +283,9 @@ final class HealthTest extends TestCase
         $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/health.js');
         preg_match_all("/tr\\('([a-z_.]+)'/", $script, $m);
         foreach (array_unique($m[1]) as $key) {
-            $this->assertContains($key, HealthPage::JS_KEYS, "$key used in health.js");
+            if (!str_ends_with($key, '.')) {
+                $this->assertContains($key, HealthPage::JS_KEYS, "$key used in health.js");
+            }
         }
         $i18n = new I18n('en');
         foreach (HealthPage::JS_KEYS as $key) {

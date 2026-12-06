@@ -9,8 +9,10 @@ namespace Studstash;
  *
  *     id    status    date    attempts    note
  *
- * status is done, missing (no instructions found; tried again after backfill.retry_days) or error
- * (tried again at the next run, up to MAX_ATTEMPTS times). The file only remembers what was checked,
+ * status is done, missing (no instructions found; tried again after backfill.retry_days),
+ * error
+ * (tried again at the next run, up to MAX_ATTEMPTS times) or queued (a job of the download queue
+ * is on it; the worker writes the outcome here). The file only remembers what was checked,
  * so deleting it makes the backfill look at every set again; it never holds data of a set.
  */
 final class BackfillState
@@ -27,7 +29,7 @@ final class BackfillState
         $rows = [];
         foreach (@file($this->file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
             $cols = explode("\t", $line);
-            if (count($cols) >= 4 && SetId::parse($cols[0]) !== null && in_array($cols[1], ['done', 'missing', 'error'], true)) {
+            if (count($cols) >= 4 && SetId::parse($cols[0]) !== null && in_array($cols[1], ['done', 'missing', 'error', 'queued'], true)) {
                 $rows[$cols[0]] = ['status' => $cols[1], 'date' => $cols[2], 'attempts' => (int) $cols[3], 'note' => $cols[4] ?? ''];
             }
         }
@@ -50,7 +52,9 @@ final class BackfillState
     {
         $counts = ['done' => 0, 'missing' => 0, 'error' => 0];
         foreach ($this->read() as $row) {
-            $counts[$row['status']]++;
+            if (isset($counts[$row['status']])) {
+                $counts[$row['status']]++;
+            }
         }
         return $counts;
     }

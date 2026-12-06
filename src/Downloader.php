@@ -24,10 +24,27 @@ final class Downloader
     ) {
     }
 
+    /** @var ?\Closure(string, int, int): void phase (lookup, files, storing), files done, files in all (#57) */
+    private ?\Closure $progress = null;
+
+    /** Reports what the download is doing to $progress; null stops it. */
+    public function setProgress(?\Closure $progress): void
+    {
+        $this->progress = $progress;
+    }
+
+    private function report(string $phase, int $done = 0, int $total = 0): void
+    {
+        if ($this->progress !== null) {
+            ($this->progress)($phase, $done, $total);
+        }
+    }
+
     /** @return array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} */
     public function download(SetId $id): array
     {
         $scope = $id->id();
+        $this->report('lookup');
         $data = $this->library->dataDir;
         if (!is_dir($data)) {
             return $this->fail($scope, "data folder '$data' does not exist");
@@ -66,7 +83,12 @@ final class Downloader
         foreach (array_values($found->scans) as $i => $url) {
             $scanTargets[$url] = sprintf('%s/scan-%03d.jpg', $tmp, $i + 1);
         }
-        $results = $this->http->downloadAll($targets) + $this->http->downloadAll($scanTargets, $found->delayMs);
+        $total = count($targets) + count($scanTargets);
+        $this->report('files', 0, $total);
+        $assets = $this->http->downloadAll($targets, 0, fn (int $done) => $this->report('files', $done, $total));
+        $offset = count(array_filter($assets, fn (?string $error): bool => $error === null));
+        $results = $assets + $this->http->downloadAll($scanTargets, $found->delayMs, fn (int $done) => $this->report('files', $offset + $done, $total));
+        $this->report('storing', $total, $total);
         if ($known?->image !== null && $found->pictures === []) {
             $this->catalogImage($scope, $known->image, $tmp);
         }

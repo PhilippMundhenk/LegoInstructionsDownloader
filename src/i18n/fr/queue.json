@@ -1,0 +1,20 @@
+{
+  "queue.title": "File de téléchargement",
+  "queue.empty": "Rien dans la file.",
+  "queue.summary": "%d en attente, %d en cours, %d échoués",
+  "queue.state.queued": "en attente",
+  "queue.state.running": "téléchargement",
+  "queue.state.done": "terminé",
+  "queue.state.failed": "échoué",
+  "queue.files": "%d fichiers sur %d",
+  "queue.phase.lookup": "recherche",
+  "queue.phase.files": "téléchargement des fichiers",
+  "queue.phase.storing": "enregistrement",
+  "queue.attempt": "essai %d",
+  "queue.next_try": "prochain essai %s",
+  "queue.retry": "Réessayer",
+  "queue.remove": "Retirer",
+  "queue.retry_all": "Réessayer tous les échecs",
+  "queue.clear": "Effacer les terminés",
+  "queue.simple_hint": "Les sets sont téléchargés l'un après l'autre, avec des nouvelles tentatives. Les tâches survivent à un redémarrage."
+}
