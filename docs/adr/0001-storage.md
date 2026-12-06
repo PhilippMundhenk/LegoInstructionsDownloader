@@ -34,9 +34,11 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
   config.json                   configuration, every key with its value
   sets/<brand>/<number>/        one folder per set
     set.txt                     metadata (key: value)
-    parts.tsv                   parts inventory (#19), optional
+    parts.tsv                   parts inventory from the catalog (#19), optional
+    parts-adjust.tsv            manual corrections to it (#47), optional
     missing.tsv                 missing or lost parts (#26), optional, same columns
     *.pdf, *.png, *.jpg         instructions, their thumbnails, pictures
+  loose-parts/<lot>.tsv         parts not tied to a set (#47)
   tags/<group>.txt              tag groups and their values (#20)
   brands/<brand>.txt            brands added by the user (#21), optional
   catalog/rebrickable/          catalog dumps (#18)
@@ -99,7 +101,7 @@ migrated_from: data.json
 - `image` names the main picture; without it the picture is found by name (`<number>_Prod*`,
   `*Prod*`, `*WEB_PRI*`, `<number>_Box1*`).
 - `quantity` is the number of copies owned (#29), 1 when missing. Copies of one set share one
-  folder; their instructions are the same.
+  folder; their instructions are the same. Corrections in `parts-adjust.tsv` apply per copy.
 - `sold` is present only for sold sets; its value is the date. It applies to all copies; selling
   one of several copies lowers `quantity` instead.
 - `source` records where the data came from (#15): `lego.com`, another source, or `manual` for
@@ -126,9 +128,33 @@ fig-001234	-	1	0	minifig
 ```
 
 `kind` is `part` or `minifig`. `color` is the Rebrickable colour id (`-` for minifigures). Parts of
-non-LEGO brands carry their brand's numbers and stay separate in the parts library (#21). The
-house-wide parts library is computed from all `parts.tsv` of sets without `sold`, each line
-multiplied by the set's `quantity`; a computed copy may be kept in `cache/`.
+non-LEGO brands carry their brand's numbers and stay separate in the parts library (#21).
+`parts.tsv` is only ever written from a source (catalog, BrickLink, PDF parts list) and may be
+replaced by a refresh, so nothing typed by a person goes into it.
+
+### Manual part corrections and loose parts (#47)
+
+Corrections a person makes live in files that no import touches, with the same columns as
+`parts.tsv` plus a free-text `note`:
+
+- `sets/<brand>/<number>/parts-adjust.tsv`: signed changes to one set's inventory. A negative
+  `quantity` removes parts (spares given away, a part lost for good), a positive one adds extra
+  parts; a line with `spare` `0` and the spare's part keeps a spare as a normal part.
+
+  ```
+  part	color	quantity	spare	kind	note
+  3001	4	-1	1	part	spare given away
+  3023	15	4	0	part	extra plates
+  ```
+
+- `loose-parts/<lot>.tsv`: parts bought on their own (Pick a Brick, BrickLink orders, bulk lots),
+  one file per lot named by the user (`loose-parts/2026-11-pick-a-brick.tsv`), with an optional
+  `# key: value` header for `name`, `date`, `source` and `brand` (default `lego`).
+
+The house-wide parts library is the sum over all sets without `sold` of
+(`parts.tsv` + `parts-adjust.tsv`) × the set's `quantity`, plus all `loose-parts/*.tsv`;
+negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
+grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv`.
 
 ### Tags (#20)
 
