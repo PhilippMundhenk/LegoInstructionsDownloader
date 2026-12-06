@@ -127,3 +127,6 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
+
+/* the bin a part goes into (#45), on the set page and the bins page */
+.part-bin { color: var(--fg); font-size: 14px; font-weight: 600; }

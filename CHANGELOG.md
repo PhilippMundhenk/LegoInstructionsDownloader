@@ -68,6 +68,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Storage bins (#45): the *Bins* tab suggests a sorting scheme from the size of the collection (by colour under 1,500 pieces, by category under 15,000, else by category and colour) with the pieces per bin, creates its bins on request, and keeps the user's bins in `bins/<slug>.txt` (parts, categories, colours or everything else); *Find a part* and every set's parts list show the bin of a part; advanced mode only for changes
 - Minifigures (#31): the *Minifigures* tab of the parts page lists every minifigure from the sets owned and the loose ones, with pictures (`part-image.php?fig=`), the set or source it came from, search and a source filter; lost ones are marked (a set's `missing.tsv`, `lost:` in a loose figure's `minifig.txt`) and no longer count in the parts library. Set pages show minifigure pictures
 - Missing and lost parts (#26): mark parts of a set as missing on its page (`missing.tsv`), the set shows as incomplete, the parts library subtracts them, and the *Missing* tab of the parts page lists all incomplete sets with a combined wanted list (BrickLink XML, Rebrickable CSV)
 - Manual part corrections (#47): per set, spares on or off (`spares: no`) and signed changes in

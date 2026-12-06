@@ -5,7 +5,7 @@
  * @var string $tab the active one
  * @var \Closure(string, array): string $t
  */
-$tabs = ['library' => 'parts.php', 'minifigs' => 'minifigs.php', 'missing' => 'missing.php'];
+$tabs = ['library' => 'parts.php', 'minifigs' => 'minifigs.php', 'missing' => 'missing.php', 'bins' => 'bins.php'];
 ?><nav class="parts-tabs" aria-label="<?= $t('parttabs.label') ?>">
 <?php foreach ($tabs as $id => $href): ?>
     <a href="<?= $href ?>"<?= $id === $tab ? ' aria-current="page"' : '' ?>><?= $t("parttabs.$id") ?></a>

@@ -87,6 +87,15 @@ came from; search, filter by source, and mark the lost ones.
 | --- | --- |
 | ![Minifigures, light](screenshots/minifigs-light.png) | ![Minifigures, dark](screenshots/minifigs-dark.png) |
 
+## Bins
+
+Find a part and see its bin, the sorting scheme Studstash suggests for the collection with the
+pieces per bin, and your own bins with what goes in them.
+
+| Light | Dark |
+| --- | --- |
+| ![Bins, light](screenshots/bins-light.png) | ![Bins, dark](screenshots/bins-dark.png) |
+
 ## Missing parts
 
 Parts marked as missing on a set's page: the incomplete sets with what each misses, and the

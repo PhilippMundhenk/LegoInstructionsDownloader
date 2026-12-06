@@ -84,6 +84,11 @@ const SCREENS = [
     await page.goto(BASE + '/minifigs.php');
     await page.waitForLoadState('networkidle');
   }],
+  ['bins', 'desktop', async (page) => {
+    await page.goto(BASE + '/bins.php');
+    await page.locator('#bins-find').fill('plate');
+    await page.waitForLoadState('networkidle');
+  }],
   ['missing', 'desktop', async (page) => {
     await page.goto(BASE + '/missing.php');
     await page.waitForLoadState('networkidle');
@@ -173,6 +178,10 @@ async function seed() {
   await parts('missing', { set_id: 'lego/6080', part: '4073', color: '14', spare: '1', kind: 'part', quantity: '1' });
   // a custom figure and a lost knight for the minifigures screen
   await parts('fig_add', { name: 'Astronaut', source: 'LEGOLAND Minifigure Factory', date: '2026-07-02' });
+  // the suggested bins plus an own one, for the bins screen and the bin per part on the set page
+  await parts('bins_apply', {});
+  await parts('bin_create', { name: 'Small plates', location: 'Drawer 1' });
+  await parts('bin_rule_add', { bin: 'small-plates', part: '3024' });
   await parts('missing', { set_id: 'lego/6080', part: 'fig-000001', color: '-', spare: '0', kind: 'minifig', quantity: '1' });
 }
 
