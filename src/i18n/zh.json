@@ -236,5 +236,7 @@
   "pin.ok": "解锁",
   "pin.cancel": "取消",
   "pin.wrong": "PIN 不正确。",
-  "catalog.advanced_only": "请在菜单中切换到高级模式以下载或更新目录。"
+  "catalog.advanced_only": "请在菜单中切换到高级模式以下载或更新目录。",
+  "card.copies": "%d 套",
+  "menu.set_page": "零件和数量"
 }

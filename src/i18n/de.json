@@ -236,5 +236,7 @@
   "pin.ok": "Entsperren",
   "pin.cancel": "Abbrechen",
   "pin.wrong": "Diese PIN stimmt nicht.",
-  "catalog.advanced_only": "Wechsle im Menü in den erweiterten Modus, um den Katalog zu laden oder zu aktualisieren."
+  "catalog.advanced_only": "Wechsle im Menü in den erweiterten Modus, um den Katalog zu laden oder zu aktualisieren.",
+  "card.copies": "%d Exemplare",
+  "menu.set_page": "Teile und Exemplare"
 }

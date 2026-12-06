@@ -81,7 +81,7 @@ test('several numbers with commas or spaces, and a variant', async ({ page }) =>
   expect(seen).toEqual(['set_id=10002&only_new=1', 'set_id=6080-1&only_new=1', 'set_id=10011&only_new=1']);
   for (const id of ['10002', '6080-1', '10011']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
   await expect(page.locator('.card[data-id="lego/6080-1"] .card-id')).toHaveText('#6080-1');
-  await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item:not([download])').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
+  await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item[target="_blank"]').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
   await expect(page.locator('#status')).toHaveText('Added: 10002, 6080-1, 10011');
 });
 
