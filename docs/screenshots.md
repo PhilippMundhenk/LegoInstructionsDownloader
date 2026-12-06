@@ -53,7 +53,8 @@ the count; search, colour, category and set filters, and the exports.
 
 ## Set
 
-One set: its picture and details, the copies owned and its parts list.
+One set: its picture and details, the copies owned and its parts list; a part marked as missing
+makes the set incomplete.
 
 | Light | Dark |
 | --- | --- |
@@ -68,6 +69,15 @@ sides, a box to jump to a page and zoom. On a phone a swipe turns the page.
 | --- | --- |
 | ![The viewer, light](screenshots/viewer-light.png) | ![The viewer, dark](screenshots/viewer-dark.png) |
 | ![The viewer on a phone, light](screenshots/viewer-phone-light.png) | ![The viewer on a phone, dark](screenshots/viewer-phone-dark.png) |
+
+## Missing parts
+
+Parts marked as missing on a set's page: the incomplete sets with what each misses, and the
+combined wanted list to download.
+
+| Light | Dark |
+| --- | --- |
+| ![Missing parts, light](screenshots/missing-light.png) | ![Missing parts, dark](screenshots/missing-dark.png) |
 
 ## Loose parts
 

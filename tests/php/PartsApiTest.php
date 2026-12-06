@@ -53,6 +53,18 @@ final class PartsApiTest extends TestCase
         $this->assertStringContainsString('[parts] adjust_add 6080 refused: Quantity must be a whole number other than 0', $log);
     }
 
+    public function testMissingParts(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/6080/set.txt', "name: Castle\n");
+        $this->file('sets/lego/6080/parts.tsv', "part\tcolor\tquantity\tspare\tkind\n3001\t4\t2\t0\tpart\n");
+        $this->assertSame(['ok' => true], $this->post('missing', ['set_id' => 'lego/6080', 'part' => '3001', 'color' => '4', 'spare' => '0', 'kind' => 'part', 'quantity' => '1'])->data());
+        $this->assertStringContainsString("3001\t4\t1\t0\tpart", (string) file_get_contents("{$this->dir}/sets/lego/6080/missing.tsv"));
+        $bad = $this->post('missing', ['set_id' => 'lego/6080', 'part' => '3001', 'color' => '4', 'spare' => '0', 'kind' => 'part', 'quantity' => '3']);
+        $this->assertSame([400, 'At most 2 can be missing'], [$bad->status, $bad->data()['error']]);
+        $this->assertStringContainsString('[parts] missing lego/6080 refused: At most 2 can be missing', (string) file_get_contents("{$this->dir}/log"));
+    }
+
     public function testLotsAndImports(): void
     {
         $this->installCatalog();

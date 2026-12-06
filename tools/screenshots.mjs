@@ -65,6 +65,10 @@ const SCREENS = [
     await page.locator('#viewer-canvas:visible').waitFor();
     await page.waitForLoadState('networkidle');
   }],
+  ['missing', 'desktop', async (page) => {
+    await page.goto(BASE + '/missing.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['loose', 'desktop', async (page) => {
     await page.goto(BASE + '/loose.php');
     await page.waitForLoadState('networkidle');
@@ -119,6 +123,9 @@ async function seed() {
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3001', color: '4', quantity: '24', note: 'one cup' });
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3023', color: '71', quantity: '40' });
   await parts('fig_add', { catalog: 'fig-000001', source: 'Gift', date: '2026-08-14' });
+  // a lost brick and a lost spare, for the set page and the missing parts screen
+  await parts('missing', { set_id: 'lego/6080', part: '3001', color: '4', spare: '0', kind: 'part', quantity: '2' });
+  await parts('missing', { set_id: 'lego/6080', part: '4073', color: '14', spare: '1', kind: 'part', quantity: '1' });
 }
 
 async function shoot(browser, name, device, theme, before) {

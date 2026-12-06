@@ -71,6 +71,31 @@ final class SetPageTest extends TestCase
         $this->assertStringContainsString('"setpage.saved":"Saved: %d copies."', $html);
     }
 
+    public function testMissingParts(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/6080/set.txt', "name: Castle\nquantity: 2\n");
+        $inv = PartsInventory::fromCatalog(new Catalog($this->dir), '6080-1');
+        PartsInventory::write("{$this->dir}/sets/lego/6080/parts.tsv", $inv['meta'], $inv['rows']);
+        [, $html] = $this->render('lego/6080');
+        $this->assertStringContainsString('<p id="set-incomplete" class="set-incomplete" hidden>', $html);
+        $this->assertStringContainsString('aria-pressed="false" data-part="3001" data-color="4" data-spare="0" data-kind="part">Missing</button>', $html);
+        $this->assertStringNotContainsString('part-row--missing', $html);
+        $this->assertStringContainsString('<script src="js/missing.js?v=5"></script>', $html);
+
+        $this->file('sets/lego/6080/missing.tsv', "part\tcolor\tquantity\tspare\tkind\n3001\t4\t3\t0\tpart\n3024\t15\t1\t1\tpart\nfig-000001\t-\t1\t0\tminifig\n4073\t14\t1\t1\tpart\n");
+        file_put_contents("{$this->dir}/sets/lego/6080/set.txt", "name: Castle\n");
+        [, $html] = $this->render('lego/6080', 'de');
+        $this->assertStringContainsString('<a href="missing.php">Unvollständig: 6 Teile fehlen</a>', $html);
+        $this->assertStringContainsString('aria-pressed="true" data-part="3001" data-color="4" data-spare="0" data-kind="part">Fehlt</button>', $html);
+        $this->assertStringContainsString('max="10" step="1" value="3" data-part="3001"', $html);
+        $this->assertStringContainsString('max="2" step="1" value="1" data-part="3024" data-color="15" data-spare="1"', $html);
+        $this->assertStringContainsString('max="2" step="1" value="1" data-part="fig-000001"', $html);
+        // one spare 4073 in the box: nothing to count
+        $this->assertStringContainsString('<span class="missing-count">1 fehlen</span>', $html);
+        $this->assertSame(4, substr_count($html, 'part-row part-row--missing'));
+    }
+
     public function testSetWithoutPartsList(): void
     {
         $this->file('30640/name.txt', 'Cute Pug');
@@ -83,10 +108,12 @@ final class SetPageTest extends TestCase
 
     public function testScriptKeysAreTranslated(): void
     {
-        $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/set.js');
-        preg_match_all("/tr\\('([a-z_.]+)'/", $script, $m);
-        foreach (array_unique($m[1]) as $key) {
-            $this->assertContains($key, SetPage::JS_KEYS, "$key used in set.js");
+        foreach (['set.js', 'missing.js'] as $file) {
+            $script = (string) file_get_contents(dirname(__DIR__, 2) . "/public/js/$file");
+            preg_match_all("/tr\\('([a-z_.]+)'/", $script, $m);
+            foreach (array_unique($m[1]) as $key) {
+                $this->assertContains($key, SetPage::JS_KEYS, "$key used in $file");
+            }
         }
     }
 

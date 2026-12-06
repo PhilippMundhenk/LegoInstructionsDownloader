@@ -42,7 +42,7 @@ final class PartsLibraryTest extends TestCase
         $this->assertSame(['lego/6080' => 'Set 6080', 'lego/10002' => 'Set 10002'], $totals['sets']);
         $this->assertSame(['lego/7696'], $totals['missing']);
         $this->assertSame(
-            ['part' => '3024', 'color' => '0', 'quantity' => 10, 'spare' => 2, 'sets' => ['lego/10002' => 10], 'corrected' => false, 'name' => 'Plate 1 x 1', 'cat_id' => '14', 'image' => true],
+            ['part' => '3024', 'color' => '0', 'quantity' => 10, 'spare' => 2, 'sets' => ['lego/10002' => 10], 'corrected' => false, 'missing' => 0, 'name' => 'Plate 1 x 1', 'cat_id' => '14', 'image' => true],
             $this->row($totals, '3024', '0'),
         );
         $this->assertNull($this->row($totals, '3003', '15'), 'the sold set does not count');

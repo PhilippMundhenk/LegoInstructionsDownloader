@@ -207,5 +207,20 @@
   "loose.add_fig": "添加人仔",
   "loose.no_figs": "还没有散装人仔。",
   "loose.custom": "自制",
-  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。"
+  "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。",
+  "parttabs.label": "零件视图",
+  "parttabs.library": "零件库",
+  "parttabs.missing": "缺失",
+  "missing.title": "缺失的零件",
+  "missing.intro": "在套装页面上标记为缺失或丢失的零件。零件库不计算它们。导出为需求清单即可订购。",
+  "missing.empty": "没有套装缺少零件。请在套装页面上标记缺失的零件。",
+  "missing.summary": "%d 个不完整的套装，缺少 %d 个零件",
+  "missing.export": "需求清单",
+  "missing.n": "缺 %d 个",
+  "missing.incomplete": "不完整：缺少 %d 个零件",
+  "missing.hint": "丢了零件？按旁边的“缺失”。套装随即显示为不完整，零件进入需求清单。",
+  "missing.mark": "缺失",
+  "missing.of": "（共 %d 个）缺失",
+  "missing.failed": "无法保存：%s",
+  "parts.lost": "缺 %d 个"
 }
