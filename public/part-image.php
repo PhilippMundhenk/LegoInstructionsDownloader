@@ -13,9 +13,14 @@ use Studstash\Log;
 use Studstash\PartImages;
 
 $config = Config::load();
-$response = (new PartImages($config->dataDir, new Catalog($config->dataDir), new HttpClient($config->httpTimeout(), 0), new Log($config->logFile())))->respond($_GET);
+// short timeouts, no retries: a slow CDN must not hold the PHP workers for long (#118)
+$http = new HttpClient(min(4, $config->httpTimeout()), 0, maxSeconds: 10);
+$response = (new PartImages($config->dataDir, new Catalog($config->dataDir), $http, new Log($config->logFile())))->respond($_GET);
 http_response_code($response->status);
 header('Content-Type: ' . $response->contentType);
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: ' . ($response->status === 200 ? 'public, max-age=604800' : 'no-store'));
+foreach ($response->headers as $line) {
+    header($line);
+}
 echo $response->body;

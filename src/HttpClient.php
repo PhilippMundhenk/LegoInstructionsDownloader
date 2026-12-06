@@ -13,6 +13,8 @@ class HttpClient
         private readonly int $parallel = 4,
         private readonly string $userAgent = 'Studstash (+' . Config::PROJECT_URL . ')',
         private readonly int $delayMs = 0,
+        /** the longest a whole request may take, in seconds; 0: ten times the timeout (#118) */
+        private readonly int $maxSeconds = 0,
     ) {
     }
 
@@ -178,7 +180,7 @@ class HttpClient
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_CONNECTTIMEOUT => $this->timeout,
-            CURLOPT_TIMEOUT => $this->timeout * 10,
+            CURLOPT_TIMEOUT => $this->maxSeconds > 0 ? $this->maxSeconds : $this->timeout * 10,
             CURLOPT_USERAGENT => $this->userAgent,
         ]);
         return $ch;

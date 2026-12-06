@@ -12,12 +12,17 @@ namespace Studstash;
 final class PartImages
 {
     private const RETRY = 7 * 86400;
+    /** At most this many pictures are fetched from the CDN at the same time (#118). */
+    public const SLOTS = 4;
+    /** How long a request waits for a free slot before it answers 503 (the browser tries later). */
+    public const WAIT_MS = 8000;
 
     public function __construct(
         private readonly string $dataDir,
         private readonly Catalog $catalog,
         private readonly HttpClient $http,
         private readonly Log $log,
+        private readonly int $waitMs = self::WAIT_MS,
     ) {
     }
 
@@ -47,7 +52,20 @@ final class PartImages
         if (is_file("$file.none") && time() - (int) filemtime("$file.none") < self::RETRY) {
             return new Response(404, 'no picture', 'text/plain');
         }
-        $body = is_file("$file.img") ? (string) file_get_contents("$file.img") : $this->fetch($part, $color, $dir, $file);
+        if (is_file("$file.img")) {
+            $body = (string) file_get_contents("$file.img");
+        } else {
+            $slot = $this->slot($this->waitMs);
+            if ($slot === null) {
+                return new Response(503, 'busy, try again', 'text/plain', ['Retry-After: 5']);
+            }
+            try {
+                // another request may have fetched it while this one waited
+                $body = is_file("$file.img") ? (string) file_get_contents("$file.img") : $this->fetch($part, $color, $dir, $file);
+            } finally {
+                $slot->release();
+            }
+        }
         $type = $body === null ? null : self::type($body);
         return $type === null ? new Response(404, 'no picture', 'text/plain') : new Response(200, $body, $type);
     }
@@ -62,6 +80,22 @@ final class PartImages
             str_starts_with($body, 'RIFF') && substr($body, 8, 4) === 'WEBP' => 'image/webp',
             default => null,
         };
+    }
+
+    /** One of the SLOTS fetch slots, waiting up to $waitMs for one to come free; null when none did. */
+    public function slot(int $waitMs = self::WAIT_MS): ?Lock
+    {
+        $until = microtime(true) + $waitMs / 1000;
+        do {
+            for ($i = 0; $i < self::SLOTS; $i++) {
+                $lock = Lock::acquire($this->dataDir, "part-image-$i", false);
+                if ($lock !== null) {
+                    return $lock;
+                }
+            }
+            usleep(100000);
+        } while (microtime(true) < $until);
+        return null;
     }
 
     private function fetch(string $part, string $color, string $dir, string $file): ?string

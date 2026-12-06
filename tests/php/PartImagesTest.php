@@ -30,6 +30,46 @@ final class PartImagesTest extends TestCase
         $this->assertSame(200, $this->images()->respond(['part' => '3001', 'color' => '4'])->status);
     }
 
+    /** #118: at most SLOTS fetches at once; a request that finds no free slot answers 503 at once */
+    public function testBusySlotsAnswer503(): void
+    {
+        $this->installCatalog(base: SimServer::url());
+        $held = [];
+        for ($i = 0; $i < PartImages::SLOTS; $i++) {
+            $held[] = \Studstash\Lock::acquire($this->dir, "part-image-$i", false);
+        }
+        $images = new PartImages($this->dir, new Catalog($this->dir), new HttpClient(5, 0), new Log("{$this->dir}/test.log"), 200);
+        $start = microtime(true);
+        $r = $images->respond(['part' => '3001', 'color' => '4']);
+        $this->assertSame([503, ['Retry-After: 5']], [$r->status, $r->headers]);
+        $this->assertLessThan(2.0, microtime(true) - $start);
+        $held[0]?->release();
+        $this->assertSame(200, $images->respond(['part' => '3001', 'color' => '4'])->status, 'a free slot');
+        foreach ($held as $lock) {
+            $lock?->release();
+        }
+        // a cached picture needs no slot
+        $held = [];
+        for ($i = 0; $i < PartImages::SLOTS; $i++) {
+            $held[] = \Studstash\Lock::acquire($this->dir, "part-image-$i", false);
+        }
+        $this->assertSame(200, $images->respond(['part' => '3001', 'color' => '4'])->status);
+        foreach ($held as $lock) {
+            $lock?->release();
+        }
+    }
+
+    /** #118: a slow CDN is given up after maxSeconds, and the miss is remembered */
+    public function testSlowCdnIsGivenUp(): void
+    {
+        $this->installCatalog(base: SimServer::url() . '/slow');
+        $start = microtime(true);
+        $images = new PartImages($this->dir, new Catalog($this->dir), new HttpClient(1, 0, maxSeconds: 1), new Log("{$this->dir}/test.log"));
+        $this->assertSame(404, $images->respond(['part' => '3001', 'color' => '4'])->status);
+        $this->assertLessThan(1.4, microtime(true) - $start, 'the simulator takes 1.5 s');
+        $this->assertCount(1, glob("{$this->dir}/cache/part-images/*.none") ?: []);
+    }
+
     public function testNoPictureIsRememberedForAWeek(): void
     {
         $this->installCatalog(base: SimServer::url());

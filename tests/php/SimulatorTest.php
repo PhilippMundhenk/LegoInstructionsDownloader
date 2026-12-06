@@ -27,6 +27,20 @@ final class SimulatorTest extends TestCase
         $this->assertStringContainsString('srcset="http://sim/cdn/product-assets/product.img.pri/10001_Prod.jpg?q=80 1x', $body);
     }
 
+    public function testSlowPicturesButFastDumps(): void
+    {
+        $start = microtime(true);
+        [$status, $type] = $this->sim->handle('GET', '/slow/media/parts/elements/3001-4.jpg', 'http://sim');
+        $this->assertSame([200, 'image/jpeg'], [$status, $type]);
+        $this->assertGreaterThanOrEqual(Simulator::SLOW_MS / 1000, microtime(true) - $start);
+        $start = microtime(true);
+        [$status, , , $headers] = $this->sim->handle('GET', '/slow/media/downloads/colors.csv.gz', 'http://sim');
+        $this->assertSame(200, $status);
+        $this->assertLessThan(1.0, microtime(true) - $start);
+        $this->assertStringContainsString('http://sim/slow/media/', (string) gzdecode($this->sim->handle('GET', '/slow/media/downloads/inventory_parts.csv.gz', 'http://sim')[2]));
+        $this->assertSame(Simulator::DUMP_DATE, $headers['Last-Modified']);
+    }
+
     public function testOgTitleOnlyPage(): void
     {
         [, , $body] = $this->sim->handle('GET', '/en-us/service/building-instructions/10006', 'http://sim');
