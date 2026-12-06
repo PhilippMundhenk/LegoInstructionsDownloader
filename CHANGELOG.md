@@ -15,15 +15,6 @@ All notable changes to this project are documented here. The format follows
   a lot (name, source, date, note) can be edited afterwards in advanced mode. Existing figures and lots stay
   as they are, nothing to migrate
 
-### Fixed
-
-- A loose minifigure added by hand was not found on the Minifigures tab (#143): the catalog-number field no
-  longer shows an example that looks like a value (help text instead), an unknown number is refused with a
-  hint, the note is searched too, and figures saved with the old example number `fig-000001` and a name or
-  photo of their own become your own figures when the backfill runs (the number is cleared)
-
-### Added
-
 - Part picker (#134) on every parts list form (set corrections, loose lots, loose minifigures): one search
   box for a part number, a LEGO element ID (the colour is filled in from `elements.csv`), a BrickLink
   number that equals the Rebrickable one, or words, with a help text; the minifigure categories (heads,
@@ -160,6 +151,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A loose minifigure added by hand was not found on the Minifigures tab (#143): the catalog-number field no
+  longer shows an example that looks like a value (help text instead), an unknown number is refused with a
+  hint, the note is searched too, and figures saved with the old example number `fig-000001` and a name or
+  photo of their own become your own figures when the backfill runs (the number is cleared)
 - Pages no longer wait for part pictures (#122): `part-image.php` has php-cgi workers of its own in
   lighttpd, so while the pictures of a parts page are fetched from the CDN every other page still
   gets a worker at once. The empty loose parts page renders in a few milliseconds; it was slow only
