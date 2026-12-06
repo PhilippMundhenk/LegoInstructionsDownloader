@@ -26,7 +26,7 @@ final class PageTest extends TestCase
         $this->file('31099/6308553.pdf');
         $this->file('30640/name.txt', 'Cute <Pug> & "friends"');
         $this->file('30640/sold.txt', '2026-09-28');
-        $this->file('sets/lego/10001/set.txt', "name: Plane\nsold: yes\n");
+        $this->file('sets/lego/10001/set.txt', "name: Plane\nsold: yes\nquantity: 2\n");
     }
 
     public function testCardsCountsAndEscaping(): void
@@ -37,7 +37,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
         $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-title="propellerflugzeug"', $html);
-        $this->assertStringContainsString('<h2 class="card-title">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</h2>', $html);
+        $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F30640">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</a></h2>', $html);
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
         $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
@@ -55,12 +55,20 @@ final class PageTest extends TestCase
         $this->assertMatchesRegularExpression('#<script id="i18n" type="application/json">\{"rename.save":"Save".*\}</script>#', $html);
         $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
+        // the app version for the service worker (#33): the same on every page, and a number
+        $this->assertMatchesRegularExpression('/<meta name="app-version" content="\d{9,}">/', $html);
+        $this->assertStringContainsString('content="' . Page::appVersion() . '"', $html);
+        $this->assertStringContainsString('<script src="js/pwa.js?v=42"></script>', $html);
+        $this->assertLessThan(strpos($html, 'js/chrome.js'), strpos($html, 'js/pwa.js'));
         $this->assertStringContainsString('<span class="brand-badge">LEGO</span>', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Instructions 2 for set 31099</span>', $html);
         $this->assertStringContainsString('<a class="instruction" href="viewer.php?id=lego%2F31099&amp;doc=2">', $html);
         $this->assertStringContainsString('href="/downloads/31099/6308553.pdf" download>Download PDF 2</a>', $html);
         $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html);
         $this->assertStringContainsString('<title>Studstash</title>', $html);
+        $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F31099">Propellerflugzeug</a></h2>', $html);
+        $this->assertStringContainsString('<span class="copies-badge"><span aria-hidden="true">&times;2</span><span class="visually-hidden">2 copies</span></span>', $html);
+        $this->assertSame(1, substr_count($html, 'copies-badge'), 'only the set with more than one copy');
         $this->assertStringContainsString('<dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">', $html);
         $this->assertStringContainsString('<label class="field-label" for="add-number">Set number</label>', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Add a set</span>', $html);

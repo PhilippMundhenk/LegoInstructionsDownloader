@@ -16,6 +16,7 @@
  * @var bool $bare no brand bar, menu and footer: the page fills the screen (the viewer)
  * @var bool $advanced advanced mode (#14), rendered as data-mode
  * @var bool $hasPin advanced mode needs the admin PIN
+ * @var string $appVersion version of the app for the service worker (Page::appVersion())
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -37,6 +38,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="app-version" content="<?= $e($appVersion) ?>">
 <title><?= $title === null ? $t('app.title') : $e($title) . ' · ' . $t('app.title') ?></title>
 </head>
 <body>

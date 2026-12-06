@@ -12,6 +12,8 @@ export default [
     },
   },
   { files: ['public/js/**/*.js'], languageOptions: { sourceType: 'script', globals: { ...globals.browser } } },
+  // the service worker runs in its own scope (#33)
+  { files: ['public/sw.js'], languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } } },
   // page.evaluate callbacks run in the browser
   { files: ['tests/e2e/**/*.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 ];

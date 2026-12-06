@@ -392,11 +392,10 @@
             cancel.disabled = disabled;
             field.disabled = disabled;
         };
+        // the title keeps its link to the set page (#80)
         const finish = (title) => {
-            const h2 = document.createElement('h2');
-            h2.className = 'card-title';
-            h2.textContent = title;
-            renameForm.replaceWith(h2);
+            titleEl.querySelector('.card-link').textContent = title;
+            renameForm.replaceWith(titleEl);
             card.classList.remove('renaming');
             card.dataset.title = title.toLowerCase();
         };
