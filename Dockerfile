@@ -19,7 +19,7 @@ RUN apk add --no-cache \
         lighttpd \
         php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-openssl \
         su-exec tini tzdata \
- && ln -s php83 /usr/bin/php \
+ && { [ -e /usr/bin/php ] || ln -s php83 /usr/bin/php; } \
  && mkdir -p /var/log/studstash /data \
  && chmod 1777 /var/log/studstash && chmod 777 /data
 
