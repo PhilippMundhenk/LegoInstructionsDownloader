@@ -238,5 +238,5 @@
   "pin.wrong": "Ce code PIN n'est pas le bon.",
   "catalog.advanced_only": "Passe en mode avancé dans le menu pour télécharger ou mettre à jour le catalogue.",
   "pwa.offline": "Hors ligne. Les pages et notices déjà ouvertes continuent de fonctionner.",
-  "pwa.updated": "Studstash a été mis à jour. Rechargez la page pour utiliser la nouvelle version.",
+  "pwa.updated": "Studstash a été mis à jour. Rechargez la page pour utiliser la nouvelle version."
 }
