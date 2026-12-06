@@ -90,6 +90,13 @@ more) are planned, see below.
 - **Tags.** Sort your sets with your own tag groups, for example *Location* (living room, kids
   room) or *Status* (built, in the box), and filter the grid by them. A group can be required for
   new sets; the add dialog then asks for it with big buttons.
+- **Sets in 3D.** A set with an LDraw model gets *View in 3D* on its page: turn it with a finger or
+  the mouse, zoom, and build it up step by step. In advanced mode the set page fetches the model
+  from the [LDraw Official Model Repository](https://library.ldraw.org/omr) (about 1,500 official
+  sets) or takes your own `.ldr`/`.mpd` file (from LeoCAD, for example). Your own models need the
+  LDraw parts library (about 140 MB), downloaded on the *3D parts library* page (`ldraw.php`) when
+  you ask for it. Everything is drawn on your server's copy, nothing is loaded from the internet
+  when you look at a model.
 - **Other brands and your own booklets.** In advanced mode, *Add by hand* takes a set of any
   brand with its name, PDFs or photos of the booklet pages and a picture of the box. A brand
   filter appears once there is more than one brand.
@@ -156,6 +163,13 @@ The local catalog is configured in `config.json` in the data folder (section `ca
 
 The catalog takes about 18 MB to download and about 200 MB on disk (`catalog/rebrickable/`).
 
+The 3D models (section `ldraw`, or `STUDSTASH_LDRAW_<KEY>` variables):
+
+| Key | Default | Purpose |
+|---|---|---|
+| `library_url` | `https://library.ldraw.org/library/updates/complete.zip` | Where the LDraw parts library comes from (about 140 MB, kept packed in `ldraw/`) |
+| `omr_base_url` | `https://library.ldraw.org` | The LDraw Official Model Repository |
+
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
 `lang` and `show_sold` (*Show sold sets*).
@@ -195,6 +209,7 @@ sets/
     6308552.pdf       building instructions
     6308552.png       thumbnail of the booklet
     data.json         what the source reported about the set
+    model.mpd         the set's 3D model (LDraw), with model.txt: source, author, licence
 ```
 
 Marking a set as sold writes `sold.txt`, unmarking removes it, renaming writes `name.txt`; the
@@ -217,6 +232,11 @@ Status: early; the downloader works, the collection manager is planned. Question
   from their free [CSV downloads](https://rebrickable.com/downloads/). Studstash downloads them on
   your server when you ask for it; they are not part of the image. Credited in the page footer and
   on the *Catalog* page.
+- 3D models and parts from [LDraw](https://www.ldraw.org/): the LDraw.org Parts Library and the
+  models of the Official Model Repository by their authors, licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); downloaded on your server when you ask
+  for it, credited on the 3D pages. LDraw is a trademark of the Estate of James Jessiman. The 3D view
+  uses [three.js](https://threejs.org/) (MIT), part of the image.
 - Building instructions and pictures are downloaded from the manufacturer's site for your own use;
   they belong to their owners.
 

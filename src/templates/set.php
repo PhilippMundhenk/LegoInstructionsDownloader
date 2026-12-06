@@ -15,6 +15,7 @@
  * @var array<string, string> $binOf "part<TAB>color" => the bin it goes into (#45)
  * @var array<string, bool> $figImages minifigure number => whether the catalog has its picture
  * @var array<string, string> $corrections strings of corrections.js
+ * @var ?array<string, mixed> $model3d the 3D block (#42), ModelPage::block()
  * @var array<string, string> $strings
  * @var string $assetVersion
  * @var \Closure(string): string $e
@@ -58,6 +59,8 @@
         <?php endforeach; ?>
     </p>
     <?php endif; ?>
+
+    <?php include __DIR__ . '/set-model.php'; /* the 3D model (#42) */ ?>
 
     <section id="set-parts" data-id="<?= $e($set['id']) ?>" aria-labelledby="set-parts-title">
     <h3 id="set-parts-title" class="set-parts-title"><?= $t('setpage.parts') ?></h3>

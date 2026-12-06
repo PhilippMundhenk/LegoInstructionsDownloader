@@ -232,3 +232,22 @@ sets is shown read only. The admin PIN is set, changed or removed here.
 | Light | Dark |
 | --- | --- |
 | ![Settings, light](screenshots/settings-light.png) | ![Settings, dark](screenshots/settings-dark.png) |
+
+## 3D view
+
+A set's LDraw model (here a synthetic model from the simulated LDraw OMR), drawn by the bundled
+three.js: turn and zoom it, and build it up step by step (#42).
+
+| Light | Dark |
+| --- | --- |
+| ![The 3D view of a set, light](screenshots/model-light.png) | ![The 3D view of a set, dark](screenshots/model-dark.png) |
+| ![The 3D view on a phone, light](screenshots/model-phone-light.png) | ![The 3D view on a phone, dark](screenshots/model-phone-dark.png) |
+
+## 3D parts library
+
+The LDraw parts library and the list of models of official sets, downloaded only when asked for
+(advanced mode), with their licences.
+
+| Light | Dark |
+| --- | --- |
+| ![The 3D parts library page, light](screenshots/ldraw-light.png) | ![The 3D parts library page, dark](screenshots/ldraw-dark.png) |

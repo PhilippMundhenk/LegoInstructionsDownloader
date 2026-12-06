@@ -26,10 +26,12 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
-            'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [],
+            'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [], 'model3d' => null,
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
+            // the 3D model (#42): the OMR list is only read here, nothing is fetched
+            $vars['model3d'] = ModelPage::block($library, new OmrClient($library->dataDir, new HttpClient(), ''), $id, $i18n);
             $vars['parts'] = PartsInventory::read("$dir/parts.tsv");
             $rows = $vars['parts']['rows'] ?? [];
             $vars['colors'] = $catalog->colors();
@@ -62,7 +64,7 @@ final class SetPage
             $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js'], $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
         return [$info === null ? 404 : 200, $html];
     }
 

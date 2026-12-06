@@ -3,7 +3,7 @@
 #   tools/e2e-server.sh PORT RUN_DIR
 # The data folder is RUN_DIR/data (served as /downloads/), the log RUN_DIR/studstash.log.
 # STUDSTASH_LEGO_BASE_URL points the downloads (lego.com, archive.org, brickinstructions.com) at
-# tools/source-sim.
+# tools/source-sim, and so do the LDraw OMR and parts library of the 3D models (#42).
 set -eu
 port=$1
 run=$(realpath -m "$2")
@@ -38,6 +38,8 @@ fastcgi.server = ( ".php" => ((
     "STUDSTASH_BACKFILL_DELAY_MS" => "0",
     "STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
     "STUDSTASH_SOURCES_BRICKINSTRUCTIONS_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
+    "STUDSTASH_LDRAW_OMR_BASE_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}",
+    "STUDSTASH_LDRAW_LIBRARY_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}/library/updates/complete.zip",
   ),
 )) )
 CONF

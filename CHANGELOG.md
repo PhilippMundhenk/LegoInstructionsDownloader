@@ -31,6 +31,15 @@ All notable changes to this project are documented here. The format follows
   the chosen new sets go into the download queue with their copies, which are recorded when the
   set arrives and never replace a number somebody set. Nothing is written by the preview. Old
   data needs nothing: an import only adds sets (docs/import.md)
+- 3D view of sets (#42): *View in 3D* on a set's page when it has an LDraw model (`model.mpd` or
+  `model.ldr` in its folder, with `model.txt` naming source, author and licence): orbit, zoom and
+  building steps, drawn by three.js r187 with its LDrawLoader, bundled in `public/vendor/three/` (no
+  CDN). In advanced mode the set page fetches the model from the LDraw Official Model Repository
+  (`ldraw/omr-sets.tsv` maps set numbers, fetched on the new `ldraw.php` page) or takes an uploaded
+  `.ldr`/`.mpd`; the LDraw parts library (CC BY 4.0, about 140 MB) is downloaded on the same page
+  only when asked for and stays a packed zip in `ldraw/` with an index. New `ldraw` section in
+  `config.json` (`library_url`, `omr_base_url`). Backups include the models. Existing sets have no
+  model, so nothing is migrated. See docs/adr/0006-3d-viewer.md
 - Persistent download queue (#32, backend of #57): jobs are text files in `<data>/queue/`, one
   worker (`bin/queue.php`, started by the app, at container start and hourly) downloads them one at
   a time with retries after 30 s, 2 min, 10 min and 1 h, and a job that was running when the container

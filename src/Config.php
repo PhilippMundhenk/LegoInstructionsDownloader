@@ -38,6 +38,11 @@ final class Config
             'refresh_days' => 0,
             'backfill' => true,
         ],
+        // 3D models (#42): the LDraw parts library (downloaded only when asked for) and the LDraw OMR
+        'ldraw' => [
+            'library_url' => 'https://library.ldraw.org/library/updates/complete.zip',
+            'omr_base_url' => 'https://library.ldraw.org',
+        ],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
