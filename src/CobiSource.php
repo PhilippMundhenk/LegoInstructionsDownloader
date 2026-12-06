@@ -62,6 +62,7 @@ final class CobiSource implements Source
     public function manuals(?int $now = null): array
     {
         $file = $this->dataDir . '/cache/cobi-manuals.tsv';
+        clearstatcache(true, $file);
         $age = ($now ?? time()) - (int) @filemtime($file);
         if (!is_file($file) || $age > self::LIST_DAYS * 86400) {
             $fetched = $this->fetchList();

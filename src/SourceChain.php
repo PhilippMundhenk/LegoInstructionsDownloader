@@ -78,6 +78,10 @@ final class SourceChain implements Source
         $name = null;
         $partial = null;
         foreach ($this->sources as $source) {
+            // COBI's catalog only knows COBI sets: not asked (nor logged) for any other brand (#62)
+            if ($source instanceof CobiSource && $id->brand !== 'cobi') {
+                continue;
+            }
             try {
                 $found = $source->lookup($id);
             } catch (SourceException $e) {
