@@ -114,6 +114,17 @@ const SCREENS = [
     await page.goto(BASE + '/backup.php');
     await page.waitForLoadState('networkidle');
   }],
+  // status page (#36), advanced mode: the facts, the backfill, the sets that need a look
+  ['status', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/status.php');
+    await page.waitForLoadState('networkidle');
+  }],
+  ['status-phone', 'phone', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/status.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');

@@ -1,0 +1,292 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash\Tests;
+
+use Studstash\Api;
+use Studstash\Config;
+use Studstash\Health;
+use Studstash\HealthPage;
+use Studstash\I18n;
+use Studstash\Library;
+use Studstash\Log;
+use Studstash\Mode;
+use Studstash\SourceCheckLog;
+use Studstash\Version;
+
+final class HealthTest extends TestCase
+{
+    use CatalogFixture;
+
+    private const PDF = "%PDF-1.4\n";
+    private const ADMIN = [Mode::COOKIE => 'advanced'];
+    private const OK = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
+
+    private function health(?string $dir = null): Health
+    {
+        $log = new Log("{$this->dir}/studstash.log");
+        return new Health(new Library($dir ?? $this->dir, '/downloads', $log), $log, '1.2.3');
+    }
+
+    private function api(): Api
+    {
+        return Api::fromConfig(Config::load([
+            'STUDSTASH_DATA_DIR' => $this->dir,
+            'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log",
+            'STUDSTASH_LEGO_BASE_URL' => SimServer::url(),
+            'STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL' => SimServer::url(),
+            'STUDSTASH_HTTP_TIMEOUT' => '5',
+            'STUDSTASH_HTTP_DELAY_MS' => '0',
+        ]), new I18n('en'));
+    }
+
+    /** @return array<string, array<string, mixed>> the problems by "id kind" */
+    private function problems(array $report): array
+    {
+        $out = [];
+        foreach ($report['problems'] as $p) {
+            $out["{$p['id']} {$p['kind']}"] = $p;
+        }
+        return $out;
+    }
+
+    public function testVersion(): void
+    {
+        $this->assertSame('1.2.3', Version::current(['STUDSTASH_VERSION' => ' 1.2.3 ']));
+        $this->assertSame('dev', Version::current([]));
+        $this->assertSame('dev', Version::current(['STUDSTASH_VERSION' => '1; rm -rf /']));
+        $this->assertIsString(Version::current());
+    }
+
+    public function testPing(): void
+    {
+        $this->assertSame(['ok' => true, 'version' => '1.2.3', 'data' => 'ok'], $this->health()->ping());
+        $this->assertSame(['ok' => false, 'version' => '1.2.3', 'data' => 'missing'], $this->health("{$this->dir}/nope")->ping());
+        if (!self::isRoot()) {
+            chmod($this->dir, 0555);
+            $this->assertSame('read-only', $this->health()->ping()['data']);
+            chmod($this->dir, 0755);
+        }
+    }
+
+    public function testHealthyCollectionHasNoProblems(): void
+    {
+        $this->file('sets/lego/10002/set.txt', "name: Tiny Car\ninstruction: a.pdf\ncatalog: 10002-1\n");
+        $this->file('sets/lego/10002/a.pdf', self::PDF);
+        $this->file('sets/lego/10002/a.png', 'png');
+        $this->file('sets/custom/mine/set.txt', "name: Mine\n");
+        $this->file('sets/custom/mine/mine.pdf', self::PDF);
+        $report = $this->health()->report();
+        $this->assertSame([], $report['problems']);
+        $this->assertSame(2, $report['data']['sets']);
+        $this->assertSame('ok', $report['data']['status']);
+        $this->assertGreaterThan(0, $report['data']['bytes']);
+        $this->assertSame('1.2.3', $report['version']);
+        $this->assertSame(1, $report['catalog']['sets']['matched']);
+        $this->assertNull($report['source_check']);
+        $this->assertNull($report['catalog']['date']);
+        $this->assertSame([], $report['log']);
+        $this->assertSame('lego/10002', $report['data']['largest'][0]['id']);
+    }
+
+    public function testEveryKindOfProblem(): void
+    {
+        $this->file('sets/lego/10001/set.txt', "name: Empty pdf\ninstruction: a.pdf\n");
+        $this->file('sets/lego/10001/a.pdf', '');
+        $this->file('sets/lego/10002/set.txt', "name: Listed file missing\ninstruction: gone.pdf\ninstruction: ok.pdf\ncatalog: ambiguous 375-1\n");
+        $this->file('sets/lego/10002/ok.pdf', self::PDF);
+        $this->file('sets/lego/10003/set.txt', "name: Not a pdf\n");
+        $this->file('sets/lego/10003/x.pdf', 'GIF89a');
+        $this->file('sets/lego/10004/set.txt', "name: Retired\ncatalog: none\n");
+        $this->file('sets/lego/10004/10004_Prod.png', 'png');
+        $this->file('sets/lego/10005/.hidden', 'only a hidden file');
+        $this->file('sets/lego/10006/notes.txt', 'junk');
+        $this->file('sets/custom/nosettxt/a.pdf', self::PDF);
+        $this->file('sets/lego/not-a-number/set.txt', 'x');
+        $this->file('7696/7696.pdf', self::PDF);
+        $this->file('7696/7696_Prod.png', 'png');
+        $this->file('sets/lego/7696/set.txt', "name: shadows the legacy folder\n");
+        $this->file('6080/6080.pdf', self::PDF);
+        $this->file('sets/lego/.tmp-1/x', 'hidden folders are skipped');
+        $p = $this->problems($this->health()->report());
+        $this->assertEqualsCanonicalizing(['lego/10001 broken', 'lego/10002 broken', 'lego/10003 broken', 'lego/10004 no_instructions', 'lego/10005 empty', 'lego/10006 broken', 'custom/nosettxt broken', 'lego/not-a-number invalid_name', 'lego/7696 no_instructions'], array_keys($p));
+        $this->assertSame('a.pdf', $p['lego/10001 broken']['detail']);
+        $this->assertSame('gone.pdf', $p['lego/10002 broken']['detail']);
+        $this->assertSame('x.pdf', $p['lego/10003 broken']['detail']);
+        $this->assertTrue($p['lego/10001 broken']['repairable']);
+        $this->assertTrue($p['lego/10004 no_instructions']['repairable']);
+        $this->assertTrue($p['lego/10005 empty']['repairable']);
+        $this->assertSame('set.txt', $p['lego/10006 broken']['detail']);
+        $this->assertFalse($p['custom/nosettxt broken']['repairable'], 'no online source for other brands');
+        $this->assertFalse($p['lego/not-a-number invalid_name']['repairable']);
+        $report = $this->health()->report();
+        $this->assertSame(['matched' => 0, 'ambiguous' => 1, 'unknown' => 1, 'pending' => 4], $report['catalog']['sets']);
+        // problems come sorted by kind
+        $kinds = array_column($report['problems'], 'kind');
+        $this->assertSame('empty', $kinds[0]);
+    }
+
+    public function testBrokenFilesAndRemoval(): void
+    {
+        $dir = $this->dir . '/sets/lego/10001';
+        $this->file('sets/lego/10001/set.txt', '');
+        $this->file('sets/lego/10001/empty.pdf', '');
+        $this->file('sets/lego/10001/fake.pdf', 'nope');
+        $this->file('sets/lego/10001/good.pdf', self::PDF);
+        $this->file('sets/lego/10001/zero.jpg', '');
+        $this->file('sets/lego/10001/name.txt', '');
+        @symlink("$dir/good.pdf", "$dir/link.pdf");
+        $files = ['set.txt', 'empty.pdf', 'fake.pdf', 'good.pdf', 'zero.jpg', 'name.txt', 'link.pdf'];
+        $this->assertSame(['empty.pdf', 'fake.pdf', 'zero.jpg'], Health::brokenFiles($dir, $files));
+        $health = $this->health();
+        $this->assertSame(3, $health->removeBroken(\Studstash\SetId::parse('10001') ?? $this->fail()));
+        $this->assertFileDoesNotExist("$dir/empty.pdf");
+        $this->assertFileExists("$dir/good.pdf");
+        $this->assertFileExists("$dir/name.txt", 'empty text files are not touched');
+        $this->assertStringContainsString('repair: removed the broken file fake.pdf', (string) file_get_contents("{$this->dir}/studstash.log"));
+        $this->assertSame(0, $health->removeBroken(\Studstash\SetId::parse('10999') ?? $this->fail()));
+    }
+
+    public function testSourceCheckLog(): void
+    {
+        $log = SourceCheckLog::forDataDir($this->dir);
+        $this->assertNull($log->read());
+        $this->assertTrue($log->write([
+            ['source' => 'lego.com', 'set' => '10001', 'label' => 'plane', 'ok' => true, 'problems' => []],
+            ['source' => 'archive.org', 'set' => '6080', 'label' => '', 'ok' => false, "problems" => ["no name\tfound", 'first PDF is not a PDF']],
+        ], 1796500000));
+        $read = $log->read();
+        $this->assertSame('2026-12-05T19:46:40Z', $read['checked']);
+        $this->assertCount(2, $read['results']);
+        $this->assertTrue($read['results'][0]['ok']);
+        $this->assertSame(['no name found', 'first PDF is not a PDF'], $read['results'][1]['problems']);
+        $this->file('source-check.txt', "garbage\n");
+        $this->assertNull($log->read());
+        $this->file('source-check.txt', "checked: 2026-01-01T00:00:00Z\nbad line\nok\tlego.com\t1\n");
+        $this->assertCount(1, $log->read()['results']);
+    }
+
+    public function testReportWithBackfillCatalogAndSourceCheck(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/375/set.txt', "name: Castle\ninstruction: a.pdf\n");
+        $this->file('sets/lego/375/a.pdf', self::PDF);
+        SourceCheckLog::forDataDir($this->dir)->write([['source' => 'lego.com', 'set' => '10001', 'label' => '', 'ok' => true, 'problems' => []]]);
+        $this->file('studstash.log', "[x] [a] one\n[x] [a] two\n");
+        $r = $this->api()->handle('GET', 'status', [], [], [], self::ADMIN)->data();
+        $this->assertTrue($r['ok']);
+        $this->assertSame(self::CATALOG_DATE, $r['catalog']['date']);
+        $this->assertSame(['lego/375 variant'], array_keys($this->problems($r)));
+        $this->assertFalse($this->problems($r)['lego/375 variant']['repairable']);
+        $this->assertSame(['done' => 0, 'missing' => 0, 'error' => 0], $r['backfill']['counts']);
+        $this->assertFalse($r['backfill']['running']);
+        $this->assertSame('lego.com', $r['source_check']['results'][0]['source']);
+        $this->assertContains('[x] [a] two', $r['log']);
+        $this->assertNotNull($r['data']['free']);
+    }
+
+    public function testApiHealthAndStatusModes(): void
+    {
+        $api = $this->api();
+        $ping = $api->handle('GET', 'health', [], []);
+        $this->assertSame(200, $ping->status);
+        $this->assertTrue($ping->data()['ok']);
+        $this->assertSame('ok', $ping->data()['data']);
+        $simple = $api->handle('GET', 'status', [], []);
+        $this->assertSame(403, $simple->status);
+        $this->assertSame('simple_mode', $simple->data()['kind']);
+        $this->assertSame(403, $api->handle('POST', 'repair', ['set_id' => '10002'], self::OK)->status);
+        $gone = Api::fromConfig(Config::load(['STUDSTASH_DATA_DIR' => "{$this->dir}/missing", 'STUDSTASH_LOG_FILE' => "{$this->dir}/x.log"]), new I18n('en'));
+        $this->assertSame(503, $gone->handle('GET', 'health', [], [])->status);
+    }
+
+    public function testRepairRefusalsAndFailure(): void
+    {
+        $api = $this->api();
+        $post = function (string $id) use ($api): array {
+            $r = $api->handle('POST', 'repair', ['set_id' => $id], self::OK, [], self::ADMIN);
+            return [$r->status, $r->data()];
+        };
+        $this->assertSame(400, $post('../etc')[0]);
+        $this->assertSame(400, $post('10002')[0], 'a set that is not there');
+        $this->file('sets/custom/mine/set.txt', "name: Mine\n");
+        [$status, $data] = $post('custom/mine');
+        $this->assertSame([400, 'no_source'], [$status, $data['kind']]);
+        $this->file('sets/lego/10004/set.txt', "name: Retired\n");
+        $this->file('sets/lego/10004/bad.pdf', '');
+        [$status] = $post('10004');
+        $this->assertSame(200, $status, 'the retired set is kept without instructions, nothing to repair but no error');
+        $this->file('sets/lego/99999/set.txt', "name: Unknown to the sources\n");
+        $this->assertSame(500, $post('99999')[0]);
+    }
+
+    public function testRepairDownloadsAgain(): void
+    {
+        $this->file('sets/lego/10002/set.txt', "name: My own name\ninstruction: 6000011.pdf\n");
+        $this->file('sets/lego/10002/6000011.pdf', '');
+        $api = $this->api();
+        $r = $api->handle('POST', 'repair', ['set_id' => '10002'], self::OK, [], self::ADMIN);
+        $this->assertSame(200, $r->status, $r->body);
+        $this->assertStringStartsWith('%PDF', (string) file_get_contents("{$this->dir}/sets/lego/10002/6000011.pdf"));
+        $this->assertStringContainsString('name: My own name', (string) file_get_contents("{$this->dir}/sets/lego/10002/set.txt"));
+        $this->assertSame([], $this->problems($this->health()->report()));
+        $this->assertStringContainsString('repair lego/10002: 1 broken files removed', (string) file_get_contents("{$this->dir}/studstash.log"));
+    }
+
+    public function testPage(): void
+    {
+        $this->file('sets/lego/10004/set.txt', "name: <b>Retired</b>\n");
+        $this->file('sets/lego/10004/10004_Prod.png', 'png');
+        $this->file('studstash.log', "[x] [a] <script>alert(1)</script>\n");
+        SourceCheckLog::forDataDir($this->dir)->write([['source' => 'lego.com', 'set' => '10001', 'label' => '', 'ok' => false, 'problems' => ['<i>bad</i>']]]);
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/studstash.log"]);
+        $health = Health::fromConfig($config, new Log($config->logFile()));
+        $html = HealthPage::render($health, new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config));
+        $this->assertStringContainsString('<title>Status · Studstash</title>', $html);
+        $this->assertStringContainsString('data-id="lego/10004" data-kind="no_instructions"', $html);
+        $this->assertStringContainsString('class="btn health-repair"', $html);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringContainsString('&lt;i&gt;bad&lt;/i&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert', $html);
+        $this->assertStringContainsString('<script src="js/health.js?v=7"></script>', $html);
+        $this->assertStringContainsString('href="status.php"', $html, 'footer link in advanced mode');
+        $simple = HealthPage::render($health, new I18n('de'), [], '7', Mode::fromConfig($config));
+        $this->assertStringContainsString('id="health-simple"', $simple);
+        $this->assertStringNotContainsString($this->dir, $simple, 'no paths in simple mode');
+        $this->assertStringNotContainsString('href="status.php"', $simple);
+    }
+
+    public function testPageWithNothingToReportAndHintsForTheRest(): void
+    {
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/none.log"]);
+        $render = fn (): string => HealthPage::render(Health::fromConfig($config, new Log($config->logFile())), new I18n('en'), self::ADMIN, '7', Mode::fromConfig($config));
+        $html = $render();
+        $this->assertStringContainsString('id="health-no-problems"', $html);
+        $this->assertStringContainsString('id="health-source-never"', $html);
+        $this->assertStringContainsString('id="health-log-empty"', $html);
+        $this->assertStringNotContainsString('id="health-problems-list"', $html);
+        $this->installCatalog();
+        $this->file('sets/lego/375/set.txt', "name: Castle\ninstruction: a.pdf\n");
+        $this->file('sets/lego/375/a.pdf', self::PDF);
+        $this->file('sets/custom/nosettxt/a.pdf', self::PDF);
+        $html = $render();
+        $this->assertStringContainsString('Several variants, choose one in the add dialog', $html);
+        $this->assertStringContainsString('This brand has no online source.', $html);
+        $this->assertStringNotContainsString('class="btn health-repair"', $html);
+        $this->assertStringContainsString(self::CATALOG_DATE, $html);
+    }
+
+    public function testScriptKeysAreTranslated(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/health.js');
+        preg_match_all("/tr\\('([a-z_.]+)'/", $script, $m);
+        foreach (array_unique($m[1]) as $key) {
+            $this->assertContains($key, HealthPage::JS_KEYS, "$key used in health.js");
+        }
+        $i18n = new I18n('en');
+        foreach (HealthPage::JS_KEYS as $key) {
+            $this->assertNotSame($key, $i18n->t($key));
+        }
+    }
+}

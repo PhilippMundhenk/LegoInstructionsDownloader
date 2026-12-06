@@ -1,0 +1,143 @@
+// The status page and the health check (#36): facts, problems with a repair per set, the backfill
+// button, simple mode and accessibility. Repairs download from the source simulator.
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test, expect, readData, DATA, axe, API_HEADERS, log } from './fixtures.js';
+
+function put(relative, content = '') {
+  const path = resolve(DATA, relative);
+  mkdirSync(resolve(path, '..'), { recursive: true });
+  writeFileSync(path, content);
+}
+
+const row = (page, id, kind) => page.locator(`.health-problem[data-id="${id}"][data-kind="${kind}"]`);
+
+test('the health check answers for monitoring', async ({ page }) => {
+  const res = await page.request.get('/api.php?action=health');
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toEqual({ ok: true, version: 'dev', data: 'ok' });
+});
+
+test('the status page shows the facts and the sets with problems', async ({ page }) => {
+  put('sets/lego/10002/set.txt', 'name: Broken Car\ninstruction: 6000011.pdf\n');
+  put('sets/lego/10002/6000011.pdf', '');
+  put('sets/lego/10009/.keep', '');
+  put('source-check.txt', 'checked: 2026-12-01T06:00:00Z\nok\tlego.com\t10001\t\nFAIL\tarchive.org\t6080\t\tfirst PDF is not a real file of its kind\n');
+  await page.goto('/');
+  await page.locator('.footer-links').getByRole('link', { name: 'Status' }).click();
+  await expect(page).toHaveTitle('Status · Studstash');
+  const facts = page.locator('#health-facts');
+  await expect(facts.locator('[data-field="version"]')).toHaveText('dev');
+  await expect(facts.locator('[data-field="folder"]')).toContainText('writable');
+  await expect(facts.locator('[data-field="disk"]')).toContainText('sets');
+  await expect(facts.locator('[data-field="catalog"]')).toHaveText('not downloaded');
+  await expect(page.locator('[data-field="backfill"]')).toContainText('not running');
+  await expect(page.locator('#health-checks li')).toHaveCount(2);
+  await expect(page.locator('#health-checks li.err')).toContainText('archive.org 6080: fails (first PDF is not a real file of its kind)');
+  await expect(row(page, 'lego/30699', 'no_instructions')).toContainText('No instructions found');
+  await expect(row(page, 'lego/10002', 'broken')).toContainText('6000011.pdf');
+  await expect(row(page, 'lego/10009', 'empty')).toContainText('Empty folder');
+  await expect(page.locator('#health-log-lines')).toBeVisible();
+});
+
+test('repair downloads a broken set again and keeps its name', async ({ page }) => {
+  put('sets/lego/10002/set.txt', 'name: My Name\ninstruction: 6000011.pdf\n');
+  put('sets/lego/10002/6000011.pdf', '');
+  await page.goto('/status.php');
+  const item = row(page, 'lego/10002', 'broken');
+  await item.getByRole('button', { name: 'Download again' }).click();
+  await expect(item.locator('.health-result')).toHaveText('Repaired lego/10002', { timeout: 20000 });
+  await expect(item.getByRole('button', { name: 'Download again' })).toBeHidden();
+  expect(readFileSync(resolve(DATA, 'sets/lego/10002/6000011.pdf'), 'utf8').startsWith('%PDF')).toBe(true);
+  expect(readData('sets/lego/10002/set.txt')).toContain('name: My Name\n');
+  expect(log()).toContain('repair: removed the broken file 6000011.pdf');
+  await page.reload();
+  await expect(row(page, 'lego/10002', 'broken')).toHaveCount(0);
+});
+
+test('a repair that fails says why and can be tried again; network errors too', async ({ page }) => {
+  await page.goto('/status.php');
+  const item = row(page, 'lego/30699', 'no_instructions');
+  const button = item.getByRole('button', { name: 'Download again' });
+  await button.click();
+  await expect(item.locator('.health-result')).toContainText('Could not repair: Download failed.', { timeout: 20000 });
+  await expect(item.locator('.health-result')).toHaveClass(/err/);
+  await expect(button).toBeEnabled();
+  await page.route(/action=repair/, (route) => route.abort());
+  await button.click();
+  await expect(item.locator('.health-result')).toContainText('Network error');
+  await expect(button).toBeEnabled();
+});
+
+test('problems that cannot be repaired have no button', async ({ page }) => {
+  put('sets/custom/mine/note.txt', 'no set.txt');
+  put('sets/lego/not-a-number/set.txt', 'x');
+  await page.goto('/status.php');
+  await expect(row(page, 'custom/mine', 'broken')).toContainText('This brand has no online source.');
+  await expect(row(page, 'lego/not-a-number', 'invalid_name').locator('button')).toHaveCount(0);
+  const res = await page.request.post('/api.php?action=repair', { form: { set_id: 'custom/mine' }, headers: API_HEADERS });
+  expect(res.status()).toBe(400);
+  expect((await res.json()).kind).toBe('no_source');
+});
+
+test('the backfill button starts it and reports a refusal or a network error', async ({ page }) => {
+  await page.goto('/status.php');
+  const note = page.locator('#health-backfill-status');
+  const button = page.getByRole('button', { name: 'Run now' });
+  await page.route(/action=backfill/, (route) => route.fulfill({ json: { ok: true, started: true } }));
+  await button.click();
+  await expect(note).toHaveText('Started. It runs in the background.');
+  await page.unroute(/action=backfill/);
+  await page.route(/action=backfill/, (route) => route.fulfill({ json: { ok: true, started: false } }));
+  await button.click();
+  await expect(note).toHaveText('running');
+  await page.unroute(/action=backfill/);
+  await page.route(/action=backfill/, (route) => route.fulfill({ status: 500, json: { ok: false, error: 'boom' } }));
+  await button.click();
+  await expect(note).toHaveText('Could not start it: boom');
+  await expect(note).toHaveClass(/err/);
+  await page.unroute(/action=backfill/);
+  await page.route(/action=backfill/, (route) => route.abort());
+  await button.click();
+  await expect(note).toContainText('Network error');
+  await expect(button).toBeEnabled();
+});
+
+test('without problems the page says so and the source check was never run', async ({ page }) => {
+  put('sets/lego/10002/set.txt', 'name: Fine\ninstruction: a.pdf\n');
+  put('sets/lego/10002/a.pdf', '%PDF-1.4');
+  put('sets/lego/30699/a.pdf', '%PDF-1.4');
+  put('sets/lego/7696/a.pdf', '%PDF-1.4');
+  put('sets/lego/30640/a.pdf', '%PDF-1.4');
+  put('sets/lego/31099/a.pdf', '%PDF-1.4');
+  await page.goto('/status.php');
+  await expect(page.locator('#health-no-problems, #health-problems-list')).toHaveCount(1);
+  await expect(page.locator('#health-source-never')).toContainText('bin/source-check.php --record');
+});
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('shows nothing of the server and refuses the API', async ({ page }) => {
+    await page.goto('/status.php');
+    await expect(page.locator('#health-simple')).toBeVisible();
+    await expect(page.locator('#health-facts')).toHaveCount(0);
+    await expect(page.locator('.footer-links').getByRole('link', { name: 'Status' })).toHaveCount(0);
+    const status = await page.request.get('/api.php?action=status');
+    expect(status.status()).toBe(403);
+    expect((await status.json()).kind).toBe('simple_mode');
+    const repair = await page.request.post('/api.php?action=repair', { form: { set_id: '30699' }, headers: API_HEADERS });
+    expect(repair.status()).toBe(403);
+    expect((await repair.json()).kind).toBe('simple_mode');
+  });
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`status page is accessible: ${theme}`, async ({ page }) => {
+    put('sets/lego/10009/.keep', '');
+    put('source-check.txt', 'checked: 2026-12-01T06:00:00Z\nFAIL\tarchive.org\t6080\t\tproblem\n');
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('/status.php');
+    await axe(page, `status ${theme}`);
+  });
+}
