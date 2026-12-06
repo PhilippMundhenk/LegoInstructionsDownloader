@@ -51,11 +51,12 @@ final class BrickInstructionsSource implements Source
      */
     public static function parseScans(string $html, string $baseUrl, string $number): array
     {
-        $pattern = '#/instructions/(\d{5})/' . preg_quote($number, '#') . '/(\d{3})\.jpe?g#i';
+        // the set's folder is its number, zero-padded for the shortest ones (0375 for 375)
+        $pattern = '#/instructions/(\d{5})/(0*' . preg_quote($number, '#') . ')/(\d{3})\.jpe?g#i';
         preg_match_all($pattern, $html, $m, PREG_SET_ORDER);
         $pages = [];
-        foreach ($m as [, $bucket, $page]) {
-            $pages[$page] = rtrim($baseUrl, '/') . "/instructions/$bucket/$number/$page.jpg";
+        foreach ($m as [, $bucket, $folder, $page]) {
+            $pages[$page] = rtrim($baseUrl, '/') . "/instructions/$bucket/$folder/$page.jpg";
         }
         ksort($pages);
         return array_values($pages);

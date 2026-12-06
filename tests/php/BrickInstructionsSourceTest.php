@@ -64,6 +64,11 @@ final class BrickInstructionsSourceTest extends TestCase
             'https://sim.test/instructions/06000/6080/010.jpg',
         ], BrickInstructionsSource::parseScans($html, 'https://sim.test/', '6080'));
         $this->assertSame([], BrickInstructionsSource::parseScans('<html></html>', 'https://sim.test', '6080'));
+        // found by the weekly check: short numbers sit in a zero-padded folder
+        $this->assertSame(
+            ['https://sim.test/instructions/00000/0375/001.jpg'],
+            BrickInstructionsSource::parseScans('<img src="https://lego.brickinstructions.com/instructions/00000/0375/001.jpg"><img src="/instructions/00000/1375/001.jpg">', 'https://sim.test', '375'),
+        );
     }
 
     public function testNameFromTheTitle(): void
