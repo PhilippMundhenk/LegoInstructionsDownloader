@@ -47,6 +47,30 @@ Not implemented: **Cobi** (`cobi.pl/en/manuals-catalog`) and **Lumibricks**
 container and Cobi's catalog was not analysed, so there is nothing to write a tested parser against;
 both are open as a follow-up. Brickset theme pages can be a link-out later.
 
+## Backfill for existing sets (#49)
+
+`bin/backfill.php` (started in the background by `start.sh`, and by `POST api.php?action=backfill`)
+brings the sets that existed before a feature up to date, one set at a time with a pause
+(`backfill.delay_ms`, default 2000), resumable through `<data>/backfill.tsv` (`id`, `status`, `date`,
+`attempts`, `note`; deleting it only makes the next run look at every set again):
+
+- details the catalog knows and the set lacks: `year`, `pieces`, a missing `id`/`brand`/`number`, and
+  the name while it is still the placeholder `Set <number>`;
+- a set without instructions or without a picture asks the source chain again;
+- "no instructions found" is remembered (`instructions_missing`, status `missing`) and asked again
+  only after `backfill.retry_days` (30); a failing set is tried three times, then remembered the same way;
+- numbers the catalog knows under several variants are listed by `GET action=backfill` (`ambiguous`)
+  for the person to decide (#16); they are never changed.
+
+It only adds: names a person gave, sold dates, tags, quantity and part corrections are never touched.
+Other brands only get the missing id lines. `backfill.enabled` (default true) switches the start-up run
+off; the manual trigger still works. `GET action=backfill` gives counts, `ambiguous` and `running`.
+
+Still open for #49 (needs the catalog of #18 and the features of #19, #31, #36, #32): parts
+inventories and minifigures for owned sets, the admin page with progress and a "repair" action for
+broken folders, running through the persistent download queue, a run after each catalog refresh
+(call `bin/backfill.php`), theme from `themes.csv`.
+
 ## Variants
 
 lego.com and the scan archive only know the bare number, so `6080-2` is looked up as `6080`.

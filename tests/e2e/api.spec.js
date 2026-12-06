@@ -1,5 +1,5 @@
 // The endpoints without the page: cross-site requests, methods, traversal, files (ported from run_e2e.sh).
-import { test, expect, exists, API_HEADERS } from './fixtures.js';
+import { test, expect, exists, readData, API_HEADERS } from './fixtures.js';
 
 const form = (data) => ({ form: data, headers: API_HEADERS });
 
@@ -97,4 +97,21 @@ test('a set is added by hand with a PDF, photos and a cover; refusals leave noth
   expect(forged.status()).toBe(403);
   await page.goto('/');
   await expect(page.locator('.card[data-id="nanoblock/NBH-9"] .card-title')).toHaveText('Sample Bird');
+});
+
+test('the backfill checks every existing set in the background and never touches user edits', async ({ page }) => {
+  await page.goto('/');
+  const sets = await page.locator('#cards > .card').count();
+  const before = readData('sets/lego/30699/set.txt');
+  expect(await (await page.request.post('/api.php?action=backfill', form({}))).json()).toEqual({ ok: true, started: true });
+  await expect.poll(async () => {
+    const s = await (await page.request.get('/api.php?action=backfill')).json();
+    return !s.running && s.counts.done + s.counts.missing + s.counts.error === sets;
+  }, { timeout: 30000 }).toBe(true);
+  const after = readData('sets/lego/30699/set.txt');
+  expect(after.startsWith(before)).toBe(true);
+  expect(after).toContain('name: Hedgehog Habitat\n');
+  expect(after).toContain('sold: 2026-09-28\n');
+  expect(readData('backfill.tsv')).toContain('lego/30699\terror\t');
+  expect((await page.request.post('/api.php?action=backfill', { form: {} })).status()).toBe(403);
 });

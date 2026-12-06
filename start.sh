@@ -64,5 +64,11 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# Fill in what sets of earlier versions are missing (src/Backfill.php): details, pictures,
+# instructions. In the background, slow on purpose and resumable; backfill.enabled in config.json
+# switches it off. Its lines go to the log file above.
+echo "[start] starting the backfill in the background"
+su -s /bin/bash www-data -c "php /var/www/bin/backfill.php --auto '$DL_DIR' >/dev/null 2>&1" &
+
 echo "[start] launching lighttpd; logs follow"
 exec /usr/sbin/lighttpd -D -f /etc/lighttpd/lighttpd.conf

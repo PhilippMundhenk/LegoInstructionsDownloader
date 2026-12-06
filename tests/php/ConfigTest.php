@@ -65,6 +65,14 @@ final class ConfigTest extends TestCase
         $this->assertSame(1048576, Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_UPLOADS_MAX_MB' => '-3'])->uploadMaxBytes(), 'at least 1 MB');
     }
 
+    public function testBackfillDefaults(): void
+    {
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);
+        $this->assertSame([true, 2000, 30], [$config->get('backfill', 'enabled'), $config->get('backfill', 'delay_ms'), $config->get('backfill', 'retry_days')]);
+        $off = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_BACKFILL_ENABLED' => '0']);
+        $this->assertFalse($off->get('backfill', 'enabled'));
+    }
+
     public function testCompleteFileIsNotRewritten(): void
     {
         Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);

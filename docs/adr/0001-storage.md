@@ -31,6 +31,7 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
 ```
 <data>/
   studstash.txt                 storage format version: "format: 1"
+  backfill.tsv                  what the backfill checked (#49): id, status, date, attempts, note
   config.json                   configuration, every key with its value
   sets/<brand>/<number>/        one folder per set
     set.txt                     metadata (key: value)
@@ -203,6 +204,7 @@ use it (under the lock below).
   "http": { "timeout": 30, "delay_ms": 1000 },
   "sources": { "archive_org": true, "brickinstructions": false },
   "uploads": { "max_mb": 100 },
+  "backfill": { "enabled": true, "delay_ms": 2000, "retry_days": 30 },
   "log": { "file": "/var/log/studstash.log" },
   "web": { "public_prefix": "/downloads" }
 }

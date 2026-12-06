@@ -25,6 +25,7 @@ final class Config
             'brickinstructions_base_url' => 'https://lego.brickinstructions.com',
         ],
         'uploads' => ['max_mb' => 100],
+        'backfill' => ['enabled' => true, 'delay_ms' => 2000, 'retry_days' => 30],
         'log' => ['file' => '/var/log/studstash.log'],
         'web' => ['public_prefix' => '/downloads'],
     ];
