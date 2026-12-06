@@ -66,7 +66,8 @@ final class PartImagesTest extends TestCase
         $start = microtime(true);
         $images = new PartImages($this->dir, new Catalog($this->dir), new HttpClient(1, 0, maxSeconds: 1), new Log("{$this->dir}/test.log"));
         $this->assertSame(404, $images->respond(['part' => '3001', 'color' => '4'])->status);
-        $this->assertLessThan(1.4, microtime(true) - $start, 'the simulator takes 1.5 s');
+        // three URLs (picture, thumbnail, render), each given up after a second; the simulator takes 1.5 s
+        $this->assertLessThan(3.8, microtime(true) - $start);
         $this->assertCount(1, glob("{$this->dir}/cache/part-images/*.none") ?: []);
     }
 
