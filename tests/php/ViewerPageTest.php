@@ -23,6 +23,7 @@ final class ViewerPageTest extends TestCase
             $this->assertSame(404, $status, $id);
             $this->assertStringContainsString('This set does not exist.', $html);
             $this->assertStringNotContainsString('id="viewer"', $html);
+            $this->assertStringContainsString('class="topbar"', $html, 'the error pages keep the usual chrome');
         }
     }
 
@@ -48,10 +49,15 @@ final class ViewerPageTest extends TestCase
         $this->assertSame(200, $status);
         $this->assertStringContainsString('<title>&lt;Plane&gt; &amp; &quot;co&quot; · Studstash</title>', $html);
         $this->assertStringContainsString('id="viewer" class="viewer" data-kind="pdf" data-src="/downloads/sets/lego/10001/b%20file.pdf" data-set="lego/10001" data-doc="b file.pdf" data-tag="" data-pages="[]"', $html);
-        $this->assertStringContainsString('<a class="btn" href="/downloads/sets/lego/10001/b%20file.pdf" download>Download PDF</a>', $html);
-        $this->assertStringContainsString('<a class="btn" href="viewer.php?id=lego%2F10001&amp;doc=1" aria-current="page">Booklet 1</a>', $html);
-        $this->assertStringContainsString('<a class="btn" href="viewer.php?id=lego%2F10001&amp;doc=2">Booklet 2</a>', $html);
+        $this->assertStringContainsString('<a class="viewer-item" href="/downloads/sets/lego/10001/b%20file.pdf" download>Download PDF</a>', $html);
+        $this->assertStringContainsString('<a class="viewer-item" href="viewer.php?id=lego%2F10001&amp;doc=1" aria-current="page">Booklet 1</a>', $html);
+        $this->assertStringContainsString('<a class="viewer-item" href="viewer.php?id=lego%2F10001&amp;doc=2">Booklet 2</a>', $html);
         $this->assertStringContainsString('<script src="js/viewer.js?v=7"></script>', $html);
+        // the page fills the screen: no brand bar, no footer, no chrome script
+        $this->assertStringNotContainsString('class="topbar"', $html);
+        $this->assertStringNotContainsString('class="footer"', $html);
+        $this->assertStringNotContainsString('js/chrome.js', $html);
+        $this->assertStringContainsString('<span class="viewer-number">#10001</span> &lt;Plane&gt; &amp; &quot;co&quot;', $html);
         $this->assertStringContainsString('"viewer.page_of":"Page %d of %d"', $html);
         [, $second] = $this->render('lego/10001', '2');
         $this->assertStringContainsString('data-doc="a.pdf"', $second);

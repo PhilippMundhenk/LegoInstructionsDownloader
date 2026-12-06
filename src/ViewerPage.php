@@ -15,14 +15,14 @@ final class ViewerPage
 {
     /** Keys public/js/viewer.js uses; they go into the page's own JSON (#viewer-i18n). */
     public const JS_KEYS = [
-        'viewer.page_of', 'viewer.loading', 'viewer.failed', 'viewer.resumed',
+        'viewer.page_of', 'viewer.pages_of', 'viewer.loading', 'viewer.failed', 'viewer.resumed',
     ];
 
     /**
      * @param array<string, string> $cookie
      * @return array{0: int, 1: string} HTTP status and the page
      */
-    public static function render(Library $library, I18n $i18n, array $cookie, string $assetVersion, string $rawId, string $rawDoc = '1'): array
+    public static function render(Library $library, I18n $i18n, array $cookie, string $assetVersion, string $rawId, string $rawDoc = '1', ?Mode $mode = null): array
     {
         $id = SetId::parse($rawId);
         $dir = $id === null ? null : $library->dirOf($id);
@@ -37,7 +37,7 @@ final class ViewerPage
         $title = $set === null ? $i18n->t('viewer.not_found') : $set['title'];
         $html = Page::render('viewer', [
             'set' => $set, 'docs' => $docs, 'doc' => $doc, 'number' => $number, 'strings' => $strings, 'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'sets', ['js/viewer.js'], $title);
+        ], $i18n, $cookie, $assetVersion, 'sets', ['js/viewer.js'], $title, $mode, $doc !== null);
         return [$doc === null ? 404 : 200, $html];
     }
 

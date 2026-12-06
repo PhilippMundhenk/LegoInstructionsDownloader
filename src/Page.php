@@ -63,8 +63,9 @@ final class Page
      * @param array<string, string> $cookie
      * @param list<string> $scripts page scripts after js/chrome.js, relative to public/
      * @param ?Mode $mode simple/advanced mode (#14); the page template gets $advanced
+     * @param bool $bare a page without the brand bar, menu and footer (and without chrome.js), for the full-screen viewer
      */
-    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null, ?Mode $mode = null): string
+    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null, ?Mode $mode = null, bool $bare = false): string
     {
         $mode ??= new Mode('');
         $advanced = $mode->advanced($cookie);
@@ -79,7 +80,8 @@ final class Page
             'theme' => self::theme($cookie),
             'active' => $active,
             'nav' => self::NAV,
-            'scripts' => array_merge(['js/chrome.js'], $scripts),
+            'scripts' => $bare ? $scripts : array_merge(['js/chrome.js'], $scripts),
+            'bare' => $bare,
             'assetVersion' => $assetVersion,
             'title' => $title,
             'advanced' => $advanced,

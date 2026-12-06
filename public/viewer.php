@@ -11,6 +11,7 @@ use Studstash\Config;
 use Studstash\I18n;
 use Studstash\Library;
 use Studstash\Log;
+use Studstash\Mode;
 use Studstash\ViewerPage;
 
 $config = Config::load();
@@ -25,6 +26,6 @@ header('Referrer-Policy: same-origin');
 // pdf.js decodes JPEG 2000 and JBIG2 images with WebAssembly: that is what 'wasm-unsafe-eval' allows (no eval of text)
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/viewer.js', 'css/main.css', 'css/viewer.css']));
-[$status, $html] = ViewerPage::render(new Library($config->dataDir, $config->publicPrefix(), $log), new I18n($locale), $_COOKIE, $version, (string) ($_GET['id'] ?? ''), (string) ($_GET['doc'] ?? '1'));
+[$status, $html] = ViewerPage::render(new Library($config->dataDir, $config->publicPrefix(), $log), new I18n($locale), $_COOKIE, $version, (string) ($_GET['id'] ?? ''), (string) ($_GET['doc'] ?? '1'), Mode::fromConfig($config));
 http_response_code($status);
 echo $html;
