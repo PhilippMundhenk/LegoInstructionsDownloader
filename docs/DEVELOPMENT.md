@@ -13,6 +13,7 @@
 | `public/status.php`, `public/js/health.js`, `src/Health*.php`, `src/SourceCheckLog.php` | the status page and the health check (#36), advanced mode; `api.php?action=health` (monitoring, 503 when the data folder cannot be written) and `action=status` (JSON of the page) |
 | `src/Queue.php`, `QueueWorker.php`, `Progress.php`, `bin/queue.php` | the persistent download queue and the progress of a download (#32, #57), see [queue.md](queue.md) |
 | `public/import.php`, `import-api.php`, `public/js/import.js`, `src/Import*.php` | import of an existing collection (#28): `ImportParser` reads the four formats, `Import` plans and queues, `ImportApi` serves preview and apply (advanced mode), see [import.md](import.md) |
+| `public/stats.php`, `src/Stats.php`, `StatsPage.php`, `public/css/stats.css` | the statistics page (#30): counts from the sets, charts as tables with one inline SVG bar per row (no script, no CDN; the table is the text view); `api.php?action=stats` gives the numbers as JSON |
 | `public/sw.js`, `public/js/pwa.js`, `public/offline.html` | the service worker and its registration ([docs/pwa.md](pwa.md), [ADR 0004](adr/0004-pwa-caching.md)) |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
 | `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |

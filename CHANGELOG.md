@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Collection statistics (#30), `stats.php` in every mode (footer link): sets, copies, pieces and
+  minifigures in the house, sets per theme (top ten, the rest as "other"), year (by decade when
+  there are more than twenty years) and brand, and per value of every tag group (sets without a
+  value counted too), the oldest and largest sets. Bars are inline SVG in one hue inside a table
+  (no script, no CDN; label, bar and number in each row), sold sets are not counted, sets without
+  a year, theme or piece count are counted as not known. `api.php?action=stats` gives the numbers.
+  Reads what is on disk: nothing to migrate or backfill
 - Import of an existing collection (#28), advanced mode (`import.php`, linked in the footer): a
   Rebrickable CSV, a Brickset CSV (owned sets; wanted ones are shown, not imported), a BrickLink
   XML (sets only; read without an XML extension and without ever expanding entities, a DOCTYPE is

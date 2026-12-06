@@ -166,6 +166,15 @@ const SCREENS = [
     await page.goto(BASE + '/import.php');
     await page.waitForLoadState('networkidle');
   }],
+  // statistics (#30): needs no mode, every set of the demo collection is counted
+  ['stats', 'desktop', async (page) => {
+    await page.goto(BASE + '/stats.php');
+    await page.waitForLoadState('networkidle');
+  }],
+  ['stats-phone', 'phone', async (page) => {
+    await page.goto(BASE + '/stats.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');

@@ -86,6 +86,9 @@ final class Api
             $ping = $this->health?->ping() ?? ['ok' => true];
             return Response::json($ping['ok'] ? 200 : 503, $ping);
         }
+        if ($action === 'stats') {
+            return Response::json(200, ['ok' => true] + (new Stats($this->library, new Catalog($this->library->dataDir)))->compute());
+        }
         if ($action === 'queue' && $this->queue !== null) {
             return Response::json(200, ['ok' => true] + $this->queue->status());
         }
