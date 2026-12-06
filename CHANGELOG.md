@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Weekly source check (#17): `source-check.yml` looks up reference sets on the real sites, fails
+  when a page changed, and opens or closes the issue "Source check failed: <source>". References in
+  `tools/source-check/references.json`, documented in `docs/SOURCES.md`
 - Old sets and variants (#16): `6080`, `6080-1`, `6080-2` keep the variant in folder and metadata;
   a bare number that the catalog (`catalog/rebrickable/sets.csv`) knows under several variants is
   answered with HTTP 409 and the candidates (name, year, pieces, picture) instead of a guess;
