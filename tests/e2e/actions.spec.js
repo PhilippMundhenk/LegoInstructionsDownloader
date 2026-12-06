@@ -19,7 +19,7 @@ test('menus open one at a time and close on outside click and Escape', async ({ 
   await card(page, '30640').locator('.card-menu-btn').click();
   await expect(card(page, '30640').locator('.card-menu-popover')).toBeHidden();
   await openMenu(page, '30640');
-  await page.locator('h1').click();
+  await page.locator('#count').click();
   await expect(card(page, '30640').locator('.card-menu-popover')).toBeHidden();
   await openMenu(page, '30640');
   await page.keyboard.press('Escape');

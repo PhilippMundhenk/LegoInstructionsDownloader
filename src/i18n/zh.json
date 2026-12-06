@@ -42,5 +42,17 @@
   "status.network_error": "网络错误:%s",
   "log.title": "Studstash 下载日志",
   "lang.label": "语言",
-  "footer.disclaimer": "Studstash 是一个独立项目，与乐高集团及其他品牌所有者无关，也未获得其认可。"
+  "footer.disclaimer": "Studstash 是一个独立的开源项目，与乐高集团、Nanoblock（Kawada）、Blocki 以及它下载说明书的任何网站均无关联，也未获得其认可。品牌名称仅表示 Studstash 支持哪些积木系统。",
+  "nav.sets": "套装",
+  "nav.label": "页面",
+  "nav.skip": "跳到内容",
+  "menu.label": "菜单",
+  "theme.label": "主题",
+  "theme.system": "跟随系统",
+  "theme.light": "浅色",
+  "theme.dark": "深色",
+  "lang.apply": "应用",
+  "search.label": "搜索套装",
+  "footer.source": "源代码",
+  "card.instruction_n": "套装 %2$s 的说明书 %1$d"
 }

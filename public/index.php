@@ -25,5 +25,5 @@ header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
-$version = (string) max(@filemtime(__DIR__ . '/js/app.js') ?: 1, @filemtime(__DIR__ . '/css/main.css') ?: 1);
+$version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/app.js', 'css/main.css']));
 echo Page::index(new Library($config->dataDir, $config->publicPrefix(), $log), new I18n($locale), $_COOKIE, $version);

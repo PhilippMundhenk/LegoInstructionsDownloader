@@ -42,5 +42,17 @@
   "status.network_error": "Network error: %s",
   "log.title": "Studstash download log",
   "lang.label": "Language",
-  "footer.disclaimer": "Studstash is an independent project. It has no relation to the LEGO Group or other brand owners and is not endorsed by them."
+  "footer.disclaimer": "Studstash is an independent open-source project. It has no relation to the LEGO Group, Nanoblock (Kawada), Blocki or any of the sites it fetches instructions from, and is not endorsed by them. Brand names only say which brick systems Studstash works with.",
+  "nav.sets": "Sets",
+  "nav.label": "Pages",
+  "nav.skip": "Skip to content",
+  "menu.label": "Menu",
+  "theme.label": "Theme",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "lang.apply": "Apply",
+  "search.label": "Search sets",
+  "footer.source": "Source code",
+  "card.instruction_n": "Instructions %d for set %s"
 }

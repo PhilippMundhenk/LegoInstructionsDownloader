@@ -42,5 +42,17 @@
   "status.network_error": "Netzwerkfehler: %s",
   "log.title": "Studstash-Download-Protokoll",
   "lang.label": "Sprache",
-  "footer.disclaimer": "Studstash ist ein unabhängiges Projekt. Es steht in keiner Verbindung zur LEGO Gruppe oder anderen Markeninhabern und wird nicht von ihnen unterstützt."
+  "footer.disclaimer": "Studstash ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zur LEGO Gruppe, zu Nanoblock (Kawada), Blocki oder den Seiten, von denen es Anleitungen lädt, und wird nicht von ihnen unterstützt. Markennamen sagen nur, mit welchen Bausteinsystemen Studstash funktioniert.",
+  "nav.sets": "Sets",
+  "nav.label": "Seiten",
+  "nav.skip": "Zum Inhalt springen",
+  "menu.label": "Menü",
+  "theme.label": "Design",
+  "theme.system": "System",
+  "theme.light": "Hell",
+  "theme.dark": "Dunkel",
+  "lang.apply": "Übernehmen",
+  "search.label": "Sets durchsuchen",
+  "footer.source": "Quellcode",
+  "card.instruction_n": "Anleitung %d für Set %s"
 }

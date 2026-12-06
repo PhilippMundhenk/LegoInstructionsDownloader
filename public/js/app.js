@@ -1,4 +1,5 @@
 // The collection page: download form, search, sold filter, card menus, rename, sold and delete.
+// The shared chrome (menu, theme, language) is in chrome.js.
 // Strings come from the JSON in <script id="i18n">; changes go to api.php with the X-Studstash header.
 (function () {
     'use strict';
@@ -10,11 +11,9 @@
     const search = document.getElementById('search');
     const cards = document.getElementById('cards');
     const count = document.getElementById('count');
-    const topbar = document.querySelector('.topbar');
     const showSoldBox = document.getElementById('show-sold');
     const soldCount = document.getElementById('sold-count');
     const emptyFiltered = document.getElementById('empty-filtered');
-    const lang = document.getElementById('lang');
 
     // sprintf-lite: replaces %s and %d in order
     function tr(key, ...args) {
@@ -36,31 +35,6 @@
         return res.json();
     }
 
-    lang.addEventListener('change', () => lang.form.submit());
-
-    // Collapse the brand and the download form once the page scrolls; the search row stays. The
-    // hysteresis (collapse > 120, expand < 40) keeps the bar from flickering when its own height
-    // change moves the scroll position.
-    let collapsed = false;
-    let ticking = false;
-    const applyScroll = () => {
-        ticking = false;
-        const y = window.scrollY;
-        if (!collapsed && y > 120) {
-            topbar.classList.add('is-scrolled');
-            collapsed = true;
-        } else if (collapsed && y < 40) {
-            topbar.classList.remove('is-scrolled');
-            collapsed = false;
-        }
-    };
-    window.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(applyScroll);
-    }, { passive: true });
-    applyScroll();
-
     function setBusy(busy) {
         btn.disabled = busy;
         input.disabled = busy;
@@ -70,7 +44,7 @@
 
     function setStatus(msg, ok) {
         status.textContent = msg;
-        status.className = 'status ' + (ok ? 'ok' : 'err');
+        status.className = 'toast ' + (ok ? 'ok' : 'err');
     }
 
     form.addEventListener('submit', async (e) => {

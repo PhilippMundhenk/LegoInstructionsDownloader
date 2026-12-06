@@ -39,7 +39,7 @@ final class PageTest extends TestCase
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
         $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
-        $this->assertStringContainsString('<span class="pdf-badge">PDF</span>', $html);
+        $this->assertStringContainsString('<span class="pdf-badge" aria-hidden="true">PDF</span>', $html);
         $this->assertStringContainsString('<div class="no-image">No image</div>', $html);
         $this->assertStringContainsString('<div class="instructions-empty">No instructions found.</div>', $html);
         $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
@@ -52,7 +52,12 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<option value="en" selected>English</option>', $html);
         $this->assertMatchesRegularExpression('#<script id="i18n" type="application/json">\{"rename.save":"Save".*\}</script>#', $html);
         $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
-        $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent project.', $html);
+        $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
+        $this->assertStringContainsString('<span class="brand-badge">LEGO</span>', $html);
+        $this->assertStringContainsString('aria-label="Instructions 2 for set 31099"', $html);
+        $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html);
+        $this->assertStringContainsString('<title>Studstash</title>', $html);
+        $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent open-source project.', $html);
     }
 
     public function testShowSoldCookieAndOtherLanguage(): void
@@ -83,5 +88,44 @@ final class PageTest extends TestCase
             mkdir("{$this->dir}/locked", 0000);
             $this->assertStringContainsString('exists but is not readable', $this->render([], 'en', "{$this->dir}/locked"));
         }
+    }
+
+    public function testThemeComesFromTheCookie(): void
+    {
+        $html = $this->render();
+        $this->assertStringContainsString('<html lang="en" data-theme="system">', $html);
+        $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $html);
+        $this->assertStringContainsString('<meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">', $html);
+        $this->assertStringContainsString('<input type="radio" name="theme" value="system" checked>', $html);
+        $html = $this->render(['theme' => 'dark']);
+        $this->assertStringContainsString('data-theme="dark"', $html);
+        $this->assertStringContainsString('<meta name="theme-color" content="#1E1E1E">', $html);
+        $this->assertStringContainsString('<input type="radio" name="theme" value="dark" checked>', $html);
+        $this->assertStringContainsString('<meta name="theme-color" content="#2A6FDB">', $this->render(['theme' => 'light']));
+        $this->assertSame('system', Page::theme(['theme' => '"><x']));
+        $this->assertSame('system', Page::theme([]));
+    }
+
+    public function testRenderAnotherPageWithTitleAndScripts(): void
+    {
+        $dir = dirname(__DIR__, 2) . '/src/templates';
+        $file = "$dir/test-page-" . getmypid() . '.php';
+        file_put_contents($file, '<main id="main"><?= $t(\'nav.sets\') ?> <?= $e($thing) ?></main>');
+        try {
+            $html = Page::render(basename($file, '.php'), ['thing' => '<b>'], new I18n('de'), [], '7', 'other', ['js/other.js'], 'Teile');
+        } finally {
+            unlink($file);
+        }
+        $this->assertStringContainsString('<main id="main">Sets &lt;b&gt;</main>', $html);
+        $this->assertStringContainsString('<title>Teile · Studstash</title>', $html);
+        $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
+        $this->assertStringNotContainsString('aria-current', $html);
+    }
+
+    public function testBrandLabels(): void
+    {
+        $this->assertSame('LEGO', Page::brandLabel('lego'));
+        $this->assertSame('Mould King', Page::brandLabel('mouldking'));
+        $this->assertSame('Acme', Page::brandLabel('acme'));
     }
 }

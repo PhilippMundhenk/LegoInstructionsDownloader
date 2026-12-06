@@ -55,6 +55,15 @@ jobs:
         # --init reaps the php-cgi workers that lighttpd leaves behind when Playwright stops it
         timeout-minutes: 12
         run: docker run --rm --init --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp -e CI=true studstash-dev npm test
+      - name: Documentation screenshots (light and dark, desktop and phone)
+        timeout-minutes: 5
+        run: docker run --rm --init --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp studstash-dev npm run screenshots
+      - name: Upload screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: docs/screenshots/
+          retention-days: 14
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

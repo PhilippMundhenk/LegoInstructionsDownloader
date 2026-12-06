@@ -104,4 +104,14 @@ final class SimulatorTest extends TestCase
     {
         $this->assertSame(404, $this->get('/de-de/service/building-instructions/6081')[0]);
     }
+
+    public function testPicturesAreSyntheticPngsByFileName(): void
+    {
+        [, , $product] = $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10001_Prod.jpg', 'x');
+        [, , $thumb] = $this->sim->handle('GET', '/cdn/product-assets/product.bi.core.png/6000001.png', 'x');
+        $this->assertSame([320, 240, 'image/png'], [...array_slice((array) getimagesizefromstring($product), 0, 2), getimagesizefromstring($product)['mime']]);
+        $this->assertSame([96, 128], array_slice((array) getimagesizefromstring($thumb), 0, 2));
+        $this->assertSame($product, Simulator::picture('10001_Prod.jpg', false), 'the same file gives the same picture');
+        $this->assertNotSame($product, Simulator::picture('10002_Prod.png', false));
+    }
 }

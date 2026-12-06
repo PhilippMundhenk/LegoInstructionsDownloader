@@ -4,6 +4,7 @@
 // as at container start unless a test asks otherwise). V8 coverage of public/js is written to
 // coverage/v8 for c8, with the served URLs mapped back to the files.
 import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -79,6 +80,13 @@ export function exists(relative) {
 
 /** The header the page sends with every change. */
 export const API_HEADERS = { 'X-Studstash': '1' };
+
+/** axe-core with the WCAG 2.1 A and AA rules (contrast included); fails with the violations found. */
+export async function axe(page, what) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const found = result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
+  expect(found, what).toEqual([]);
+}
 
 export const test = base.extend({
   page: async ({ page }, use) => {

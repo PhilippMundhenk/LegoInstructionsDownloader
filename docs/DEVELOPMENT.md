@@ -5,13 +5,14 @@
 | Path | What |
 | --- | --- |
 | `src/` | PHP library (namespace `Studstash`, PHP 8.2, no Composer at runtime; `bootstrap.php` loads it) |
-| `src/templates/` | page markup, rendered by `Page` |
+| `src/templates/` | page markup, rendered by `Page`: `layout.php` (shared chrome) and one template per page |
 | `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
-| `public/` | document root: `index.php`, `api.php`, `js/app.js`, `css/main.css`, icons |
+| `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
 | `tools/source-sim/` | source simulator: synthetic lego.com, archive.org and brickinstructions.com pages, PDFs and pictures (`sets.json`) |
 | `tools/dev/` | development image: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium |
 | `tools/e2e-server.sh` | the app on lighttpd + php-cgi for the browser tests |
+| `tools/screenshots.mjs` | documentation screenshots, see [screenshots.md](screenshots.md) |
 | `tools/container-smoke.sh` | smoke test of the built image against the simulator |
 | `tests/php/` | PHPUnit tests |
 | `tests/e2e/` | Playwright tests |
@@ -31,6 +32,7 @@ Everything runs in the development container; nothing but Docker is needed on th
     tools/dev.sh composer coverage                          # PHPUnit + 95 % line gate per file
     tools/dev.sh npm test                                   # ESLint, Playwright, 95 % JS line gate per file
     tools/dev.sh npx playwright test tests/e2e/download.spec.js   # one browser test file
+    tools/dev.sh npm run screenshots                        # docs/screenshots/*.png
     bash tests/shell/test_start_sh.sh && bash tests/shell/test_dockerfile.sh
     docker build -t studstash:dev . && sh tools/container-smoke.sh studstash:dev
 
@@ -39,7 +41,8 @@ with `STUDSTASH_LEGO_BASE_URL=http://127.0.0.1:8865`.
 
 CI (`.github/workflows/ci.yml`) runs the same steps: lint (php -l, shellcheck, static checks),
 PHPUnit and Playwright with both coverage gates in the development image, and the container build
-with the smoke test. Reports are uploaded as the `test-reports` artifact.
+with the smoke test. Reports are uploaded as the `test-reports` artifact, the screenshots as
+`screenshots`.
 
 ## Rules for changes
 
@@ -52,3 +55,20 @@ with the smoke test. Reports are uploaded as the `test-reports` artifact.
 - Files in the data folder are written with `AtomicFile`, set changes hold the set's `Lock`.
 - New UI strings go into all six files in `src/i18n/`; `I18nTest` checks that every language has
   every key.
+
+## Adding a page
+
+Every page shares the chrome of `src/templates/layout.php`: the brand bar with the navigation and
+the menu (theme, language), toasts in `#status`, and the footer with the disclaimer.
+
+1. Add the page template `src/templates/<page>.php`; it renders `<main id="main" class="page">`
+   and gets `$e` (escape) and `$t` (translate and escape) plus its own variables.
+2. Add `public/<page>.php`: load the config and the locale as `public/index.php` does, then
+   `echo Page::render('<page>', $vars, $i18n, $_COOKIE, $version, '<page>', ['js/<page>.js'], $title);`
+   with the same security headers.
+3. Add the link to `Page::NAV` (`id`, `href`, label key) and the label to all six `src/i18n/*.json`.
+   Strings the script needs go into `I18n::JS_KEYS`.
+4. Colours only from the tokens at the top of `css/main.css` (docs/BRANDING.md); components
+   (`.btn`, `.btn-primary`, `.icon-btn`, `.section-title`, `.card`, `.empty`, `.toast`) are shared.
+5. A browser test with `axe()` from `tests/e2e/fixtures.js` in light and dark, and a screen in
+   `tools/screenshots.mjs` plus `docs/screenshots.md`.

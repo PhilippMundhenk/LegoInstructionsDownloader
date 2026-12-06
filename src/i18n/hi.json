@@ -42,5 +42,17 @@
   "status.network_error": "नेटवर्क त्रुटि: %s",
   "log.title": "Studstash डाउनलोड लॉग",
   "lang.label": "भाषा",
-  "footer.disclaimer": "Studstash एक स्वतंत्र परियोजना है। इसका LEGO समूह या किसी अन्य ब्रांड स्वामी से कोई संबंध नहीं है और उनका इसे कोई समर्थन नहीं है।"
+  "footer.disclaimer": "Studstash एक स्वतंत्र ओपन-सोर्स परियोजना है। इसका LEGO समूह, Nanoblock (Kawada), Blocki या उन साइटों से कोई संबंध नहीं है जिनसे यह निर्देश लेता है, और उनका इसे कोई समर्थन नहीं है। ब्रांड नाम केवल यह बताते हैं कि Studstash किन ब्रिक प्रणालियों के साथ काम करता है।",
+  "nav.sets": "सेट",
+  "nav.label": "पृष्ठ",
+  "nav.skip": "सामग्री पर जाएँ",
+  "menu.label": "मेनू",
+  "theme.label": "थीम",
+  "theme.system": "सिस्टम",
+  "theme.light": "हल्का",
+  "theme.dark": "गहरा",
+  "lang.apply": "लागू करें",
+  "search.label": "सेट खोजें",
+  "footer.source": "सोर्स कोड",
+  "card.instruction_n": "सेट %2$s के लिए निर्देश %1$d"
 }
