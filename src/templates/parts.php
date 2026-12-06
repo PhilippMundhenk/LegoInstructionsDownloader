@@ -18,6 +18,7 @@
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <?php $tab = 'library'; include __DIR__ . '/parts-tabs.php'; ?>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>
 <?php elseif ($totals['rows'] === []): ?>
@@ -88,6 +89,7 @@
                 <strong class="qty"><?= (int) $row['quantity'] ?></strong>
                 <?php if ($row['spare'] > 0): ?><span class="spare"><?= $t('parts.spare', [$row['spare']]) ?></span><?php endif; ?>
                 <?php if ($row['corrected'] ?? false): ?><span class="corrected"><?= $t('parts.corrected') ?></span><?php endif; ?>
+                <?php if (($row['missing'] ?? 0) > 0): ?><span class="lost"><?= $t('parts.lost', [$row['missing']]) ?></span><?php endif; ?>
             </div>
         </li>
     <?php endforeach; ?>

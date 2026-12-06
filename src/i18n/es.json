@@ -211,5 +211,20 @@
   "viewer.fit_width": "Ajustar al ancho de la página",
   "viewer.two_pages": "Dos páginas lado a lado",
   "viewer.fullscreen": "Pantalla completa",
-  "viewer.pages_of": "Páginas %d–%d de %d"
+  "viewer.pages_of": "Páginas %d–%d de %d",
+  "parttabs.label": "Vistas de piezas",
+  "parttabs.library": "Inventario",
+  "parttabs.missing": "Faltan",
+  "missing.title": "Piezas que faltan",
+  "missing.intro": "Piezas marcadas como perdidas o que faltan en la página de un set. El inventario de piezas no las cuenta. Expórtalas como lista de deseos para pedirlas.",
+  "missing.empty": "A ningún set le faltan piezas. Marca las piezas que faltan en la página del set.",
+  "missing.summary": "%d sets incompletos, faltan %d piezas",
+  "missing.export": "Lista de deseos",
+  "missing.n": "faltan %d",
+  "missing.incomplete": "Incompleto: faltan %d piezas",
+  "missing.hint": "¿Has perdido una pieza? Pulsa «Falta» a su lado. El set aparece entonces como incompleto y la pieza pasa a la lista de deseos.",
+  "missing.mark": "Falta",
+  "missing.of": "de %d faltan",
+  "missing.failed": "No se pudo guardar: %s",
+  "parts.lost": "faltan %d"
 }

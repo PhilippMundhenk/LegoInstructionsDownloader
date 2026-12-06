@@ -53,6 +53,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Missing and lost parts (#26): mark parts of a set as missing on its page (`missing.tsv`), the set shows as incomplete, the parts library subtracts them, and the *Missing* tab of the parts page lists all incomplete sets with a combined wanted list (BrickLink XML, Rebrickable CSV)
 - Manual part corrections (#47): per set, spares on or off (`spares: no`) and signed changes in
   `parts-adjust.tsv` with note and date; loose parts lots in `loose-parts/<lot>.tsv`, created by
   hand or imported from BrickLink XML / Rebrickable CSV; loose minifigures in

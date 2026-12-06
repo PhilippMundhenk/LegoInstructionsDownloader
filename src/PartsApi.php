@@ -6,7 +6,7 @@ namespace Studstash;
 
 /**
  * The endpoints of the manual part corrections behind public/parts-api.php?action=… (#47): spares
- * and adjustments of a set, loose parts lots with imports, loose minifigures, and the part search.
+ * and adjustments of a set, its missing parts (#26), loose parts lots with imports, loose minifigures, and the part search.
  * Changes need POST with the X-Studstash header and the same origin, as in Api.
  */
 final class PartsApi
@@ -31,7 +31,7 @@ final class PartsApi
         if ($action === 'search') {
             return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'missing'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -57,6 +57,7 @@ final class PartsApi
             'fig_add' => $this->addFig($figs, $post, $files),
             'fig_delete' => $figs->delete($p('fig')),
             'fig_part_add' => $figs->addPart($p('fig'), $post),
+            'missing' => (new MissingParts($this->library))->set($p('set_id'), $post),
             default => $figs->removePart($p('fig'), $p('index')),
         };
         $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($r['slug'] ?? '')));
