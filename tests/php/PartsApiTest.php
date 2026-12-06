@@ -7,6 +7,7 @@ namespace Studstash\Tests;
 use Studstash\Catalog;
 use Studstash\Library;
 use Studstash\Log;
+use Studstash\Mode;
 use Studstash\PartsApi;
 use Studstash\Response;
 use Studstash\SourceSim\Simulator;
@@ -25,6 +26,17 @@ final class PartsApiTest extends TestCase
     private function post(string $action, array $post, array $files = []): Response
     {
         return $this->api()->handle('POST', $action, [], $post, self::OK, $files);
+    }
+
+    public function testSimpleModeRefusesEveryCorrection(): void
+    {
+        $server = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
+        $api = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, new Mode(''));
+        $r = $api->handle('POST', 'lot_create', [], ['name' => 'Bulk lot'], $server);
+        $this->assertSame([403, 'simple_mode'], [$r->status, $r->data()['kind']]);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/loose-parts");
+        $this->assertSame(200, $api->handle('POST', 'lot_create', [], ['name' => 'Bulk lot'], $server, [], [Mode::COOKIE => 'advanced'])->status);
+        $this->assertSame(200, $api->handle('GET', 'search', ['q' => 'brick'], [], [])->status, 'searching stays open');
     }
 
     public function testRefusals(): void

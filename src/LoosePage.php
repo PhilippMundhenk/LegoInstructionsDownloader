@@ -8,7 +8,7 @@ namespace Studstash;
 final class LoosePage
 {
     /** @param array<string, string> $cookie */
-    public static function render(string $dataDir, string $publicPrefix, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion): string
+    public static function render(string $dataDir, string $publicPrefix, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null): string
     {
         $lots = (new LooseParts($dataDir))->all();
         $figs = (new LooseMinifigs($dataDir, $catalog))->all();
@@ -24,6 +24,6 @@ final class LoosePage
             'photoBase' => $publicPrefix . '/loose-minifigs/',
             'corrections' => SetPage::correctionStrings($i18n),
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'loose', ['js/corrections.js'], $i18n->t('loose.title'));
+        ], $i18n, $cookie, $assetVersion, 'loose', ['js/corrections.js'], $i18n->t('loose.title'), $mode);
     }
 }

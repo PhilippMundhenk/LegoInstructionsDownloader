@@ -115,7 +115,8 @@ All notable changes to this project are documented here. The format follows
   targets), advanced adds the card menu and the sold filter; switch in the menu, kept per browser
   in an HttpOnly cookie; optional admin PIN (`admin.pin`, `STUDSTASH_ADMIN_PIN`) signs the cookie;
   `api.php` refuses delete, rename, sold, brand and source choice in simple mode and never
-  downloads an owned set again there; `api.php?action=mode`
+  downloads an owned set again there; `api.php?action=mode`; the copies form, the part corrections
+  and the loose parts page are read-only in simple mode and `parts-api.php` refuses changes (#81)
 - Add dialog (#63): the box and both buttons are visibly disabled while a download runs; a set
   already in the collection is named ("You already have …") instead of being downloaded again
   (`only_new=1` on `api.php?action=download` answers 409 with `owned`)

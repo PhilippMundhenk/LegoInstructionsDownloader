@@ -113,7 +113,7 @@
         <h3 id="corrections-title" class="set-parts-title"><?= $t('corrections.title') ?></h3>
         <p class="set-parts-note"><?= $t('corrections.intro') ?></p>
         <label class="corrections-spares">
-            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?>>
+            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?><?= $advanced ? '' : ' disabled' ?>>
             <?= $t('corrections.count_spares') ?>
         </label>
         <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
@@ -126,11 +126,12 @@
                 <span><?= $e($names[$row['part']] ?? '') ?></span>
                 <span class="part-color"><?= $e($colors[$row['color']]['name'] ?? $row['color']) ?><?= $row['spare'] ? ' · ' . $t('setpage.spare') : '' ?></span>
                 <span class="correction-note"><?= $e($row['note']) ?><?= $row['date'] !== '' ? ' · ' . $e($row['date']) : '' ?></span>
-                <button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button>
+                <?php if ($advanced): ?><button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button><?php endif; ?>
             </li>
         <?php endforeach; ?>
         </ul>
         <?php endif; ?>
+        <?php if ($advanced): ?>
         <form class="corrections-form" data-action="adjust_add">
             <input type="hidden" name="set_id" value="<?= $e($set['id']) ?>">
             <?php $signed = true; $prefix = 'adjust'; include __DIR__ . '/part-fields.php'; ?>
@@ -138,6 +139,7 @@
             <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
             <p class="form-status" role="status" aria-live="polite"></p>
         </form>
+        <?php endif; ?>
         <datalist id="part-suggestions"></datalist>
     </section>
 <?php endif; ?>
