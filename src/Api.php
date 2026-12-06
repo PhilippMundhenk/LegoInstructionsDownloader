@@ -22,6 +22,8 @@ final class Api
         private readonly \Closure $downloader,
         private readonly array $sources = [],
         private readonly ?Variants $variants = null,
+        private readonly ?ManualSets $manual = null,
+        private readonly ?\Closure $isUpload = null,
     ) {
     }
 
@@ -38,11 +40,15 @@ final class Api
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library));
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()));
     }
 
-    /** @param array<string, mixed> $post @param array<string, mixed> $server */
-    public function handle(string $method, string $action, array $post, array $server): Response
+    /**
+     * @param array<string, mixed> $post the form fields (the query for GET)
+     * @param array<string, mixed> $server
+     * @param array<string, mixed> $files $_FILES
+     */
+    public function handle(string $method, string $action, array $post, array $server, array $files = []): Response
     {
         if ($action === 'health') {
             return Response::json(200, ['ok' => true]);
@@ -54,10 +60,18 @@ final class Api
         if ($action === 'variants') {
             return $this->variantsAction(trim((string) ($post['set_id'] ?? '')));
         }
+        if ($action === 'brands') {
+            $brands = new Brands($this->library->dataDir);
+            $list = [];
+            foreach ($brands->all() as $slug => $name) {
+                $list[] = ['id' => $slug, 'name' => $name, 'built_in' => isset(Brands::BUILT_IN[$slug])];
+            }
+            return Response::json(200, ['ok' => true, 'brands' => $list]);
+        }
         if ($action === 'sources') {
             return Response::json(200, ['ok' => true, 'sources' => $this->sources]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -65,6 +79,14 @@ final class Api
         }
         if (!self::sameOrigin($server)) {
             return Response::json(403, ['ok' => false, 'error' => 'Cross-site request refused']);
+        }
+        if ($action === 'add') {
+            return $this->add($post, $files);
+        }
+        if ($action === 'brand') {
+            $r = (new Brands($this->library->dataDir))->add(trim((string) ($post['brand'] ?? '')), (string) ($post['name'] ?? ''));
+            $this->log->line('api', $r['ok'] ? "added brand {$r['slug']}" : "brand not added: {$r['error']}");
+            return $r['ok'] ? Response::json(200, ['ok' => true, 'id' => $r['slug']]) : Response::json(400, ['ok' => false, 'error' => $r['error']]);
         }
         $id = trim((string) ($post['set_id'] ?? ''));
         if ($id === '') {
@@ -150,6 +172,75 @@ final class Api
             return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors)] + $extra);
         }
         return Response::json(200, ['ok' => true] + $extra);
+    }
+
+    /**
+     * A set added by hand: brand, name, optional number, uploaded PDFs and photos in `instructions[]`
+     * (in order) and a `cover` picture.
+     *
+     * @param array<string, mixed> $post @param array<string, mixed> $files
+     */
+    private function add(array $post, array $files): Response
+    {
+        $brand = trim((string) ($post['brand'] ?? '')) ?: 'custom';
+        $name = (string) ($post['name'] ?? '');
+        if ((new Brands($this->library->dataDir))->name($brand) === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Unknown brand: $brand"]);
+        }
+        $documents = $this->uploads($files['instructions'] ?? null);
+        $cover = $this->uploads($files['cover'] ?? null);
+        foreach ([$documents, $cover] as $parsed) {
+            if (is_string($parsed)) {
+                return Response::json(400, ['ok' => false, 'error' => $parsed]);
+            }
+        }
+        $number = trim((string) ($post['number'] ?? ''));
+        $id = SetId::parse($number === '' ? "$brand/" . ManualSets::numberFor($name) : "$brand/$number");
+        if ($id === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Invalid set number: $number"]);
+        }
+        for ($n = 2; $number === '' && $this->library->dirOf($id) !== null; $n++) {
+            $id = SetId::parse("$brand/" . ManualSets::numberFor($name) . "-$n") ?? $id;
+        }
+        $r = ($this->manual ?? throw new \LogicException('no ManualSets'))->add($id, $name, $documents, $cover[0] ?? null);
+        if (!$r['ok']) {
+            $this->log->line($id->id(), "ERROR: not added: {$r['error']}");
+            return Response::json($r['status'], ['ok' => false, 'error' => $r['error']]);
+        }
+        return Response::json(200, ['ok' => true, 'id' => $r['id']]);
+    }
+
+    /**
+     * The files of one $_FILES entry, single or multiple, as paths and names; a string is the
+     * reason one of them was refused. Only files that PHP received as uploads are accepted.
+     *
+     * @return list<array{path: string, name: string}>|string
+     */
+    private function uploads(mixed $entry): array|string
+    {
+        if (!is_array($entry) || !isset($entry['tmp_name'])) {
+            return [];
+        }
+        $out = [];
+        foreach (array_keys((array) $entry['tmp_name']) as $i) {
+            $get = fn (string $key): mixed => is_array($entry[$key]) ? $entry[$key][$i] : $entry[$key];
+            $error = (int) $get('error');
+            $name = (string) $get('name');
+            if ($error === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($error !== UPLOAD_ERR_OK) {
+                return Meta::clean($name) . ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE
+                    ? ' is larger than the server accepts (upload_max_filesize, post_max_size)'
+                    : " was not uploaded completely (error $error)");
+            }
+            $path = (string) $get('tmp_name');
+            if (!($this->isUpload ?? 'is_uploaded_file')($path)) {
+                return Meta::clean($name) . ' is not an uploaded file';
+            }
+            $out[] = ['path' => $path, 'name' => $name];
+        }
+        return $out;
     }
 
     /** What the catalog knows under a number, for the page to ask "which one?" (read-only). */

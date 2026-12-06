@@ -24,6 +24,7 @@ final class Config
             'brickinstructions' => false,
             'brickinstructions_base_url' => 'https://lego.brickinstructions.com',
         ],
+        'uploads' => ['max_mb' => 100],
         'log' => ['file' => '/var/log/studstash.log'],
         'web' => ['public_prefix' => '/downloads'],
     ];
@@ -157,6 +158,12 @@ final class Config
     {
         $timeout = (int) $this->get('http', 'timeout');
         return $timeout > 0 ? $timeout : self::DEFAULTS['http']['timeout'];
+    }
+
+    /** The largest file a person can upload to a set, in bytes. */
+    public function uploadMaxBytes(): int
+    {
+        return max(1, (int) $this->get('uploads', 'max_mb')) * 1048576;
     }
 
     public function logFile(): string

@@ -19,6 +19,10 @@ RUN apt-get -y install \
         php-mbstring \
         && apt-get -y clean
 
+# photos and PDFs of booklets are uploaded to the "add a set" form: PHP's default of 2 MB per file
+# is too small (the limit a person can reach is uploads.max_mb in config.json, 100 MB)
+RUN for d in /etc/php/*/cgi/conf.d; do printf '%s\n' 'upload_max_filesize = 100M' 'post_max_size = 512M' 'max_file_uploads = 60' > "$d/99-studstash.ini"; done
+
 RUN cp /etc/lighttpd/conf-available/05-auth.conf /etc/lighttpd/conf-enabled/
 RUN cp /etc/lighttpd/conf-available/15-fastcgi-php.conf /etc/lighttpd/conf-enabled/
 RUN cp /etc/lighttpd/conf-available/10-fastcgi.conf /etc/lighttpd/conf-enabled/
