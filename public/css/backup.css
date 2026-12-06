@@ -4,6 +4,8 @@
 .backup-section { margin-bottom: 32px; }
 .backup-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .backup-actions .btn { text-decoration: none; }
+/* .btn sets display, which would win over the hidden attribute */
+.backup-actions [hidden] { display: none; }
 .backup-size, .backup-note { color: var(--muted); }
 .backup-form { display: grid; gap: 8px; }
 .backup-file { padding: 10px; border: 1px solid var(--muted); border-radius: 10px; background: var(--field); color: var(--fg); font: inherit; }
