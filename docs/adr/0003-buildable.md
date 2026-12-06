@@ -1,0 +1,103 @@
+# 0003. What can be built: a precomputed build index, one pass per search, cached results
+
+Date: 2026-12-06 · Status: accepted
+
+## Context
+
+#22 asks which sets of the catalog the parts in the house make, completely or with up to N pieces
+missing, optionally ignoring colours, optionally including the sets already owned, and the same
+for MOCs whose parts lists the user imports. The catalog (ADR 0002) has about 21,000 sets with
+parts and 1.6 million inventory lines; their parts are spread over 256 bucket files by inventory,
+and a set's minifigures and a multipack's sets are separate inventories. Reading all of that per
+search would take seconds; the search must stay fast on a small home server (a Raspberry Pi, a
+NAS) and needs no database (ADR 0001). There is no MOC data to download: the Rebrickable API has
+no MOC endpoints and scraping is not allowed (research in #22), so MOCs come from files the user
+imports.
+
+## Decision
+
+### Build index
+
+`BuildIndex` writes `catalog/rebrickable/build/sets.tsv` (plus `build/version.txt`), one line per
+set with parts:
+
+```
+set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;...
+```
+
+The latest inventory version, minifigures as their parts, the sets of a multipack added in, spare
+parts left out; the last column adds up each part over its colours for searches in any colour.
+It is built from the index files of ADR 0002, one bucket at a time in two passes (minifigures and
+multipack contents first, then the sets), so memory stays small. It is built with every catalog
+update (in the temporary folder, swapped in with the rest) and, for a catalog downloaded by an
+earlier version, once by the hourly `bin/catalog.php scheduled` or on the first visit of the
+*Build* page (under a lock, so it is never built twice). It stays grep-able:
+`grep -P "^6080-1\t" build/sets.tsv`.
+
+### Search
+
+`Buildable::find()` reads `sets.tsv` from top to bottom once. The owned parts are the parts
+library (ADR 0001: sets not sold × copies, corrections, missing parts subtracted, loose parts and
+figures) as a map `part,color => pieces` (or `part => pieces` in any colour). Per set:
+
+1. skip it when it is owned and owned sets are left out, or when its size minus all owned pieces
+   is already above N;
+2. compare its items one by one (each key appears once per line) and stop at the first item that
+   pushes the missing pieces above N.
+
+Most sets fail within their first items, so the time is spent mostly on reading the file. The
+best 60 results are kept (fewest missing, then largest). In any colour, a missing part is named
+in the first colour the set uses it in, for its picture and the wanted list.
+
+MOCs (`mocs/<slug>.tsv`, imported from a Rebrickable CSV or BrickLink XML file) are compared the
+same way on every page view; there are few of them.
+
+### Cache instead of a background job
+
+The result of a search is stored in `cache/buildable/<sha1>.json`, keyed by the build index
+(version and file time), the owned map, N, the colour option and the excluded sets; the last 20
+are kept. Any change to the collection or the catalog changes the key. With the times below, a
+background job with polling would add complexity for no gain, so the page computes on request.
+
+## Measurements
+
+Full dumps of 2026-12-06, `tools/build-bench.php` in the *Catalog benchmark* workflow on
+GitHub-hosted runners. Collections are the parts of 10, 50 and 300 random catalog sets (fixed
+seed), those sets left out of the search. Memory is the search's own, on top of PHP.
+
+| Measurement | x86_64 (PHP 8.5) | Arm64 (PHP 8.3) |
+| --- | --- | --- |
+| Build index: two passes over `contents/` | 4.4 s, peak 54.5 MB | 2.9 s, peak 54.5 MB |
+| Build index size | 21,395 sets, 27.8 MB | 21,396 sets, 27.8 MB |
+| 10 sets owned, complete only | 0.08 s | 0.06 s |
+| 10 sets owned, up to 5 missing | 0.16 s | 0.11 s |
+| 10 sets owned, up to 20 missing | 0.34 s | 0.24 s |
+| 10 sets owned, up to 5 missing, any colour | 0.19 s | 0.12 s |
+| 50 sets owned (about 8,400 pieces), complete only | 0.09 s | 0.07 s |
+| 50 sets owned, up to 5 missing | 0.19 s | 0.15 s |
+| 50 sets owned, up to 20 missing | 0.41 s | 0.31 s |
+| 50 sets owned, up to 5 missing, any colour | 0.28 s | 0.21 s |
+| 300 sets owned (about 65,000 pieces), complete only | 0.13 s | 0.10 s |
+| 300 sets owned, up to 5 missing | 0.31 s | 0.24 s |
+| 300 sets owned, up to 20 missing | 0.61 s | 0.47 s |
+| 300 sets owned, up to 5 missing, any colour | 0.50 s | 0.40 s |
+| Memory of a search | under 10 MB | under 9 MB |
+| Cached result | 0.3 to 5 ms | 0.1 to 4 ms |
+
+The x86 runner measured a collection drawn from a slightly different dump (2,157 instead of 830
+pieces for 10 sets); the times are of the same order. The first version, which parsed every set's
+whole item list before comparing, took 0.7 to 2.1 s for the same searches; comparing item by item
+with the early stop and the per-part column made it 4 to 9 times faster.
+
+A Raspberry Pi 4 is about three to four times slower than these runners per core, so the slowest
+search above takes about 2 s there the first time and milliseconds after that.
+
+## Consequences
+
+- No database; the build index is a plain text file next to the catalog index (about 28 MB more
+  disk) and is rebuilt with the catalog.
+- A search reads the whole file once; when the catalog grows a lot, a pre-filter (for example by
+  the rarest part of each set) can be added without changing the format.
+- "Limit to tags" waits for tags (#20); the owned map is the only thing it would change.
+- Substitutes (`part_relationships`: alternates, prints, moulds) are not used yet; they would map
+  part numbers before the comparison.
