@@ -57,7 +57,7 @@ final class LdrawLibraryTest extends TestCase
         $packed = LdrawPacker::pack("1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n", 'm.ldr', $resolve);
         $this->assertSame([], $packed['missing']);
         $this->assertSame(5, $packed['files']);
-        $this->assertStringContainsString('ldraw: parts library from', (string) file_get_contents("{$this->dir}/test.log"));
+        $this->assertStringContainsString('[ldraw] parts library from', (string) file_get_contents("{$this->dir}/test.log"));
     }
 
     public function testADamagedLibraryFileIsReportedNotServed(): void
