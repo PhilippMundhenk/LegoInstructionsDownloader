@@ -51,6 +51,9 @@ more) are planned, see below.
   (Pick a Brick, BrickLink orders, imported from a BrickLink XML or Rebrickable CSV file) and
   minifigures from outside a set, from the catalog or your own with a photo. All of it counts in
   the parts library and stays in plain text files a catalog update never touches.
+- **Minifigures** (*Minifigures* tab of the parts page): every minifigure in the house, from your
+  sets and loose ones, with pictures and where each came from; search, filter, and mark the lost
+  ones, which then no longer count in the parts library.
 - **Missing parts**: lost a part? Press *Missing* next to it on the set's page. The set shows as
   incomplete, the parts library stops counting the part, and the *Missing* tab of the parts page
   lists every incomplete set with a combined wanted list to download (BrickLink XML or

@@ -12,6 +12,7 @@
  * @var list<array<string, mixed>> $adjust lines of parts-adjust.tsv
  * @var array<string, int> $missing missing pieces by inventory line (MissingParts::key)
  * @var int $missingTotal
+ * @var array<string, bool> $figImages minifigure number => whether the catalog has its picture
  * @var array<string, string> $corrections strings of corrections.js
  * @var array<string, string> $strings
  * @var string $assetVersion
@@ -78,7 +79,9 @@
         $max = $row['quantity'] * (int) $set['quantity'];
         $data = ' data-part="' . $e($row['part']) . '" data-color="' . $e($row['color']) . '" data-spare="' . ($row['spare'] ? '1' : '0') . '" data-kind="' . $e($row['kind']) . '"'; ?>
         <li class="part-row<?= $lost > 0 ? ' part-row--missing' : '' ?>">
-            <?php if (isset($images[$row['part'] . "\t" . $row['color']])): ?>
+            <?php if ($row['kind'] === 'minifig' && ($figImages[$row['part']] ?? false)): ?>
+                <img class="part-img" loading="lazy" src="part-image.php?fig=<?= $e(rawurlencode($row['part'])) ?>" alt="" width="64" height="64">
+            <?php elseif (isset($images[$row['part'] . "\t" . $row['color']])): ?>
                 <img class="part-img" loading="lazy" src="part-image.php?part=<?= $e(rawurlencode($row['part'])) ?>&amp;color=<?= $e(rawurlencode($row['color'])) ?>" alt="" width="64" height="64">
             <?php else: ?>
                 <span class="part-img part-img--none" aria-hidden="true"></span>

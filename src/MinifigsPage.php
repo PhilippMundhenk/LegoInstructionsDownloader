@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/** Renders the minifigures page (src/templates/minifigs.php): every minifigure in the house (#31). */
+final class MinifigsPage
+{
+    /** Keys public/js/minifigs.js uses; they go into the page's own JSON (#minifigs-i18n). */
+    public const JS_KEYS = ['missing.failed', 'status.network_error'];
+
+    /** @param array<string, string> $cookie */
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $publicPrefix, ?Mode $mode = null): string
+    {
+        $figs = (new Minifigures($library, $catalog))->all();
+        $strings = [];
+        foreach (self::JS_KEYS as $key) {
+            $strings[$key] = $i18n->t($key);
+        }
+        return Page::render('minifigs', [
+            'figs' => $figs,
+            'total' => array_sum(array_column($figs, 'quantity')),
+            'lost' => array_sum(array_column($figs, 'lost')),
+            'photoBase' => $publicPrefix . '/loose-minifigs/',
+            'strings' => $strings,
+            'assetVersion' => $assetVersion,
+        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/minifigs.js'], $i18n->t('minifigs.title'), $mode);
+    }
+}

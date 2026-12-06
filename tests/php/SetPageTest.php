@@ -78,6 +78,7 @@ final class SetPageTest extends TestCase
         $this->assertStringContainsString('<span class="swatch" data-rgb="C91A09"></span>Red', $html);
         $this->assertStringContainsString('<span class="spare">spare</span>', $html);
         $this->assertStringContainsString('src="part-image.php?part=3001&amp;color=4"', $html);
+        $this->assertStringContainsString('src="part-image.php?fig=fig-000001"', $html);
         $this->assertStringContainsString('<span class="part-img part-img--none" aria-hidden="true"></span>', $html);
         $this->assertStringContainsString('<script src="js/set.js?v=5"></script>', $html);
         $this->assertStringContainsString('"setpage.saved":"Saved: %d copies."', $html);

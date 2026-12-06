@@ -21,12 +21,18 @@ final class PartImages
     ) {
     }
 
-    /** @param array<string, mixed> $get the query: part and color */
+    /** @param array<string, mixed> $get the query: part and color, or fig (a catalog minifigure, #31) */
     public function respond(array $get): Response
     {
         $part = (string) ($get['part'] ?? '');
         $color = (string) ($get['color'] ?? '');
-        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $part) || !preg_match('/^-?[0-9]{1,6}$/', $color)) {
+        if (isset($get['fig'])) {
+            $part = (string) $get['fig'];
+            $color = 'fig';
+            if (!preg_match('/^fig-[0-9]{6}$/', $part)) {
+                return new Response(400, 'invalid minifigure', 'text/plain');
+            }
+        } elseif (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $part) || !preg_match('/^-?[0-9]{1,6}$/', $color)) {
             return new Response(400, 'invalid part or colour', 'text/plain');
         }
         $dir = $this->dataDir . '/cache/part-images';
@@ -53,7 +59,9 @@ final class PartImages
 
     private function fetch(string $part, string $color, string $dir, string $file): ?string
     {
-        $url = $this->catalog->partImages([[$part, $color]])["$part\t$color"] ?? null;
+        $url = $color === 'fig'
+            ? (($this->catalog->minifig($part)['img_url'] ?? '') ?: null)
+            : $this->catalog->partImages([[$part, $color]])["$part\t$color"] ?? null;
         $response = $url !== null && preg_match('#^https?://#', $url) ? $this->http->get($url) : null;
         if ($response === null || $response['status'] !== 200 || self::type($response['body']) === null) {
             if ($url !== null) {

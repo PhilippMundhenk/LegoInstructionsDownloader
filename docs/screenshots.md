@@ -78,6 +78,15 @@ at a time.
 | ![The viewer on a tablet in portrait, light](screenshots/viewer-tablet-light.png) | ![The viewer on a tablet in portrait, dark](screenshots/viewer-tablet-dark.png) |
 | ![Two pages on a tablet in landscape, light](screenshots/viewer-tablet-landscape-light.png) | ![Two pages on a tablet in landscape, dark](screenshots/viewer-tablet-landscape-dark.png) |
 
+## Minifigures
+
+Every minifigure in the house, from the sets owned and loose ones, with its picture and where it
+came from; search, filter by source, and mark the lost ones.
+
+| Light | Dark |
+| --- | --- |
+| ![Minifigures, light](screenshots/minifigs-light.png) | ![Minifigures, dark](screenshots/minifigs-dark.png) |
+
 ## Missing parts
 
 Parts marked as missing on a set's page: the incomplete sets with what each misses, and the
