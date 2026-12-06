@@ -16,6 +16,8 @@ const out = resolve(root, process.env.SHOTS_OUT || 'docs/screenshots');
 const PORT = 8874;
 const SIM_PORT = 8875;
 const BASE = `http://127.0.0.1:${PORT}`;
+// the demo data is set up in advanced mode (#14); the pictures show simple mode unless a screen switches
+const ADMIN = { 'X-Studstash': '1', Cookie: 'studstash_mode=advanced' };
 const SETS = '6080, 10001, 10002, 10011, 10012, 10013, 10014, 10015, 10016';
 const DEVICES = {
   desktop: { viewport: { width: 1280, height: 800 } },
@@ -116,15 +118,15 @@ async function seed() {
   writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
   const res = await fetch(`${BASE}/api.php?action=download`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Studstash': '1' },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN },
     body: new URLSearchParams({ set_id: SETS }).toString(),
   });
   const data = await res.json();
   if (!data.ok) throw new Error(`seeding failed: ${data.error}`);
-  const catalog = await (await fetch(`${BASE}/api.php?action=catalog_refresh`, { method: 'POST', headers: { 'X-Studstash': '1' } })).json();
+  const catalog = await (await fetch(`${BASE}/api.php?action=catalog_refresh`, { method: 'POST', headers: ADMIN })).json();
   if (!catalog.ok) throw new Error(`catalog failed: ${catalog.error}`);
   // a loose parts lot and a minifigure for the loose parts screen
-  const parts = (action, form) => fetch(`${BASE}/parts-api.php?action=${action}`, { method: 'POST', headers: { 'X-Studstash': '1' }, body: new URLSearchParams(form) });
+  const parts = (action, form) => fetch(`${BASE}/parts-api.php?action=${action}`, { method: 'POST', headers: ADMIN, body: new URLSearchParams(form) });
   await parts('lot_create', { name: 'Pick a Brick', source: 'Store', date: '2026-11-20' });
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3001', color: '4', quantity: '24', note: 'one cup' });
   await parts('lot_add', { lot: '2026-11-pick-a-brick', part: '3023', color: '71', quantity: '40' });
