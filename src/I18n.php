@@ -34,6 +34,7 @@ final class I18n
         'pin.wrong', 'mode.failed',
         'add.error.source', 'add.another_copy', 'add.copy_added',
         'tags.where', 'tags.for', 'tags.selected',
+        'add.files', 'add.storing',
         'manual.error.name', 'manual.error.brand_name', 'manual.error.exists', 'manual.error.failed', 'manual.saving',
         'count.set', 'count.sets', 'pwa.offline', 'pwa.updated',
     ];

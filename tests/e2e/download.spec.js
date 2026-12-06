@@ -274,3 +274,38 @@ test('server and network errors while downloading', async ({ page }) => {
   await page.locator('#add-submit').click();
   await expect(errors(page)).toHaveText('Studstash did not answer. Check the connection and try again.');
 });
+
+test('the dialog counts the files while a set downloads (#57)', async ({ page }) => {
+  await page.goto('/');
+  // the simulator's slow set: every file takes a moment, the server counts them
+  const reloaded = page.waitForEvent('load');
+  await add(page, '10021');
+  await expect(page.locator('#add-progress-text')).toHaveText(/^Downloading the instructions for 10021: \d+ of \d+ files…$/, { timeout: 10000 });
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/10021"]')).toHaveClass(/is-new/);
+});
+
+test('progress phases and answers that come too late', async ({ page }) => {
+  await page.goto('/');
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  await page.route('**/api.php?action=download', async (route) => { await gate; await route.continue(); }, { times: 1 });
+  const answers = [
+    { ok: true, active: true, phase: 'lookup', done: 0, total: 0 },
+    { ok: true, active: true, phase: 'files', done: 2, total: 5 },
+    { ok: true, active: true, phase: 'storing', done: 5, total: 5 },
+    { ok: true, active: false, phase: '', done: 0, total: 0 },
+  ];
+  let n = 0;
+  await page.route('**/api.php?action=progress**', (route) => (n < answers.length ? route.fulfill({ json: answers[n++] }) : route.abort()));
+  await add(page, '10002');
+  await expect(page.locator('#add-progress-text')).toHaveText('Downloading the instructions for 10002: 2 of 5 files…');
+  await expect(page.locator('#add-progress-text')).toHaveText('Saving 10002…');
+  await expect.poll(() => n).toBe(answers.length);
+  // a failing poll changes nothing
+  await page.waitForTimeout(400);
+  await expect(page.locator('#add-progress-text')).toHaveText('Saving 10002…');
+  const reloaded = page.waitForEvent('load');
+  release();
+  await reloaded;
+});

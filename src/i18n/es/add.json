@@ -30,5 +30,7 @@
   "add.source_auto": "Automático (todas las fuentes por turno)",
   "add.error.source": "%s está desactivado en la configuración. Elige otra fuente o Automático.",
   "add.another_copy": "Añadir otra copia de %s",
-  "add.copy_added": "%s: ahora tienes %d copias."
+  "add.copy_added": "%s: ahora tienes %d copias.",
+  "add.files": "Descargando las instrucciones de %s: %d de %d archivos…",
+  "add.storing": "Guardando %s…"
 }

@@ -55,5 +55,6 @@
   "10013": { "name": "Moon Rover", "instructions": ["6000131"], "images": ["10013_Prod.jpg"] },
   "10014": { "name": "Forest Cabin", "instructions": ["6000141", "6000142"], "images": ["10014_Prod.jpg"] },
   "10015": { "name": "City Bus", "instructions": ["6000151"], "images": ["10015_Prod.jpg"] },
-  "10016": { "name": "Windmill Farm", "instructions": ["6000161", "6000162"], "images": ["10016_Prod.jpg"] }
+  "10016": { "name": "Windmill Farm", "instructions": ["6000161", "6000162"], "images": ["10016_Prod.jpg"] },
+  "10021": { "name": "Slow Train", "instructions": ["6000211", "6000212", "6000213"], "images": ["10021_Prod.jpg"], "slow_ms": 400 }
 }

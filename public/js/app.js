@@ -133,14 +133,34 @@
      * One set: null when it was added; {choices} when several variants share the number; {message}
      * when it is already in the collection (not kept in the box); else the message for the person.
      */
+    // Per-file progress (#57): while the download request runs, the server counts the files in
+    // api.php?action=progress; the dialog shows "2 of 7 files". A late answer for an earlier set is
+    // ignored.
+    let watching = null;
+    async function watchProgress(number) {
+        try {
+            const p = await (await fetch('api.php?action=progress&set_id=' + encodeURIComponent(number), { headers: { 'Accept': 'application/json' } })).json();
+            if (watching !== number || !p.active) return;
+            if (p.phase === 'files' && p.total > 0) progressText.textContent = tr('add.files', number, p.done, p.total);
+            else if (p.phase === 'storing') progressText.textContent = tr('add.storing', number);
+        } catch (err) {
+            // the download's own answer reports problems
+        }
+    }
+
     async function addOne(number) {
         let data;
+        watching = number;
+        const timer = window.setInterval(() => watchProgress(number), 300);
         try {
             const params = { set_id: number, only_new: '1' };
             if (sourceSelect && sourceSelect.value !== '') params.source = sourceSelect.value;
             data = await post('download', params);
         } catch (err) {
             return tr('add.error.network');
+        } finally {
+            window.clearInterval(timer);
+            watching = null;
         }
         if (data.owned) {
             const o = Object.values(data.owned)[0];

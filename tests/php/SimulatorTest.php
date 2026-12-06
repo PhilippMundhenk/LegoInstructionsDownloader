@@ -161,4 +161,12 @@ final class SimulatorTest extends TestCase
         $this->assertSame([200, 'image/jpeg'], array_slice($this->sim->handle('GET', '/media/parts/elements/3001-4.jpg', 'x'), 0, 2));
         $this->assertSame(200, $this->sim->handle('GET', '/broken/media/sets/6080-1.jpg', 'x')[0]);
     }
+
+    public function testASlowSetTakesItsTime(): void
+    {
+        $start = microtime(true);
+        $this->assertSame(200, $this->sim->handle('GET', '/cdn/product-assets/product.bi.core.pdf/6000211.pdf', 'x')[0]);
+        $this->assertSame(200, $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10021_Prod.jpg', 'x')[0]);
+        $this->assertGreaterThanOrEqual(0.8, microtime(true) - $start);
+    }
 }

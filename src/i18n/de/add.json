@@ -30,5 +30,7 @@
   "add.source_auto": "Automatisch (alle Quellen nacheinander)",
   "add.error.source": "%s ist in den Einstellungen ausgeschaltet. Wähle eine andere Quelle oder Automatisch.",
   "add.another_copy": "Noch ein Exemplar von %s hinzufügen",
-  "add.copy_added": "%s: Du hast jetzt %d Exemplare."
+  "add.copy_added": "%s: Du hast jetzt %d Exemplare.",
+  "add.files": "Lade die Anleitungen für %s: %d von %d Dateien…",
+  "add.storing": "%s wird gespeichert…"
 }
