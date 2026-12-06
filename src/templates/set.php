@@ -17,6 +17,7 @@
  * @var array<string, string> $corrections strings of corrections.js
  * @var ?array<string, mixed> $model3d the 3D block (#42), ModelPage::block()
  * @var array<string, string> $strings
+ * @var ?\Studstash\Labels $labels labels (#35), null or off: no label UI
  * @var string $assetVersion
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -35,6 +36,7 @@
         <?php endif; ?>
         <div>
             <h2 class="set-title"><?= $e($set['title']) ?></h2>
+            <?php $labelKind = 'set'; $labelValue = $set['id']; include __DIR__ . '/label-button.php'; /* labels (#35) */ ?>
             <p id="set-incomplete" class="set-incomplete"<?= $missingTotal === 0 ? ' hidden' : '' ?>><a href="missing.php"><?= $t('missing.incomplete', [$missingTotal]) ?></a></p>
             <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>
             <?php if ($advanced): /* changing the copies is an advanced-mode change (#14) */ ?>
@@ -156,5 +158,6 @@
     </section>
 <?php endif; ?>
 </main>
+<?php include __DIR__ . '/label-dialog.php'; ?>
 <script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <script id="set-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

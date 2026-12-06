@@ -261,3 +261,12 @@ The LDraw parts library and the list of models of official sets, downloaded only
 | Light | Dark |
 | --- | --- |
 | ![The 3D parts library page, light](screenshots/ldraw-light.png) | ![The 3D parts library page, dark](screenshots/ldraw-dark.png) |
+
+## Labels
+
+The label of a bin (advanced mode, labels switched on): a black-and-white preview at the height of
+the printer's tape, the copies, *Print* through the Labeler and the PDF sheet (#35).
+
+| Light | Dark |
+| --- | --- |
+| ![A bin's label, light](screenshots/labels-light.png) | ![A bin's label, dark](screenshots/labels-dark.png) |

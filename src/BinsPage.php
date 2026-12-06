@@ -8,7 +8,7 @@ namespace Studstash;
 final class BinsPage
 {
     /** @param array<string, string> $cookie */
-    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $dataDir, ?Mode $mode = null, string $tag = ''): string
+    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $dataDir, ?Mode $mode = null, string $tag = '', ?Labels $labels = null): string
     {
         $available = $catalog->available();
         $all = $available ? $library->totals()['rows'] : [];
@@ -64,6 +64,7 @@ final class BinsPage
             'categoryOptions' => $categories,
             'corrections' => SetPage::correctionStrings($i18n),
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/corrections.js', 'js/bins.js'], $i18n->t('bins.title'), $mode);
+            'labels' => $labels,
+        ], $i18n, $cookie, $assetVersion, 'parts', array_merge(['js/parts.js', 'js/corrections.js', 'js/bins.js'], SetPage::labelScripts($labels, $mode, $cookie)), $i18n->t('bins.title'), $mode);
     }
 }

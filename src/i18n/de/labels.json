@@ -1,0 +1,15 @@
+{
+  "labels.button": "Etikett",
+  "labels.title": "Etikett",
+  "labels.preview": "Vorschau des Etiketts",
+  "labels.copies": "Anzahl",
+  "labels.print": "Drucken",
+  "labels.pdf": "Etikettenbogen (PDF)",
+  "labels.close": "Schließen",
+  "labels.all_bins": "Etiketten für alle Boxen (PDF)",
+  "labels.loading": "Etikett wird vorbereitet …",
+  "labels.printed": "Gedruckt: %s.",
+  "labels.failed": "Das hat nicht geklappt: %s",
+  "labels.not_ready": "Der Etikettendrucker ist nicht bereit: %s",
+  "labels.no_printer": "Kein Etikettendrucker eingerichtet. Drucke stattdessen den PDF-Bogen."
+}

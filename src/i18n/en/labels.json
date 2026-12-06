@@ -1,0 +1,15 @@
+{
+  "labels.button": "Label",
+  "labels.title": "Label",
+  "labels.preview": "Preview of the label",
+  "labels.copies": "Copies",
+  "labels.print": "Print",
+  "labels.pdf": "Label sheet (PDF)",
+  "labels.close": "Close",
+  "labels.all_bins": "Labels for all bins (PDF)",
+  "labels.loading": "Preparing the label …",
+  "labels.printed": "Printed: %s.",
+  "labels.failed": "That did not work: %s",
+  "labels.not_ready": "The label printer is not ready: %s",
+  "labels.no_printer": "No label printer is set up. Print the PDF sheet instead."
+}

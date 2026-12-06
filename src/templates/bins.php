@@ -4,6 +4,7 @@
  * bins. Variables come from BinsPage::render(); every value is escaped with $e or $t.
  *
  * @var bool $available
+ * @var ?\Studstash\Labels $labels labels (#35), null or off: no label UI
  * @var list<array<string, mixed>> $rows the parts library, each with its bin
  * @var array<string, array<string, mixed>> $bins Bins::all()
  * @var array<string, int> $pieces pieces per bin today
@@ -87,6 +88,9 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
 
     <section class="bins-mine" aria-labelledby="mine-title">
         <h3 id="mine-title"><?= $t('bins.mine') ?></h3>
+        <?php if ($bins !== [] && $labels !== null && $labels->enabled && $advanced): /* labels (#35) */ ?>
+            <p><a class="btn" href="label-api.php?action=sheet&amp;bins=all"><?= $t('labels.all_bins') ?></a></p>
+        <?php endif; ?>
         <?php if ($bins === []): ?>
             <p class="empty"><?= $t('bins.none') ?></p>
         <?php endif; ?>
@@ -104,6 +108,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
                 <h4><?= $e($bin['name']) ?></h4>
                 <span class="loose-meta"><?= $e(implode(' · ', array_filter([$bin['location'], $bin['note'], $t('bins.pieces', [$pieces[$bin['slug']]])]))) ?></span>
                 <?php if ($advanced): ?>
+                <?php $labelKind = 'bin'; $labelValue = $bin['slug']; include __DIR__ . '/label-button.php'; /* labels (#35) */ ?>
                 <button class="btn btn-small btn-danger" type="button" data-action="bin_delete" data-bin="<?= $e($bin['slug']) ?>" data-confirm="<?= $t('bins.confirm_delete', [$bin['name']]) ?>"><?= $t('loose.delete') ?></button>
                 <?php endif; ?>
             </header>
@@ -147,4 +152,5 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
     </div>
 <?php endif; ?>
 </main>
+<?php include __DIR__ . '/label-dialog.php'; ?>
 <script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

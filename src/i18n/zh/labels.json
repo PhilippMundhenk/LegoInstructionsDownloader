@@ -1,0 +1,15 @@
+{
+  "labels.button": "标签",
+  "labels.title": "标签",
+  "labels.preview": "标签预览",
+  "labels.copies": "份数",
+  "labels.print": "打印",
+  "labels.pdf": "标签纸（PDF）",
+  "labels.close": "关闭",
+  "labels.all_bins": "所有收纳盒的标签（PDF）",
+  "labels.loading": "正在准备标签 …",
+  "labels.printed": "已打印：%s。",
+  "labels.failed": "没有成功：%s",
+  "labels.not_ready": "标签打印机未就绪：%s",
+  "labels.no_printer": "尚未设置标签打印机。请改为打印 PDF 标签纸。"
+}

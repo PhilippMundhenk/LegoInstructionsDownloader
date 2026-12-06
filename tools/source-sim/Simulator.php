@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Studstash\SourceSim;
 
 require_once __DIR__ . '/LdrawSim.php';
+require_once __DIR__ . '/LabelerSim.php';
 
 /**
  * Imitates the sources of the tests, all on one host under different paths:
@@ -20,6 +21,7 @@ require_once __DIR__ . '/LdrawSim.php';
  *    Below /broken/ a GET of inventory_parts fails with HTTP 500 (HEAD works), below /corrupt/ the
  *    sets table is not gzip, below /wrongcols/ the sets table has a renamed column.
  *  - LDraw's OMR and parts library for the 3D models (#42), see LdrawSim.php.
+ *  - a Labeler for the labels (#35), see LabelerSim.php.
  */
 final class Simulator
 {
@@ -43,10 +45,18 @@ final class Simulator
         $this->sets = (array) json_decode((string) file_get_contents($setsFile), true);
     }
 
-    /** @return array{0: int, 1: string, 2: string, 3?: array<string, string>} status, content type, body, headers */
-    public function handle(string $method, string $uri, string $base): array
+    /**
+     * @param array<string, string> $headers request headers, for the fake Labeler (#35)
+     * @return array{0: int, 1: string, 2: string, 3?: array<string, string>} status, content type, body, headers
+     */
+    public function handle(string $method, string $uri, string $base, string $body = '', array $headers = []): array
     {
         $path = (string) parse_url($uri, PHP_URL_PATH);
+        // the fake Labeler takes POST requests (#35)
+        $labeler = (new LabelerSim())->handle($method, $uri, $body, $headers);
+        if ($labeler !== null) {
+            return $labeler;
+        }
         if ($method !== 'GET' && $method !== 'HEAD') {
             return [405, 'text/plain', 'method not allowed'];
         }

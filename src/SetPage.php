@@ -14,7 +14,7 @@ final class SetPage
      * @param array<string, string> $cookie
      * @return array{0: int, 1: string} HTTP status and the page
      */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId, ?Mode $mode = null): array
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId, ?Mode $mode = null, ?Labels $labels = null): array
     {
         $id = SetId::parse($rawId);
         $dir = $id === null ? null : $library->dirOf($id);
@@ -26,7 +26,7 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
-            'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [], 'model3d' => null,
+            'labels' => $labels, 'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [], 'model3d' => null,
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
@@ -64,8 +64,19 @@ final class SetPage
             $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', array_merge(['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], self::labelScripts($labels, $mode, $cookie)), $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
         return [$info === null ? 404 : 200, $html];
+    }
+
+    /**
+     * js/labels.js when labels are on and the page is in advanced mode (#35).
+     *
+     * @param array<string, string> $cookie
+     * @return list<string>
+     */
+    public static function labelScripts(?Labels $labels, ?Mode $mode, array $cookie): array
+    {
+        return $labels !== null && $labels->enabled && ($mode ?? new Mode(''))->advanced($cookie) ? ['js/labels.js'] : [];
     }
 
     /** Keys public/js/corrections.js uses, for the pages that load it. @return array<string, string> */

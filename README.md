@@ -97,6 +97,13 @@ more) are planned, see below.
   LDraw parts library (about 140 MB), downloaded on the *3D parts library* page (`ldraw.php`) when
   you ask for it. Everything is drawn on your server's copy, nothing is loaded from the internet
   when you look at a model.
+
+- **Labels for bins and set boxes** (optional, off by default). Switch them on in `config.json`
+  (section `labeler`) and, in advanced mode, every bin and every set page gets a *Label* button: a
+  preview with the bin's name, place and contents (or the set's number, name and tags), printed
+  through a [Labeler](https://github.com/PhilippMundhenk/labeler) on a Brother P-touch or QL
+  printer, or as a PDF sheet of 3 × 8 labels (70 × 37 mm) for any printer. While they are off, no
+  label button appears anywhere.
 - **Other brands and your own booklets.** In advanced mode, *Add by hand* takes a set of any
   brand with its name, PDFs or photos of the booklet pages and a picture of the box. A brand
   filter appears once there is more than one brand.
@@ -169,6 +176,15 @@ The 3D models (section `ldraw`, or `STUDSTASH_LDRAW_<KEY>` variables):
 |---|---|---|
 | `library_url` | `https://library.ldraw.org/library/updates/complete.zip` | Where the LDraw parts library comes from (about 140 MB, kept packed in `ldraw/`) |
 | `omr_base_url` | `https://library.ldraw.org` | The LDraw Official Model Repository |
+
+Labels (section `labeler`, or `STUDSTASH_LABELER_<KEY>` variables), off by default:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `enabled` | `false` | Show the *Label* buttons (advanced mode) and the PDF label sheet |
+| `url` | `""` | The Labeler that prints, e.g. `http://192.168.1.20:8631`; empty: PDF sheet only |
+| `token` | `""` | The Labeler's access token, if it has one (never in backups) |
+| `printer` | `""` | The id of one of several printers of that Labeler |
 
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,

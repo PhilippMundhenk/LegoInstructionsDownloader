@@ -1,0 +1,15 @@
+{
+  "labels.button": "Etiqueta",
+  "labels.title": "Etiqueta",
+  "labels.preview": "Vista previa de la etiqueta",
+  "labels.copies": "Copias",
+  "labels.print": "Imprimir",
+  "labels.pdf": "Hoja de etiquetas (PDF)",
+  "labels.close": "Cerrar",
+  "labels.all_bins": "Etiquetas para todas las cajas (PDF)",
+  "labels.loading": "Preparando la etiqueta …",
+  "labels.printed": "Impresas: %s.",
+  "labels.failed": "No ha funcionado: %s",
+  "labels.not_ready": "La impresora de etiquetas no está lista: %s",
+  "labels.no_printer": "No hay impresora de etiquetas configurada. Imprime la hoja PDF."
+}
