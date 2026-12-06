@@ -118,6 +118,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Creating a tag group in the container failed with an empty HTTP 500 (#117): the file name of the
+  group was made with `iconv()`, and the image has no iconv extension. It is plain PHP now, the
+  image gets `php83-simplexml` (the BrickLink XML import needed it too), and
+  `tests/php/ExtensionsTest.php` checks every PHP function and class the code uses against the
+  Dockerfile. Every JSON endpoint answers a failure as JSON with a message (`kind: server_error`)
+  and logs it, never as an empty 500
 - Flaky e2e test "spares and adjustments": it asserted and typed before the save and the page refresh had finished; it now waits for both (#106)
 - README: the icon sits centred above the title, so the line under the title no longer runs through it (#70)
 - A download into a folder whose set.txt lists no instructions no longer hides the PDFs already there (#49)

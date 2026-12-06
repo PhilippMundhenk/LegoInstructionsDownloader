@@ -11,19 +11,15 @@ use Studstash\Log;
 use Studstash\Mode;
 use Studstash\SettingsApi;
 
-$config = Config::load();
-$response = (new SettingsApi($config, Mode::fromConfig($config), new Log($config->logFile())))->handle(
-    (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-    (string) ($_GET['action'] ?? ''),
-    $_POST,
-    $_SERVER,
-    $_COOKIE,
-);
-http_response_code($response->status);
-header('Content-Type: ' . $response->contentType);
-header('X-Content-Type-Options: nosniff');
-header('Cache-Control: no-store');
-foreach ($response->headers as $line) {
-    header($line, false);
-}
-echo $response->body;
+// any failure becomes a JSON answer with a message, never an empty HTTP 500 (#117)
+$response = Studstash\ApiGuard::run(function (): Studstash\Response {
+    $config = Config::load();
+    return (new SettingsApi($config, Mode::fromConfig($config), new Log($config->logFile())))->handle(
+        (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+        (string) ($_GET['action'] ?? ''),
+        $_POST,
+        $_SERVER,
+        $_COOKIE,
+    );
+});
+Studstash\ApiGuard::send($response);

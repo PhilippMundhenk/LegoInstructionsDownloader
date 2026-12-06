@@ -26,6 +26,28 @@ final class TagsTest extends TestCase
         return (string) file_get_contents("{$this->dir}/sets/$id/set.txt");
     }
 
+    public function testSlugsWithoutIconv(): void
+    {
+        $this->assertSame('raume', Tags::slug('Räume'));
+        $this->assertSame('wohnzimmer-chateau-ssss-lodz', Tags::slug(' Wohnzimmer / Château ßß Łódź '));
+        $this->assertSame('', Tags::slug('中文'));
+        // a name without latin letters still gets a file
+        $this->assertMatchesRegularExpression('/^group-[0-9a-f]{6}$/', (string) $this->tags->addGroup('中文', false)['slug']);
+    }
+
+    /** #117: on a data folder of an earlier version, through the real endpoint code, answered as JSON */
+    public function testTagGroupOnAnOldDataFolderThroughTheApi(): void
+    {
+        $this->file('31099/31099_Prod.jpg', 'x');
+        $this->file('31099/1100001.pdf', '%PDF-1.4');
+        $this->file('30640/name.txt', "Cute Pug\n");
+        $api = \Studstash\Api::fromConfig(\Studstash\Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/app.log"]), new \Studstash\I18n('en'));
+        $r = $api->handle('POST', 'tag_group_add', ['name' => 'Räume', 'mandatory' => '1'], ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'x'], [], [\Studstash\Mode::COOKIE => 'advanced']);
+        $this->assertSame(200, $r->status, $r->body);
+        $this->assertSame('raume', $r->data()['slug']);
+        $this->assertSame("name: Räume\nmandatory: yes\n", file_get_contents("{$this->dir}/tags/raume.txt"));
+    }
+
     public function testGroupsAndValues(): void
     {
         $this->assertSame([], $this->tags->groups());
