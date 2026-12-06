@@ -214,6 +214,7 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- A set's page belongs to *Sets* in the navigation and has a *Back* link to where it was opened (#120)
 - Navigation for phones (#125, #115): the menu button opens a side drawer with every page grouped
   (collection, parts, manage), the current page marked, simple mode reduced to what children need,
   and the mode, theme and language below; Statistics and Wishlist are in the bar, Import, Backup,

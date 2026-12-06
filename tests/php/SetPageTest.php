@@ -64,7 +64,8 @@ final class SetPageTest extends TestCase
         [$status, $html] = $this->render('lego/6080');
         $this->assertSame(200, $status);
         $this->assertStringContainsString('<title>&lt;Old&gt; Castle · Studstash</title>', $html);
-        $this->assertStringContainsString('<a class="nav-link" href="parts.php" aria-current="page">Parts</a>', $html);
+        $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html, 'a set belongs to Sets (#120)');
+        $this->assertStringContainsString('<a id="set-back" class="set-back" href="./">← Back</a>', $html);
         $this->assertStringContainsString('#6080 · 1984 · Sample Castle · 679 pieces', $html);
         $this->assertStringContainsString('src="/downloads/sets/lego/6080/6080_Prod.jpg"', $html);
         $this->assertStringContainsString('data-id="lego/6080"', $html);
