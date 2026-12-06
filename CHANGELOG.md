@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- brickinstructions.com: page scans of short set numbers (0375 for 375) are found; the first run of the weekly source check caught it (#17)
+
 ### Added
 
 - Weekly source check (#17): `source-check.yml` looks up reference sets on the real sites, fails
