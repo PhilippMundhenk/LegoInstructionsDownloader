@@ -36,7 +36,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
-        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-brand="lego" data-title="propellerflugzeug"', $html);
+        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-brand="lego" data-tags="" data-title="propellerflugzeug"', $html);
         $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F30640">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</a></h2>', $html);
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);

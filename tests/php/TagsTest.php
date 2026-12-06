@@ -32,7 +32,7 @@ final class TagsTest extends TestCase
         $this->assertSame(['ok' => true, 'error' => null, 'slug' => 'location'], $this->tags->addGroup(' Location ', true));
         $this->assertSame('ort-u', $this->tags->addGroup('Ort ü', false)['slug']);
         $this->assertMatchesRegularExpression('/^group-[0-9a-f]{6}$/', (string) $this->tags->addGroup('स्थान', false)['slug']);
-        $this->assertSame('The tag group Location exists already', $this->tags->addGroup('location', false)['error']);
+        $this->assertSame('The tag group location exists already', $this->tags->addGroup('location', false)['error']);
         $this->assertSame('A tag group needs a name', $this->tags->addGroup("  \n", false)['error']);
         $this->assertTrue($this->tags->addValue('location', 'Basement')['ok']);
         $this->assertTrue($this->tags->addValue('location', 'Kid 1')['ok']);
