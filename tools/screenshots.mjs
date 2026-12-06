@@ -42,7 +42,13 @@ const SCREENS = [
   ['tablet', 'tablet', async () => {}],
   // pictures on the photo stage (#126): a portrait with a transparent background and a dark one
   ['pictures', 'desktop', async (page) => {
-    await page.locator('.card[data-id="lego/10018"]').scrollIntoViewIfNeeded();
+    // three cards side by side: an ordinary picture, the portrait one and the dark one
+    await page.evaluate(() => {
+      for (const card of document.querySelectorAll('#cards > .card')) {
+        card.hidden = !['lego/10016', 'lego/10017', 'lego/10018'].includes(card.dataset.id);
+      }
+    });
+    await page.locator('.card[data-id="lego/10017"] img').first().scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
   }],
   ['menu', 'desktop', async (page) => {
