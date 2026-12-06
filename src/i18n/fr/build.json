@@ -1,0 +1,22 @@
+{
+  "parttabs.build": "Construire",
+  "build.title": "Que puis-je construire ?",
+  "build.intro": "Les sets du catalogue local que les pièces de la maison permettent de construire, en entier ou à quelques pièces près, et les MOC dont vous avez importé la liste de pièces.",
+  "build.missing_label": "Pièces manquantes",
+  "build.complete_only": "Aucune (sets complets seulement)",
+  "build.up_to": "Jusqu'à %d",
+  "build.any_color": "Couleur indifférente",
+  "build.include_owned": "Inclure les sets que je possède",
+  "build.search": "Chercher",
+  "build.no_index": "Le catalogue est encore en préparation pour cela. Réessayez dans une minute.",
+  "build.summary": "%d sets trouvés parmi %d.",
+  "build.cached": "(résultat enregistré)",
+  "build.seconds": "(%s s)",
+  "build.none": "Aucun set ne convient. Autorisez plus de pièces manquantes ou n'importe quelle couleur.",
+  "build.complete": "Complet",
+  "build.show_missing": "Ce qui manque",
+  "build.mocs": "MOC et autres modèles",
+  "build.mocs_intro": "Importez la liste de pièces d'un MOC ou d'un set d'un autre fabricant (CSV Rebrickable ou XML BrickLink, téléchargé ou acheté par vous) pour voir ce qui manque.",
+  "build.source_example": "Créateur, boutique",
+  "build.no_mocs": "Aucun MOC importé pour l'instant."
+}

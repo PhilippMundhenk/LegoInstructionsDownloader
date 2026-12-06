@@ -1,0 +1,29 @@
+/* What can be built (#22). Colours and components from docs/BRANDING.md (tokens in main.css). */
+.build-options { align-items: end; }
+.build-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); }
+.build-check input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+.build-list { list-style: none; margin: 12px 0 28px; padding: 0; display: grid; align-items: start; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.build-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px 14px;
+  align-items: start;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.build-card--complete { border-color: var(--ok); }
+.build-img { display: block; width: 120px; height: 90px; object-fit: contain; border-radius: 8px; background: #FFFFFF; }
+.build-info { min-width: 0; }
+.build-name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.build-facts { margin: 2px 0; color: var(--muted); font-size: 14px; }
+.build-badge { margin: 0; font-weight: 600; color: var(--bad); }
+.build-card--complete .build-badge { color: var(--ok); }
+.build-missing { grid-column: 1 / -1; }
+.build-missing summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--link); font-weight: 600; }
+.build-missing .parts-list { margin: 8px 0; grid-template-columns: 1fr; }
+.build-missing .parts-export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.build-mocs { margin-top: 12px; }

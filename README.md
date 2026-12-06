@@ -65,6 +65,10 @@ more) are planned, see below.
   of each bin, creates those bins for you, and lets you describe your own (name, place, which
   parts, categories or colours go in). *Find a part* shows which bin a part belongs in, and a
   set's parts list shows the bin of every part.
+- **What can I build?** (*Build* tab of the parts page): the sets of the catalog that your parts
+  make, complete or with up to N pieces missing, optionally in any colour and including the sets
+  you own, with what is missing and a wanted list per set. Import the parts list of a MOC or a
+  third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
 - **Missing parts**: lost a part? Press *Missing* next to it on the set's page. The set shows as
   incomplete, the parts library stops counting the part, and the *Missing* tab of the parts page
   lists every incomplete set with a combined wanted list to download (BrickLink XML or

@@ -98,6 +98,11 @@ const SCREENS = [
     await page.locator('#bins-find').fill('plate');
     await page.waitForLoadState('networkidle');
   }],
+  ['build', 'desktop', async (page) => {
+    await page.goto(BASE + '/build.php?missing=5&color=any');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.build-card .build-missing summary').first().click();
+  }],
   ['missing', 'desktop', async (page) => {
     await page.goto(BASE + '/missing.php');
     await page.waitForLoadState('networkidle');
@@ -200,6 +205,11 @@ async function seed() {
   await parts('fig_add', { name: 'Astronaut', source: 'LEGOLAND Minifigure Factory', date: '2026-07-02' });
   // the suggested bins plus an own one, for the bins screen and the bin per part on the set page
   await parts('bins_apply', {});
+  // a MOC's parts list for the build screen
+  const moc = new FormData();
+  moc.append('file', new Blob(['Part,Color,Quantity\n3001,4,8\n3023,0,4\n3024,15,6\n'], { type: 'text/csv' }), 'castle-tower.csv');
+  moc.append('source', 'A fan designer');
+  await fetch(`${BASE}/parts-api.php?action=moc_import`, { method: 'POST', headers: ADMIN, body: moc });
   await parts('bin_create', { name: 'Small plates', location: 'Drawer 1' });
   await parts('bin_rule_add', { bin: 'small-plates', part: '3024' });
   await parts('missing', { set_id: 'lego/6080', part: 'fig-000001', color: '-', spare: '0', kind: 'minifig', quantity: '1' });

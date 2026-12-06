@@ -1,0 +1,93 @@
+// What can be built (#22): catalog sets from the parts in the house, options, wanted lists and
+// imported MOCs; simple mode only looks.
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test, expect, exists, DATA, API_HEADERS, axe } from './fixtures.js';
+import { SIM_PORT } from '../../playwright.config.js';
+
+async function withCatalog(page) {
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
+  const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
+  expect((await res.json()).result).toBe('updated');
+}
+
+test('sets that can be built, in any colour, with the sets owned, and their wanted lists', async ({ page }) => {
+  await withCatalog(page);
+  expect(exists('catalog/rebrickable/build/sets.tsv')).toBe(true);
+  await page.goto('/build.php');
+  await expect(page.locator('#build-summary')).toContainText('1 sets found among 10.');
+  const card = page.locator('.build-card', { hasText: 'Hedgehog Habitat' });
+  await expect(card.locator('.build-badge')).toHaveText('2 missing');
+  expect(await card.locator('.build-img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(1);
+  await card.getByText('What is missing').click();
+  await expect(card.locator('.part-row')).toContainText('3001 Brick 2 x 4');
+  const csv = await page.request.get(await card.getByRole('link', { name: 'Rebrickable CSV' }).getAttribute('href'));
+  expect(await csv.text()).toBe('Part,Color,Quantity\n3001,71,2\n');
+  expect(csv.headers()['content-disposition']).toMatch(/studstash-wanted-/);
+
+  await page.getByLabel('Any colour').check();
+  await page.getByLabel('Include sets I own').check();
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/color=any/);
+  await expect(page.locator('.build-name .part-num')).toHaveText(['31099-1', '7696-1', '30640-1', '30699-1', '10002-1']);
+  await expect(page.locator('.build-card--complete')).toHaveCount(4);
+  await page.reload();
+  await expect(page.locator('#build-summary')).toContainText('(saved result)');
+  await page.goto('/build.php?missing=0');
+  await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces or any colour.');
+  expect((await page.request.get('/parts-export.php?format=bricklink&list=build&set=99999-1')).status()).toBe(404);
+});
+
+test('a MOC from a parts list file, its wanted list, and its removal', async ({ page }) => {
+  await withCatalog(page);
+  await page.goto('/build.php');
+  const form = page.locator('form[data-action="moc_import"]');
+  await form.locator('input[name="file"]').setInputFiles({ name: 'tower.csv', mimeType: 'text/csv', buffer: Buffer.from('Part,Color,Quantity\n3001,14,3\n3023,1,2\n') });
+  await form.getByLabel('Source').fill('A designer');
+  await form.getByRole('button', { name: 'Import' }).click();
+  const moc = page.locator('.build-moc', { hasText: 'tower' });
+  await expect(moc.locator('.build-badge')).toHaveText('1 missing');
+  await expect(moc.locator('.loose-meta')).toHaveText('A designer · 5 pieces');
+  const xml = await (await page.request.get('/parts-export.php?format=bricklink&list=build&moc=tower')).text();
+  expect(xml).toContain('<ITEMID>3001</ITEMID>');
+  expect(xml).toContain('<MINQTY>1</MINQTY>');
+
+  await form.locator('input[name="file"]').setInputFiles({ name: 'broken.csv', mimeType: 'text/csv', buffer: Buffer.from('nothing here\n') });
+  await page.locator('form[data-action="moc_import"]').getByRole('button', { name: 'Import' }).click();
+  await expect(page.locator('form[data-action="moc_import"] .form-status')).toHaveText(/^Could not save: broken\.csv: Not a Rebrickable CSV/);
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await moc.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('#build-mocs .empty')).toHaveText('No MOCs imported yet.');
+  expect(exists('mocs/tower.tsv')).toBe(false);
+});
+
+test('without a catalog there is nothing to compare', async ({ page }) => {
+  await page.goto('/build.php');
+  await expect(page.locator('main > .empty')).toContainText('Parts lists come from the local catalog.');
+});
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('shows what can be built, imports and deletes nothing', async ({ page }) => {
+    await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
+    await withCatalog(page);
+    await page.context().clearCookies();
+    await page.goto('/build.php');
+    await expect(page.locator('.build-card')).toHaveCount(1);
+    await expect(page.locator('form[data-action]')).toHaveCount(0);
+    const res = await page.request.post('/parts-api.php?action=moc_delete', { headers: API_HEADERS, form: { moc: 'x' } });
+    expect([res.status(), (await res.json()).kind]).toEqual([403, 'simple_mode']);
+  });
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`build page is accessible: ${theme}`, async ({ page }) => {
+    await withCatalog(page);
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('/build.php?missing=5&color=any');
+    await page.locator('.build-missing summary').first().click();
+    await axe(page, `build ${theme}`);
+  });
+}

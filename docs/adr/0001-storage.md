@@ -43,9 +43,10 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
   loose-minifigs/<slug>/        minifigures not from a set (#47): minifig.txt, parts.tsv, photo
   tags/<group>.txt              tag groups and their values (#20)
   bins/<slug>.txt               storage bins and what goes in them (#45)
+  mocs/<slug>.tsv               parts lists of MOCs and other designs the user imported (#22)
   brands/<brand>.txt            brands added by the user (#21), optional
   catalog/rebrickable/          catalog dumps (#18)
-  cache/                        derived data, safe to delete
+  cache/                        derived data, safe to delete (part pictures, buildable results)
   locks/                        lock files
   <number>/                     a folder of an earlier version, until it is migrated
 ```
@@ -214,6 +215,12 @@ catalog's inventory);
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
 grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv
 loose-minifigs/*/parts.tsv`.
+
+### MOCs (#22)
+
+`mocs/<slug>.tsv` holds the parts list of a MOC or a third-party set the user imported from a
+Rebrickable CSV or BrickLink XML file, in the `parts.tsv` format with `# name`, `# source` and
+`# date` lines. It is compared with the parts library like a catalog set (ADR 0005).
 
 ### Storage bins (#45)
 

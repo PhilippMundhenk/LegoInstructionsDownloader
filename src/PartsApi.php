@@ -34,7 +34,7 @@ final class PartsApi
         if ($action === 'search') {
             return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -69,12 +69,14 @@ final class PartsApi
             'bin_delete' => (new Bins($this->library->dataDir))->delete($p('bin')),
             'bin_rule_add' => (new Bins($this->library->dataDir))->addRule($p('bin'), $post),
             'bin_rule_remove' => (new Bins($this->library->dataDir))->removeRule($p('bin'), $p('type'), $p('value')),
+            'moc_import' => $this->importMoc($post, $files),
+            'moc_delete' => (new Mocs($this->library->dataDir))->delete($p('moc')),
             'bins_apply' => $this->applySuggestion($p('other_name')),
             'fig_lost' => $figs->setLost($p('fig'), $p('quantity')),
             'missing' => (new MissingParts($this->library))->set($p('set_id'), $post),
             default => $figs->removePart($p('fig'), $p('index')),
         };
-        $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($p('bin') ?: ($r['slug'] ?? ''))));
+        $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($p('bin') ?: ($p('moc') ?: ($r['slug'] ?? '')))));
         $this->log->line('parts', $r['ok'] ? "$action $subject" : "$action $subject refused: {$r['error']}");
         return $r['ok']
             ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
@@ -102,6 +104,21 @@ final class PartsApi
             }
         }
         return ['ok' => true, 'error' => null];
+    }
+
+    /**
+     * A MOC's parts list from an uploaded Rebrickable CSV or BrickLink XML file (#22).
+     *
+     * @param array<string, mixed> $post @param array<string, mixed> $files
+     * @return array{ok: bool, error: ?string, slug?: ?string}
+     */
+    private function importMoc(array $post, array $files): array
+    {
+        $file = $this->upload($files['file'] ?? null);
+        if (!is_array($file)) {
+            return ['ok' => false, 'error' => $file ?? 'No file given'];
+        }
+        return (new Mocs($this->library->dataDir))->import((string) file_get_contents($file['path']), $file['name'], trim((string) ($post['name'] ?? '')), trim((string) ($post['source'] ?? '')), $this->catalog->colors());
     }
 
     /**

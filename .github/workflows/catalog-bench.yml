@@ -1,13 +1,15 @@
 name: Catalog benchmark
 
 # Measures the local catalog on the full Rebrickable dumps (tools/catalog-bench.php); the numbers
-# go into docs/adr/0002-catalog-index.md. Not a gate: the CDN may be slow or refuse a runner.
+# go into docs/adr/0002-catalog-index.md and docs/adr/0005-buildable.md. Not a gate: the CDN may be slow or refuse a runner.
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - src/Catalog*.php
+      - src/Build*.php
       - tools/catalog-bench.php
+      - tools/build-bench.php
       - .github/workflows/catalog-bench.yml
 
 permissions:
@@ -15,13 +17,22 @@ permissions:
 
 jobs:
   bench:
-    name: Catalog on the full dumps
-    runs-on: ubuntu-latest
+    name: Catalog on the full dumps (${{ matrix.os }})
+    # x86 like most servers, and Arm like a Raspberry Pi or many small NAS boxes (#22)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: PHP (the Arm image may not have it)
+        run: command -v php || (sudo apt-get update -q && sudo apt-get install -y -q php-cli)
       - name: Benchmark
         run: |
           php -v | head -1
           php tools/catalog-bench.php "$RUNNER_TEMP/data" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What can be built (#22)
+        run: php tools/build-bench.php "$RUNNER_TEMP/data" | tee -a "$GITHUB_STEP_SUMMARY"

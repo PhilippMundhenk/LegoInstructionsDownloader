@@ -44,6 +44,11 @@ final class CatalogUpdater
     public function scheduled(Config $config, Library $library): array
     {
         $refresh = $this->due((int) $config->get('catalog', 'refresh_days')) ? $this->refresh() : null;
+        // a catalog of an earlier version has no build index yet (#22): build it once
+        $built = BuildIndex::ensure($this->catalog);
+        if ($built !== null) {
+            $this->log->line('catalog', 'build index: ' . number_format($built) . ' sets');
+        }
         $backfill = $config->get('catalog', 'backfill') === true
             ? (new CatalogBackfill($library, $this->catalog, $this->log))->run()
             : null;
@@ -191,6 +196,8 @@ final class CatalogUpdater
         $this->progress('running', 'indexing');
         try {
             $rows = CatalogIndex::build($tmp);
+            // what every set is made of, for "what can I build" (#22)
+            BuildIndex::build($tmp);
         } catch (\RuntimeException $e) {
             return $e->getMessage();
         }

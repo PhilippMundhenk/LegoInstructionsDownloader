@@ -9,6 +9,7 @@ consequences; superseded records stay here with a note.
 | [0002](0002-catalog-index.md) | Local catalog: Rebrickable dumps with bucketed plain-text index files |
 | [0003](0003-bundled-pdfjs.md) | The instructions viewer uses a bundled pdf.js, copied into the repository |
 | [0004](0004-pwa-caching.md) | PWA: network first, a saved copy only as fallback |
+| [0005](0005-buildable.md) | What can be built: a precomputed build index, one pass per search, cached results |
 
 Adding a record: copy the template into `NNNN-short-title.md` and add a row here.
 
