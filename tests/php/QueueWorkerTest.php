@@ -72,7 +72,7 @@ final class QueueWorkerTest extends TestCase
         $a = $this->queue->enqueue('10002', 'add', '', 1000)['id'];
         $b = $this->queue->enqueue('10004', 'add', '', 1001)['id'];
         $seen = [];
-        $r = $this->worker(null, function (SetId $id) use (&$seen): void {
+        $r = $this->worker(null, function (SetId $id, array $job) use (&$seen): void {
             $seen[] = $id->id();
         })->run();
         $this->assertSame(['ran' => true, 'done' => 2, 'failed' => 0, 'retried' => 0], $r);
@@ -83,6 +83,19 @@ final class QueueWorkerTest extends TestCase
         $this->assertSame(100, $this->queue->get($a)['done'] * 100 / max(1, $this->queue->get($a)['total']), 'progress per file was recorded');
         $this->assertFileDoesNotExist("{$this->dir}/cache/progress/lego-10002.txt");
         $this->assertStringContainsString('worker finished: 2 done', $this->logText());
+    }
+
+    public function testCopiesOfAnImportAreRecordedButNeverOverwritten(): void
+    {
+        $this->queue->enqueue('10001', 'import', '', 1000, 3);
+        $this->queue->enqueue('10002', 'import', '', 1001, 2);
+        $this->queue->enqueue('10004', 'import', '', 1002);
+        $this->file('sets/lego/10002/set.txt', "name: Mine\nquantity: 5\n");
+        $r = QueueWorker::fromConfig($this->config(), $this->log)->run();
+        $this->assertSame(3, $r['done']);
+        $this->assertStringContainsString("quantity: 3\n", (string) file_get_contents("{$this->dir}/sets/lego/10001/set.txt"));
+        $this->assertStringContainsString("quantity: 5\n", (string) file_get_contents("{$this->dir}/sets/lego/10002/set.txt"));
+        $this->assertStringNotContainsString('quantity', (string) file_get_contents("{$this->dir}/sets/lego/10004/set.txt"));
     }
 
     public function testUnknownSetFailsAtOnce(): void

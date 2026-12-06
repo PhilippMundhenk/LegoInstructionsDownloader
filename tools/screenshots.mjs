@@ -134,6 +134,19 @@ const SCREENS = [
     await page.goto(BASE + '/status.php');
     await page.waitForLoadState('networkidle');
   }],
+  // import (#28), advanced mode: a pasted list checked against the collection
+  ['import', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/import.php');
+    await page.locator('#import-text').fill('10001\n6080-1, 2\n10014\n375\n10002, 3\nhello');
+    await page.locator('#import-preview').click();
+    await page.locator('#import-rows tr').first().waitFor();
+  }],
+  ['import-phone', 'phone', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/import.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');
