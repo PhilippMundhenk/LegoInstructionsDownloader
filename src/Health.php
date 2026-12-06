@@ -166,7 +166,7 @@ final class Health
         return $at === false || ($now ?? time()) - $at > self::MEASURE_AGE || ($measured['fingerprint'] ?? '') !== $this->fingerprint();
     }
 
-    /** The change times of the set folders (every change the app makes renames a file in one). */
+    /** The files of the set folders (every change the app makes writes a new file in one). */
     public function fingerprint(): string
     {
         $data = $this->library->dataDir;
@@ -174,7 +174,14 @@ final class Health
         // the list of folders and their times: a new, changed or removed set shows
         $out = '';
         foreach ([...(glob("$data/sets/*", GLOB_ONLYDIR) ?: []), ...(glob("$data/sets/*/*", GLOB_ONLYDIR) ?: []), ...(glob("$data/[0-9]*", GLOB_ONLYDIR) ?: [])] as $dir) {
-            $out .= "$dir\t" . (int) @filemtime($dir) . "\n";
+            // name, size, inode and time of every file: a change within the same second shows too
+            $out .= "$dir\n";
+            foreach (@scandir($dir) ?: [] as $file) {
+                $st = $file[0] === '.' ? false : @stat("$dir/$file");
+                if ($st !== false) {
+                    $out .= "$file\t{$st['size']}\t{$st['ino']}\t{$st['mtime']}\n";
+                }
+            }
         }
         return md5($out);
     }
