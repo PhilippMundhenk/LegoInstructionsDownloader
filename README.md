@@ -1,132 +1,128 @@
-# Lego Instructions Downloader
+<img src="docs/branding/icon.svg" alt="Studstash icon" width="96" align="right">
 
-A small self-hosted web app that downloads official LEGO building
-instructions and product images by set number and gives you a fast,
-searchable grid to browse what you've collected.
+# Studstash
 
-It runs as a single container. Sets are stored as plain folders on a
-volume you control, so nothing is locked into a database — you can move,
-back up, or delete sets with normal file tools.
+Studstash keeps the building instructions of your brick sets on your own disk. Type a set number,
+and it downloads the PDF booklets and the product picture; then you browse, search and open them
+from a simple picture grid, on any device in your home network. It is for families and collectors
+who want the manuals at hand when the paper booklet is gone, and who do not want an account, a
+cloud or a database for that.
 
-## Features
+Everything is stored as plain folders and text files on a volume you choose. You can copy, back up,
+rename or delete sets with normal file tools, and nothing else holds your data.
 
-- **Download by set number** — paste one or more set IDs (comma
-  separated) and the container fetches the PDF instructions, thumbnails,
-  and a product image from lego.com.
-- **Browse, search, scroll** — responsive card grid with live search by
-  number or title. The topbar collapses when you scroll so the search
-  stays visible on long pages.
-- **Per-set actions menu** — three-dot menu on each card to
-  - rename the set (inline edit, saved to `name.txt`)
-  - mark the set as sold / not sold (saved to `sold.txt`)
-  - jump to the set's pages on LEGO.com, BrickLink, Brickset,
-    Rebrickable, and the LEGO building-instructions site
-  - delete the set (with a confirmation) — removes the folder from disk
-- **Sold sets** — sold sets are hidden from the grid by default. A
-  "Show sold sets" toggle next to the search box reveals them (greyed
-  out, with a Sold badge and the date). The choice is remembered in a
-  cookie.
-- **Six-language UI** — English, German, Spanish, French, Hindi,
-  Chinese. Auto-detected from your browser's `Accept-Language` and
-  overridable from a language switcher in the topbar (persisted via
-  cookie).
-- **Smart duplicate filtering** — when a set's `data.json` lists the
-  same build step across multiple language/region versions, only the
-  canonical PDF is shown so you don't see five copies of the same
-  booklet.
-- **Tail the log** — `View log` link in the footer shows the last 256 KB
-  of fetch output so you can see what the scraper is doing.
-- **Diagnostic empty state** — if the downloads folder is unreadable,
-  missing, or full of unrecognized entries, the empty page tells you
-  what it sees instead of just "no sets".
+> Studstash is an independent open-source project. It has no relation to the LEGO Group, Nanoblock
+> (Kawada), Blocki or any of the sites it fetches from, and is neither endorsed nor supported by
+> them. Brand names only say which brick systems and sources it works with.
+
+**Works with:** LEGO building instructions today. Other brick systems (Nanoblock, Blocki, Cobi and
+more) are planned, see below.
+
+## What it does today
+
+- **Download by set number.** Paste one or more set numbers, separated by commas. Studstash fetches
+  the PDF instructions, thumbnails and a product picture from lego.com.
+- **Browse and search.** A grid of cards with live search by number or name.
+- **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
+  are hidden unless you switch on *Show sold sets*.
+- **Links** from each card to the set's pages on LEGO.com, BrickLink, Brickset and Rebrickable.
+- **Delete a set** after a confirmation, which removes its folder.
+- **Six languages:** English, German, Spanish, French, Hindi and Chinese, chosen from your
+  browser's language or the language switcher.
+- **No duplicate booklets** when the same instructions exist for several regions.
+- **Log view** with the last output of the downloader, and an empty page that tells you what it
+  sees when the downloads folder is missing or unreadable.
+
+## Planned
+
+Studstash is growing from a downloader into a local collection manager: adding sets from the
+page, simple mode for children, more sources, a local catalog, parts lists, tags and other brick
+brands. None of this is built yet. The plan and its status are in
+[issue #1](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues/1).
 
 ## Quick start
 
-`docker-compose.yml`:
+Save as `docker-compose.yml`:
 
 ```yaml
 services:
-  legodownloader:
+  studstash:
     image: ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
     ports:
       - "8080:80"
     environment:
-      - UID=1000          # uid that owns your downloads volume
-      - GID=1000
+      - UID=1000            # user id that owns the folder below
+      - GID=1000            # group id that owns the folder below
+      # - LEGO_LOCALE=de-de # region used for lego.com downloads
     volumes:
-      - /path/to/your/lego/downloads:/downloads
+      - ./sets:/downloads   # your sets live here, as plain folders
     restart: unless-stopped
 ```
 
-Then open <http://localhost:8080>.
+```sh
+docker compose up -d
+```
 
-### Environment variables
+Open <http://localhost:8080> (or the address of the machine that runs it). The image name is the
+repository's name; the product is called Studstash.
 
-| Variable          | Default            | Purpose                                          |
-|-------------------|--------------------|--------------------------------------------------|
-| `DOWNLOADS_DIR`   | `/downloads`       | Where sets are stored inside the container       |
-| `LEGO_LOG_FILE`   | `/var/log/lego.log`| Path of the fetch log shown by `log.php`         |
-| `UID` / `GID`     | —                  | User the web process runs as (must own the mount)|
+Do not expose the page to the internet: it has no login. Use your home network or a VPN, see
+[SECURITY.md](SECURITY.md).
 
-### URL parameters
+### Settings
 
-- `?lang=en|de|es|fr|hi|zh` — force the UI language; the choice is
-  remembered in a cookie.
+| Variable | Default | Purpose |
+|---|---|---|
+| `DOWNLOADS_DIR` | `/downloads` | Where sets are stored inside the container |
+| `LEGO_LOG_FILE` | `/var/log/lego.log` | The log shown by *View log* |
+| `LEGO_LOCALE` | | Region for lego.com, for example `de-de` |
+| `UID` / `GID` | `1000` | User the web process runs as; it must own the mounted folder |
 
-### Cookies
+Studstash is moving to `STUDSTASH_` names for its own settings (`STUDSTASH_DOWNLOADS_DIR`,
+`STUDSTASH_LOG_FILE`, `STUDSTASH_LOCALE`) and will keep accepting the names above
+([#9](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues/9)). Folders created
+by earlier versions keep working.
 
-- `lang` — UI language chosen via `?lang=` or the switcher.
-- `show_sold` — `1` when the "Show sold sets" toggle is on.
+`?lang=en|de|es|fr|hi|zh` forces the language; it is remembered in a cookie (`lang`). The cookie
+`show_sold` remembers the *Show sold sets* switch.
 
-## On-disk layout
+## Your data on disk
 
-Each downloaded set is one folder named after its set number:
+One folder per set, named after the set number:
 
 ```
-/downloads/
+sets/
   31099/
-    data.json              # raw API response (v1 sets)
-    name.txt               # human-readable name; wins over data.json
-    sold.txt               # present = set is sold; body is the ISO date
-    31099_Prod.jpg         # product image
-    6308552.pdf            # building instructions
-    6308552.png            # …with thumbnail
-  30640/
-    name.txt
-    30640_Prod.png
-    6447079.pdf
-    6447079.png
+    name.txt          your own name for the set (wins over the downloaded one)
+    sold.txt          present when the set is sold; contains the date
+    31099_Prod.jpg    product picture
+    6308552.pdf       building instructions
+    6308552.png       thumbnail of the booklet
+    data.json         what the source reported about the set
 ```
 
-Renaming a set just writes `name.txt`; the original `data.json` is
-never modified. Marking a set as sold writes `sold.txt` (containing the
-date, e.g. `2026-09-28`) into the same folder, and unmarking deletes it.
-Because the state lives with the set's files, it survives moving or
-backing up the folder, and you can toggle it by hand with `touch` / `rm`.
+Marking a set as sold writes `sold.txt`, unmarking removes it, renaming writes `name.txt`; the
+downloaded files are never changed. You can do the same by hand with `touch` and `rm`.
 
-## Development
+## Documentation
 
-Everything is plain PHP, vanilla JS, and a single CSS file served by
-lighttpd — no build step.
+- [docs/BRANDING.md](docs/BRANDING.md): name, icon, colours (light and dark), tone
+- [docs/DESIGN.md](docs/DESIGN.md): goal, how it works, decisions, open questions
+- [SECURITY.md](SECURITY.md): reporting a vulnerability, deployment notes
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to work on it, checks, pull requests
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
 
-Run the test suite:
+Status: early; the downloader works, the collection manager is planned. Questions and problems:
+[GitHub issues](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues).
 
-```bash
-php tests/run_tests.php
-```
+## Credits
 
-68 tests cover the parser, dedup, rename / delete / sold safety (shell
-injection, path traversal), external-link URL shapes, and i18n
-(Accept-Language negotiation, catalog completeness, sprintf fallback).
+- Planned: set, part and colour data from the free CSV downloads of
+  [Rebrickable](https://rebrickable.com/downloads/) (issue #18), credited in the page and here as
+  their terms require.
+- Building instructions and pictures are downloaded from the manufacturer's site for your own use;
+  they belong to their owners.
 
-The end-to-end harness boots a real lighttpd + php-cgi against a
-fixture downloads directory and curls every endpoint — see
-`tests/e2e/`.
+## License
 
-`tests/test_menu_stacking.sh` renders the index with `php` and loads it
-in headless Chrome to hit-test that an open three-dot menu is not painted
-underneath the next row of cards. It needs `php` and a Chrome/Chromium
-binary (set `CHROME=` to point at one).
-
-CI runs both suites on every push to `main`; the green build also
-publishes the Docker image to `ghcr.io/philippmundhenk/legoinstructionsdownloader:latest`.
+[MIT](LICENSE)
