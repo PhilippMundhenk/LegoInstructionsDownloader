@@ -18,6 +18,20 @@ final class LibraryTest extends TestCase
         $this->lib = new Library($this->dir, '/downloads', new Log("{$this->dir}/test.log"));
     }
 
+    public function testSetWithoutInstructionsSaysSoAndNamesWhereToLook(): void
+    {
+        $this->file('sets/lego/6083/set.txt', "name: Old Lighthouse\nsource: lego.com\ninstructions_missing: 2026-12-06\n");
+        $this->file('sets/lego/6084/set.txt', "name: With PDF\nsource: archive.org\ninstruction: a.pdf\n");
+        $this->file('sets/lego/6084/a.pdf');
+        [$none, $has] = $this->lib->list();
+        $this->assertTrue($none['no_instructions']);
+        $this->assertSame('lego.com', $none['source']);
+        $this->assertSame('https://lego.brickinstructions.com/lego_instructions/set/6083', end($none['where_to_look'])['url']);
+        $this->assertFalse($has['no_instructions']);
+        $this->assertSame([], $has['where_to_look']);
+        $this->assertSame('archive.org', $has['source']);
+    }
+
     private function fixtures(): void
     {
         // v1, legacy location

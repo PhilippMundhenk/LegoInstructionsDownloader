@@ -1,5 +1,7 @@
 // Downloads through the real endpoints from the source simulator (tools/source-sim).
-import { test, expect, readData, exists, log } from './fixtures.js';
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test, expect, readData, exists, log, DATA } from './fixtures.js';
 
 test('downloads a set and shows it after the reload', async ({ page }) => {
   await page.goto('/');
@@ -26,9 +28,9 @@ test('downloads several sets and a variant at once', async ({ page }) => {
   await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
 });
 
-test('an unknown or retired set is reported and leaves no card', async ({ page }) => {
+test('an unknown set is reported and leaves no card', async ({ page }) => {
   await page.goto('/');
-  for (const [id, text] of [['99999', 'HTTP 404'], ['10004', 'no asset URLs found'], ['10005', 'HTTP 500'], ['10007', 'all downloads failed']]) {
+  for (const [id, text] of [['99999', 'HTTP 404'], ['10005', 'HTTP 500'], ['10007', 'all downloads failed']]) {
     await page.locator('#set_id').fill(id);
     await page.locator('#download-btn').click();
     await expect(page.locator('#status')).toContainText(text);
@@ -37,6 +39,45 @@ test('an unknown or retired set is reported and leaves no card', async ({ page }
     expect(exists(`sets/lego/${id}`)).toBe(false);
   }
   await expect(page.locator('#cards > .card')).toHaveCount(4);
+});
+
+test('a set that no source has instructions for is kept with what is known', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#set_id').fill('10004');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#download-btn').click();
+  await reloaded;
+  const card = page.locator('.card[data-id="lego/10004"]');
+  await expect(card.locator('.card-title')).toHaveText('Retired Set');
+  await expect(card.locator('a.instruction')).toHaveCount(0);
+  expect(readData('sets/lego/10004/set.txt')).toMatch(/^instructions_missing: \d{4}-\d{2}-\d{2}$/m);
+  expect(log()).toContain('[lego/10004] no instructions found');
+});
+
+test('an old set that lego.com no longer lists comes from archive.org', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#set_id').fill('6081');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#download-btn').click();
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/6081"] a.instruction')).toHaveCount(1);
+  expect(readData('sets/lego/6081/set.txt')).toContain('source: archive.org\n');
+  expect(log()).toContain('[lego/6081] ERROR: lego.com: failed to fetch');
+});
+
+test('scanned booklets are used only when switched on in config.json', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#set_id').fill('6082');
+  await page.locator('#download-btn').click();
+  await expect(page.locator('#status')).toContainText('no source knows this set');
+  expect(exists('sets/lego/6082')).toBe(false);
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ sources: { brickinstructions: true } }));
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#download-btn').click();
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/6082"] a.instruction')).toHaveCount(1);
+  expect(readData('sets/lego/6082/set.txt')).toContain('source: brickinstructions.com\n');
+  expect(exists('sets/lego/6082/scans.pdf')).toBe(true);
 });
 
 test('a partly failed download keeps what arrived', async ({ page }) => {

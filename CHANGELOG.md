@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Source chain with automatic fallback: lego.com, then archive.org (search API), then
+  brickinstructions.com as an opt-in (page scans become one PDF), then "no instructions found"
+  with link-outs. The set records its source in `set.txt`; `docs/SOURCES.md` documents what each
+  source fetches and why the scan archive is off by default. Requests to one host are spaced
+  (`http.delay_ms`). `api.php?action=download` takes an optional `source`, `action=sources` lists
+  them (#15)
 - Storage design in `docs/adr/0001-storage.md`: one folder per set with a `set.txt`, brands and
   variants, quantity, parts inventories with manual corrections, loose parts and minifigures,
   tags, `config.json`, catalog dumps, atomic writes and locking, migration of old folders (#8)

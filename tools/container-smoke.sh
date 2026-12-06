@@ -25,6 +25,7 @@ docker run -d --name studstash-smoke-sim --network "$net" -v "$root/tools/source
   php:8.2-cli php -S 0.0.0.0:8080 /sim/router.php >/dev/null
 docker run -d --name studstash-smoke-app --network "$net" -p 127.0.0.1:8090:80 \
   -e UID="$(id -u)" -e GID="$(id -g)" -e STUDSTASH_LEGO_BASE_URL=http://studstash-smoke-sim:8080 \
+  -e STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL=http://studstash-smoke-sim:8080 -e STUDSTASH_HTTP_DELAY_MS=0 \
   -v "$data:/downloads" "$image" >/dev/null
 
 base=http://127.0.0.1:8090
@@ -50,6 +51,12 @@ test -f "$data/sets/lego/10002/6000011.pdf" || fail "downloaded PDF missing"
 curl -fsS "$base/downloads/sets/lego/10002/6000011.pdf" | grep '%PDF' >/dev/null || fail "PDF not served"
 docker exec studstash-smoke-app grep -q "\[lego/10002\] completed" /var/log/lego.log || fail "download not in the log"
 echo "ok   download from the simulator"
+
+# lego.com has no page for 6081: the download falls back to archive.org and records it
+code=$(curl -s -o /tmp/smoke-fallback.json -w '%{http_code}' -X POST -H 'X-Studstash: 1' -d set_id=6081 "$base/api.php?action=download")
+[ "$code" = 200 ] || fail "fallback download returned $code: $(cat /tmp/smoke-fallback.json)"
+grep -q '^source: archive.org$' "$data/sets/lego/6081/set.txt" || fail "source not recorded as archive.org"
+echo "ok   fallback to archive.org"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' "$base/downloads/config.json")
 [ "$code" = 403 ] || fail "config.json is served ($code)"

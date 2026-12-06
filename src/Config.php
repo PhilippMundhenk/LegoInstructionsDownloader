@@ -17,7 +17,13 @@ final class Config
     /** Sections, keys and their defaults. The type of a default is the type of the key. */
     public const DEFAULTS = [
         'lego' => ['locale' => 'de-de', 'base_url' => 'https://www.lego.com'],
-        'http' => ['timeout' => 30],
+        'http' => ['timeout' => 30, 'delay_ms' => 1000],
+        'sources' => [
+            'archive_org' => true,
+            'archive_org_base_url' => 'https://archive.org',
+            'brickinstructions' => false,
+            'brickinstructions_base_url' => 'https://lego.brickinstructions.com',
+        ],
         'log' => ['file' => '/var/log/studstash.log'],
         'web' => ['public_prefix' => '/downloads'],
     ];
@@ -131,8 +137,20 @@ final class Config
 
     public function legoBaseUrl(): string
     {
-        $url = rtrim((string) $this->get('lego', 'base_url'), '/');
-        return preg_match('#^https?://[^/\s]+$#', $url) ? $url : self::DEFAULTS['lego']['base_url'];
+        return $this->baseUrl('lego', 'base_url');
+    }
+
+    /** A base URL setting (http or https, no path); the default when the value is not one. */
+    public function baseUrl(string $section, string $key): string
+    {
+        $url = rtrim((string) $this->get($section, $key), '/');
+        return preg_match('#^https?://[^/\s]+$#', $url) ? $url : (string) self::DEFAULTS[$section][$key];
+    }
+
+    /** The minimum pause between two requests to one host, in milliseconds. */
+    public function httpDelayMs(): int
+    {
+        return max(0, (int) $this->get('http', 'delay_ms'));
     }
 
     public function httpTimeout(): int

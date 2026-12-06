@@ -38,7 +38,24 @@ final class ConfigTest extends TestCase
         $this->assertSame('en-gb', $written['lego']['locale']);
         $this->assertSame('https://www.lego.com', $written['lego']['base_url']);
         $this->assertSame(['keep' => true], $written['extra']);
-        $this->assertSame(['timeout' => 30], $written['http']);
+        $this->assertSame(['timeout' => 30, 'delay_ms' => 1000], $written['http']);
+    }
+
+    public function testSourcesAreSwitchedInTheFileOrTheEnvironment(): void
+    {
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);
+        $this->assertTrue($config->get('sources', 'archive_org'));
+        $this->assertFalse($config->get('sources', 'brickinstructions'), 'the scan archive is opt-in');
+        $this->assertSame('https://archive.org', $config->baseUrl('sources', 'archive_org_base_url'));
+        $this->assertSame('https://lego.brickinstructions.com', $config->baseUrl('sources', 'brickinstructions_base_url'));
+        $this->assertSame(1000, $config->httpDelayMs());
+        $this->assertTrue($config->set('sources', 'brickinstructions', true));
+        $this->assertTrue(Config::load(['STUDSTASH_DATA_DIR' => $this->dir])->get('sources', 'brickinstructions'));
+
+        $env = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_SOURCES_BRICKINSTRUCTIONS' => 'no', 'STUDSTASH_HTTP_DELAY_MS' => '-5', 'STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL' => 'file:///x']);
+        $this->assertFalse($env->get('sources', 'brickinstructions'));
+        $this->assertSame(0, $env->httpDelayMs(), 'never negative');
+        $this->assertSame('https://archive.org', $env->baseUrl('sources', 'archive_org_base_url'), 'only http and https');
     }
 
     public function testCompleteFileIsNotRewritten(): void

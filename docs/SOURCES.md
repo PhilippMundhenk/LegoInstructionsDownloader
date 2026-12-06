@@ -1,0 +1,107 @@
+# Sources
+
+Where Studstash gets a set's name, pictures and instructions, in the order it tries them. The code
+is in `src/` (`LegoSource`, `ArchiveOrgSource`, `BrickInstructionsSource`, `SourceChain`); the
+simulator that the tests and the browser tests use is `tools/source-sim/`.
+
+## The chain
+
+1. **lego.com**: the building instructions page of the set. Always on.
+2. **archive.org**: PDFs that users uploaded. On by default (`sources.archive_org`).
+3. **brickinstructions.com**: page scans of old booklets, made into one PDF. **Off by default**
+   (`sources.brickinstructions`), see below.
+4. **No instructions found**: the set is kept with its name and pictures (when a source gave them)
+   and `set.txt` gets `instructions_missing: <date>`. The card menu links to where to look
+   (catalog pages, archive.org search, the scan archive). Backfill (#49) does not retry the set
+   forever: it sees the date.
+
+The first source with at least one PDF (or booklet scan) wins. A source that fails or has only
+pictures is logged with its reason (`[lego/6081] ERROR: lego.com: failed to fetch ... (HTTP 404)`)
+and the next one is asked. Pictures and the name of an earlier source are kept when a later one
+brings the instructions. If no source knows the set at all, the download fails with every reason
+listed, and no folder is created.
+
+`set.txt` records the winner: `source: archive.org` and `source_url: <page of the item>`. A set that
+already has PDFs keeps its `source` when a later download finds nothing new.
+
+Advanced mode can ask for one source: `POST api.php?action=download` with `source=archive.org`
+(and `set_id`). A source that is switched off in `config.json` is refused (HTTP 400).
+`GET api.php?action=sources` lists the sources and whether they are on. The choice in the page waits
+for the advanced UI (#14).
+
+## Politeness
+
+Every request names the project in its User-Agent (`Studstash (+<repository URL>)`). Page and
+search requests to one host are at least `http.delay_ms` apart (default 1000 ms); the scans of a
+booklet are downloaded one by one with the same pause. Nothing is fetched twice: a set that is
+already complete is not looked up again unless the user asks.
+
+## Per source
+
+### lego.com
+
+- Fetches `https://www.lego.com/<locale>/service/building-instructions/<number>`, the number
+  without its variant (`6080-1` becomes `6080`). The page lists the instruction PDFs
+  (`product.bi.core.pdf/<7 digits>.pdf`), their thumbnails and the pictures.
+- Sets before about 2000 have no instructions there ("noResults"): the page answers 200 without PDFs,
+  so the chain goes on.
+- robots.txt does not disallow `/service/`. The product pages (`/product/<n>`) sit behind a
+  Cloudflare challenge and are not used.
+
+### archive.org
+
+- Search: `advancedsearch.php?q=title:(<number>) AND title:lego`, up to 10 hits. The first hit
+  whose title contains the number as a whole number (not `60801` for `6080`) and says "LEGO" is
+  taken. Then `metadata/<identifier>` lists the files and `download/<identifier>/<file>` serves
+  them.
+- Of the item's PDFs the uploaded originals are taken (derived text PDFs are skipped), at most 8.
+- No key. archive.org asks API users to be gentle: three requests per set plus the PDF.
+- Coverage of old sets is thin (one of four old test sets had an item), and the files are user
+  uploads of copyrighted material that can disappear. Files can be large (a 131 MB PDF for 6080).
+  A user who does not want this switches it off: `sources.archive_org: false`.
+
+### brickinstructions.com (opt-in)
+
+- `lego.brickinstructions.com/lego_instructions/set/<number>` lists one JPEG scan per page
+  (`/instructions/<bucket>/<number>/001.jpg`). The scans are stored as `scan-001.jpg`, ... in the
+  set folder and made into `scans.pdf` (the JPEG data is embedded as it is); the first page is
+  `scans.jpg` and is the picture of the set when there is no other. `set.txt` gets `scan_pages`.
+- **Why it is off by default.** The site has no terms of use (no terms page, `robots.txt` is an
+  HTML page without rules), the scans are LEGO's copyright and user-contributed, and a booklet of
+  300 pages is 300 requests. Whether automated downloads are welcome is unclear, so Studstash
+  does not do it unless the user switches it on, and then asks politely (one request per second,
+  named User-Agent). Checked 2026-12-06.
+- The page's scan URLs are rebuilt on the configured host, so a changed page cannot send the
+  download elsewhere.
+- The name is read from the page title (`LEGO Instructions for set 6080 King's Castle, Castle -
+  Lion Knights`); the site writes `{null}` for unknown names, which is dropped.
+
+## Not used, and why
+
+| Site | Why not |
+| --- | --- |
+| Brickset pages and `/ajax` | robots.txt disallows `/ajax`; old sets only have link-outs. The API v3 (own key) may come as a metadata source |
+| BrickLink | the terms forbid robots and copying without permission |
+| Rebrickable pages | behind a Cloudflare challenge, robots.txt disallows the PDFs. The CSV dumps are the catalog (#18) |
+
+## Configuration
+
+```json
+"http": { "timeout": 30, "delay_ms": 1000 },
+"sources": {
+  "archive_org": true,
+  "archive_org_base_url": "https://archive.org",
+  "brickinstructions": false,
+  "brickinstructions_base_url": "https://lego.brickinstructions.com"
+}
+```
+
+Environment: `STUDSTASH_SOURCES_ARCHIVE_ORG`, `STUDSTASH_SOURCES_BRICKINSTRUCTIONS`,
+`STUDSTASH_HTTP_DELAY_MS`, and the `..._BASE_URL` keys (the tests point them at the simulator).
+
+## Adding a source
+
+Implement `Source` (`name()` and `lookup(SetId): SourceResult`, throw `SourceException` with a
+reason that makes sense to a user), add it to `SourceChain::fromConfig()` and to
+`SourceChain::NAMES`, add its pages and files to `tools/source-sim/` including the failure paths,
+test it, and describe what it fetches here.

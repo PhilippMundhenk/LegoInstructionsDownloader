@@ -12,14 +12,19 @@ class HttpClient
         private readonly int $retries = 2,
         private readonly int $parallel = 4,
         private readonly string $userAgent = 'Studstash (+' . Config::PROJECT_URL . ')',
+        private readonly int $delayMs = 0,
     ) {
     }
+
+    /** @var array<string, float> host => time of the last page request (microtime) */
+    private array $last = [];
 
     /** @return array{status: int, body: string, error: string} status 0 when no response came */
     public function get(string $url): array
     {
         $result = ['status' => 0, 'body' => '', 'error' => 'not tried'];
         for ($try = 0; $try <= $this->retries; $try++) {
+            $this->throttle($url);
             $ch = $this->handle($url);
             $body = curl_exec($ch);
             $result = [
@@ -39,14 +44,18 @@ class HttpClient
      * Downloads every URL to its file, $parallel at a time. A file appears only when complete.
      *
      * @param array<string, string> $targets URL => file
+     * @param int $pauseMs one file at a time with this pause before each, for sites that ask for it
      * @return array<string, ?string> URL => null on success, else the error
      */
-    public function downloadAll(array $targets): array
+    public function downloadAll(array $targets, int $pauseMs = 0): array
     {
         $results = [];
         $pending = $targets;
         for ($try = 0; $try <= $this->retries && $pending !== []; $try++) {
-            foreach (array_chunk($pending, $this->parallel, true) as $chunk) {
+            foreach (array_chunk($pending, $pauseMs > 0 ? 1 : $this->parallel, true) as $chunk) {
+                if ($pauseMs > 0) {
+                    usleep($pauseMs * 1000);
+                }
                 $results = array_merge($results, $this->batch($chunk));
             }
             $pending = array_filter($targets, fn (string $url): bool => $results[$url] !== null, ARRAY_FILTER_USE_KEY);
@@ -97,6 +106,17 @@ class HttpClient
         }
         curl_multi_close($multi);
         return $results;
+    }
+
+    /** Waits until $delayMs have passed since the last page request to the same host. */
+    private function throttle(string $url): void
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $wait = ($this->last[$host] ?? 0.0) + $this->delayMs / 1000 - microtime(true);
+        if ($wait > 0) {
+            usleep((int) ($wait * 1e6));
+        }
+        $this->last[$host] = microtime(true);
     }
 
     /** @return \CurlHandle */
