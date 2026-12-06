@@ -59,8 +59,19 @@ echo "[start] running migration"
 tail -n 0 -F "$LEGO_LOG" /var/log/lighttpd/error.log /var/log/lighttpd/access.log &
 TAIL_PID=$!
 
+# Local catalog (#18, bin/catalog.php): fill sets from the catalog once after start, and every
+# hour refresh it when catalog.refresh_days in config.json says so and fill new sets. Its lines
+# go to the log, which the tail above forwards.
+(
+    while true; do
+        su -s /bin/bash www-data -c "STUDSTASH_DATA_DIR='$DL_DIR' php /var/www/bin/catalog.php scheduled" >>"$LEGO_LOG" 2>&1 || true
+        sleep 3600
+    done
+) &
+CATALOG_PID=$!
+
 cleanup() {
-    kill "$TAIL_PID" 2>/dev/null || true
+    kill "$TAIL_PID" "$CATALOG_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 

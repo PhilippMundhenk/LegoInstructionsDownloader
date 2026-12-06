@@ -28,6 +28,10 @@ more) are planned, see below.
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.
+- **Local catalog** of sets, parts, colours and minifigures from Rebrickable's free downloads,
+  fetched on the *Catalog* page (link in the footer) and kept on your server. It fills in the
+  year, theme and piece count of your sets, including sets you had before; names you gave a set
+  stay as they are.
 - **Links** from each card to the set's pages on LEGO.com, BrickLink, Brickset and Rebrickable.
 - **Delete a set** after a confirmation, which removes its folder.
 - **Six languages:** English, German, Spanish, French, Hindi and Chinese, chosen from your
@@ -86,6 +90,17 @@ in the data folder, written with all keys and defaults on the first start; an en
 variable `STUDSTASH_<SECTION>_<KEY>` overrides a single key. Folders created by earlier versions
 keep working.
 
+The local catalog is configured in `config.json` in the data folder (section `catalog`, or
+`STUDSTASH_CATALOG_<KEY>` variables):
+
+| Key | Default | Purpose |
+|---|---|---|
+| `refresh_days` | `0` | Update the catalog automatically every this many days; `0` only when you press *Update catalog* |
+| `backfill` | `true` | Fill in year, theme and piece count of sets from the catalog |
+| `base_url` | `https://cdn.rebrickable.com/media/downloads` | Where the CSV dumps come from |
+
+The catalog takes about 18 MB to download and about 200 MB on disk (`catalog/rebrickable/`).
+
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
 `lang` and `show_sold` (*Show sold sets*).
@@ -129,9 +144,10 @@ Status: early; the downloader works, the collection manager is planned. Question
 
 ## Credits
 
-- Planned: set, part and colour data from the free CSV downloads of
-  [Rebrickable](https://rebrickable.com/downloads/) (issue #18), credited in the page and here as
-  their terms require.
+- Set, part, colour and minifigure data courtesy of [Rebrickable](https://rebrickable.com/),
+  from their free [CSV downloads](https://rebrickable.com/downloads/). Studstash downloads them on
+  your server when you ask for it; they are not part of the image. Credited in the page footer and
+  on the *Catalog* page.
 - Building instructions and pictures are downloaded from the manufacturer's site for your own use;
   they belong to their owners.
 

@@ -1,0 +1,12 @@
+set_num,name,year,theme_id,num_parts,img_url
+6080-1,Old Castle,1984,2,679,{base}/media/sets/6080-1.jpg
+10001-1,Sample Propeller Plane,2019,1,128,{base}/media/sets/10001-1.jpg
+10002-1,Tiny Car,2020,1,40,{base}/media/sets/10002-1.jpg
+10006-1,Only In Og Title,2021,4,12,
+31099-1,Propeller Plane,2019,1,128,{base}/media/sets/31099-1.jpg
+30640-1,Pug,2018,1,40,{base}/media/sets/30640-1.jpg
+30699-1,Hedgehog Habitat,2020,1,45,{base}/media/sets/30699-1.jpg
+7696-1,Train Station,1985,1,300,{base}/media/sets/7696-1.jpg
+375-1,Castle,1978,2,767,{base}/media/sets/375-1.jpg
+375-2,"Castle, Yellow",1978,2,767,{base}/media/sets/375-2.jpg
+66001-1,Sample Value Pack,2021,1,0,{base}/media/sets/66001-1.jpg

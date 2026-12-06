@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Local catalog (#18): the *Catalog* page downloads Rebrickable's CSV dumps (only when they
+  changed), unpacks them and swaps them in atomically, with bucketed plain-text index files for
+  fast lookups (ADR 0002 with the measurements); optional automatic update
+  (`catalog.refresh_days` in `config.json`); existing and new sets get year, theme, piece count
+  and picture URL from it, names stay (#49); Rebrickable credited in the footer, on the page and in
+  the README; dump simulator in `tools/source-sim/rebrickable/`
 - Backfill for existing sets (#49): `bin/backfill.php` fills in year, pieces and missing details from
   the catalog and asks the sources again for sets without instructions or picture, in the
   background after start, rate-limited, resumable (`backfill.tsv`), remembering "no instructions

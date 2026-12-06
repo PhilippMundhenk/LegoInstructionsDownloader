@@ -89,6 +89,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
         <span aria-hidden="true">·</span>
         <a href="<?= $e(\Studstash\Config::PROJECT_URL) ?>" rel="noopener noreferrer"><?= $t('footer.source') ?></a>
     </p>
+    <p class="credit"><?= $t('footer.credit') ?> <a href="https://rebrickable.com/" rel="noopener noreferrer">Rebrickable</a></p>
     <p class="disclaimer"><?= $t('footer.disclaimer') ?></p>
 </footer>
 

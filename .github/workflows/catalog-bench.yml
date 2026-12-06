@@ -1,0 +1,27 @@
+name: Catalog benchmark
+
+# Measures the local catalog on the full Rebrickable dumps (tools/catalog-bench.php); the numbers
+# go into docs/adr/0002-catalog-index.md. Not a gate: the CDN may be slow or refuse a runner.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/Catalog*.php
+      - tools/catalog-bench.php
+      - .github/workflows/catalog-bench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: Catalog on the full dumps
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Benchmark
+        run: |
+          php -v | head -1
+          php tools/catalog-bench.php "$RUNNER_TEMP/data" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -12,8 +12,11 @@ final class Lock
     {
     }
 
-    /** Null when the lock file cannot be created (for example a read-only data folder). */
-    public static function acquire(string $dataDir, string $name): ?self
+    /**
+     * Null when the lock file cannot be created (for example a read-only data folder), or, with
+     * $wait false, when someone else holds the lock.
+     */
+    public static function acquire(string $dataDir, string $name, bool $wait = true): ?self
     {
         $path = $dataDir . '/locks/' . $name . '.lock';
         $dir = dirname($path);
@@ -24,7 +27,10 @@ final class Lock
         if ($handle === false) {
             return null;
         }
-        flock($handle, LOCK_EX);
+        if (!flock($handle, $wait ? LOCK_EX : LOCK_EX | LOCK_NB)) {
+            fclose($handle);
+            return null;
+        }
         return new self($handle);
     }
 

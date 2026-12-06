@@ -19,6 +19,7 @@ final class Page
      */
     public const NAV = [
         ['id' => 'sets', 'href' => './', 'label' => 'nav.sets'],
+        ['id' => 'catalog', 'href' => 'catalog.php', 'label' => 'nav.catalog'],
     ];
 
     /** Theme choices of the switch; "system" follows prefers-color-scheme. */

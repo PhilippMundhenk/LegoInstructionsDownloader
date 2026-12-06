@@ -1,0 +1,233 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/**
+ * Lookups in the local catalog, <data>/catalog/rebrickable (docs/adr/0002-catalog-index.md). Every
+ * lookup reads one small index file; nothing loads the dumps themselves.
+ */
+final class Catalog
+{
+    public const DIR = 'catalog/rebrickable';
+
+    /** @var array<string, array<string, list<string>>> small tables, read once */
+    private array $tables = [];
+
+    public function __construct(public readonly string $dataDir)
+    {
+    }
+
+    public function dir(): string
+    {
+        return $this->dataDir . '/' . self::DIR;
+    }
+
+    /** meta.txt of the installed catalog, null when there is none. */
+    public function meta(): ?Meta
+    {
+        return Meta::read($this->dir() . '/meta.txt');
+    }
+
+    /** True when a catalog with an index of the current version is installed. */
+    public function available(): bool
+    {
+        return $this->meta()?->get('index_version') === CatalogIndex::VERSION;
+    }
+
+    /** When the installed catalog was downloaded (ISO time), null without one. */
+    public function date(): ?string
+    {
+        return $this->available() ? $this->meta()?->get('downloaded') : null;
+    }
+
+    /** @return array{set_num: string, name: string, year: string, theme_id: string, num_parts: string, img_url: string}|null */
+    public function set(string $setNum): ?array
+    {
+        foreach ($this->variants(CatalogIndex::base($setNum)) as $set) {
+            if ($set['set_num'] === $setNum) {
+                return $set;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Every variant of a set number ("375" gives 375-1 and 375-2), sorted.
+     *
+     * @return list<array{set_num: string, name: string, year: string, theme_id: string, num_parts: string, img_url: string}>
+     */
+    public function variants(string $base): array
+    {
+        $out = [];
+        foreach ($this->lookup('sets', $base, fn (string $num): bool => CatalogIndex::base($num) === $base) as $f) {
+            $out[] = ['set_num' => $f[0], 'name' => $f[1], 'year' => $f[2], 'theme_id' => $f[3], 'num_parts' => $f[4], 'img_url' => $f[5] ?? ''];
+        }
+        usort($out, fn (array $a, array $b): int => strnatcmp($a['set_num'], $b['set_num']));
+        return $out;
+    }
+
+    /**
+     * The catalog set for a LEGO set id. A number without variant matches when the catalog has
+     * exactly one variant of it; with several it is ambiguous (#16 lets the user choose).
+     *
+     * @return array{status: 'found'|'ambiguous'|'none', set: ?array<string, string>, variants: list<string>}
+     */
+    public function match(SetId $id): array
+    {
+        if ($id->brand !== 'lego') {
+            return ['status' => 'none', 'set' => null, 'variants' => []];
+        }
+        $variants = $this->variants($id->baseNumber());
+        $nums = array_column($variants, 'set_num');
+        if ($id->variant() !== null) {
+            $set = $this->set($id->number);
+            return ['status' => $set === null ? 'none' : 'found', 'set' => $set, 'variants' => $nums];
+        }
+        if (count($variants) === 1) {
+            return ['status' => 'found', 'set' => $variants[0], 'variants' => $nums];
+        }
+        return ['status' => $variants === [] ? 'none' : 'ambiguous', 'set' => null, 'variants' => $nums];
+    }
+
+    /** @return array{id: string, name: string, parent_id: string}|null */
+    public function theme(string $id): ?array
+    {
+        $f = $this->table('themes')[$id] ?? null;
+        return $f === null ? null : ['id' => $f[0], 'name' => $f[1], 'parent_id' => $f[2] ?? ''];
+    }
+
+    /** @return list<string> theme names from the top ("Sample Classics", "Sample Castle") */
+    public function themePath(string $id): array
+    {
+        $path = [];
+        while (($theme = $this->theme($id)) !== null && count($path) < 10) {
+            array_unshift($path, $theme['name']);
+            $id = $theme['parent_id'];
+        }
+        return $path;
+    }
+
+    /** @return array<string, array{id: string, name: string, rgb: string, is_trans: bool}> by id */
+    public function colors(): array
+    {
+        $out = [];
+        foreach ($this->table('colors') as $id => $f) {
+            $out[$id] = ['id' => $f[0], 'name' => $f[1], 'rgb' => $f[2] ?? '', 'is_trans' => ($f[3] ?? '0') === '1'];
+        }
+        return $out;
+    }
+
+    /** @return array<string, string> category id => name */
+    public function categories(): array
+    {
+        return array_map(fn (array $f): string => $f[1] ?? '', $this->table('part_categories'));
+    }
+
+    /** @return array{part_num: string, name: string, cat_id: string, material: string}|null */
+    public function part(string $partNum): ?array
+    {
+        $f = $this->lookup('parts', $partNum)[0] ?? null;
+        return $f === null ? null : ['part_num' => $f[0], 'name' => $f[1], 'cat_id' => $f[2], 'material' => $f[3] ?? ''];
+    }
+
+    /** @return array{fig_num: string, name: string, num_parts: string, img_url: string}|null */
+    public function minifig(string $figNum): ?array
+    {
+        $f = $this->lookup('minifigs', $figNum)[0] ?? null;
+        return $f === null ? null : ['fig_num' => $f[0], 'name' => $f[1], 'num_parts' => $f[2], 'img_url' => $f[3] ?? ''];
+    }
+
+    /** @return array{part_num: string, color_id: string}|null the part and colour of a LEGO element id */
+    public function element(string $elementId): ?array
+    {
+        $f = $this->lookup('elements', $elementId)[0] ?? null;
+        return $f === null ? null : ['part_num' => $f[1], 'color_id' => $f[2]];
+    }
+
+    /** A picture URL of a part in a colour, else of the part in any colour. */
+    public function partImage(string $partNum, string $colorId): ?string
+    {
+        $any = null;
+        foreach ($this->lookup('images', $partNum) as $f) {
+            if ($f[1] === $colorId) {
+                return $f[2];
+            }
+            $any ??= $f[2];
+        }
+        return $any;
+    }
+
+    /** @return list<array{version: int, id: string}> the inventories of a set or minifigure, by version */
+    public function inventories(string $setNum): array
+    {
+        $out = [];
+        foreach ($this->lookup('inventories', $setNum) as $f) {
+            $out[] = ['version' => (int) $f[1], 'id' => $f[2]];
+        }
+        usort($out, fn (array $a, array $b): int => $a['version'] <=> $b['version']);
+        return $out;
+    }
+
+    /**
+     * The contents of one inventory of a set: the latest version unless one is asked for.
+     *
+     * @return array{version: int, versions: list<int>, rows: list<array{kind: string, num: string, color: string, quantity: int, spare: bool}>}|null
+     */
+    public function inventory(string $setNum, ?int $version = null): ?array
+    {
+        $inventories = $this->inventories($setNum);
+        $chosen = null;
+        foreach ($inventories as $inv) {
+            if ($version === null || $inv['version'] === $version) {
+                $chosen = $inv;
+            }
+        }
+        if ($chosen === null) {
+            return null;
+        }
+        $rows = [];
+        foreach ($this->lookup('contents', $chosen['id']) as $f) {
+            $rows[] = ['kind' => $f[1], 'num' => $f[2], 'color' => $f[3], 'quantity' => (int) $f[4], 'spare' => ($f[5] ?? '0') === '1'];
+        }
+        return ['version' => $chosen['version'], 'versions' => array_column($inventories, 'version'), 'rows' => $rows];
+    }
+
+    /**
+     * The lines of a bucketed index whose first field is $key (or passes $match).
+     *
+     * @param ?\Closure(string): bool $match decides on the first field instead of equality
+     * @return list<list<string>>
+     */
+    private function lookup(string $index, string $key, ?\Closure $match = null): array
+    {
+        $file = $this->dir() . "/index/$index/" . CatalogIndex::bucket($key, CatalogIndex::BUCKETS[$index]) . '.tsv';
+        $fh = is_file($file) ? @fopen($file, 'rb') : false;
+        if ($fh === false) {
+            return [];
+        }
+        $out = [];
+        $prefix = $key . "\t";
+        while (($line = fgets($fh)) !== false) {
+            if ($match === null ? str_starts_with($line, $prefix) : $match(strstr($line, "\t", true) ?: '')) {
+                $out[] = explode("\t", rtrim($line, "\n"));
+            }
+        }
+        fclose($fh);
+        return $out;
+    }
+
+    /** @return array<string, list<string>> a small index table by its first field */
+    private function table(string $name): array
+    {
+        if (!isset($this->tables[$name])) {
+            $this->tables[$name] = [];
+            foreach (@file($this->dir() . "/index/$name.tsv", FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                $this->tables[$name][$f[0]] = $f;
+            }
+        }
+        return $this->tables[$name];
+    }
+}

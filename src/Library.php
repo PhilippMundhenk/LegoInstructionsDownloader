@@ -195,15 +195,15 @@ final class Library
             return ['kind' => 'unreadable', 'detail' => "$dir exists but is not readable (mode $perms). "
                 . 'If this is an SMB/CIFS mount, set uid=<UID>,gid=<GID> in the mount options on the host.'];
         }
-        $entries = array_diff($entries, ['.', '..', '@eaDir', 'studstash.txt', 'config.json', 'locks', 'sets']);
+        $entries = array_diff($entries, ['.', '..', '@eaDir', 'studstash.txt', 'config.json', 'locks', 'sets', 'catalog', 'cache']);
         if ($entries === []) {
             return ['kind' => 'empty', 'detail' => "$dir is empty"];
         }
         return ['kind' => 'no-sets', 'detail' => count($entries) . " entries in $dir, none look like set folders"];
     }
 
-    /** Applies $change to a set's metadata under its lock; returns an error or null. */
-    private function change(string $rawId, callable $change): ?string
+    /** Applies $change to a set's metadata under its lock and writes set.txt; returns an error or null. */
+    public function change(string $rawId, callable $change): ?string
     {
         $id = SetId::parse($rawId);
         if ($id === null) {

@@ -13,6 +13,10 @@ namespace Studstash\SourceSim;
  *  - brickinstructions.com's set pages and page scans (JPEG).
  * Sets come from sets.json; per set an index status, an og:title-only page, missing files, an
  * archive item and scans can be simulated (see the keys there). Unknown sets get a 404.
+ *  - Rebrickable's CSV dumps (cdn.rebrickable.com/media/downloads/<table>.csv.gz) from the small
+ *    synthetic tables in rebrickable/, with a Last-Modified header, and the pictures they link to.
+ *    Below /broken/ a GET of inventory_parts fails with HTTP 500 (HEAD works), below /corrupt/ the
+ *    sets table is not gzip, below /wrongcols/ the sets table has a renamed column.
  */
 final class Simulator
 {
@@ -25,15 +29,18 @@ final class Simulator
     /** Block colours of the synthetic pictures. */
     private const COLOURS = [[0xC6, 0x28, 0x28], [0x2A, 0x6F, 0xDB], [0xFF, 0xC8, 0x3D], [0x2E, 0x7D, 0x32], [0xF5, 0x7C, 0x00], [0x6A, 0x1B, 0x9A], [0x45, 0x5A, 0x64], [0xF4, 0xF4, 0xF4]];
 
+    /** When the simulated dumps were built, sent as Last-Modified. */
+    public const DUMP_DATE = 'Sat, 05 Dec 2026 07:12:00 GMT';
+
     /** @var array<string, array<string, mixed>> */
     private array $sets;
 
-    public function __construct(string $setsFile)
+    public function __construct(string $setsFile, private readonly string $dumpDir = __DIR__ . '/rebrickable')
     {
         $this->sets = (array) json_decode((string) file_get_contents($setsFile), true);
     }
 
-    /** @return array{0: int, 1: string, 2: string} status, content type and body */
+    /** @return array{0: int, 1: string, 2: string, 3?: array<string, string>} status, content type, body, headers */
     public function handle(string $method, string $uri, string $base): array
     {
         $path = (string) parse_url($uri, PHP_URL_PATH);
@@ -60,6 +67,12 @@ final class Simulator
         }
         if (preg_match('#^/cdn/product-assets/product\.(bi\.core\.\w{3}|img\.pri)/([\w.-]+)$#', $path, $m)) {
             return $this->asset($m[2], $m[1] !== 'img.pri');
+        }
+        if (preg_match('#^/(?:(broken|corrupt|wrongcols)/)?media/downloads/([a-z_]+)\.csv\.gz$#', $path, $m)) {
+            return $this->dump($m[2], $m[1], $base . ($m[1] !== '' ? "/{$m[1]}" : ''), $method);
+        }
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/(?:sets|parts/elements)/[\w.-]+\.jpg$#', $path)) {
+            return [200, 'image/jpeg', (string) base64_decode(self::PNG)];
         }
         return [404, 'text/plain', 'not found'];
     }
@@ -247,5 +260,26 @@ final class Simulator
             return [200, 'image/jpeg', (string) base64_decode(self::PNG)];
         }
         return [200, 'image/jpeg', (string) base64_decode(self::JPEG)];
+    }
+
+    /** @return array{0: int, 1: string, 2: string, 3: array<string, string>} */
+    private function dump(string $table, string $mode, string $base, string $method): array
+    {
+        $headers = ['Last-Modified' => self::DUMP_DATE];
+        $file = "{$this->dumpDir}/$table.csv";
+        if (!is_file($file)) {
+            return [404, 'text/plain', 'not found', []];
+        }
+        if ($mode === 'broken' && $table === 'inventory_parts' && $method === 'GET') {
+            return [500, 'text/plain', 'simulated failure', []];
+        }
+        $csv = str_replace('{base}', $base, (string) file_get_contents($file));
+        if ($table === 'sets' && $mode === 'corrupt') {
+            return [200, 'application/octet-stream', $csv, $headers];
+        }
+        if ($table === 'sets' && $mode === 'wrongcols') {
+            $csv = (string) preg_replace('/^set_num,/', 'set_number,', $csv);
+        }
+        return [200, 'application/octet-stream', (string) gzencode($csv), $headers];
     }
 }
