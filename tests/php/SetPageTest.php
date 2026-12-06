@@ -77,4 +77,25 @@ final class SetPageTest extends TestCase
             $this->assertContains($key, SetPage::JS_KEYS, "$key used in set.js");
         }
     }
+
+    public function testCorrections(): void
+    {
+        $this->installCatalog();
+        $this->file('sets/lego/6080/set.txt', "name: Castle\nspares: no\n");
+        $this->file('sets/lego/6080/parts-adjust.tsv', "part\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t-1\t1\tpart\t<lost>\t2026-12-01\n3005\t1\t2\t0\tpart\t\t\n");
+        [, $html] = $this->render('lego/6080');
+        $this->assertStringContainsString('<input type="checkbox" data-action="spares" data-set-id="lego/6080">', $html, 'spares off: not checked');
+        $this->assertStringContainsString('<span class="correction-qty">-1</span>', $html);
+        $this->assertStringContainsString('<span class="correction-qty">+2</span>', $html);
+        $this->assertStringContainsString('<span>Brick 2 x 4</span>', $html);
+        $this->assertStringContainsString('Red · spare</span>', $html);
+        $this->assertStringContainsString('&lt;lost&gt; · 2026-12-01', $html);
+        $this->assertStringContainsString('data-action="adjust_remove" data-set-id="lego/6080" data-index="1"', $html);
+        $this->assertStringContainsString('<form class="corrections-form" data-action="adjust_add">', $html);
+        $this->assertStringContainsString('<input name="quantity" type="number" step="1" required value="1">', $html, 'signed: no minimum');
+        $this->assertStringContainsString('<script src="js/corrections.js?v=5"></script>', $html);
+        $this->assertStringContainsString('"corrections.saving":"Saving…"', $html);
+        $this->file('sets/lego/6080/set.txt', "name: Castle\n");
+        $this->assertStringContainsString('data-set-id="lego/6080" checked>', $this->render('lego/6080')[1]);
+    }
 }

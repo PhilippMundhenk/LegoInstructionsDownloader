@@ -1,0 +1,49 @@
+/* Correction forms and lists (#47) on the set page and the loose parts page. Colours and
+   components from docs/BRANDING.md (tokens in main.css). */
+.corrections { margin-top: 32px; }
+
+.corrections-spares { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); }
+.corrections-spares input, .field--check input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+.corrections-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
+.correction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.correction-qty { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3ch; }
+.correction-note { color: var(--muted); flex: 1; }
+
+.corrections-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 12px 0;
+}
+.corrections-form .form-status { flex-basis: 100%; }
+
+.field { display: grid; gap: 4px; min-width: 140px; flex: 1; }
+.field--small { flex: 0 0 110px; min-width: 0; }
+.field--check { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: var(--target); }
+.field input:not([type="checkbox"]), .field select {
+  min-height: var(--target);
+  padding: 0 10px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+.field input[type="file"] { padding: 8px 10px; }
+
+.btn-small { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.btn-danger { border-color: var(--bad); color: var(--bad); }
+
+.form-status { min-height: 1.4em; margin: 0; }
+.form-status.err { color: var(--bad); }

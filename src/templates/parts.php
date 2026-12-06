@@ -52,7 +52,7 @@
             <select id="parts-set">
                 <option value=""><?= $t('parts.set_all') ?></option>
             <?php foreach ($totals['sets'] as $id => $title): ?>
-                <option value="<?= $e($id) ?>"<?= $id === $selected ? ' selected' : '' ?>><?= $e(explode('/', $id, 2)[1] . ' ' . $title) ?></option>
+                <option value="<?= $e($id) ?>"<?= $id === $selected ? ' selected' : '' ?>><?= $id[0] === '@' ? $t(str_starts_with($id, '@lot/') ? 'parts.loose_lot' : 'parts.loose_fig', [$title]) : $e(explode('/', $id, 2)[1] . ' ' . $title) ?></option>
             <?php endforeach; ?>
             </select>
         </label>
@@ -80,11 +80,14 @@
             <div class="part-info">
                 <div><span class="part-num"><?= $e($row['part']) ?></span> <span class="part-name"><?= $e($row['name']) ?></span></div>
                 <div class="part-color"><span class="swatch" data-rgb="<?= $e($color['rgb'] ?? '') ?>"></span><?= $e($color['name'] ?? $row['color']) ?></div>
-                <div class="part-sets"><span class="visually-hidden"><?= $t('parts.in_sets') ?></span><?= implode(', ', array_map(fn (string $id, int $q): string => '<a href="set.php?id=' . $e(rawurlencode($id)) . '">' . $e(explode('/', $id, 2)[1]) . '</a> ×' . $q, array_keys($row['sets']), $row['sets'])) ?></div>
+                <div class="part-sets"><span class="visually-hidden"><?= $t('parts.in_sets') ?></span><?= implode(', ', array_map(fn (string $id, int $q): string => ($id[0] === '@'
+                    ? '<a href="loose.php">' . $e($totals['sets'][$id] ?? $id) . '</a>'
+                    : '<a href="set.php?id=' . $e(rawurlencode($id)) . '">' . $e(explode('/', $id, 2)[1]) . '</a>') . ' ×' . $q, array_keys($row['sets']), $row['sets'])) ?></div>
             </div>
             <div class="part-qty">
                 <strong class="qty"><?= (int) $row['quantity'] ?></strong>
                 <?php if ($row['spare'] > 0): ?><span class="spare"><?= $t('parts.spare', [$row['spare']]) ?></span><?php endif; ?>
+                <?php if ($row['corrected'] ?? false): ?><span class="corrected"><?= $t('parts.corrected') ?></span><?php endif; ?>
             </div>
         </li>
     <?php endforeach; ?>

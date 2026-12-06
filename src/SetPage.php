@@ -23,7 +23,10 @@ final class SetPage
         foreach (self::JS_KEYS as $key) {
             $strings[$key] = $i18n->t($key);
         }
-        $vars = ['set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null, 'colors' => [], 'names' => [], 'images' => []];
+        $vars = [
+            'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
+            'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
+        ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
             $vars['parts'] = PartsInventory::read("$dir/parts.tsv");
@@ -36,8 +39,20 @@ final class SetPage
                 }
             }
             $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
+            $vars['adjust'] = (new Corrections($library))->list($id->id());
+            $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
         return [$info === null ? 404 : 200, $html];
+    }
+
+    /** Keys public/js/corrections.js uses, for the pages that load it. @return array<string, string> */
+    public static function correctionStrings(I18n $i18n): array
+    {
+        $out = [];
+        foreach (['corrections.saving', 'corrections.failed', 'status.network_error'] as $key) {
+            $out[$key] = $i18n->t($key);
+        }
+        return $out;
     }
 }

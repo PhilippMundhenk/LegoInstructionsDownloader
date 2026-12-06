@@ -107,4 +107,16 @@ final class CatalogTest extends TestCase
         $this->assertSame(['set', 'set'], array_column($pack, 'kind'));
         $this->assertSame(3, count($this->catalog->inventory('fig-000001')['rows']));
     }
+
+    public function testSearchParts(): void
+    {
+        $this->assertSame([], $this->catalog->searchParts('3001'));
+        $this->installCatalog();
+        $this->assertSame([], $this->catalog->searchParts('  '));
+        $this->assertSame(['3001'], array_column($this->catalog->searchParts('3001'), 'part_num'));
+        $this->assertSame(['3001', '3003'], array_column($this->catalog->searchParts('300'), 'part_num'));
+        $this->assertSame(['3001', '3003', '3062b'], array_column($this->catalog->searchParts('BRICK'), 'part_num'));
+        $this->assertCount(2, $this->catalog->searchParts('plate', 2));
+        $this->assertSame('Minifig Head', $this->catalog->searchParts('3626c')[0]['name']);
+    }
 }
