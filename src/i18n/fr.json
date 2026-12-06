@@ -236,5 +236,7 @@
   "pin.ok": "Déverrouiller",
   "pin.cancel": "Annuler",
   "pin.wrong": "Ce code PIN n'est pas le bon.",
-  "catalog.advanced_only": "Passe en mode avancé dans le menu pour télécharger ou mettre à jour le catalogue."
+  "catalog.advanced_only": "Passe en mode avancé dans le menu pour télécharger ou mettre à jour le catalogue.",
+  "card.copies": "%d exemplaires",
+  "menu.set_page": "Pièces et exemplaires"
 }

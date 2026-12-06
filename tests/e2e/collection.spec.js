@@ -1,5 +1,6 @@
 // The collection page: sets of every earlier format, search, sold filter, languages, log.
-import { mkdirSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test, expect, resetData, exists, DATA } from './fixtures.js';
 
 const cards = (page) => page.locator('#cards > .card:visible');
@@ -114,4 +115,25 @@ test('an empty data folder says how to start', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main .empty')).toHaveText('No sets yet. Press + to add your first set.');
   await expect(page.locator('#count')).toHaveText('0 sets');
+});
+
+test('a card links to its set page and shows the copies (#80)', async ({ page }) => {
+  appendFileSync(resolve(DATA, 'sets/lego/31099/set.txt'), 'quantity: 3\n');
+  await page.goto('/');
+  const card = page.locator('.card[data-id="lego/31099"]');
+  await expect(card.locator('.copies-badge')).toHaveText('×33 copies');
+  await expect(card.locator('.copies-badge [aria-hidden]')).toHaveText('×3');
+  await expect(page.locator('.card[data-id="lego/30640"] .copies-badge')).toHaveCount(0);
+  await expect(card.locator('.card-set-page')).toHaveAttribute('href', 'set.php?id=lego%2F31099');
+  await card.locator('.card-link').click();
+  await expect(page).toHaveURL(/\/set\.php\?id=lego%2F31099$/);
+  await expect(page.locator('.set-title')).toHaveText('Propellerflugzeug');
+  // after a rename the title still links to the set page
+  await page.goto('/');
+  await card.locator('.card-menu-btn').click();
+  await card.locator('.card-rename').click();
+  await card.locator('.rename-input').fill('Plane');
+  await card.locator('.rename-input').press('Enter');
+  await expect(card.locator('.card-link')).toHaveText('Plane');
+  await expect(card.locator('.card-link')).toHaveAttribute('href', 'set.php?id=lego%2F31099');
 });

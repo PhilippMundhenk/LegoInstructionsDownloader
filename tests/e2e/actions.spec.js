@@ -26,13 +26,13 @@ test('menus open one at a time and close on outside click and Escape', async ({ 
   await expect(card(page, '30640').locator('.card-menu-popover')).toBeHidden();
   // a click on the card itself closes the menu too
   await openMenu(page, '30640');
-  await card(page, '30640').locator('.card-title').click();
+  await card(page, '30640').locator('.card-id').click();
   await expect(card(page, '30640').locator('.card-menu-popover')).toBeHidden();
 });
 
 test('catalog links point at the set (ported from the shell tests)', async ({ page }) => {
   await page.goto('/');
-  const links = card(page, '31099').locator('a.card-menu-item:not([download])');
+  const links = card(page, '31099').locator('a.card-menu-item[target="_blank"]');
   await expect(links).toHaveText(['LEGO.com', 'Instructions', 'BrickLink', 'Brickset', 'Rebrickable']);
   await expect(links.nth(2)).toHaveAttribute('href', 'https://www.bricklink.com/v2/catalog/catalogitem.page?S=31099-1');
   await expect(links.nth(0)).toHaveAttribute('target', '_blank');

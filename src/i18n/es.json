@@ -236,5 +236,7 @@
   "pin.ok": "Desbloquear",
   "pin.cancel": "Cancelar",
   "pin.wrong": "Ese PIN no es correcto.",
-  "catalog.advanced_only": "Cambia al modo avanzado en el menú para descargar o actualizar el catálogo."
+  "catalog.advanced_only": "Cambia al modo avanzado en el menú para descargar o actualizar el catálogo.",
+  "card.copies": "%d copias",
+  "menu.set_page": "Piezas y copias"
 }

@@ -236,5 +236,7 @@
   "pin.ok": "Unlock",
   "pin.cancel": "Cancel",
   "pin.wrong": "That PIN is not right.",
-  "catalog.advanced_only": "Switch to advanced mode in the menu to download or update the catalog."
+  "catalog.advanced_only": "Switch to advanced mode in the menu to download or update the catalog.",
+  "card.copies": "%d copies",
+  "menu.set_page": "Parts and copies"
 }
