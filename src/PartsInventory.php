@@ -52,7 +52,7 @@ final class PartsInventory
             }
             $rows[] = [
                 'part' => $part,
-                'color' => $get('color', '-') ?: '-',
+                'color' => $get('color') === '' ? '-' : $get('color'),
                 'quantity' => (int) $quantity,
                 'spare' => in_array(strtolower($get('spare')), ['1', 'true', 'yes'], true),
                 'kind' => $get('kind') === 'minifig' ? 'minifig' : 'part',
