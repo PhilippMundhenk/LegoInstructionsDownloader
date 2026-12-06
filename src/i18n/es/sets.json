@@ -38,5 +38,6 @@
   "menu.set_page": "Piezas y copias",
   "card.no_instructions_found": "No se encontraron instrucciones",
   "card.where_to_look": "Búscalas en:",
-  "card.incomplete": "Incompleto: faltan %d"
+  "card.incomplete": "Incompleto: faltan %d",
+  "card.more_booklets": "%d cuadernillos más"
 }

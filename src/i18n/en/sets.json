@@ -38,5 +38,6 @@
   "menu.set_page": "Parts and copies",
   "card.no_instructions_found": "No instructions found",
   "card.where_to_look": "Look for them on:",
-  "card.incomplete": "Incomplete: %d missing"
+  "card.incomplete": "Incomplete: %d missing",
+  "card.more_booklets": "%d more booklets"
 }

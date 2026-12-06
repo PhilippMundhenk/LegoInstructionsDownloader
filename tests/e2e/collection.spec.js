@@ -1,7 +1,7 @@
 // The collection page: sets of every earlier format, search, sold filter, languages, log.
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test, expect, resetData, exists, DATA } from './fixtures.js';
+import { test, expect, resetData, exists, axe, DATA } from './fixtures.js';
 
 const cards = (page) => page.locator('#cards > .card:visible');
 
@@ -145,5 +145,32 @@ test('a set with missing parts says so on its card (#105)', async ({ page }) => 
   await expect(badge).toHaveText('Incomplete: 2 missing');
   await expect(page.locator('.incomplete-badge')).toHaveCount(1);
   await badge.click();
+  await expect(page).toHaveURL(/set\.php\?id=lego%2F31099$/);
+});
+
+test('the card picture opens the set, and at most four booklets show over it (#127)', async ({ page }) => {
+  const dir = resolve(DATA, 'sets/lego/40000');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'set.txt'), 'id: lego/40000\nname: Many Booklets\n');
+  for (let i = 1; i <= 5; i += 1) writeFileSync(resolve(dir, `140000${i}.pdf`), '%PDF-1.4');
+  await page.goto('/');
+  const many = page.locator('.card[data-id="lego/40000"]');
+  // three booklets and +2, which opens the set page with all of them
+  await expect(many.locator('.card-image .instructions a.instruction')).toHaveCount(3);
+  const more = many.locator('.booklet-more');
+  await expect(more).toContainText('+2');
+  await expect(more).toHaveAccessibleName('2 more booklets');
+  await expect(more).toHaveAttribute('href', 'set.php?id=lego%2F40000');
+  await expect(many.locator('a.card-menu-item[download]')).toHaveCount(5);
+  // four booklets fit without the +N
+  rmSync(resolve(dir, '1400005.pdf'));
+  await page.reload();
+  await expect(many.locator('a.instruction')).toHaveCount(4);
+  await expect(many.locator('.booklet-more')).toHaveCount(0);
+  await axe(page, 'compact cards');
+  // the picture is a link to the set page, kept out of the tab order next to the title link
+  const link = page.locator('.card[data-id="lego/31099"] .card-image-link');
+  await expect(link).toHaveAttribute('tabindex', '-1');
+  await link.click();
   await expect(page).toHaveURL(/set\.php\?id=lego%2F31099$/);
 });

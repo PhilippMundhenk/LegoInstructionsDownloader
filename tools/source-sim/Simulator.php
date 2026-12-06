@@ -251,6 +251,10 @@ final class Simulator
         $u = intdiv($w, 16);
         $levels = 3 + $seed % 3;
         $bh = intdiv($u * 3, 2);
+        if (!$thumbnail && $w < $h) {
+            // a portrait picture shows a tall model that fills most of its height (#127)
+            $bh = intdiv($h * 3, 4 * $levels);
+        }
         $ground = $h - intdiv($h - $levels * $bh, 2);
         if ($thumbnail) {
             $rect(0, 0, $w, 1, [0xCC, 0xCC, 0xCC]);

@@ -38,5 +38,6 @@
   "menu.set_page": "Teile und Exemplare",
   "card.no_instructions_found": "Keine Anleitung gefunden",
   "card.where_to_look": "Suchen auf:",
-  "card.incomplete": "Unvollständig: %d fehlen"
+  "card.incomplete": "Unvollständig: %d fehlen",
+  "card.more_booklets": "%d weitere Anleitungshefte"
 }

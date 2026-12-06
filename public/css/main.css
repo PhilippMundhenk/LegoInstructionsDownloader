@@ -83,12 +83,19 @@
    light, neutral panel in both themes, so white and transparent product photos look alike and a
    dark product stays visible. Pictures are never cropped: they are scaled to fit, centred. */
 :root {
-  --stage: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #F4F2EE 60%, #E8E5DF 100%);
-  --stage-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --stage: radial-gradient(ellipse at 50% 35%, #FBF8F2 0%, #F2EDE4 65%, #E9E3D8 100%);
+  --stage-edge: inset 0 1px 4px rgba(0, 0, 0, 0.14), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --plate-filter: none;
+}
+
+/* in dark mode the plate is dimmed a little, so it is not a bright block on the dark card */
+:root[data-theme="dark"] { --plate-filter: brightness(0.9); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] { --plate-filter: brightness(0.9); }
 }
 
 .photo-stage,
-.card-image,
+.card-image-link,
 .set-picture,
 .instruction,
 .search-result img,
@@ -101,7 +108,7 @@
 }
 
 .photo-stage img,
-.card-image img,
+.card-image-link img,
 .set-picture,
 .instruction img,
 .search-result img,
@@ -562,18 +569,28 @@ input[type="checkbox"] {
 .card-image {
   position: relative;
   aspect-ratio: 4 / 3;
+  padding: 10px 10px 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* the plate (#126, #127): inset in the card colour, rounded, warm off-white, an inner shadow;
+   every picture, also a dark-backed one, sits in it with the same padding and uses its height */
+.card-image-link {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--field);
-  border-radius: var(--radius) var(--radius) 0 0;
-  overflow: hidden;
-}
-
-.card-image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  padding: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  filter: var(--plate-filter);
+}
+
+.card-image-link img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
 }
 
 .card.is-sold .card-image img { filter: grayscale(1); opacity: 0.7; }
@@ -583,7 +600,7 @@ input[type="checkbox"] {
 .brand-badge,
 .sold-badge {
   position: absolute;
-  top: 8px;
+  top: 16px;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
@@ -592,7 +609,7 @@ input[type="checkbox"] {
 }
 
 .brand-badge {
-  left: 8px;
+  left: 16px;
   background: var(--card);
   color: var(--fg);
   border: 1px solid var(--line);
@@ -600,8 +617,8 @@ input[type="checkbox"] {
 
 .copies-badge {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
+  left: 16px;
+  top: 46px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--primary);
@@ -621,8 +638,8 @@ input[type="checkbox"] {
 
 .incomplete-badge {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 16px;
+  top: 46px;
   padding: 2px 8px;
   border: 1px solid var(--bad);
   border-radius: 999px;
@@ -636,7 +653,7 @@ input[type="checkbox"] {
 .incomplete-badge:hover { text-decoration: underline; }
 
 .sold-badge {
-  right: 8px;
+  right: 16px;
   background: var(--fg);
   color: var(--card);
 }
@@ -737,27 +754,38 @@ input[type="checkbox"] {
   color: var(--on-primary);
 }
 
-.instructions {
+/* the booklets as a strip over the bottom of the picture (#127) */
+.card-image .instructions {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin-top: auto;
 }
 
-.instruction {
+.instruction,
+.booklet-more {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 58px;
+  width: 38px;
+  height: 50px;
   overflow: hidden;
-  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   text-decoration: none;
 }
 
-.instruction:hover { border-color: var(--primary); }
+.booklet-more {
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.instruction:hover,
+.booklet-more:hover { border-color: var(--primary); }
 
 .instruction img { width: 100%; height: 100%; }
 
