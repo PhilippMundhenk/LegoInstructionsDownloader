@@ -14,11 +14,13 @@ test('settings are saved at once and checked', async ({ page }) => {
   await scans.check();
   await expect(scans.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
   expect(config().sources.brickinstructions).toBe(true);
-  const delay = page.locator('#setting-http-delay_ms');
-  await delay.fill('2500');
-  await delay.press('Tab');
-  await expect(delay.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
-  expect(config().http.delay_ms).toBe(2500);
+  const days = page.locator('#setting-backfill-retry_days');
+  await days.fill('14');
+  await days.press('Tab');
+  await expect(days.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
+  expect(config().backfill.retry_days).toBe(14);
+  // set by the environment of the test server: shown, not changeable
+  await expect(page.locator('#setting-http-delay_ms')).toHaveAttribute('readonly', '');
   const url = page.locator('#setting-catalog-base_url');
   await url.fill('ftp://example.org');
   await url.press('Tab');
