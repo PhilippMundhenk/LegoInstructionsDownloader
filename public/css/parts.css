@@ -130,3 +130,6 @@
 
 /* the bin a part goes into (#45), on the set page and the bins page */
 .part-bin { color: var(--fg); font-size: 14px; font-weight: 600; }
+
+/* the next rows of a long parts list (#121) */
+.parts-more { margin: 16px 0; text-align: center; }

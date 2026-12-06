@@ -31,4 +31,10 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; objec
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'css/main.css', 'css/parts.css']));
 $catalog = new Catalog($config->dataDir);
 $library = new PartsLibrary(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog);
-echo PartsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, (string) ($_GET['set'] ?? ''), Mode::fromConfig($config), $library->tags()->filter($_GET['tag'] ?? ''));
+$tag = $library->tags()->filter($_GET['tag'] ?? '');
+if (($_GET['fragment'] ?? '') === '1') {
+    // the filters and "Show more" (#121): the matching rows as JSON
+    Studstash\ApiGuard::send(Studstash\ApiGuard::run(fn (): Studstash\Response => PartsPage::fragment($library, $catalog, new I18n($locale), $tag, $_GET), $log));
+    exit;
+}
+echo PartsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, (string) ($_GET['set'] ?? ''), Mode::fromConfig($config), $tag, $_GET);

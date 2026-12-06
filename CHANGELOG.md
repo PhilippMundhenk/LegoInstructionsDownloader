@@ -139,6 +139,14 @@ All notable changes to this project are documented here. The format follows
   reason (no answer, HTTP 429 or 5xx) is tried again after an hour instead of a week. The log names
   the part and colour in words: `no picture for 43722 Wedge Plate 3 x 2 Right in Lime (27): HTTP 404
   from …`
+
+- The parts page is fast with a real collection (#121): the parts library totals are kept in
+  `cache/parts-totals-*.json` with a fingerprint of the files they come from (size, inode and time
+  of every set, correction, loose-parts and catalog file) and only computed again after a change;
+  the page shows the first 200 matching parts, the filters and *Show more* ask the server
+  (`parts.php?fragment=1`), and work without the script as a GET form. On a synthetic collection of
+  300 sets and 3,187 different parts (`tools/collection-bench.php`, also run by the *Collection
+  benchmark* workflow): page 1,133 ms → 133 ms, HTML 3,368 KB → 230 KB
 - The container no longer turns unhealthy while the parts page loads many part pictures (#118):
   the health check has a php-cgi of its own in lighttpd, and part pictures are fetched with short
   timeouts (4 s connect, 10 s at most, no retries; were 30 s, 300 s and two retries), at most 4 at

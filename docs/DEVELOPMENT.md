@@ -23,6 +23,7 @@
 | `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |
 | `tools/catalog-bench.php` | measures the catalog on the full Rebrickable dumps (workflow *Catalog benchmark*) |
 | `tools/source-sim/` | source simulator: synthetic lego.com, archive.org and brickinstructions.com pages, PDFs and pictures (`sets.json`), Rebrickable CSV dumps (`rebrickable/`) |
+| `tools/collection-bench.php` | times the parts, loose parts and status pages on a synthetic collection of 300 sets (workflow *Collection benchmark*, #121) |
 | `tools/dev/` | development image: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium |
 | `tools/e2e-server.sh` | the app on lighttpd + php-cgi for the browser tests |
 | `tools/screenshots.mjs` | documentation screenshots, see [screenshots.md](screenshots.md) |

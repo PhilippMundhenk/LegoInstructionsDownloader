@@ -89,3 +89,29 @@ for (const theme of ['light', 'dark']) {
     await axe(page, `parts phone ${theme}`);
   });
 }
+
+test('a long list comes page by page, filters ask the server (#121)', async ({ page }) => {
+  await withCatalog(page);
+  let rows = 'part\tcolor\tquantity\tspare\tkind\n';
+  for (let i = 0; i < 230; i += 1) rows += `x${String(i).padStart(4, '0')}\t4\t1\t0\tpart\n`;
+  writeFileSync(resolve(DATA, 'sets/lego/30640/parts.tsv'), rows);
+  await page.goto('/parts.php');
+  await expect(page.locator('.part-row')).toHaveCount(200);
+  await expect(summary(page)).toContainText('different parts');
+  await page.getByRole('link', { name: 'Show more' }).click();
+  await expect.poll(() => page.locator('.part-row').count()).toBeGreaterThan(230);
+  await expect(page.getByRole('link', { name: 'Show more' })).toBeHidden();
+  await page.locator('#parts-search').fill('x00');
+  await expect(page.locator('.part-row')).toHaveCount(100);
+  await expect(page.getByRole('link', { name: 'Show more' })).toBeHidden();
+  await page.route(/fragment=1/, (route) => route.abort());
+  await page.locator('#parts-color').selectOption({ label: 'Red' });
+  await expect(summary(page)).toHaveText(/^Network error: /);
+  await page.unroute(/fragment=1/);
+  // the filter form works without the script too: the address carries the filters
+  await page.goto('/parts.php?q=x01&color=4');
+  await expect(page.locator('#parts-search')).toHaveValue('x01');
+  await expect(page.locator('.part-row')).toHaveCount(100);
+  await page.locator('#parts-search').press('Enter');
+  await expect(page.locator('.part-row')).toHaveCount(100);
+});

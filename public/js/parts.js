@@ -21,48 +21,65 @@
     const tagFilter = document.getElementById('tag-filter');
     if (tagFilter) tagFilter.addEventListener('change', () => tagFilter.form.submit());
 
-    // the filters of the library (the other pages of the parts area have none)
+    // the filters of the library (the other pages of the parts area have none). With thousands of
+    // parts (#121) the page holds only the first rows: a filter or "Show more" asks the server for
+    // the matching rows (parts.php?fragment=1), which answers from the cached totals.
     const list = document.getElementById('parts-list');
     if (!list) return;
     const I18N = JSON.parse(document.getElementById('parts-i18n').textContent);
-    const search = document.getElementById('parts-search');
-    const color = document.getElementById('parts-color');
-    const category = document.getElementById('parts-category');
-    const set = document.getElementById('parts-set');
+    const form = document.getElementById('parts-filter');
     const summary = document.getElementById('parts-summary');
     const none = document.getElementById('parts-none');
-    const rows = Array.from(list.querySelectorAll('.part-row'));
+    const more = document.getElementById('parts-more');
+    let request = 0;
+    let timer = null;
 
     function tr(key, ...args) {
         let i = 0;
         return I18N[key].replace(/%[sd]/g, () => String(args[i++]));
     }
 
-    function apply() {
-        const q = search.value.trim().toLowerCase();
-        let shown = 0;
-        let pieces = 0;
-        for (const row of rows) {
-            const sets = JSON.parse(row.dataset.sets);
-            const quantity = set.value === '' ? Number(row.dataset.quantity) : (sets[set.value] || 0);
-            const visible = quantity > 0
-                && (q === '' || row.dataset.search.includes(q))
-                && (color.value === '' || row.dataset.color === color.value)
-                && (category.value === '' || row.dataset.cat === category.value);
-            row.hidden = !visible;
-            row.querySelector('.qty').textContent = String(quantity);
-            const spare = row.querySelector('.spare');
-            if (spare) spare.hidden = set.value !== '';
-            if (visible) {
-                shown += 1;
-                pieces += quantity;
-            }
+    function prepare(root) {
+        for (const swatch of root.querySelectorAll('.swatch[data-rgb]')) {
+            if (/^[0-9A-Fa-f]{6}$/.test(swatch.dataset.rgb)) swatch.style.backgroundColor = '#' + swatch.dataset.rgb;
         }
-        summary.textContent = tr('parts.summary', shown, pieces);
-        none.hidden = shown > 0;
+        for (const img of root.querySelectorAll('img.part-img')) img.addEventListener('error', () => emptyTile(img));
     }
 
-    search.addEventListener('input', apply);
-    for (const select of [color, category, set]) select.addEventListener('change', apply);
-    if (set.value !== '') apply();
+    async function load(offset) {
+        const token = ++request;
+        const params = new URLSearchParams(new FormData(form));
+        params.set('fragment', '1');
+        params.set('offset', String(offset));
+        try {
+            const data = await (await fetch('parts.php?' + params.toString(), { headers: { Accept: 'application/json' } })).json();
+            if (token !== request) return;
+            const holder = document.createElement('ul');
+            holder.innerHTML = data.html;
+            prepare(holder);
+            if (offset === 0) list.replaceChildren(...holder.children);
+            else list.append(...holder.children);
+            summary.textContent = tr('parts.summary', data.shown, data.pieces);
+            none.hidden = data.shown > 0;
+            more.parentElement.hidden = data.next === null;
+            more.dataset.next = String(data.next);
+        } catch (err) {
+            summary.textContent = tr('status.network_error', err.message);
+        }
+    }
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        load(0);
+    });
+    form.addEventListener('change', () => load(0));
+    // typing: wait until the typing pauses
+    document.getElementById('parts-search').addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => load(0), 250);
+    });
+    more.addEventListener('click', (event) => {
+        event.preventDefault();
+        load(Number(more.dataset.next));
+    });
 })();

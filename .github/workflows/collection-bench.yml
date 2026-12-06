@@ -1,0 +1,32 @@
+name: Collection benchmark
+
+# Times the pages that grow with a collection (tools/collection-bench.php: parts page #121, loose
+# parts page #122, status page #123) on a synthetic collection of 300 sets and about 3,000 different
+# parts. The numbers go into the step summary; not a gate.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/Parts*.php
+      - src/Loose*.php
+      - src/Health*.php
+      - src/Library.php
+      - src/templates/parts*.php
+      - tools/collection-bench.php
+      - .github/workflows/collection-bench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: Pages on a synthetic collection
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Benchmark
+        run: |
+          php -v | head -1
+          php tools/collection-bench.php "$RUNNER_TEMP/data" 5 | tee -a "$GITHUB_STEP_SUMMARY"
