@@ -125,6 +125,8 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Set cards link to the set's page (title, and *Parts and copies* in the card menu) and show a
+  ×N badge when more than one copy is owned (#80)
 - Simple and advanced mode (#14): simple by default (add, browse, open; larger text and 48 px
   targets), advanced adds the card menu and the sold filter; switch in the menu, kept per browser
   in an HttpOnly cookie; optional admin PIN (`admin.pin`, `STUDSTASH_ADMIN_PIN`) signs the cookie;

@@ -506,6 +506,27 @@ input[type="checkbox"] {
   border: 1px solid var(--line);
 }
 
+.copies-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the title links to the set page (#80); the whole card stays one link target for the eye */
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link:hover { text-decoration: underline; }
+
 .sold-badge {
   right: 8px;
   background: var(--fg);

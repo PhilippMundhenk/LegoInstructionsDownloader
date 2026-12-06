@@ -237,6 +237,8 @@
   "pin.cancel": "Cancelar",
   "pin.wrong": "Ese PIN no es correcto.",
   "catalog.advanced_only": "Cambia al modo avanzado en el menú para descargar o actualizar el catálogo.",
+  "card.copies": "%d copias",
+  "menu.set_page": "Piezas y copias",
   "pwa.offline": "Sin conexión. Las páginas e instrucciones que ya abriste siguen funcionando.",
   "pwa.updated": "Studstash se actualizó. Recarga la página para usar la nueva versión."
 }

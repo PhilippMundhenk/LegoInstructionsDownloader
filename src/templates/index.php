@@ -50,6 +50,9 @@
                     <div class="no-image"><?= $t('card.no_image') ?></div>
                 <?php endif; ?>
                 <span class="brand-badge"><?= $e(\Studstash\Page::brandLabel($set['brand'])) ?></span>
+                <?php if ($set['quantity'] > 1): ?>
+                    <span class="copies-badge"><span aria-hidden="true">&times;<?= (int) $set['quantity'] ?></span><span class="visually-hidden"><?= $t('card.copies', [$set['quantity']]) ?></span></span>
+                <?php endif; ?>
                 <?php if ($set['sold']): ?>
                     <span class="sold-badge"><?= $t('card.sold_badge') ?></span>
                 <?php endif; ?>
@@ -58,7 +61,7 @@
                 <div class="card-header">
                     <div class="card-meta">
                         <div class="card-id">#<?= $e($set['number']) ?><?php if ($set['sold'] && $set['sold_on'] !== null): ?><span class="card-sold-on"> &middot; <?= $t('card.sold_on', [$set['sold_on']]) ?></span><?php endif; ?></div>
-                        <h2 class="card-title"><?= $e($set['title']) ?></h2>
+                        <h2 class="card-title"><a class="card-link" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $e($set['title']) ?></a></h2>
                     </div>
                     <?php if ($advanced): ?>
                     <div class="card-menu">
@@ -66,6 +69,7 @@
                             <span class="dots" aria-hidden="true">&#8942;</span>
                         </button>
                         <div class="card-menu-popover" role="menu" hidden>
+                            <a class="card-menu-item card-set-page" role="menuitem" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('menu.set_page') ?></a>
                             <button class="card-menu-item card-rename" role="menuitem" type="button"><?= $t('menu.rename') ?></button>
                             <?php foreach ($set['instructions'] as $i => $instr): ?>
                                 <a class="card-menu-item" role="menuitem" href="<?= $e($instr['pdf']) ?>" download><?= count($set['instructions']) === 1 ? $t('card.download_pdf') : $t('card.download_pdf_n', [$i + 1]) ?></a>
