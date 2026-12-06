@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Parts per set and the parts library (#19): `parts.tsv` per set from the catalog (latest
+  inventory version or `inventory_version` in `set.txt`, spares, minifigures, multipacks
+  expanded), written for existing sets too; the *Parts* page sums all owned, not sold sets per
+  part and colour with pictures (fetched once into `cache/part-images/`), colour, category and
+  set filters, and exports as Rebrickable CSV or BrickLink XML
 - Local catalog (#18): the *Catalog* page downloads Rebrickable's CSV dumps (only when they
   changed), unpacks them and swaps them in atomically, with bucketed plain-text index files for
   fast lookups (ADR 0002 with the measurements); optional automatic update
