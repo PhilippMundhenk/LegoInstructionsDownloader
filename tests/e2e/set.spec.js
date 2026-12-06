@@ -24,7 +24,9 @@ test('two copies of a set count twice in the parts library', async ({ page }) =>
   await expect(page.locator('#quantity-status')).toHaveText('Saved: 2 copies.');
   await expect(page.locator('#counted')).toHaveText('Per copy; the parts library counts them 2 times.');
   expect(readData('sets/lego/30640/set.txt')).toContain('quantity: 2\n');
-  await page.getByRole('link', { name: 'Show in the parts library' }).click();
+  // goto, not a click: the coverage of this page's script is collected before a goto
+  await expect(page.getByRole('link', { name: 'Show in the parts library' })).toHaveAttribute('href', 'parts.php?set=lego%2F30640');
+  await page.goto('/parts.php?set=lego%2F30640');
   await expect(page.locator('#parts-set')).toHaveValue('lego/30640');
   await expect(page.locator('.part-row:visible .qty')).toHaveText('6');
   await page.locator('#parts-set').selectOption('');
