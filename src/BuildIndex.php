@@ -9,7 +9,9 @@ namespace Studstash;
  * <catalog>/build/sets.tsv, one line per set with its latest inventory, the minifigures and the
  * sets of a multipack expanded into their parts, spare parts left out:
  *
- *   set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;part,color=qty;...
+ *   set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;...
+ *
+ * The last column adds up each part over its colours, for searches in any colour.
  *
  * It is built from the bucketed index files (ADR 0002), one bucket at a time, so memory stays
  * small: two passes over contents/ (the minifigures and the multipacks' sets first, then the sets).
@@ -114,12 +116,9 @@ final class BuildIndex
             if ($pieces <= 0) {
                 return;
             }
-            $list = [];
-            foreach ($items as $key => $qty) {
-                $list[] = "$key=$qty";
-            }
+            [$list, $byPart] = self::encode($items);
             [$name, $year] = $info[$num] ?? ['', ''];
-            fwrite($fh, "$num\t" . str_replace("\t", ' ', $name) . "\t$year\t$pieces\t" . implode(';', $list) . "\n");
+            fwrite($fh, "$num\t" . str_replace("\t", ' ', $name) . "\t$year\t$pieces\t$list\t$byPart\n");
             $count++;
         };
         self::eachBucket($dir, function (array $rows) use ($setOf, $figParts, &$subsets, &$packs, $write): void {
@@ -168,6 +167,28 @@ final class BuildIndex
             throw new \RuntimeException("cannot write $out");
         }
         return $count;
+    }
+
+    /**
+     * The two item columns of a parts list: "part,color=qty;..." and "part=qty;...".
+     *
+     * @param array<string, int> $items "part,color" => pieces
+     * @return array{0: string, 1: string}
+     */
+    public static function encode(array $items): array
+    {
+        $list = [];
+        $parts = [];
+        foreach ($items as $key => $qty) {
+            $list[] = "$key=$qty";
+            $part = substr((string) $key, 0, (int) strrpos((string) $key, ','));
+            $parts[$part] = ($parts[$part] ?? 0) + $qty;
+        }
+        $byPart = [];
+        foreach ($parts as $part => $qty) {
+            $byPart[] = "$part=$qty";
+        }
+        return [implode(';', $list), implode(';', $byPart)];
     }
 
     /**

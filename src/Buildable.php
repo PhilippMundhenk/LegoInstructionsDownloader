@@ -52,14 +52,15 @@ final class Buildable
         $checked = 0;
         $fh = fopen($file, 'rb');
         while ($fh !== false && ($line = fgets($fh)) !== false) {
-            [$num, $name, $year, $pieces, $items] = explode("\t", rtrim($line, "\n"), 5) + ['', '', '', '0', ''];
+            [$num, $name, $year, $pieces, $items, $byPart] = explode("\t", rtrim($line, "\n"), 6) + ['', '', '', '0', '', ''];
             $checked++;
             // all owned pieces together are too few: no need to look at the parts
             if (isset($skip[$num]) || (int) $pieces - $total > $maxMissing) {
                 continue;
             }
-            $rows = self::missing($items, $have, $ignoreColor, $maxMissing);
+            $rows = self::missing($ignoreColor ? $byPart : $items, $have, $maxMissing);
             if ($rows !== null) {
+                $rows = $ignoreColor ? self::withColors($rows, $items) : $rows;
                 $results[] = ['set_num' => $num, 'name' => $name, 'year' => $year, 'pieces' => (int) $pieces, 'missing' => array_sum(array_column($rows, 'quantity')), 'rows' => $rows];
             }
         }
@@ -84,8 +85,8 @@ final class Buildable
         $rows = null;
         while ($fh !== false && ($line = fgets($fh)) !== false) {
             if (str_starts_with($line, "$setNum\t")) {
-                $items = explode("\t", rtrim($line, "\n"), 5)[4] ?? '';
-                $rows = self::missing($items, $ignoreColor ? self::byPart($owned) : $owned, $ignoreColor, PHP_INT_MAX);
+                $f = explode("\t", rtrim($line, "\n"), 6) + ['', '', '', '', '', ''];
+                $rows = $ignoreColor ? self::withColors((array) self::missing($f[5], self::byPart($owned), PHP_INT_MAX), $f[4]) : self::missing($f[4], $owned, PHP_INT_MAX);
                 break;
             }
         }
@@ -116,11 +117,12 @@ final class Buildable
             }
             $items["{$r['part']},{$r['color']}"] = ($items["{$r['part']},{$r['color']}"] ?? 0) + $r['quantity'];
         }
-        $list = [];
-        foreach ($items as $k => $q) {
-            $list[] = "$k=$q";
+        [$list, $byPart] = BuildIndex::encode($items);
+        if (!$ignoreColor) {
+            return self::missing($list, $owned, $maxMissing);
         }
-        return self::missing(implode(';', $list), $ignoreColor ? self::byPart($owned) : $owned, $ignoreColor, $maxMissing);
+        $rows = self::missing($byPart, self::byPart($owned), $maxMissing);
+        return $rows === null ? null : self::withColors($rows, $list);
     }
 
     /**
@@ -139,34 +141,21 @@ final class Buildable
     }
 
     /**
-     * The missing pieces of one item list ("part,color=qty;..."), or null as soon as there are more
-     * than $max. Ignoring colour, the needs of a part in every colour are added up first.
+     * The missing pieces of one item list ("key=qty;...", key "part,color" or just "part"), or null
+     * as soon as there are more than $max. Every key is there once, so each item is compared on
+     * its own and the loop stops at the first item over the limit.
      *
      * @param array<string, int> $have
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
-    private static function missing(string $items, array $have, bool $ignoreColor, int $max): ?array
+    private static function missing(string $items, array $have, int $max): ?array
     {
-        $need = [];
-        $colorOf = [];
-        foreach (explode(';', $items) as $item) {
-            $eq = strrpos($item, '=');
-            if ($eq === false) {
-                continue;
-            }
-            $key = substr($item, 0, $eq);
-            if ($ignoreColor) {
-                $comma = (int) strrpos($key, ',');
-                $part = substr($key, 0, $comma);
-                $colorOf[$part] ??= substr($key, $comma + 1);
-                $key = $part;
-            }
-            $need[$key] = ($need[$key] ?? 0) + (int) substr($item, $eq + 1);
-        }
         $rows = [];
         $missing = 0;
-        foreach ($need as $key => $qty) {
-            $short = $qty - ($have[$key] ?? 0);
+        foreach ($items === '' ? [] : explode(';', $items) as $item) {
+            $eq = (int) strrpos($item, '=');
+            $key = substr($item, 0, $eq);
+            $short = (int) substr($item, $eq + 1) - ($have[$key] ?? 0);
             if ($short <= 0) {
                 continue;
             }
@@ -174,9 +163,26 @@ final class Buildable
             if ($missing > $max) {
                 return null;
             }
-            [$part, $color] = $ignoreColor ? [(string) $key, $colorOf[$key]] : explode(',', (string) $key, 2) + ['', ''];
+            [$part, $color] = explode(',', $key, 2) + ['', ''];
             $rows[] = ['part' => $part, 'color' => $color, 'quantity' => $short];
         }
+        return $rows;
+    }
+
+    /**
+     * Missing parts counted in any colour get the first colour the set uses them in, for the
+     * picture and the wanted list.
+     *
+     * @param list<array{part: string, color: string, quantity: int}> $rows
+     * @return list<array{part: string, color: string, quantity: int}>
+     */
+    private static function withColors(array $rows, string $items): array
+    {
+        foreach ($rows as &$r) {
+            $at = strpos(";$items", ";{$r['part']},");
+            $r['color'] = $at === false ? '' : (string) strstr(substr($items, $at + strlen($r['part']) + 1), '=', true);
+        }
+        unset($r);
         return $rows;
     }
 
