@@ -61,7 +61,8 @@ final class ImportParser
             return 'bricklink';
         }
         $first = strtolower(strtok($head, "\r\n") ?: '');
-        if (preg_match('/[,;\t]/', $first) !== 1) {
+        // a header has words; "6080-1, 2" is a list line
+        if (preg_match('/[,;\t]/', $first) !== 1 || preg_match('/[a-z]{2,}/', $first) !== 1) {
             return 'list';
         }
         $columns = self::columns($first);
