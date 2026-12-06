@@ -528,6 +528,22 @@ input[type="checkbox"] {
 
 .card-link:hover { text-decoration: underline; }
 
+.incomplete-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--bad);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--bad);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.incomplete-badge:hover { text-decoration: underline; }
+
 .sold-badge {
   right: 8px;
   background: var(--fg);

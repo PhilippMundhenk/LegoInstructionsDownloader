@@ -115,6 +115,8 @@ final class Library
             'source' => $meta->get('source'),
             'no_instructions' => $meta->has('instructions_missing'),
             'tags' => Tags::ofMeta($meta),
+            // pieces marked missing or lost (#26), for the "incomplete" badge on the card (#105)
+            'missing' => MissingParts::count($dir),
             'where_to_look' => $meta->has('instructions_missing') ? Links::whereToLook($id) : [],
         ];
     }

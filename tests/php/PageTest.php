@@ -206,6 +206,18 @@ final class PageTest extends TestCase
         $this->assertStringNotContainsString('select-start"', $simple);
     }
 
+    public function testIncompleteBadge(): void
+    {
+        $this->file('sets/lego/1/set.txt', "name: One\n");
+        $this->file('sets/lego/1/missing.tsv', "part\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t2\t0\tpart\t\t2026-12-06\n4073\t14\t1\t1\tpart\t\t2026-12-06\n");
+        $this->file('sets/lego/2/set.txt', "name: Two\n");
+        foreach ([[Mode::COOKIE => 'advanced'], []] as $cookie) {
+            $html = $this->render($cookie);
+            $this->assertStringContainsString('<a class="incomplete-badge" href="set.php?id=lego%2F1">Incomplete: 3 missing</a>', $html);
+            $this->assertSame(1, substr_count($html, 'class="incomplete-badge"'));
+        }
+    }
+
     public function testBrandLabels(): void
     {
         $this->assertSame('LEGO', Page::brandLabel('lego'));

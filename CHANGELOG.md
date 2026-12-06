@@ -166,6 +166,7 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Cards of sets with missing or lost parts show *Incomplete: N missing*, linking to the set page (#105)
 - The add dialog counts the files of a download ("2 of 7 files") from `api.php?action=progress` (#57)
 - Tags (#20): tag groups with values on a new *Tags* page (advanced mode: create, rename, delete,
   required for new sets), stored as `tags/<group>.txt` and `tag: group=value` lines in `set.txt`;

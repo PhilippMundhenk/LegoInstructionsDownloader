@@ -37,5 +37,6 @@
   "card.copies": "%d 套",
   "menu.set_page": "零件和数量",
   "card.no_instructions_found": "未找到说明书",
-  "card.where_to_look": "可在以下网站查找："
+  "card.where_to_look": "可在以下网站查找：",
+  "card.incomplete": "不完整：缺 %d 个"
 }

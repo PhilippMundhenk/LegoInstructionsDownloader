@@ -1,5 +1,5 @@
 // The collection page: sets of every earlier format, search, sold filter, languages, log.
-import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, resetData, exists, DATA } from './fixtures.js';
 
@@ -136,4 +136,14 @@ test('a card links to its set page and shows the copies (#80)', async ({ page })
   await card.locator('.rename-input').press('Enter');
   await expect(card.locator('.card-link')).toHaveText('Plane');
   await expect(card.locator('.card-link')).toHaveAttribute('href', 'set.php?id=lego%2F31099');
+});
+
+test('a set with missing parts says so on its card (#105)', async ({ page }) => {
+  writeFileSync(resolve(DATA, 'sets/lego/31099/missing.tsv'), 'part\tcolor\tquantity\tspare\tkind\tnote\tdate\n3001\t4\t2\t0\tpart\t\t2026-12-06\n');
+  await page.goto('/');
+  const badge = page.locator('.card[data-id="lego/31099"] .incomplete-badge');
+  await expect(badge).toHaveText('Incomplete: 2 missing');
+  await expect(page.locator('.incomplete-badge')).toHaveCount(1);
+  await badge.click();
+  await expect(page).toHaveURL(/set\.php\?id=lego%2F31099$/);
 });

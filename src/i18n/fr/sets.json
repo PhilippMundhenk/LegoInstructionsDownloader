@@ -37,5 +37,6 @@
   "card.copies": "%d exemplaires",
   "menu.set_page": "Pièces et exemplaires",
   "card.no_instructions_found": "Aucune instruction trouvée",
-  "card.where_to_look": "À chercher sur :"
+  "card.where_to_look": "À chercher sur :",
+  "card.incomplete": "Incomplet : %d manquants"
 }

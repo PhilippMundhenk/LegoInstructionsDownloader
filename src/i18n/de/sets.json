@@ -37,5 +37,6 @@
   "card.copies": "%d Exemplare",
   "menu.set_page": "Teile und Exemplare",
   "card.no_instructions_found": "Keine Anleitung gefunden",
-  "card.where_to_look": "Suchen auf:"
+  "card.where_to_look": "Suchen auf:",
+  "card.incomplete": "Unvollständig: %d fehlen"
 }
