@@ -31,3 +31,31 @@ test('health answers fast while 40 part pictures are fetched from a slow CDN', a
   // a picture, none in the catalog (404), or busy (503): never a hung or failed worker
   expect(statuses.every((s) => [200, 404, 503].includes(s))).toBe(true);
 });
+
+test('pages answer fast while 40 part pictures are fetched from a slow CDN (#122)', async ({ page }) => {
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/slow/media/downloads` } }));
+  const refresh = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
+  expect((await refresh.json()).ok).toBe(true);
+  const rows = readFileSync(resolve(import.meta.dirname, '../../tools/source-sim/rebrickable/inventory_parts.csv'), 'utf8').trim().split('\n').slice(1);
+  const pairs = [...new Set(rows.map((r) => r.split(',').slice(1, 3).join(',')))].map((p) => p.split(','));
+  // the empty loose parts page on its own first
+  const quiet = [];
+  for (let i = 0; i < 3; i += 1) {
+    const start = Date.now();
+    expect((await page.request.get('/loose.php')).status()).toBe(200);
+    quiet.push(Date.now() - start);
+  }
+  // then while the parts page's pictures load
+  const urls = [...pairs, ...pairs].slice(0, 40).map(([part, color]) => `/part-image.php?part=${part}&color=${color}&n=${Math.random()}`);
+  const pictures = urls.map((u) => page.request.get(u, { timeout: 110000 }));
+  const busy = [];
+  for (let i = 0; i < 6; i += 1) {
+    await new Promise((r) => setTimeout(r, 400));
+    const start = Date.now();
+    expect((await page.request.get('/loose.php', { timeout: 60000 })).status()).toBe(200);
+    busy.push(Date.now() - start);
+  }
+  await Promise.all(pictures);
+  console.log(`#122 empty loose parts page: ${quiet.join(', ')} ms alone; ${busy.join(', ')} ms during ${urls.length} slow picture requests`);
+  expect(Math.max(...busy), 'pages never wait for the pictures').toBeLessThan(1500);
+});
