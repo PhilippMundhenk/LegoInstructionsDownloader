@@ -132,7 +132,12 @@ final class Downloader
         if ($image !== null) {
             $meta->set('image', $image);
         }
-        $instructions = array_values(array_unique(array_merge($meta->all('instruction'), Files::pdfs($files))));
+        // a folder without instruction lines shows every PDF in it; keep those when new ones come in
+        $current = $meta->all('instruction');
+        if ($current === [] && $existing !== null) {
+            $current = Files::pdfs(Files::list($existing));
+        }
+        $instructions = array_values(array_unique(array_merge($current, Files::pdfs($files))));
         $meta->setAll('instruction', $instructions);
         $hadPdfs = $existing !== null && Files::pdfs(Files::list($existing)) !== [];
         $has = $found->hasInstructions() && Files::pdfs($files) !== [];

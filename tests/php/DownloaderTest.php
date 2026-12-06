@@ -78,6 +78,16 @@ final class DownloaderTest extends TestCase
         $this->assertStringContainsString("instruction: old.pdf\ninstruction: 6000061.pdf\n", $meta);
     }
 
+    public function testPdfsAlreadyInTheFolderStayShownWhenNewOnesComeIn(): void
+    {
+        // a set.txt without instruction lines shows every PDF of the folder; the lines must not hide them
+        $this->file('sets/lego/10002/set.txt', "name: Mine\n");
+        $this->file('sets/lego/10002/old.pdf', '%PDF');
+        $this->assertTrue($this->downloader()->download(SetId::parse('10002'))['ok']);
+        $this->assertStringContainsString("instruction: old.pdf\ninstruction: 6000011.pdf\n", $this->setTxt('lego/10002'));
+        $this->assertCount(2, $this->lib->list()[0]['instructions']);
+    }
+
     public function testPartialFailureKeepsTheSetAndReports(): void
     {
         $r = $this->downloader()->download(SetId::parse('10003'));

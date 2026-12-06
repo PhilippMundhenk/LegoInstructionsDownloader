@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Studstash\Tests;
 
 use Studstash\Api;
+use Studstash\Backfill;
 use Studstash\Config;
+use Studstash\Downloader;
+use Studstash\Files;
+use Studstash\HttpClient;
+use Studstash\SourceChain;
 use Studstash\Library;
 use Studstash\Log;
 use Studstash\ManualSets;
@@ -224,6 +229,51 @@ final class ApiTest extends TestCase
         $this->assertSame('a.pdf is not an uploaded file', $this->api->handle('POST', 'add', ['name' => 'x'], self::OK, ['instructions' => $this->files([$pdf])])->data()['error'], 'a path that PHP did not receive');
         $this->assertSame('x is not an uploaded file', $this->api->handle('POST', 'add', ['name' => 'x'], self::OK, ['instructions' => ['name' => 'x', 'tmp_name' => '/etc/passwd', 'error' => 0]])->data()['error']);
         $this->assertSame([], glob("{$this->dir}/sets/custom/*") ?: []);
+    }
+
+    public function testBackfillStatusAndStart(): void
+    {
+        $log = new Log("{$this->dir}/studstash.log");
+        $library = new Library($this->dir, '/downloads', $log);
+        $backfill = new Backfill($library, new Downloader($library, new SourceChain([]), new HttpClient(1, 0), $log), null, $log);
+        $started = 0;
+        $api = new Api($library, $log, new I18n('en'), fn () => null, [], null, null, null, $backfill, function () use (&$started): bool {
+            $started++;
+            return true;
+        });
+        $this->assertSame(['ok' => true, 'counts' => ['done' => 0, 'missing' => 0, 'error' => 0], 'ambiguous' => [], 'running' => false], $api->handle('GET', 'backfill', [], [])->data());
+        $this->assertSame(403, $api->handle('POST', 'backfill', [], ['HTTP_HOST' => 'x'])->status);
+        $this->assertSame(['ok' => true, 'started' => true], $api->handle('POST', 'backfill', [], self::OK)->data());
+        $this->assertSame(1, $started);
+
+        mkdir("{$this->dir}/locks", 0777, true);
+        $held = fopen("{$this->dir}/locks/backfill.lock", 'c');
+        flock($held, LOCK_EX);
+        $this->assertTrue($api->handle('GET', 'backfill', [], [])->data()['running']);
+        $this->assertSame(['ok' => true, 'started' => false], $api->handle('POST', 'backfill', [], self::OK)->data());
+        $this->assertSame(1, $started, 'not started twice');
+        flock($held, LOCK_UN);
+
+        $broken = new Api($library, $log, new I18n('en'), fn () => null, [], null, null, null, null, null);
+        $this->assertSame(500, $broken->handle('POST', 'backfill', [], self::OK)->status);
+        $this->assertSame(['ok' => true], $broken->handle('GET', 'backfill', [], [])->data());
+    }
+
+    public function testTheBackfillCanReallyBeStartedInTheBackground(): void
+    {
+        Files::removeTree("{$this->dir}/30640");
+        putenv("STUDSTASH_DATA_DIR={$this->dir}");
+        putenv("STUDSTASH_LOG_FILE={$this->dir}/background.log");
+        try {
+            $this->assertTrue(Api::spawnBackfill());
+            for ($i = 0; $i < 100 && !str_contains((string) @file_get_contents("{$this->dir}/background.log"), 'finished'); $i++) {
+                usleep(100000);
+            }
+        } finally {
+            putenv('STUDSTASH_DATA_DIR');
+            putenv('STUDSTASH_LOG_FILE');
+        }
+        $this->assertStringContainsString('[backfill] finished — 0 checked', (string) file_get_contents("{$this->dir}/background.log"));
     }
 
     public function testBrands(): void

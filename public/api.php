@@ -1,6 +1,6 @@
 <?php
 
-// JSON endpoints: api.php?action=download|delete|rename|sold|add|brand|brands|sources|variants|log|health. Logic lives in src/Api.php.
+// JSON endpoints: api.php?action=download|delete|rename|sold|add|brand|brands|backfill|sources|variants|log|health. Logic lives in src/Api.php.
 
 declare(strict_types=1);
 

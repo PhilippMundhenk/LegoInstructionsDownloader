@@ -24,6 +24,8 @@ final class Api
         private readonly ?Variants $variants = null,
         private readonly ?ManualSets $manual = null,
         private readonly ?\Closure $isUpload = null,
+        private readonly ?Backfill $backfill = null,
+        private readonly ?\Closure $startBackfill = null,
     ) {
     }
 
@@ -40,7 +42,15 @@ final class Api
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()));
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...));
+    }
+
+    /** Starts bin/backfill.php in the background; nothing from the request goes into the command. */
+    public static function spawnBackfill(): bool
+    {
+        $script = escapeshellarg(dirname(__DIR__) . '/bin/backfill.php');
+        exec("php $script >/dev/null 2>&1 &", $output, $code);
+        return $code === 0;
     }
 
     /**
@@ -68,10 +78,13 @@ final class Api
             }
             return Response::json(200, ['ok' => true, 'brands' => $list]);
         }
+        if ($action === 'backfill' && $method === 'GET') {
+            return Response::json(200, ['ok' => true] + ($this->backfill?->status() ?? []));
+        }
         if ($action === 'sources') {
             return Response::json(200, ['ok' => true, 'sources' => $this->sources]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -82,6 +95,15 @@ final class Api
         }
         if ($action === 'add') {
             return $this->add($post, $files);
+        }
+        if ($action === 'backfill') {
+            // checks and fills in missing details of existing sets in the background; only ever adds
+            if ($this->backfill?->status()['running'] ?? false) {
+                return Response::json(200, ['ok' => true, 'started' => false]);
+            }
+            $started = $this->startBackfill !== null && ($this->startBackfill)();
+            $this->log->line('api', $started ? 'backfill started' : 'backfill could not be started');
+            return $started ? Response::json(200, ['ok' => true, 'started' => true]) : Response::json(500, ['ok' => false, 'error' => 'Could not start the backfill']);
         }
         if ($action === 'brand') {
             $r = (new Brands($this->library->dataDir))->add(trim((string) ($post['brand'] ?? '')), (string) ($post['name'] ?? ''));

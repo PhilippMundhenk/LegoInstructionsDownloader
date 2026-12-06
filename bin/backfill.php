@@ -1,0 +1,36 @@
+<?php
+
+// Fills in what existing sets are missing (src/Backfill.php): details from the catalog, pictures and
+// instructions through the sources, "no instructions found" remembered. Resumable, one set at a
+// time with a pause. Started in the background by start.sh and by api.php?action=backfill:
+//   php bin/backfill.php [--auto] [--limit N] [data folder]
+// --auto (start.sh) respects backfill.enabled in config.json; without it the run is asked for.
+
+declare(strict_types=1);
+
+require __DIR__ . '/../src/bootstrap.php';
+
+use Studstash\Backfill;
+use Studstash\Config;
+use Studstash\Log;
+
+set_time_limit(0);
+$args = array_slice($argv, 1);
+$auto = in_array('--auto', $args, true);
+$limit = 0;
+if (($i = array_search('--limit', $args, true)) !== false) {
+    $limit = max(0, (int) ($args[$i + 1] ?? 0));
+    array_splice($args, (int) $i, 2);
+}
+$args = array_values(array_filter($args, fn (string $a): bool => $a !== '--auto'));
+$env = getenv();
+if (($args[0] ?? '') !== '') {
+    $env['STUDSTASH_DATA_DIR'] = $args[0];
+}
+$config = Config::load($env);
+$log = new Log($config->logFile());
+if ($auto && !$config->get('backfill', 'enabled')) {
+    $log->line('backfill', 'switched off (backfill.enabled in config.json), not started');
+    exit(0);
+}
+Backfill::fromConfig($config, $log)->run($limit);

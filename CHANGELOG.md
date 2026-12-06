@@ -8,10 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A download into a folder whose set.txt lists no instructions no longer hides the PDFs already there (#49)
 - brickinstructions.com: page scans of short set numbers (0375 for 375) are found; the first run of the weekly source check caught it (#17)
 
 ### Added
 
+- Backfill for existing sets (#49): `bin/backfill.php` fills in year, pieces and missing details from
+  the catalog and asks the sources again for sets without instructions or picture, in the
+  background after start, rate-limited, resumable (`backfill.tsv`), remembering "no instructions
+  found"; never overwrites names, sold dates, tags or part corrections. `api.php?action=backfill`
+  (GET status, POST start), config section `backfill`
 - Other brands and sets added by hand (#21): `api.php?action=add` stores uploaded PDFs and JPEG
   photos of a paper booklet (made into one PDF) and a cover for a set of any brand; brands are
   built in (LEGO, Nanoblock, Blocki, Cobi, Mould King, Other) or added in `brands/`
