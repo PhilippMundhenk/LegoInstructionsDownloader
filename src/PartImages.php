@@ -118,12 +118,13 @@ final class PartImages
         $origin = rtrim($cdnBase, '/');
         if ($url !== null && preg_match('#^https?://#', $url)) {
             $out[] = $url;
-            if (preg_match('#^(https?://[^/]+)/media/(parts/[^?\#]+\.(jpg|png))$#i', $url, $m)) {
+            // the CDN may sit below a path (a mirror, the simulator)
+            if (preg_match('#^(https?://[^/]+(?:/[^?\#]*?)?)/media/(parts/[^?\#]+\.(jpg|png))$#i', $url, $m)) {
                 $out[] = "{$m[1]}/media/thumbs/{$m[2]}/250x250p.{$m[3]}";
                 $origin = $m[1];
             }
         }
-        if (preg_match('#^https?://[^/\s]+$#', $origin) && preg_match('/^-?[0-9]{1,6}$/', $color)) {
+        if (preg_match('#^https?://[^/\s]+(/\S*)?$#', $origin) && preg_match('/^-?[0-9]{1,6}$/', $color)) {
             $out[] = "$origin/media/parts/ldraw/" . rawurlencode($color) . '/' . rawurlencode($part) . '.png';
         }
         return array_values(array_unique($out));

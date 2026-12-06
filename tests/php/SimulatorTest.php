@@ -32,9 +32,9 @@ final class SimulatorTest extends TestCase
         $get = fn (string $path): int => $this->sim->handle('GET', $path, 'http://sim')[0];
         $this->assertSame(404, $get('/media/parts/elements/4073-14.jpg'), 'the full picture is gone');
         $this->assertSame(200, $get('/media/thumbs/parts/elements/4073-14.jpg/250x250p.jpg'));
-        $this->assertSame(404, $get('/media/thumbs/parts/elements/2780-0.jpg/250x250p.jpg'));
+        $this->assertSame(404, $get('/media/thumbs/parts/elements/3024-0.jpg/250x250p.jpg'));
         $this->assertSame(404, $get('/media/thumbs/parts/elements/3001-4.jpg'), 'a thumbnail needs its size');
-        $this->assertSame(200, $get('/media/parts/ldraw/0/2780.png'));
+        $this->assertSame(200, $get('/media/parts/ldraw/0/3024.png'));
         $this->assertSame(404, $get('/media/parts/ldraw/4/3001.png'));
     }
 

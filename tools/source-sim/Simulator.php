@@ -36,10 +36,10 @@ final class Simulator
 
     /** When the simulated dumps were built, sent as Last-Modified. */
     /** Parts whose full element picture is gone (#119); the thumbnail is there unless in NO_THUMB. */
-    public const NO_ELEMENT_PICTURE = ['4073', '2780'];
-    public const NO_THUMB = ['2780'];
+    public const NO_ELEMENT_PICTURE = ['4073', '3024'];
+    public const NO_THUMB = ['3024'];
     /** Parts with an LDraw render (/media/parts/ldraw/<colour>/<part>.png). */
-    public const LDRAW_RENDERS = ['2780'];
+    public const LDRAW_RENDERS = ['3024'];
 
     /** How long a picture below /slow/ takes (#118). */
     public const SLOW_MS = 1500;

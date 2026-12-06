@@ -95,7 +95,7 @@ final class PartImagesTest extends TestCase
     {
         $this->installCatalog(base: SimServer::url());
         $this->assertSame(200, $this->images()->respond(['part' => '4073', 'color' => '14'])->status, 'the thumbnail');
-        $this->assertSame(200, $this->images()->respond(['part' => '2780', 'color' => '0'])->status, 'the LDraw render');
+        $this->assertSame(200, $this->images()->respond(['part' => '3024', 'color' => '0'])->status, 'the LDraw render');
         // no catalog URL at all: the LDraw render on the configured CDN
         $images = new PartImages($this->dir, new Catalog($this->dir), new HttpClient(5, 0), new Log("{$this->dir}/test.log"), 200, SimServer::url());
         $this->assertSame(404, $images->respond(['part' => '3062b', 'color' => '47'])->status);
