@@ -11,6 +11,7 @@
 | `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0005](adr/0003-bundled-pdfjs.md)) |
 | `public/backup.php`, `backup-api.php`, `backup-download.php`, `src/Backup*.php`, `src/Zip*.php` | backup and restore (#34); `Backup::validate()` decides which paths of an archive are accepted |
 | `public/status.php`, `public/js/health.js`, `src/Health*.php`, `src/SourceCheckLog.php` | the status page and the health check (#36), advanced mode; `api.php?action=health` (monitoring, 503 when the data folder cannot be written) and `action=status` (JSON of the page) |
+| `public/model.php`, `ldraw.php`, `model-api.php`, `js/model.js`, `js/ldraw.js`, `src/Model*.php`, `src/Ldraw*.php`, `src/OmrClient.php`, `src/SetModel.php`, `bin/ldraw.php` | 3D models (#42, [ADR 0006](adr/0006-3d-viewer.md)): the viewer, the parts library and OMR page, the endpoints; `public/vendor/three/` is the bundled three.js; `tools/source-sim/LdrawSim.php` imitates LDraw |
 | `src/Queue.php`, `QueueWorker.php`, `Progress.php`, `bin/queue.php` | the persistent download queue and the progress of a download (#32, #57), see [queue.md](queue.md) |
 | `public/import.php`, `import-api.php`, `public/js/import.js`, `src/Import*.php` | import of an existing collection (#28): `ImportParser` reads the four formats, `Import` plans and queues, `ImportApi` serves preview and apply (advanced mode), see [import.md](import.md) |
 | `public/stats.php`, `src/Stats.php`, `StatsPage.php`, `public/css/stats.css` | the statistics page (#30): counts from the sets, charts as tables with one inline SVG bar per row (no script, no CDN; the table is the text view); `api.php?action=stats` gives the numbers as JSON |
@@ -77,6 +78,21 @@ a push to main runs the tests and publishes `edge`; a tag `vX.Y.Z` runs the test
 requests only build the image. Dependabot (`.github/dependabot.yml`) and the secret scan
 (`secret-scan.yml`) run weekly; actions are pinned by commit SHA. Tags are only cut on the
 maintainer's go.
+
+## Updating three.js
+
+three.js is bundled in `public/vendor/three/` (see its `README.md` for the version and
+[ADR 0006](adr/0006-3d-viewer.md)). To update it, in an empty folder:
+
+    npm pack three && tar -xzf three-*.tgz
+
+then copy `package/build/three.module.js`, `package/build/three.core.js` and `package/LICENSE`, and
+`package/examples/jsm/loaders/LDrawLoader.js`, `controls/OrbitControls.js` and
+`materials/LDrawConditionalLineMaterial.js` with their import rewritten:
+
+    sed "s#from 'three';#from './three.module.js';#" package/examples/jsm/loaders/LDrawLoader.js > public/vendor/three/LDrawLoader.js
+
+Change the version in the `README.md` there and let CI run `tests/e2e/model.spec.js`.
 
 ## Rules for changes
 

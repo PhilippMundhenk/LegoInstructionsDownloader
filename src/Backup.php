@@ -16,7 +16,8 @@ namespace Studstash;
  */
 final class Backup
 {
-    public const TEXT = ['txt', 'tsv', 'json', 'csv'];
+    // ldr, mpd: a set's 3D model (#42)
+    public const TEXT = ['txt', 'tsv', 'json', 'csv', 'ldr', 'mpd'];
     public const MEDIA = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'];
     /** The most one file in a backup may have, and all of them together. */
     public const MAX_ENTRY_BYTES = 1 << 30;

@@ -194,12 +194,27 @@ const SCREENS = [
     await page.goto(BASE + '/wishlist-share.php');
     await page.waitForLoadState('networkidle');
   }],
+  // the 3D model of a set (#42), from the simulated LDraw OMR, and the parts library page
+  ['model', 'desktop', async (page) => model(page)],
+  ['model-phone', 'phone', async (page) => model(page)],
+  ['ldraw', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/ldraw.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');
   }],
 ];
+
+/** Opens the 3D model of the demo castle and waits until it is drawn. */
+async function model(page) {
+  await page.goto(`${BASE}/model.php?id=lego/6080`);
+  await page.locator('#model canvas').waitFor();
+  await page.locator('#model-message').waitFor({ state: 'hidden' });
+}
 
 /** Opens a booklet of the demo set on a page; `spread` shows two pages side by side. */
 async function viewer(page, number, spread = false) {
@@ -276,6 +291,15 @@ async function seed() {
   for (const value of ['Built', 'In box']) await api('tag_value_add', { group: 'status', value });
   await api('tags_set', { set_ids: 'lego/6080,lego/10001,lego/10011', 'tags[location]': 'Kids room', 'tags[status]': 'Built' });
   await api('tags_set', { set_ids: 'lego/10002,lego/10014', 'tags[location]': 'Attic', 'tags[status]': 'In box' });
+  // the LDraw OMR list (fetched in the background) and the castle's 3D model (#42)
+  await fetch(`${BASE}/model-api.php?action=omr_list`, { method: 'POST', headers: ADMIN });
+  for (let i = 0; i < 100; i++) {
+    const status = await (await fetch(`${BASE}/model-api.php?action=status`)).json();
+    if (status.omr.available && !status.omr.running) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  const model = await (await fetch(`${BASE}/model-api.php?action=omr_fetch`, { method: 'POST', headers: ADMIN, body: new URLSearchParams({ set_id: 'lego/6080' }) })).json();
+  if (!model.ok) throw new Error(`3D model failed: ${model.error}`);
 }
 
 async function shoot(browser, name, device, theme, before) {
@@ -293,7 +317,11 @@ async function shoot(browser, name, device, theme, before) {
 }
 
 let failed = false;
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+// the 3D view (#42) needs WebGL: headless Chromium draws it with the software renderer
+const browser = await chromium.launch({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
 try {
   await waitFor(`http://127.0.0.1:${SIM_PORT}/de-de/service/building-instructions/10001`);
   await waitFor(`${BASE}/api.php?action=health`);

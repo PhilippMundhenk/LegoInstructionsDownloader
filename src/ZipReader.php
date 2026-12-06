@@ -20,14 +20,17 @@ final class ZipReader
     /** @var list<array{name: string, method: int, flags: int, crc: int, csize: int, size: int, offset: int, attr: int}> */
     private array $entries = [];
 
-    public function __construct(private readonly string $path)
+    /** @param bool $directory false: no directory is read, entries come from an index made earlier (LdrawLibrary, #42) */
+    public function __construct(private readonly string $path, bool $directory = true)
     {
         $handle = @fopen($path, 'rb');
         if ($handle === false) {
             throw new ZipException('cannot open the archive');
         }
         $this->handle = $handle;
-        $this->readDirectory();
+        if ($directory) {
+            $this->readDirectory();
+        }
     }
 
     public function __destruct()

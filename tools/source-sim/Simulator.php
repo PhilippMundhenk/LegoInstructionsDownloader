@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Studstash\SourceSim;
 
+require_once __DIR__ . '/LdrawSim.php';
+
 /**
  * Imitates the sources of the tests, all on one host under different paths:
  *  - lego.com's building instructions pages and asset CDN: the page carries the name in the embedded
@@ -17,6 +19,7 @@ namespace Studstash\SourceSim;
  *    synthetic tables in rebrickable/, with a Last-Modified header, and the pictures they link to.
  *    Below /broken/ a GET of inventory_parts fails with HTTP 500 (HEAD works), below /corrupt/ the
  *    sets table is not gzip, below /wrongcols/ the sets table has a renamed column.
+ *  - LDraw's OMR and parts library for the 3D models (#42), see LdrawSim.php.
  */
 final class Simulator
 {
@@ -46,6 +49,11 @@ final class Simulator
         $path = (string) parse_url($uri, PHP_URL_PATH);
         if ($method !== 'GET' && $method !== 'HEAD') {
             return [405, 'text/plain', 'method not allowed'];
+        }
+        // LDraw: the OMR and the parts library (#42)
+        $ldraw = (new LdrawSim())->handle($path, $uri, $base);
+        if ($ldraw !== null) {
+            return $ldraw;
         }
         if (preg_match('#^/[a-z]{2}-[a-z]{2}/service/building-instructions/([0-9]+)$#', $path, $m)) {
             return $this->page($m[1], $base);
