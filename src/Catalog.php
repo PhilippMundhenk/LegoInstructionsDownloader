@@ -132,6 +132,48 @@ final class Catalog
         return $f === null ? null : ['part_num' => $f[0], 'name' => $f[1], 'cat_id' => $f[2], 'material' => $f[3] ?? ''];
     }
 
+    /**
+     * Several parts at once, each bucket file read once.
+     *
+     * @param list<string> $partNums
+     * @return array<string, array{part_num: string, name: string, cat_id: string, material: string}>
+     */
+    public function parts(array $partNums): array
+    {
+        $out = [];
+        foreach ($this->lookupMany('parts', $partNums) as $num => $lines) {
+            $f = $lines[0];
+            $out[$num] = ['part_num' => $f[0], 'name' => $f[1], 'cat_id' => $f[2], 'material' => $f[3] ?? ''];
+        }
+        return $out;
+    }
+
+    /**
+     * Picture URLs of several parts in their colours, each bucket file read once.
+     *
+     * @param list<array{0: string, 1: string}> $pairs part and colour
+     * @return array<string, string> "part<TAB>color" => URL (the part in another colour when that one has none)
+     */
+    public function partImages(array $pairs): array
+    {
+        $lines = $this->lookupMany('images', array_column($pairs, 0));
+        $out = [];
+        foreach ($pairs as [$part, $color]) {
+            $any = null;
+            foreach ($lines[$part] ?? [] as $f) {
+                if ($f[1] === $color) {
+                    $any = $f[2];
+                    break;
+                }
+                $any ??= $f[2];
+            }
+            if ($any !== null) {
+                $out["$part\t$color"] = $any;
+            }
+        }
+        return $out;
+    }
+
     /** @return array{fig_num: string, name: string, num_parts: string, img_url: string}|null */
     public function minifig(string $figNum): ?array
     {
@@ -215,6 +257,30 @@ final class Catalog
             }
         }
         fclose($fh);
+        return $out;
+    }
+
+    /**
+     * The lines of a bucketed index for several keys, grouped by key; each bucket file is read once.
+     *
+     * @param list<string> $keys
+     * @return array<string, list<list<string>>>
+     */
+    private function lookupMany(string $index, array $keys): array
+    {
+        $byBucket = [];
+        foreach (array_unique($keys) as $key) {
+            $byBucket[CatalogIndex::bucket($key, CatalogIndex::BUCKETS[$index])][$key] = true;
+        }
+        $out = [];
+        foreach ($byBucket as $bucket => $wanted) {
+            foreach (@file($this->dir() . "/index/$index/$bucket.tsv", FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                $f = explode("\t", $line);
+                if (isset($wanted[$f[0]])) {
+                    $out[$f[0]][] = $f;
+                }
+            }
+        }
         return $out;
     }
 

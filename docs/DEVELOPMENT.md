@@ -26,7 +26,9 @@ earlier versions, `Migrator` moves them, `Downloader` fetches a set through a `S
 (`SourceChain` over `LegoSource`, `ArchiveOrgSource` and `BrickInstructionsSource`, see [SOURCES.md](SOURCES.md)) with `HttpClient`, `Api` serves `api.php`, `Config`
 reads `config.json` with its environment overrides. `CatalogUpdater` downloads the Rebrickable
 dumps, `CatalogIndex` builds their lookup files, `Catalog` answers lookups and `CatalogBackfill` fills
-sets from it ([ADR 0002](adr/0002-catalog-index.md)).
+sets from it ([ADR 0002](adr/0002-catalog-index.md)). `PartsInventory` reads and writes parts lists,
+`PartsLibrary` sums them over the owned sets, `PartImages` and `PartsExport` serve
+`public/part-image.php` and `public/parts-export.php`.
 
 ## Commands
 

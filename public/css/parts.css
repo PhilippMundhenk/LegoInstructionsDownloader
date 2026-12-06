@@ -1,0 +1,92 @@
+/* The parts library. Colours and components from docs/BRANDING.md (tokens in main.css). */
+.parts-heading { margin: 0 0 8px; font-size: 22px; }
+.parts-intro, .parts-missing { color: var(--muted); line-height: 1.5; }
+
+.parts-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+
+.parts-field { display: grid; gap: 6px; }
+.parts-field input,
+.parts-field select {
+  min-height: var(--target);
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+
+.parts-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.parts-export { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.parts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.part-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.part-row[hidden] { display: none; }
+
+.part-img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.part-img--none { background: var(--field); border: 1px dashed var(--line); }
+
+.part-info { min-width: 0; display: grid; gap: 2px; }
+.part-num { font-family: var(--mono); font-weight: 600; }
+.part-name { overflow-wrap: anywhere; }
+.part-color, .part-sets { color: var(--muted); font-size: 14px; }
+.part-sets { overflow-wrap: anywhere; }
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+
+.part-qty { text-align: right; display: grid; justify-items: end; }
+.part-qty .qty { font-size: 20px; font-variant-numeric: tabular-nums; }
+.part-qty .spare { color: var(--muted); font-size: 12px; }
+.part-qty .spare[hidden] { display: none; }
+
+@media (max-width: 480px) {
+  .parts-list { grid-template-columns: 1fr; }
+}

@@ -127,11 +127,22 @@ Tab-separated with a header line, one line per part and colour, Rebrickable numb
 maps other numbering):
 
 ```
+# source: rebrickable
+# set: 6080-1
+# version: 1
+# versions: 1
+# catalog: 2026-12-06T07:12:00Z
 part	color	quantity	spare	kind
 3001	4	2	0	part
 3001	4	1	1	part
 fig-001234	-	1	0	minifig
 ```
+
+The `# key: value` lines say where the list came from: the source, the catalog set, the
+inventory version used and the versions the catalog has, the catalog date. The catalog's latest
+version is used unless `set.txt` names another with `inventory_version: <n>`. The sets in a
+multipack are expanded into their parts. Readers find the columns by the header line and skip
+lines they cannot read.
 
 `kind` is `part` or `minifig`. `color` is the Rebrickable colour id (`-` for minifigures). Parts of
 non-LEGO brands carry their brand's numbers and stay separate in the parts library (#21).

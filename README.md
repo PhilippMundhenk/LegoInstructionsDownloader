@@ -28,6 +28,10 @@ more) are planned, see below.
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.
+- **Parts library** (*Parts* page): every part of the sets you own and have not sold, counted per
+  part and colour, with picture, colour, category and the sets it comes from; search, filter by
+  colour, category or set, and export as a Rebrickable CSV or BrickLink XML list. Parts lists come
+  from the catalog (`parts.tsv` in each set's folder), also for sets you had before.
 - **Local catalog** of sets, parts, colours and minifigures from Rebrickable's free downloads,
   fetched on the *Catalog* page (link in the footer) and kept on your server. It fills in the
   year, theme and piece count of your sets, including sets you had before; names you gave a set

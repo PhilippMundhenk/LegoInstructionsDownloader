@@ -42,6 +42,14 @@ const SCREENS = [
     await page.locator('#add-submit').click();
     await page.locator('#add-dialog[aria-busy="true"]').waitFor();
   }],
+  ['parts', 'desktop', async (page) => {
+    await page.goto(BASE + '/parts.php');
+    await page.waitForLoadState('networkidle');
+  }],
+  ['parts-phone', 'phone', async (page) => {
+    await page.goto(BASE + '/parts.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');

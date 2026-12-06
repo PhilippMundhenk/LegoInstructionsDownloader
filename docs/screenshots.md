@@ -41,6 +41,16 @@ download runs, the dialog shows what is happening and the page behind it is lock
 | ![The add dialog on a phone](screenshots/add-light.png) | ![The add dialog while downloading](screenshots/add-busy-light.png) |
 | ![The add dialog on a phone, dark](screenshots/add-dark.png) | ![The add dialog while downloading, dark](screenshots/add-busy-dark.png) |
 
+## Parts
+
+The parts of all owned sets, per part and colour, with picture, colour, the sets they come from and
+the count; search, colour, category and set filters, and the exports.
+
+| Light | Dark |
+| --- | --- |
+| ![The parts library, light](screenshots/parts-light.png) | ![The parts library, dark](screenshots/parts-dark.png) |
+| ![The parts library on a phone, light](screenshots/parts-phone-light.png) | ![The parts library on a phone, dark](screenshots/parts-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the

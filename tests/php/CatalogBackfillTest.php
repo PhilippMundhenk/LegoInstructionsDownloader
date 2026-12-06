@@ -9,6 +9,7 @@ use Studstash\Catalog;
 use Studstash\Library;
 use Studstash\Log;
 use Studstash\Meta;
+use Studstash\PartsInventory;
 use Studstash\SetId;
 
 final class CatalogBackfillTest extends TestCase
@@ -98,5 +99,44 @@ final class CatalogBackfillTest extends TestCase
         chmod("{$this->dir}/sets/lego/6080", 0555);
         $this->assertSame(1, $this->backfill()->run()['error']);
         $this->assertStringContainsString('lego/6080: ERROR Could not write set.txt', (string) file_get_contents("{$this->dir}/test.log"));
+    }
+
+    public function testWritesPartsListsForSetsTheCatalogKnows(): void
+    {
+        $this->fixtures();
+        $this->file('sets/lego/31099/set.txt', "name: Plane\ninventory_version: 1\n");
+        $this->file('sets/lego/10002/set.txt', "name: Car\n");
+        $this->file('sets/lego/10002/parts.tsv', "# source: bricklink\npart\tcolor\tquantity\tspare\tkind\n3001\t4\t1\t0\tpart\n");
+        $this->installCatalog();
+        $this->backfill()->run();
+        $pug = PartsInventory::read("{$this->dir}/30640/parts.tsv");
+        $this->assertSame(['rebrickable', '30640-1', '1'], [$pug['meta']['source'], $pug['meta']['set'], $pug['meta']['version']]);
+        $this->assertSame([['part' => '3003', 'color' => '15', 'quantity' => 3, 'spare' => false, 'kind' => 'part', 'note' => '']], $pug['rows']);
+        $this->assertSame('1', PartsInventory::read("{$this->dir}/sets/lego/31099/parts.tsv")['meta']['version'], 'the chosen inventory version');
+        $this->assertSame('bricklink', PartsInventory::read("{$this->dir}/sets/lego/10002/parts.tsv")['meta']['source'], 'another source is kept');
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/375/parts.tsv");
+        $this->assertFileDoesNotExist("{$this->dir}/sets/lego/99999/parts.tsv");
+
+        // a set checked before parts lists existed gets one on the next run
+        unlink("{$this->dir}/sets/lego/6080/parts.tsv");
+        $this->assertSame(['checked' => 1, 'filled' => 1], array_slice($this->backfill()->run(), 0, 2));
+        // a version the catalog does not have falls back to the latest
+        $this->file('sets/lego/31099/set.txt', "name: Plane\ninventory_version: 7\n");
+        $this->backfill()->one(SetId::parse('31099'));
+        $this->assertSame('2', PartsInventory::read("{$this->dir}/sets/lego/31099/parts.tsv")['meta']['version']);
+    }
+
+    public function testUnwritablePartsList(): void
+    {
+        if (self::isRoot()) {
+            $this->markTestSkipped('root ignores permissions');
+        }
+        $this->file('sets/lego/6080/set.txt', "name: x\n");
+        $this->file('sets/lego/6080/parts.tsv', "# source: rebrickable\npart\tcolor\tquantity\tspare\tkind\n");
+        $this->installCatalog();
+        chmod("{$this->dir}/sets/lego/6080/parts.tsv", 0444);
+        chmod("{$this->dir}/sets/lego/6080", 0555);
+        $this->backfill()->one(SetId::parse('6080'));
+        $this->assertStringContainsString('6080-1: ERROR could not write', (string) file_get_contents("{$this->dir}/test.log"));
     }
 }
