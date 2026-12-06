@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/` | PHP library (namespace `Studstash`, PHP 8.2, no Composer at runtime; `bootstrap.php` loads it) |
 | `src/templates/` | page markup, rendered by `Page`: `layout.php` (shared chrome) and one template per page |
-| `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
+| `src/i18n/<lang>/<area>.json` | UI strings in en, de, es, fr, hi, zh, one file per feature area (`core`, `sets`, `add`, `parts`, …) |
 | `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
 | `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0003](adr/0003-bundled-pdfjs.md)) |
 | `public/backup.php`, `backup-api.php`, `backup-download.php`, `src/Backup*.php`, `src/Zip*.php` | backup and restore (#34); `Backup::validate()` decides which paths of an archive are accepted |
@@ -79,8 +79,11 @@ maintainer's go.
 - Changes go through `api.php` as POST with the `X-Studstash: 1` header (cross-site forms cannot
   send it); `Api::sameOrigin()` also checks the Origin.
 - Files in the data folder are written with `AtomicFile`, set changes hold the set's `Lock`.
-- New UI strings go into all six files in `src/i18n/`; `I18nTest` checks that every language has
-  every key.
+- New UI strings go into the feature's own area file in all six languages,
+  `src/i18n/<lang>/<area>.json`; a new feature adds a new area file (the same name in every
+  language) instead of adding to a shared one, so parallel work does not conflict. `I18n` merges
+  them when a language is first used. `I18nTest` checks in CI that every language has every key
+  with the same placeholders, the same area files, and that no key is defined in two files.
 
 ## Adding a page
 
@@ -92,7 +95,7 @@ the menu (theme, language), toasts in `#status`, and the footer with the disclai
 2. Add `public/<page>.php`: load the config and the locale as `public/index.php` does, then
    `echo Page::render('<page>', $vars, $i18n, $_COOKIE, $version, '<page>', ['js/<page>.js'], $title);`
    with the same security headers.
-3. Add the link to `Page::NAV` (`id`, `href`, label key) and the label to all six `src/i18n/*.json`.
+3. Add the link to `Page::NAV` (`id`, `href`, label key) and the label to `src/i18n/<lang>/core.json` in all six languages.
    Strings the script needs go into `I18n::JS_KEYS`.
 4. Colours only from the tokens at the top of `css/main.css` (docs/BRANDING.md); components
    (`.btn`, `.btn-primary`, `.icon-btn`, `.section-title`, `.card`, `.empty`, `.toast`) are shared.

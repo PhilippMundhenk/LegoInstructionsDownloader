@@ -1,0 +1,18 @@
+{
+  "minifigs.title": "Minifigures",
+  "minifigs.intro": "Every minifigure in the house: from the sets you own and loose ones. Mark the lost ones; they no longer count in the parts library.",
+  "minifigs.empty": "No minifigures yet. They come from the parts lists of your sets and from loose minifigures.",
+  "minifigs.summary": "%d minifigures, %d lost",
+  "minifigs.search_placeholder": "Name, number or set",
+  "minifigs.source_label": "Source",
+  "minifigs.source_all": "All",
+  "minifigs.source_set": "From sets",
+  "minifigs.source_loose": "Loose",
+  "minifigs.source_lost": "Lost",
+  "minifigs.from_set": "From set",
+  "minifigs.loose": "Loose",
+  "minifigs.lost": "Lost",
+  "minifigs.lost_n": "%d lost",
+  "minifigs.of": "of %d lost",
+  "minifigs.none": "No minifigures match."
+}

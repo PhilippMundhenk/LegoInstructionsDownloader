@@ -1,0 +1,18 @@
+{
+  "setpage.back": "← Teile",
+  "setpage.not_found": "Dieses Set gibt es nicht.",
+  "setpage.year": "%s",
+  "setpage.theme": "%s",
+  "setpage.pieces": "%s Teile",
+  "setpage.quantity_label": "Anzahl im Besitz",
+  "setpage.save": "Speichern",
+  "setpage.saved": "Gespeichert: %d Exemplare.",
+  "setpage.failed": "Speichern fehlgeschlagen: %s",
+  "setpage.parts": "Teile dieses Sets",
+  "setpage.no_parts": "Noch keine Teileliste. Sie wird aus dem Katalog ergänzt, wenn der Katalog das Set kennt.",
+  "setpage.counted": "Pro Exemplar; die Teilebibliothek zählt sie %d-mal.",
+  "setpage.version": "Inventarversion %s von %s.",
+  "setpage.in_library": "In der Teilebibliothek zeigen",
+  "setpage.minifig": "Minifigur",
+  "setpage.spare": "Ersatz"
+}

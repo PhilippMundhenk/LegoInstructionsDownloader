@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "Enregistrement…",
+  "corrections.failed": "Impossible d'enregistrer : %s",
+  "corrections.title": "Corrections",
+  "corrections.intro": "Ce qui est vraiment dans la boîte : pièces de rechange, pièces données ou perdues, pièces en plus. Les corrections comptent une fois, pour tous les exemplaires, et une mise à jour du catalogue ne les change jamais.",
+  "corrections.count_spares": "Compter les pièces de rechange de la boîte",
+  "corrections.remove": "Retirer",
+  "corrections.add": "Ajouter",
+  "corrections.is_spare": "pièce de rechange",
+  "corrections.part": "Pièce",
+  "corrections.color": "Couleur",
+  "corrections.no_color": "Sans couleur",
+  "corrections.quantity": "Quantité",
+  "corrections.note": "Note"
+}

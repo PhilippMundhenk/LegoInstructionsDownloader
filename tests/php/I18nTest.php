@@ -53,6 +53,32 @@ final class I18nTest extends TestCase
         $this->assertSame(['en', 'de', 'es', 'fr', 'hi', 'zh'], array_keys(I18n::LOCALES));
     }
 
+    public function testEveryLanguageHasTheSameAreasAndNoKeyTwice(): void
+    {
+        $i18n = new I18n('en');
+        $areas = $i18n->areas('en');
+        $this->assertContains('core', $areas);
+        foreach (array_keys(I18n::LOCALES) as $locale) {
+            $this->assertSame($areas, $i18n->areas($locale), "$locale has the same area files as en");
+            $this->assertSame([], $i18n->duplicates($locale), "$locale: no key in two files");
+        }
+    }
+
+    public function testAreaFilesAreMergedAndDuplicatesFound(): void
+    {
+        $dir = $this->dir;
+        mkdir("$dir/de");
+        file_put_contents("$dir/de/a.json", '{"one":"Eins","two":"Zwei (a)"}');
+        file_put_contents("$dir/de/b.json", '{"two":"Zwei (b)","three":"Drei"}');
+        file_put_contents("$dir/de/broken.json", 'not json');
+        file_put_contents("$dir/de.json", '{"zero":"Null"}');
+        $de = new I18n('de', $dir);
+        $this->assertSame(['zero' => 'Null', 'one' => 'Eins', 'two' => 'Zwei (a)', 'three' => 'Drei'], $de->catalog('de'));
+        $this->assertSame(['two' => ['de/a.json', 'de/b.json']], $de->duplicates('de'));
+        $this->assertSame(['a', 'b', 'broken'], $de->areas('de'));
+        $this->assertSame([], $de->areas('fr'));
+    }
+
     public function testJsStringsCoverTheScriptsKeys(): void
     {
         $strings = (new I18n('en'))->jsStrings();

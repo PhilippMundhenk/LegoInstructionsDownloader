@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "Guardando…",
+  "corrections.failed": "No se pudo guardar: %s",
+  "corrections.title": "Correcciones",
+  "corrections.intro": "Lo que de verdad hay en la caja: piezas de repuesto, piezas regaladas o perdidas, piezas extra. Las correcciones cuentan una vez, para todas las copias, y una actualización del catálogo nunca las cambia.",
+  "corrections.count_spares": "Contar las piezas de repuesto de la caja",
+  "corrections.remove": "Quitar",
+  "corrections.add": "Añadir",
+  "corrections.is_spare": "pieza de repuesto",
+  "corrections.part": "Pieza",
+  "corrections.color": "Color",
+  "corrections.no_color": "Sin color",
+  "corrections.quantity": "Cantidad",
+  "corrections.note": "Nota"
+}

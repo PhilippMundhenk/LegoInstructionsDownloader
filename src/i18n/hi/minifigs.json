@@ -1,0 +1,18 @@
+{
+  "minifigs.title": "मिनीफ़िगर",
+  "minifigs.intro": "घर के सभी मिनीफ़िगर: आपके सेटों से और अलग वाले। खोए हुए चिह्नित करें; फिर वे पुर्ज़ों के संग्रह में नहीं गिने जाते।",
+  "minifigs.empty": "अभी कोई मिनीफ़िगर नहीं। ये आपके सेटों की पुर्ज़ा-सूचियों और अलग मिनीफ़िगरों से आते हैं।",
+  "minifigs.summary": "%d मिनीफ़िगर, %d खोए",
+  "minifigs.search_placeholder": "नाम, नंबर या सेट",
+  "minifigs.source_label": "स्रोत",
+  "minifigs.source_all": "सभी",
+  "minifigs.source_set": "सेटों से",
+  "minifigs.source_loose": "अलग",
+  "minifigs.source_lost": "खोए हुए",
+  "minifigs.from_set": "सेट से",
+  "minifigs.loose": "अलग",
+  "minifigs.lost": "खोया",
+  "minifigs.lost_n": "%d खोए",
+  "minifigs.of": "%d में से खोए",
+  "minifigs.none": "कोई मिनीफ़िगर मेल नहीं खाता।"
+}

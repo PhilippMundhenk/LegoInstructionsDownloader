@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Studstash;
 
-/** UI strings in six languages (src/i18n/<locale>.json); English is the source and fallback. */
+/**
+ * UI strings in six languages; English is the source and fallback. Each feature keeps its own file
+ * per language, src/i18n/<locale>/<area>.json (#94), so parallel work does not touch the same
+ * files; they are merged when a language is first used. A single <locale>.json is read too.
+ */
 final class I18n
 {
     /** Shown in the switcher in this order. */
@@ -83,10 +87,51 @@ final class I18n
     public function catalog(string $locale): array
     {
         if (!isset($this->catalogs[$locale])) {
-            $data = is_file("{$this->dir}/$locale.json") ? json_decode((string) file_get_contents("{$this->dir}/$locale.json"), true) : null;
-            $this->catalogs[$locale] = is_array($data) ? $data : [];
+            $merged = [];
+            foreach ($this->read($locale) as $strings) {
+                $merged += $strings;
+            }
+            $this->catalogs[$locale] = $merged;
         }
         return $this->catalogs[$locale];
+    }
+
+    /**
+     * Keys that more than one file of a language defines, with the files (the CI check, I18nTest).
+     *
+     * @return array<string, list<string>>
+     */
+    public function duplicates(string $locale): array
+    {
+        $seen = [];
+        foreach ($this->read($locale) as $file => $strings) {
+            foreach (array_keys($strings) as $key) {
+                $seen[$key][] = $file;
+            }
+        }
+        return array_filter($seen, fn (array $files): bool => count($files) > 1);
+    }
+
+    /** @return list<string> the area files of a language, e.g. core, sets, add */
+    public function areas(string $locale): array
+    {
+        return array_map(fn (string $f): string => basename($f, '.json'), glob("{$this->dir}/$locale/*.json") ?: []);
+    }
+
+    /** @return array<string, array<string, string>> file name => strings, the single file first, then the areas by name */
+    private function read(string $locale): array
+    {
+        $files = glob("{$this->dir}/$locale/*.json") ?: [];
+        sort($files);
+        if (is_file("{$this->dir}/$locale.json")) {
+            array_unshift($files, "{$this->dir}/$locale.json");
+        }
+        $out = [];
+        foreach ($files as $file) {
+            $data = json_decode((string) file_get_contents($file), true);
+            $out[basename(dirname($file)) . '/' . basename($file)] = is_array($data) ? $data : [];
+        }
+        return $out;
     }
 
     /** Translates a key; %s and %d are filled from $args. Missing keys fall back to English, then the key. */
