@@ -28,10 +28,13 @@
 }
 .corrections-form .form-status { flex-basis: 100%; }
 
-.field { display: grid; gap: 4px; min-width: 140px; flex: 1; }
+.field { display: grid; gap: 4px; flex: 1 1 160px; min-width: 0; }
 .field--small { flex: 0 0 110px; min-width: 0; }
 .field--check { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: var(--target); }
 .field input:not([type="checkbox"]), .field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   min-height: var(--target);
   padding: 0 10px;
   border: 1px solid var(--muted);
