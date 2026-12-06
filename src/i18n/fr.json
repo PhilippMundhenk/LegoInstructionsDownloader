@@ -281,5 +281,12 @@
   "backup.result": "%d fichiers restaurés ; %d fichiers différents ont été laissés tels quels.",
   "backup.failed": "Restauration impossible : %s",
   "backup.checking": "Vérification de la sauvegarde …",
-  "backup.no_file": "Choisissez d'abord le zip de sauvegarde."
+  "backup.no_file": "Choisissez d'abord le zip de sauvegarde.",
+  "add.source": "D'où",
+  "add.source_auto": "Automatique (toutes les sources tour à tour)",
+  "add.error.source": "%s est désactivé dans les réglages. Choisis une autre source ou Automatique.",
+  "add.another_copy": "Ajouter un autre exemplaire de %s",
+  "add.copy_added": "%s : tu as maintenant %d exemplaires.",
+  "card.no_instructions_found": "Aucune instruction trouvée",
+  "card.where_to_look": "À chercher sur :"
 }

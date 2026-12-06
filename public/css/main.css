@@ -765,6 +765,22 @@ input.big-input {
 
 .add-choices[hidden] { display: none; }
 
+.add-copy-note { margin: 0; font-weight: 600; }
+
+.add-source-label { margin-top: 16px; }
+#add-source { width: 100%; }
+
+.missing-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--warn);
+  border-radius: 999px;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.where-to-look { display: block; margin-top: 6px; }
+
 .choices-question { margin: 0; font-weight: 600; }
 
 .btn.choice {

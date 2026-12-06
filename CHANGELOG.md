@@ -133,6 +133,10 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Sources in the page (#52): advanced mode chooses the source in the add dialog (automatic or one
+  enabled source); a set kept without instructions shows "No instructions found" and, in advanced
+  mode, where to look; a set number already owned offers "Add another copy" (`api.php?action=add_copy`,
+  only ever adds, also in simple mode)
 - Set cards link to the set's page (title, and *Parts and copies* in the card menu) and show a
   ×N badge when more than one copy is owned (#80)
 - Simple and advanced mode (#14): simple by default (add, browse, open; larger text and 48 px

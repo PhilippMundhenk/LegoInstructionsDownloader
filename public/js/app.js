@@ -49,6 +49,9 @@
     const progressText = document.getElementById('add-progress-text');
     const addError = document.getElementById('add-error');
     const choicesBox = document.getElementById('add-choices');
+    const copiesBox = document.getElementById('add-copies');
+    // advanced mode with more than one source (#52): automatic, or one chosen source
+    const sourceSelect = document.getElementById('add-source');
     let busy = false;
     let added = [];
 
@@ -132,13 +135,15 @@
     async function addOne(number) {
         let data;
         try {
-            data = await post('download', { set_id: number, only_new: '1' });
+            const params = { set_id: number, only_new: '1' };
+            if (sourceSelect && sourceSelect.value !== '') params.source = sourceSelect.value;
+            data = await post('download', params);
         } catch (err) {
             return tr('add.error.network');
         }
         if (data.owned) {
             const o = Object.values(data.owned)[0];
-            return { message: tr('add.already', o.name, o.number) };
+            return { message: tr('add.already', o.name, o.number), copy: { id: Object.keys(data.owned)[0], number: o.number, name: o.name } };
         }
         if (data.needs_choice) return { number: number, choices: Object.values(data.choices)[0] };
         if (data.ok) {
@@ -147,6 +152,7 @@
             return null;
         }
         if (data.kind === 'invalid') return tr('add.error.invalid', data.invalid);
+        if (data.kind === 'source') return tr('add.error.source', sourceSelect.value);
         const kind = Object.values(data.kinds || {})[0] || 'failed';
         if (kind === 'partial') added.push({ id: Object.keys(data.results)[0], number: number, missing: false });
         const keys = { not_found: 'add.error.not_found', partial: 'add.error.partial' };
@@ -164,9 +170,11 @@
         }
         showErrors([]);
         showChoices(null);
+        showCopies([]);
         lock(true);
         const failed = [];
         const messages = [];
+        const copies = [];
         let pending = null;
         for (let i = 0; i < numbers.length; i++) {
             progressText.textContent = numbers.length === 1
@@ -180,6 +188,7 @@
                 else {
                     failed.pop();
                     messages.push(answer.message);
+                    copies.push(answer.copy);
                 }
             }
         }
@@ -195,7 +204,40 @@
         showErrors(messages);
         addInput.focus();
         showChoices(pending);
+        showCopies(copies);
     });
+
+    // A set already owned (#29, #63): a button adds one more copy; it only ever adds, so it works
+    // in simple mode too
+    function showCopies(owned) {
+        copiesBox.hidden = owned.length === 0;
+        copiesBox.replaceChildren(...owned.map((o) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn add-copy';
+            b.textContent = tr('add.another_copy', o.name);
+            b.addEventListener('click', async () => {
+                b.disabled = true;
+                let data;
+                try {
+                    data = await post('add_copy', { set_id: o.id });
+                } catch (err) {
+                    data = { ok: false };
+                }
+                const note = document.createElement('p');
+                note.className = 'add-copy-note';
+                if (data.ok) {
+                    note.textContent = tr('add.copy_added', o.name, data.quantity);
+                    added.push({ id: o.id, number: o.number, missing: false });
+                    addCancel.textContent = tr('add.close');
+                } else {
+                    note.textContent = tr('add.error.failed', o.number);
+                }
+                b.replaceWith(note);
+            });
+            return b;
+        }));
+    }
 
     if (!cards) return;
     let items = Array.from(cards.children);

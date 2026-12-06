@@ -155,6 +155,22 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('id="pin-dialog"', $html);
     }
 
+    public function testSourceChoiceAndNoInstructions(): void
+    {
+        $this->file('sets/lego/10004/set.txt', "name: Retired\ninstructions_missing: 2026-12-06\n");
+        $page = fn (array $cookie, array $sources): string => Page::index(new Library($this->dir), new I18n('en'), $cookie, '1', null, $sources);
+        $html = $page([Mode::COOKIE => 'advanced'], ['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false]);
+        $this->assertStringContainsString('<option value="archive.org">archive.org</option>', $html);
+        $this->assertStringNotContainsString('brickinstructions.com</option>', $html);
+        $this->assertStringContainsString('<span class="missing-badge">No instructions found</span>', $html);
+        $this->assertStringContainsString('href="https://archive.org/search?query=lego+10004"', $html);
+        $this->assertStringNotContainsString('id="add-source"', $page([Mode::COOKIE => 'advanced'], ['lego.com' => true]), 'one source: nothing to choose');
+        $simple = $page([], ['lego.com' => true, 'archive.org' => true]);
+        $this->assertStringNotContainsString('id="add-source"', $simple);
+        $this->assertStringNotContainsString('where-to-look', $simple);
+        $this->assertStringContainsString('missing-badge', $simple);
+    }
+
     public function testBrandLabels(): void
     {
         $this->assertSame('LEGO', Page::brandLabel('lego'));

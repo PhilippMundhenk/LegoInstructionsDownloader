@@ -28,6 +28,7 @@ final class I18n
         'add.error.empty', 'add.error.invalid', 'add.error.not_found', 'add.error.partial', 'add.error.failed', 'add.error.network',
         'add.choose', 'add.pieces', 'add.owned', 'add.already',
         'pin.wrong', 'mode.failed',
+        'add.error.source', 'add.another_copy', 'add.copy_added',
         'count.set', 'count.sets', 'pwa.offline', 'pwa.updated',
     ];
 
