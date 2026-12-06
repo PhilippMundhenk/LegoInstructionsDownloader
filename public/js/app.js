@@ -485,17 +485,13 @@
 
     function endSelection() {
         cards.classList.remove('selecting');
-        for (const it of items) {
-            it.classList.remove('is-selected');
-            it.removeAttribute('aria-selected');
-        }
+        for (const it of items) it.classList.remove('is-selected');
         selectBar.hidden = true;
     }
 
     if (selectStart) {
         selectStart.addEventListener('click', () => {
             cards.classList.add('selecting');
-            for (const it of items) it.setAttribute('aria-selected', 'false');
             selectBar.hidden = false;
             refreshSelection();
         });
@@ -508,9 +504,8 @@
             if (!card) return;
             e.preventDefault();
             e.stopImmediatePropagation();
-            const on = !card.classList.contains('is-selected');
-            card.classList.toggle('is-selected', on);
-            card.setAttribute('aria-selected', on ? 'true' : 'false');
+            // the count in the bar is a live region, so the change is announced
+            card.classList.toggle('is-selected');
             refreshSelection();
         }, true);
     }
