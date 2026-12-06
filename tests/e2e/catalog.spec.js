@@ -20,7 +20,7 @@ test('downloads the catalog and fills in the sets', async ({ page }) => {
   await page.getByRole('link', { name: 'Catalog' }).click();
   await expect(page).toHaveTitle('Catalog · Studstash');
   await expect(fact(page, 'downloaded')).toHaveText('Not downloaded yet');
-  await expect(page.getByRole('link', { name: 'Rebrickable' })).toHaveAttribute('href', 'https://rebrickable.com/');
+  await expect(page.locator('main').getByRole('link', { name: 'Rebrickable' })).toHaveAttribute('href', 'https://rebrickable.com/');
   await page.getByRole('button', { name: 'Download catalog' }).click();
   await expect(status(page)).toHaveText('Catalog updated. Details filled in for 4 sets.', { timeout: 20000 });
   await expect(status(page)).toHaveClass(/ok/);
