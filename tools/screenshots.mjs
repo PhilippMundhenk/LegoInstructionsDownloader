@@ -18,7 +18,7 @@ const SIM_PORT = 8875;
 const BASE = `http://127.0.0.1:${PORT}`;
 // the demo data is set up in advanced mode (#14); the pictures show simple mode unless a screen switches
 const ADMIN = { 'X-Studstash': '1', Cookie: 'studstash_mode=advanced' };
-const SETS = '6080, 10001, 10002, 10011, 10012, 10013, 10014, 10015, 10016';
+const SETS = '6080, 10001, 10002, 10011, 10012, 10013, 10014, 10015, 10016, 10017, 10018';
 const DEVICES = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },

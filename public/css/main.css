@@ -79,6 +79,47 @@
 
 * { box-sizing: border-box; }
 
+/* The photo stage (#126): every picture of a set, booklet, part or minifigure sits on the same
+   light, neutral panel in both themes, so white and transparent product photos look alike and a
+   dark product stays visible. Pictures are never cropped: they are scaled to fit, centred. */
+:root {
+  --stage: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #F4F2EE 60%, #E8E5DF 100%);
+  --stage-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.photo-stage,
+.card-image,
+.set-picture,
+.instruction,
+.search-result img,
+.part-img,
+.build-img,
+.loose-photo,
+.minifig-photo {
+  background: var(--stage) !important;
+  box-shadow: var(--stage-edge);
+}
+
+.photo-stage img,
+.card-image img,
+.set-picture,
+.instruction img,
+.search-result img,
+.part-img,
+.build-img,
+.loose-photo,
+.minifig-photo {
+  object-fit: contain !important;
+  object-position: center;
+}
+
+/* no picture: the plain field with its dashed edge, not the stage */
+.part-img--none { background: var(--field) !important; box-shadow: none; }
+
+/* a little room around the picture on the stage, so nothing touches the edge */
+.card-image img { padding: 6px; }
+.instruction img { padding: 2px; }
+
 /* The hidden attribute always wins: component classes that set display (flex, grid, inline-flex)
    would otherwise show elements the page has hidden, as happened with .btn and .viewer-item. */
 [hidden] { display: none !important; }
@@ -719,7 +760,7 @@ input[type="checkbox"] {
 
 .instruction:hover { border-color: var(--primary); }
 
-.instruction img { width: 100%; height: 100%; object-fit: cover; }
+.instruction img { width: 100%; height: 100%; }
 
 .pdf-badge {
   font-family: var(--mono);

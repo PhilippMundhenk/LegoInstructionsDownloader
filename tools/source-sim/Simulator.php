@@ -174,8 +174,14 @@ final class Simulator
         if (str_ends_with($file, '.pdf')) {
             return [200, 'application/pdf', self::pdf("simulated instructions $file")];
         }
+        $style = '';
+        foreach ($this->sets as $set) {
+            if (is_array($set) && in_array($file, $set['images'] ?? [], true)) {
+                $style = (string) ($set['picture'] ?? '');
+            }
+        }
         // always a PNG, also behind .jpg names: browsers sniff the type
-        return [200, str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg', self::picture($file, $thumbnail)];
+        return [200, str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg', self::picture($file, $thumbnail, $style)];
     }
 
     /**
@@ -219,15 +225,27 @@ final class Simulator
      * A synthetic picture for the screenshots: a small model of stacked coloured blocks, its shape
      * and colours derived from the file name; a thumbnail is the same on a white instruction page.
      */
-    public static function picture(string $file, bool $thumbnail): string
+    public static function picture(string $file, bool $thumbnail, string $style = ''): string
     {
+        // $style (#126): "portrait" (taller than wide), "transparent" (no background), "dark"
+        // (a dark backdrop); several separated by spaces
+        $styles = explode(' ', $style);
+        $alpha = in_array('transparent', $styles, true);
         [$w, $h, $bg] = $thumbnail ? [96, 128, [0xFF, 0xFF, 0xFF]] : [320, 240, [0xF1, 0xEE, 0xE8]];
+        if (!$thumbnail && in_array('portrait', $styles, true)) {
+            [$w, $h] = [240, 320];
+        }
+        if (in_array('dark', $styles, true)) {
+            $bg = [0x22, 0x24, 0x28];
+        }
+        $px = static fn (array $c, int $a = 255): string => $alpha ? pack('C4', ...$c, ...[$a]) : pack('C3', ...$c);
+        $bpp = $alpha ? 4 : 3;
         $seed = crc32($file);
-        $rows = array_fill(0, $h, str_repeat(pack('C3', ...$bg), $w));
-        $rect = static function (int $x, int $y, int $rw, int $rh, array $c) use (&$rows): void {
-            $fill = str_repeat(pack('C3', ...$c), $rw);
+        $rows = array_fill(0, $h, str_repeat($px($bg, 0), $w));
+        $rect = static function (int $x, int $y, int $rw, int $rh, array $c) use (&$rows, $px, $bpp): void {
+            $fill = str_repeat($px($c), $rw);
             for ($yy = $y; $yy < $y + $rh; $yy++) {
-                $rows[$yy] = substr_replace($rows[$yy], $fill, $x * 3, strlen($fill));
+                $rows[$yy] = substr_replace($rows[$yy], $fill, $x * $bpp, strlen($fill));
             }
         };
         $u = intdiv($w, 16);
@@ -253,7 +271,7 @@ final class Simulator
                 $rect($j, $y, 1, $bh, $shade);
             }
         }
-        return self::png($w, $h, $rows, false);
+        return self::png($w, $h, $rows, $alpha);
     }
 
     /** Neutral greys of the part pictures: face, top, shade, outline. */
