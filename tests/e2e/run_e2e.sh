@@ -40,7 +40,7 @@ for f in index.php list.php log.php download.php delete.php rename.php sold.php 
          i18n.php main.css favicon.svg lib.php fetch.sh migrate.sh; do
     cp "$ROOT/$f" "$DOCROOT/"
 done
-cp -r "$ROOT/i18n" "$DOCROOT/i18n"
+cp -R "$ROOT/i18n" "$DOCROOT/i18n"
 chmod +x "$DOCROOT/fetch.sh" "$DOCROOT/migrate.sh"
 ln -s "$DOWNLOADS" "$DOCROOT/downloads"
 
@@ -134,13 +134,13 @@ grep -q '#30640' "$HOME_BODY" \
 
 # 3. main.css served as CSS
 hdr=$(curl -s -D - -o /dev/null "$BASE/main.css")
-echo "$hdr" | head -1 | grep -q '200 OK' \
+grep -q '200 OK' <<<"$(head -1 <<<"$hdr")" \
     && ok "GET /main.css -> 200" \
     || bad "GET /main.css -> $(echo "$hdr" | head -1)"
-echo "$hdr" | tr -d '\r' | grep -qi '^content-type: text/css' \
+grep -qi '^content-type: text/css' <<<"$(tr -d '\r' <<<"$hdr")" \
     && ok "GET /main.css -> Content-Type text/css" \
     || bad "GET /main.css -> wrong Content-Type ($(echo "$hdr" | tr -d '\r' | grep -i content-type))"
-curl -sf "$BASE/main.css" | grep -q ':root' \
+grep -q ':root' <<<"$(curl -sf "$BASE/main.css")" \
     && ok "GET /main.css -> body contains :root vars" \
     || bad "GET /main.css -> CSS body missing :root"
 
@@ -159,11 +159,11 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/downloads/30640/6447079.pdf
 
 # 6. download.php JSON endpoint behaves on input
 resp=$(curl -s -X POST -d 'set_id=' "$BASE/download.php")
-echo "$resp" | grep -q '"ok":false' && echo "$resp" | grep -q 'No set ID' \
+grep -q '"ok":false' <<<"$resp" && grep -q 'No set ID' <<<"$resp" \
     && ok "POST /download.php (empty) -> ok:false + 'No set ID'" \
     || bad "POST /download.php (empty) -> unexpected: $resp"
 resp=$(curl -s -X POST -d 'set_id=abc' "$BASE/download.php")
-echo "$resp" | grep -q '"ok":false' \
+grep -q '"ok":false' <<<"$resp" \
     && ok "POST /download.php (invalid id) -> ok:false" \
     || bad "POST /download.php (invalid id) -> unexpected: $resp"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X GET "$BASE/download.php")
@@ -172,7 +172,7 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X GET "$BASE/download.php")
 
 # 7. log.php reads the log file
 echo 'test-log-line' >> "$LEGO_LOG_FILE"
-curl -sf "$BASE/log.php" | grep -q 'test-log-line' \
+grep -q 'test-log-line' <<<"$(curl -sf "$BASE/log.php")" \
     && ok "GET /log.php -> shows lego.log content" \
     || bad "GET /log.php -> does not show lego.log content"
 
@@ -221,7 +221,7 @@ grep -q '5 sets' "$SOLD_BODY" \
 
 # 9g. sold.php round trip: mark 30640 sold, check the marker, unmark it.
 resp=$(curl -s -X POST -d 'set_id=30640&sold=1' "$BASE/sold.php")
-echo "$resp" | grep -q '"ok":true' && echo "$resp" | grep -q '"sold":true' \
+grep -q '"ok":true' <<<"$resp" && grep -q '"sold":true' <<<"$resp" \
     && ok "POST /sold.php sold=1 -> ok:true, sold:true" \
     || bad "POST /sold.php sold=1 -> unexpected: $resp"
 [[ -f "$DOWNLOADS/30640/sold.txt" ]] \
@@ -231,18 +231,18 @@ grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' "$DOWNLOADS/30640/sold.txt" 2>/dev/null 
     && ok "POST /sold.php sold=1 -> sold.txt holds an ISO date" \
     || bad "POST /sold.php sold=1 -> sold.txt content odd: $(cat "$DOWNLOADS/30640/sold.txt" 2>/dev/null)"
 resp=$(curl -s -X POST -d 'set_id=30640&sold=0' "$BASE/sold.php")
-echo "$resp" | grep -q '"ok":true' && echo "$resp" | grep -q '"sold":false' \
+grep -q '"ok":true' <<<"$resp" && grep -q '"sold":false' <<<"$resp" \
     && ok "POST /sold.php sold=0 -> ok:true, sold:false" \
     || bad "POST /sold.php sold=0 -> unexpected: $resp"
 [[ ! -f "$DOWNLOADS/30640/sold.txt" ]] \
     && ok "POST /sold.php sold=0 -> sold.txt removed" \
     || bad "POST /sold.php sold=0 -> sold.txt still present"
 resp=$(curl -s -X POST -d 'set_id=30640&sold=maybe' "$BASE/sold.php")
-echo "$resp" | grep -q '"ok":false' \
+grep -q '"ok":false' <<<"$resp" \
     && ok "POST /sold.php (bad sold value) -> ok:false" \
     || bad "POST /sold.php (bad sold value) -> unexpected: $resp"
 resp=$(curl -s -X POST -d 'set_id=../etc&sold=1' "$BASE/sold.php")
-echo "$resp" | grep -q '"ok":false' \
+grep -q '"ok":false' <<<"$resp" \
     && ok "POST /sold.php (traversal id) -> ok:false" \
     || bad "POST /sold.php (traversal id) -> unexpected: $resp"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X GET "$BASE/sold.php")
