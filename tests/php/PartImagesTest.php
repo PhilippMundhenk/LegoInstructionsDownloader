@@ -85,7 +85,47 @@ final class PartImagesTest extends TestCase
     {
         $this->installCatalog(base: SimServer::url() . '/nowhere');
         $this->assertSame(404, $this->images()->respond(['part' => '3001', 'color' => '4'])->status);
-        $this->assertStringContainsString('no picture for 3001 in colour 4 from ' . SimServer::url() . '/nowhere/media/parts/elements/3001-4.jpg', (string) file_get_contents("{$this->dir}/test.log"));
+        $sim = SimServer::url();
+        $this->assertStringContainsString("no picture for 3001 Brick 2 x 4 in Red (4): HTTP 404 from $sim/nowhere/media/parts/elements/3001-4.jpg; HTTP 404 from $sim/nowhere/media/thumbs/parts/elements/3001-4.jpg/250x250p.jpg; HTTP 404 from $sim/nowhere/media/parts/ldraw/4/3001.png", (string) file_get_contents("{$this->dir}/test.log"));
+        $this->assertSame('missing', file_get_contents((glob("{$this->dir}/cache/part-images/*.none") ?: [''])[0]));
+    }
+
+    /** #119: a gone element picture is found as the thumbnail, or as the LDraw render */
+    public function testThumbnailAndLdrawRenderAreTried(): void
+    {
+        $this->installCatalog(base: SimServer::url());
+        $this->assertSame(200, $this->images()->respond(['part' => '4073', 'color' => '14'])->status, 'the thumbnail');
+        $this->assertSame(200, $this->images()->respond(['part' => '2780', 'color' => '0'])->status, 'the LDraw render');
+        // no catalog URL at all: the LDraw render on the configured CDN
+        $images = new PartImages($this->dir, new Catalog($this->dir), new HttpClient(5, 0), new Log("{$this->dir}/test.log"), 200, SimServer::url());
+        $this->assertSame(404, $images->respond(['part' => '3062b', 'color' => '47'])->status);
+        $this->assertStringContainsString('no picture for 3062b', (string) file_get_contents("{$this->dir}/test.log"));
+    }
+
+    /** #119: a CDN that is down or refuses (429) is asked again after an hour, not a week */
+    public function testPassingFailuresAreRetriedSooner(): void
+    {
+        $this->installCatalog(base: 'http://127.0.0.1:9');
+        $this->assertSame(404, $this->images()->respond(['part' => '3001', 'color' => '4'])->status);
+        $marker = (glob("{$this->dir}/cache/part-images/*.none") ?: [''])[0];
+        $this->assertSame('transient', file_get_contents($marker));
+        $this->assertStringContainsString('(tried again in an hour)', (string) file_get_contents("{$this->dir}/test.log"));
+        touch($marker, time() - 2 * 3600);
+        $this->installCatalog(base: SimServer::url());
+        $this->assertSame(200, $this->images()->respond(['part' => '3001', 'color' => '4'])->status);
+        $this->assertFileDoesNotExist($marker);
+    }
+
+    public function testCandidates(): void
+    {
+        $this->assertSame([
+            'https://cdn.example/media/parts/elements/4183167.jpg',
+            'https://cdn.example/media/thumbs/parts/elements/4183167.jpg/250x250p.jpg',
+            'https://cdn.example/media/parts/ldraw/27/43722.png',
+        ], PartImages::candidates('https://cdn.example/media/parts/elements/4183167.jpg', '43722', '27', 'https://other.example'));
+        $this->assertSame(['https://other.example/media/parts/ldraw/-1/x%20y.png'], PartImages::candidates(null, 'x y', '-1', 'https://other.example/'));
+        $this->assertSame(['https://img.example/a.webp'], PartImages::candidates('https://img.example/a.webp', '1', 'fig', ''));
+        $this->assertSame([], PartImages::candidates('ftp://x/y.jpg', '1', '2', ''));
     }
 
     public function testInvalidInput(): void

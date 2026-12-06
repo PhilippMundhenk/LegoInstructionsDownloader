@@ -126,6 +126,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Part pictures that were never found (#119): when the catalog's element picture is gone, its
+  thumbnail on the CDN (`/media/thumbs/…/250x250p.jpg`) and then Rebrickable's LDraw render of the
+  part in that colour are tried, also for parts the catalog has no picture of. A miss for a passing
+  reason (no answer, HTTP 429 or 5xx) is tried again after an hour instead of a week. The log names
+  the part and colour in words: `no picture for 43722 Wedge Plate 3 x 2 Right in Lime (27): HTTP 404
+  from …`
 - The container no longer turns unhealthy while the parts page loads many part pictures (#118):
   the health check has a php-cgi of its own in lighttpd, and part pictures are fetched with short
   timeouts (4 s connect, 10 s at most, no retries; were 30 s, 300 s and two retries), at most 4 at

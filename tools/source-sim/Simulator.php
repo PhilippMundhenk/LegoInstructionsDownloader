@@ -35,6 +35,12 @@ final class Simulator
     private const COLOURS = [[0xC6, 0x28, 0x28], [0x2A, 0x6F, 0xDB], [0xFF, 0xC8, 0x3D], [0x2E, 0x7D, 0x32], [0xF5, 0x7C, 0x00], [0x6A, 0x1B, 0x9A], [0x45, 0x5A, 0x64], [0xF4, 0xF4, 0xF4]];
 
     /** When the simulated dumps were built, sent as Last-Modified. */
+    /** Parts whose full element picture is gone (#119); the thumbnail is there unless in NO_THUMB. */
+    public const NO_ELEMENT_PICTURE = ['4073', '2780'];
+    public const NO_THUMB = ['2780'];
+    /** Parts with an LDraw render (/media/parts/ldraw/<colour>/<part>.png). */
+    public const LDRAW_RENDERS = ['2780'];
+
     /** How long a picture below /slow/ takes (#118). */
     public const SLOW_MS = 1500;
 
@@ -97,8 +103,16 @@ final class Simulator
         if (str_starts_with($path, '/slow/media/') && !str_starts_with($path, '/slow/media/downloads/')) {
             usleep(self::SLOW_MS * 1000);
         }
-        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/parts/elements/([\w.-]+?)-(-?\d+)\.jpg$#', $path, $m)) {
-            return [200, 'image/jpeg', $this->partPicture($m[1])];
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/(thumbs/)?parts/elements/([\w.-]+?)-(-?\d+)\.jpg(/250x250p\.jpg)?$#', $path, $m)) {
+            // as on the real CDN, some full element pictures are gone while the thumbnail exists (#119)
+            $thumb = ($m[1] ?? '') !== '' && ($m[4] ?? '') !== '';
+            if (($m[1] ?? '') !== '' && !$thumb || in_array($m[2], $thumb ? self::NO_THUMB : self::NO_ELEMENT_PICTURE, true)) {
+                return [404, 'text/plain', 'not found'];
+            }
+            return [200, 'image/jpeg', $this->partPicture($m[2])];
+        }
+        if (preg_match('#^/media/parts/ldraw/(-?\d+)/([\w.-]+)\.png$#', $path, $m)) {
+            return in_array($m[2], self::LDRAW_RENDERS, true) ? [200, 'image/png', $this->partPicture($m[2])] : [404, 'text/plain', 'not found'];
         }
         if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/sets/(fig-[\w.-]+)\.jpg$#', $path)) {
             return [200, 'image/jpeg', self::minifigPicture()];
