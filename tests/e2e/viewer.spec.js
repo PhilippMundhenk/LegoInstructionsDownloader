@@ -494,6 +494,7 @@ test.describe('on a tablet', () => {
     await openMenu(page);
     await page.getByRole('button', { name: 'Two pages side by side' }).click();
     await expect(status(page)).toHaveText('Pages 1–2 of 4');
+    await expect(page.locator('#viewer-canvas-2')).toBeVisible();
     const [a, b] = [await canvas(page).boundingBox(), await page.locator('#viewer-canvas-2').boundingBox()];
     expect(a.height).toBeGreaterThanOrEqual(750);
     expect(a.width + b.width).toBeGreaterThan(1180 * 0.95);
