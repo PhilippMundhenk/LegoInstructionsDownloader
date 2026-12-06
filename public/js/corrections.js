@@ -5,7 +5,8 @@
 (function () {
     'use strict';
     const strings = document.getElementById('corrections-i18n');
-    if (!strings) return;
+    const region = document.querySelector('[data-refresh]');
+    if (!strings || !region) return;
     const I18N = JSON.parse(strings.textContent);
     let timer = null;
 
@@ -88,5 +89,5 @@
         }
     }
 
-    bind(document.querySelector('[data-refresh]'));
+    bind(region);
 })();

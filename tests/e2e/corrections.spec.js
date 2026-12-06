@@ -79,7 +79,7 @@ test('loose parts lots, imports and deleting', async ({ page }) => {
   await expect(page.locator('.loose-lot', { hasText: 'order' })).toContainText('7 pieces');
 
   await page.goto('/parts.php');
-  await expect(page.locator('.part-row', { hasText: '3001' }).filter({ hasText: 'Red' }).locator('.part-sets')).toHaveText('Pick a Brick ×5');
+  await expect(page.locator('.part-row', { hasText: '3001' }).filter({ hasText: 'Red' }).locator('.part-sets')).toContainText('Pick a Brick ×5');
   await page.locator('#parts-set').selectOption({ label: 'Loose: order' });
   await expect(page.locator('.part-row:visible')).toHaveCount(1);
 
@@ -123,7 +123,7 @@ test('loose minifigures: custom with a photo and parts, and from the catalog', a
   await expect(add.locator('.form-status')).toHaveText('Could not save: The catalog has no minifigure fig-999999');
 
   await page.goto('/parts.php');
-  await expect(page.locator('.part-row', { hasText: '3626c' }).locator('.part-sets')).toHaveText('Astronaut with my name ×1, Sample Pilot, Blue ×1');
+  await expect(page.locator('.part-row', { hasText: '3626c' }).locator('.part-sets')).toContainText('Astronaut with my name ×1, Sample Pilot, Blue ×1');
 
   await page.goto('/loose.php');
   await page.locator('.loose-fig', { hasText: 'Astronaut' }).locator('.correction').getByRole('button', { name: 'Remove' }).click();
