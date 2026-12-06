@@ -91,6 +91,8 @@ test('failures: printer not ready, a jam, the network, an unknown label', async 
   await page.locator('.bin-card[data-bin="red-bricks"]').getByRole('button', { name: 'Label' }).click();
   await expect(status(page)).toHaveText('That did not work: No such bin or set');
   await page.route(/action=label&/, (route) => route.abort());
+  // the dialog is modal: close it before the next button
+  await page.getByRole('button', { name: 'Close' }).click();
   await page.locator('.bin-card[data-bin="red-bricks"]').getByRole('button', { name: 'Label' }).click();
   await expect(status(page)).toHaveText(/^Network error: /);
 });
@@ -109,7 +111,8 @@ test.describe('simple mode', () => {
   test.use({ mode: 'simple' });
 
   test('no label buttons, printing refused', async ({ page }) => {
-    await setUp(page, { enabled: true, url: `${SIM}/labeler` });
+    // simple mode cannot refresh the catalog or make bins: only the setting
+    writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ labeler: { enabled: true, url: `${SIM}/labeler` } }));
     await page.goto('/bins.php');
     await expect(page.locator('[data-label-kind]')).toHaveCount(0);
     const res = await page.request.post('/label-api.php?action=print', { headers: API_HEADERS, form: { png: 'x' } });
