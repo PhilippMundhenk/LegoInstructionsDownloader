@@ -1,0 +1,22 @@
+{
+  "parttabs.build": "可搭建",
+  "build.title": "我能搭什么？",
+  "build.intro": "本地目录中可以用家里的零件搭出来的套装（完整或只缺几个零件），以及你导入了零件清单的 MOC。",
+  "build.missing_label": "缺少的零件",
+  "build.complete_only": "不缺（只显示完整套装）",
+  "build.up_to": "最多 %d 个",
+  "build.any_color": "不限颜色",
+  "build.include_owned": "包括我已有的套装",
+  "build.search": "搜索",
+  "build.no_index": "目录仍在为此做准备。请一分钟后再试。",
+  "build.summary": "找到 %d 个套装（共检查 %d 个）。",
+  "build.cached": "（已保存的结果）",
+  "build.seconds": "（%s 秒）",
+  "build.none": "没有合适的套装。请允许缺更多零件或不限颜色。",
+  "build.complete": "完整",
+  "build.show_missing": "缺少什么",
+  "build.mocs": "MOC 和其他作品",
+  "build.mocs_intro": "导入 MOC 或第三方套装的零件清单（你下载或购买的 Rebrickable CSV 或 BrickLink XML），查看缺少什么。",
+  "build.source_example": "设计者、商店",
+  "build.no_mocs": "尚未导入 MOC。"
+}

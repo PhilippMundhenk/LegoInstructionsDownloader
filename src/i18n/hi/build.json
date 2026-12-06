@@ -1,0 +1,22 @@
+{
+  "parttabs.build": "बनाएँ",
+  "build.title": "मैं क्या बना सकता हूँ?",
+  "build.intro": "स्थानीय कैटलॉग के वे सेट जो घर के पुर्ज़ों से पूरे या कुछ पुर्ज़ों की कमी के साथ बनते हैं, और वे MOC जिनकी पुर्ज़ा-सूची आपने आयात की है।",
+  "build.missing_label": "गुम पुर्ज़े",
+  "build.complete_only": "कोई नहीं (सिर्फ़ पूरे सेट)",
+  "build.up_to": "अधिकतम %d",
+  "build.any_color": "कोई भी रंग",
+  "build.include_owned": "मेरे अपने सेट भी शामिल करें",
+  "build.search": "खोजें",
+  "build.no_index": "इसके लिए कैटलॉग अभी तैयार हो रहा है। एक मिनट बाद फिर कोशिश करें।",
+  "build.summary": "%d सेट मिले, कुल %d में से।",
+  "build.cached": "(सहेजा गया परिणाम)",
+  "build.seconds": "(%s s)",
+  "build.none": "कोई सेट नहीं बनता। ज़्यादा गुम पुर्ज़े या कोई भी रंग चुनें।",
+  "build.complete": "पूरा",
+  "build.show_missing": "क्या गुम है",
+  "build.mocs": "MOC और अन्य डिज़ाइन",
+  "build.mocs_intro": "किसी MOC या दूसरे निर्माता के सेट की पुर्ज़ा-सूची (Rebrickable CSV या BrickLink XML, जो आपने डाउनलोड या ख़रीदी हो) आयात करें और देखें कि क्या कम है।",
+  "build.source_example": "डिज़ाइनर, दुकान",
+  "build.no_mocs": "अभी कोई MOC आयात नहीं हुआ।"
+}

@@ -26,7 +26,14 @@ final class PartImages
     {
         $part = (string) ($get['part'] ?? '');
         $color = (string) ($get['color'] ?? '');
-        if (isset($get['fig'])) {
+        if (isset($get['set'])) {
+            // a catalog set's picture, for the sets that can be built (#22)
+            $part = (string) $get['set'];
+            $color = 'set';
+            if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $part)) {
+                return new Response(400, 'invalid set', 'text/plain');
+            }
+        } elseif (isset($get['fig'])) {
             $part = (string) $get['fig'];
             $color = 'fig';
             if (!preg_match('/^fig-[0-9]{6}$/', $part)) {
@@ -59,9 +66,11 @@ final class PartImages
 
     private function fetch(string $part, string $color, string $dir, string $file): ?string
     {
-        $url = $color === 'fig'
-            ? (($this->catalog->minifig($part)['img_url'] ?? '') ?: null)
-            : $this->catalog->partImages([[$part, $color]])["$part\t$color"] ?? null;
+        $url = match ($color) {
+            'fig' => ($this->catalog->minifig($part)['img_url'] ?? '') ?: null,
+            'set' => ($this->catalog->set($part)['img_url'] ?? '') ?: null,
+            default => $this->catalog->partImages([[$part, $color]])["$part\t$color"] ?? null,
+        };
         $response = $url !== null && preg_match('#^https?://#', $url) ? $this->http->get($url) : null;
         if ($response === null || $response['status'] !== 200 || self::type($response['body']) === null) {
             if ($url !== null) {

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/bootstrap.php';
 
+use Studstash\BuildPage;
 use Studstash\Catalog;
 use Studstash\Config;
 use Studstash\Library;
@@ -21,12 +22,17 @@ $library = new PartsLibrary($sets, $catalog);
 $format = (string) ($_GET['format'] ?? '');
 // list=missing: the wanted list of all incomplete sets (#26)
 $missing = ($_GET['list'] ?? '') === 'missing' ? new MissingParts($sets) : null;
-$response = PartsExport::respond($library, $catalog, $format, $missing);
+// list=build: what one set (set=) or MOC (moc=) misses to be built (#22)
+$build = ($_GET['list'] ?? '') === 'build';
+$rows = $build ? BuildPage::wanted($_GET, $library, $sets, $catalog) : null;
+$response = $build && $rows === null
+    ? new Studstash\Response(404, 'no such set or MOC', 'text/plain')
+    : PartsExport::respond($library, $catalog, $format, $missing, $rows);
 http_response_code($response->status);
 header('Content-Type: ' . $response->contentType);
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 if ($response->status === 200) {
-    header('Content-Disposition: attachment; filename="studstash-' . ($missing !== null ? 'missing' : 'parts') . '-' . gmdate('Y-m-d') . ($format === 'bricklink' ? '.xml"' : '.csv"'));
+    header('Content-Disposition: attachment; filename="studstash-' . ($build ? 'wanted' : ($missing !== null ? 'missing' : 'parts')) . '-' . gmdate('Y-m-d') . ($format === 'bricklink' ? '.xml"' : '.csv"'));
 }
 echo $response->body;

@@ -73,6 +73,29 @@ final class Buildable
     }
 
     /**
+     * What one catalog set misses, from its line in the build index; null when it is not there.
+     *
+     * @param array<string, int> $owned
+     * @return ?list<array{part: string, color: string, quantity: int}>
+     */
+    public function missingFor(string $setNum, array $owned, bool $ignoreColor): ?array
+    {
+        $fh = BuildIndex::current($this->catalog->dir()) ? fopen($this->catalog->dir() . '/' . BuildIndex::FILE, 'rb') : false;
+        $rows = null;
+        while ($fh !== false && ($line = fgets($fh)) !== false) {
+            if (str_starts_with($line, "$setNum\t")) {
+                $items = explode("\t", rtrim($line, "\n"), 5)[4] ?? '';
+                $rows = self::missing($items, $ignoreColor ? self::byPart($owned) : $owned, $ignoreColor, PHP_INT_MAX);
+                break;
+            }
+        }
+        if ($fh !== false) {
+            fclose($fh);
+        }
+        return $rows;
+    }
+
+    /**
      * What a parts list (an imported MOC) misses, or null when more than $maxMissing.
      *
      * @param list<array{part: string, color: string, quantity: int, kind: string}> $rows
