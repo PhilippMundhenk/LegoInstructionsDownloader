@@ -1,7 +1,7 @@
 # Sources
 
 Where Studstash gets a set's name, pictures and instructions, in the order it tries them. The code
-is in `src/` (`LegoSource`, `ArchiveOrgSource`, `BrickInstructionsSource`, `SourceChain`); the
+is in `src/` (`LegoSource`, `ArchiveOrgSource`, `BrickInstructionsSource`, `CobiSource`, `SourceChain`); the
 simulator that the tests and the browser tests use is `tools/source-sim/`.
 
 ## The chain
@@ -10,7 +10,9 @@ simulator that the tests and the browser tests use is `tools/source-sim/`.
 2. **archive.org**: PDFs that users uploaded. On by default (`sources.archive_org`).
 3. **brickinstructions.com**: page scans of old booklets, made into one PDF. **Off by default**
    (`sources.brickinstructions`), see below.
-4. **No instructions found**: the set is kept with its name and pictures (when a source gave them)
+4. **cobi.eu**: COBI's manuals, for COBI sets only (`cobi/<number>`, #62). On by default
+   (`sources.cobi`).
+5. **No instructions found**: the set is kept with its name and pictures (when a source gave them)
    and `set.txt` gets `instructions_missing: <date>`. The card menu links to where to look
    (catalog pages, archive.org search, the scan archive). Backfill (#49) does not retry the set
    forever: it sees the date.
@@ -48,10 +50,9 @@ and made into `booklet.pdf` (its first page is the cover when none is sent). The
 at most `uploads.max_mb` (100) MB. `GET action=brands` lists the brands, `POST action=brand` adds
 one (`brands/<slug>.txt`). An existing set is never overwritten (HTTP 409).
 
-Not implemented: **Cobi** (`cobi.pl/en/manuals-catalog`) and **Lumibricks**
-(`manuals.lumibricks.com`) as sources. Lumibricks could not be reached from the development
-container and Cobi's catalog was not analysed, so there is nothing to write a tested parser against;
-both are open as a follow-up. Brickset theme pages can be a link-out later.
+COBI sets have a source (`cobi.eu`, below); add them with the number `cobi/<number>` (for example
+`cobi/2149`). **Lumibricks** has none, see "Not used, and why". Brickset theme pages can be a
+link-out later.
 
 ## Backfill for existing sets (#49)
 
@@ -133,12 +134,31 @@ already complete is not looked up again unless the user asks.
 - The name is read from the page title (`LEGO Instructions for set 6080 King's Castle, Castle -
   Lion Knights`); the site writes `{null}` for unknown names, which is dropped.
 
+### cobi.eu (COBI sets, #62)
+
+- The catalog `cobibricks.com/manuals-catalog` (two pages) links about 50 theme pages; each theme
+  page lists its manuals as links to `cobi.eu/instructions/<theme>/<number>-cobi/` with the number
+  and name as text (`2149 BMW R75 (v.1)`, `26609 - Boeing 747`, `26600/s3 - …` for a second
+  edition, stored as `cobi/26600-s3`). The list (number, name, manual URL) is kept in
+  `<data>/cache/cobi-manuals.tsv` and fetched again after 30 days (about 55 requests, one per second);
+  a failed refresh keeps the old list.
+- Every manual is a FlippingBook; its PDF is `files/assets/common/downloads/publication.pdf` and its
+  cover `files/assets/cover300.jpg`. All versions of a set (`v.1`, `v.2`) are downloaded; the cover of
+  the first is the picture. Manual URLs are rebuilt on the configured host
+  (`sources.cobi_manuals_base_url`), so a page cannot send the download elsewhere.
+- **Terms** (checked 2026-12-06): `robots.txt` of cobibricks.com and cobi.eu disallow only `/ajax`,
+  `/api`, search and query strings, none of which is used. COBI's copyright notice
+  (`cobibricks.com/copyright`) forbids copying its content "for commercial or non-private purposes";
+  a private copy of the manual of a set one owns, on one's own server, is neither. The manuals are
+  never shared further.
+
 ## Not used, and why
 
 | Site | Why not |
 | --- | --- |
 | Brickset pages and `/ajax` | robots.txt disallows `/ajax`; old sets only have link-outs. The API v3 (own key) may come as a metadata source |
 | BrickLink | the terms forbid robots and copying without permission |
+| Lumibricks (`manuals.lumibricks.com`, #62) | reachable (2026-12-06: one page listing 258 PDFs), but the terms of service (`lumibricks.com/policies/terms-of-service`, "Intellectual Property") say "You may not reproduce or distribute any content without our written permission", with no exception for private copies. Lumibricks sets are added by hand with the PDF opened in the browser |
 | Rebrickable pages | behind a Cloudflare challenge, robots.txt disallows the PDFs. The CSV dumps are the catalog (#18) |
 
 ## Configuration
@@ -149,11 +169,14 @@ already complete is not looked up again unless the user asks.
   "archive_org": true,
   "archive_org_base_url": "https://archive.org",
   "brickinstructions": false,
-  "brickinstructions_base_url": "https://lego.brickinstructions.com"
+  "brickinstructions_base_url": "https://lego.brickinstructions.com",
+  "cobi": true,
+  "cobi_base_url": "https://cobibricks.com",
+  "cobi_manuals_base_url": "https://cobi.eu"
 }
 ```
 
-Environment: `STUDSTASH_SOURCES_ARCHIVE_ORG`, `STUDSTASH_SOURCES_BRICKINSTRUCTIONS`,
+Environment: `STUDSTASH_SOURCES_ARCHIVE_ORG`, `STUDSTASH_SOURCES_BRICKINSTRUCTIONS`, `STUDSTASH_SOURCES_COBI`,
 `STUDSTASH_HTTP_DELAY_MS`, and the `..._BASE_URL` keys (the tests point them at the simulator).
 
 ## Weekly check against the real sites

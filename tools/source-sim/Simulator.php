@@ -6,6 +6,7 @@ namespace Studstash\SourceSim;
 
 require_once __DIR__ . '/LdrawSim.php';
 require_once __DIR__ . '/LabelerSim.php';
+require_once __DIR__ . '/CobiSim.php';
 
 /**
  * Imitates the sources of the tests, all on one host under different paths:
@@ -22,6 +23,7 @@ require_once __DIR__ . '/LabelerSim.php';
  *    sets table is not gzip, below /wrongcols/ the sets table has a renamed column.
  *  - LDraw's OMR and parts library for the 3D models (#42), see LdrawSim.php.
  *  - a Labeler for the labels (#35), see LabelerSim.php.
+ *  - COBI's manuals catalog and manuals (#62), see CobiSim.php.
  */
 final class Simulator
 {
@@ -67,6 +69,11 @@ final class Simulator
         $ldraw = (new LdrawSim())->handle($path, $uri, $base);
         if ($ldraw !== null) {
             return $ldraw;
+        }
+        // COBI's manuals catalog and manuals (#62)
+        $cobi = (new CobiSim())->handle($path, $base);
+        if ($cobi !== null) {
+            return $cobi;
         }
         if (preg_match('#^/[a-z]{2}-[a-z]{2}/service/building-instructions/([0-9]+)$#', $path, $m)) {
             return $this->page($m[1], $base);

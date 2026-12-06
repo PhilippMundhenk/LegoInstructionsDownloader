@@ -104,6 +104,9 @@ more) are planned, see below.
   through a [Labeler](https://github.com/PhilippMundhenk/labeler) on a Brother P-touch or QL
   printer, or as a PDF sheet of 3 × 8 labels (70 × 37 mm) for any printer. While they are off, no
   label button appears anywhere.
+
+- **COBI sets** download like LEGO sets: type `cobi/` and the number (for example `cobi/2149`);
+  the manuals come from COBI's manuals catalog (all versions of a set), for your private use.
 - **Other brands and your own booklets.** In advanced mode, *Add by hand* takes a set of any
   brand with its name, PDFs or photos of the booklet pages and a picture of the box. A brand
   filter appears once there is more than one brand.

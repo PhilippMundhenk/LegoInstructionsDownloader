@@ -23,6 +23,10 @@ final class Config
             'archive_org_base_url' => 'https://archive.org',
             'brickinstructions' => false,
             'brickinstructions_base_url' => 'https://lego.brickinstructions.com',
+            // COBI's manuals (#62): the catalog on cobibricks.com, the manuals on cobi.eu
+            'cobi' => true,
+            'cobi_base_url' => 'https://cobibricks.com',
+            'cobi_manuals_base_url' => 'https://cobi.eu',
         ],
         'uploads' => ['max_mb' => 100],
         'backfill' => ['enabled' => true, 'delay_ms' => 2000, 'retry_days' => 30],

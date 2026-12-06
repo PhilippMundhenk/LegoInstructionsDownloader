@@ -46,8 +46,8 @@ final class SourceChainTest extends TestCase
 
     public function testWhichSourcesAreOn(): void
     {
-        $this->assertSame(['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false], SourceChain::enabled($this->config()));
-        $this->assertSame(['lego.com', 'archive.org', 'brickinstructions.com'], SourceChain::NAMES);
+        $this->assertSame(['lego.com' => true, 'archive.org' => true, 'brickinstructions.com' => false, 'cobi.eu' => true], SourceChain::enabled($this->config()));
+        $this->assertSame(['lego.com', 'archive.org', 'brickinstructions.com', 'cobi.eu'], SourceChain::NAMES);
         $this->assertSame('lego.com, archive.org', $this->chain()->name());
         $this->assertSame('lego.com, archive.org, brickinstructions.com', $this->chain(true)->name());
         $off = $this->config(['STUDSTASH_SOURCES_ARCHIVE_ORG' => '0']);

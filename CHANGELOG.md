@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows
   select as on the collection page (`?tag=group=value`) counts only the parts of the sets with that tag; the
   exports follow it. Loose parts and figures carry no tags and are left out; the suggested bin scheme stays
   about the whole house
+
+- COBI's manuals as a source (#62): `cobi/<number>` downloads every manual version of a COBI set
+  (the FlippingBook PDFs on cobi.eu) and its cover, found through the manuals catalog on
+  cobibricks.com, cached in `cache/cobi-manuals.tsv` for 30 days. New keys `sources.cobi`,
+  `sources.cobi_base_url`, `sources.cobi_manuals_base_url`; two COBI reference sets in the weekly
+  source check. Lumibricks is not a source: its terms forbid copies without written permission
+  (docs/SOURCES.md). Existing sets are not touched
 - Wishlist (#27), `wishlist.php` (footer link): wanted LEGO sets in the text file `wishlist.tsv`
   (id, date, name, note), apart from the owned sets (not counted, searched or listed with them;
   included in backups). Everybody can add a wish (simple mode too, a number already owned or with

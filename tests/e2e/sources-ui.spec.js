@@ -13,7 +13,7 @@ async function add(page, numbers) {
 test('advanced mode offers the enabled sources; a chosen one is used', async ({ page }) => {
   await page.goto('/');
   await page.locator('#add-open').click();
-  await expect(page.locator('#add-source option')).toHaveText(['Automatic (every source in turn)', 'lego.com', 'archive.org']);
+  await expect(page.locator('#add-source option')).toHaveText(['Automatic (every source in turn)', 'lego.com', 'archive.org', 'cobi.eu']);
   await axe(page, 'dialog with the source choice');
   await page.locator('#add-source').selectOption('lego.com');
   await add(page, '6081');
