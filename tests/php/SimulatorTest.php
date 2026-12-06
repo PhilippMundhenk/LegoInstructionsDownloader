@@ -194,4 +194,14 @@ final class SimulatorTest extends TestCase
         $this->assertSame(200, $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10021_Prod.jpg', 'x')[0]);
         $this->assertGreaterThanOrEqual(0.8, microtime(true) - $start);
     }
+
+    public function testPictureStyles(): void
+    {
+        [, , $tall] = $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10017_Prod.png', 'x');
+        $this->assertSame([240, 320], array_slice((array) getimagesizefromstring($tall), 0, 2), 'portrait');
+        $this->assertSame(6, ord($tall[25]), 'RGBA: a transparent background');
+        [, , $dark] = $this->sim->handle('GET', '/cdn/product-assets/product.img.pri/10018_Prod.jpg', 'x');
+        $this->assertSame([320, 240], array_slice((array) getimagesizefromstring($dark), 0, 2));
+        $this->assertNotSame(Simulator::picture('10018_Prod.jpg', false), $dark, 'a dark backdrop');
+    }
 }

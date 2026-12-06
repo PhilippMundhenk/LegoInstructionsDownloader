@@ -273,3 +273,13 @@ the printer's tape, the copies, *Print* through the Labeler and the PDF sheet (#
 | Light | Dark |
 | --- | --- |
 | ![A bin's label, light](screenshots/labels-light.png) | ![A bin's label, dark](screenshots/labels-dark.png) |
+
+## Pictures
+
+Every picture sits on the same light photo stage in both themes and is never cropped: a portrait
+picture with a transparent background (Tall Tower) and a dark product photo (Night Rover) next to
+the usual ones.
+
+| Light | Dark |
+| --- | --- |
+| ![Pictures on the photo stage, light](screenshots/pictures-light.png) | ![Pictures on the photo stage, dark](screenshots/pictures-dark.png) |

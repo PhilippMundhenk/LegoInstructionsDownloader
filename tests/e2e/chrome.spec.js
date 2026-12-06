@@ -168,3 +168,14 @@ test('the hidden attribute wins over component classes', async ({ page }) => {
   });
   for (const el of await page.locator('[data-probe]').all()) await expect(el).toBeHidden();
 });
+
+test('every picture sits uncropped on the light photo stage, also in dark mode (#126)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const img = page.locator('.card[data-id="lego/31099"] .card-image img');
+  const style = await img.evaluate((el) => ({ fit: getComputedStyle(el).objectFit, stage: getComputedStyle(el.parentElement).backgroundImage }));
+  expect(style.fit).toBe('contain');
+  expect(style.stage).toContain('radial-gradient');
+  const thumb = await page.locator('.card[data-id="lego/31099"] .instruction img').first().evaluate((el) => getComputedStyle(el).objectFit);
+  expect(thumb).toBe('contain');
+});
