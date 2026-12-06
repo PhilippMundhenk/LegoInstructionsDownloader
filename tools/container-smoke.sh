@@ -81,7 +81,10 @@ checks() {
   [ "$code" = 403 ] || fail "config.json is served ($code)"
   code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -d set_id=10002 "$base/api.php?action=delete")
   [ "$code" = 403 ] || fail "delete without header returned $code"
+  # simple mode (the default, #14) refuses deleting; advanced mode (no admin PIN set) allows it
   code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Studstash: 1' -d set_id=10002 "$base/api.php?action=delete")
+  [ "$code" = 403 ] || fail "delete in simple mode returned $code"
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Studstash: 1' -b studstash_mode=advanced -d set_id=10002 "$base/api.php?action=delete")
   [ "$code" = 200 ] || fail "delete returned $code"
   test ! -e "$data/sets/lego/10002" || fail "set folder still there"
   echo "ok   delete"

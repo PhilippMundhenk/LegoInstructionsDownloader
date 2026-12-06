@@ -33,7 +33,7 @@ final class PageTest extends TestCase
     {
         $this->fixtures();
         $html = $this->render();
-        $this->assertStringContainsString('<html lang="en" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
         $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-title="propellerflugzeug"', $html);
@@ -71,7 +71,7 @@ final class PageTest extends TestCase
     {
         $this->fixtures();
         $html = $this->render(['show_sold' => '1'], 'de');
-        $this->assertStringContainsString('<html lang="de" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="de" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('<ul class="cards show-sold" id="cards">', $html);
         $this->assertStringContainsString('id="show-sold" type="checkbox" checked', $html);
         $this->assertStringContainsString('3 Sets', $html);
@@ -101,7 +101,7 @@ final class PageTest extends TestCase
     public function testThemeComesFromTheCookie(): void
     {
         $html = $this->render();
-        $this->assertStringContainsString('<html lang="en" data-theme="system">', $html);
+        $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $html);
         $this->assertStringContainsString('<meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">', $html);
         $this->assertStringContainsString('<input type="radio" name="theme" value="system" checked>', $html);

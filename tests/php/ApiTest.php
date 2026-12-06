@@ -225,7 +225,8 @@ final class ApiTest extends TestCase
         $this->catalog();
         $api = $this->api;
         $this->file('sets/lego/6080/set.txt', "name: Mine\n");
-        $this->assertSame(200, $api->handle('POST', 'download', ['set_id' => '6080'], self::OK)->status);
+        // refreshing an owned set is an advanced-mode change (#14)
+        $this->assertSame(200, $this->post('download', ['set_id' => '6080'])->status);
         $this->assertDirectoryDoesNotExist("{$this->dir}/sets/lego/6080-1");
     }
 

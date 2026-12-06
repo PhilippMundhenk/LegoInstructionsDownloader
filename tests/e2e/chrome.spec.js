@@ -79,7 +79,7 @@ test('the theme follows the system until one is picked, and the choice is kept',
 
   // the server renders the choice, so the first paint already has the right colours
   const html = await (await page.request.get('/')).text();
-  expect(html).toContain('<html lang="en" data-theme="dark">');
+  expect(html).toContain('<html lang="en" data-theme="dark" data-mode="advanced">');
   expect(html).toContain('<meta name="theme-color" content="#1E1E1E">');
   await page.reload();
   await expect(page.locator('input[name="theme"][value="dark"]')).toBeChecked();
