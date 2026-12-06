@@ -11,6 +11,7 @@
  * @var list<string> $sources the enabled sources, offered in advanced mode (#52)
  * @var array<string, string> $brands slug => name, every brand (adding by hand, #61)
  * @var array<string, string> $setBrands slug => name, the brands of the sets (the filter, #61)
+ * @var array<string, array{name: string, mandatory: bool, values: list<string>}> $tagGroups (#20)
  * @var bool $advanced advanced mode (#14): card menus and the sold filter
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -36,6 +37,30 @@
             <span id="sold-count" class="filter-sold-count"><?= $t('filter.sold_count', [$nSold]) ?></span>
         </label>
         <?php endif; ?>
+        <?php
+        // the tags the sets use, for the filter (#20)
+        $usedTags = [];
+        foreach ($sets as $s) {
+            foreach ($s['tags'] as $g => $v) {
+                if (isset($tagGroups[$g])) {
+                    $usedTags["$g=$v"] = $tagGroups[$g]['name'] . ': ' . $v;
+                }
+            }
+        }
+        ksort($usedTags);
+        ?>
+        <?php if ($usedTags !== []): ?>
+        <label class="visually-hidden" for="tag-filter"><?= $t('tags.filter') ?></label>
+        <select id="tag-filter">
+            <option value=""><?= $t('tags.filter_all') ?></option>
+            <?php foreach ($usedTags as $key => $label): ?>
+            <option value="<?= $e($key) ?>"><?= $e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
+        <?php if ($advanced && $tagGroups !== [] && $sets !== []): ?>
+        <button id="select-start" class="btn" type="button"><?= $t('tags.select') ?></button>
+        <?php endif; ?>
         <span id="count" class="count"><?= $t($nVisible === 1 ? 'count.set' : 'count.sets', [$nVisible]) ?></span>
     </div>
 </div>
@@ -54,7 +79,7 @@
     <p class="empty" id="empty-filtered"<?= $nVisible > 0 ? ' hidden' : '' ?>><?= $t('empty.filtered') ?></p>
     <ul class="cards<?= $showSold ? ' show-sold' : '' ?>" id="cards">
     <?php foreach ($sets as $set): ?>
-        <li class="card<?= $set['sold'] ? ' is-sold' : '' ?>" data-id="<?= $e($set['id']) ?>" data-number="<?= $e($set['number']) ?>" data-brand="<?= $e($set['brand']) ?>" data-title="<?= $e(mb_strtolower($set['title'])) ?>">
+        <li class="card<?= $set['sold'] ? ' is-sold' : '' ?>" data-id="<?= $e($set['id']) ?>" data-number="<?= $e($set['number']) ?>" data-brand="<?= $e($set['brand']) ?>" data-tags="<?= $e(implode('|', array_map(fn ($g, $v) => "$g=$v", array_keys($set['tags']), $set['tags']))) ?>" data-title="<?= $e(mb_strtolower($set['title'])) ?>">
             <div class="card-image">
                 <?php if ($set['image'] !== null): ?>
                     <img loading="lazy" src="<?= $e($set['image']) ?>" alt="">
@@ -81,6 +106,9 @@
                             <span class="dots" aria-hidden="true">&#8942;</span>
                         </button>
                         <div class="card-menu-popover" role="menu" hidden>
+                            <?php if ($tagGroups !== []): ?>
+                            <button class="card-menu-item card-tags-edit" role="menuitem" type="button"><?= $t('tags.edit') ?></button>
+                            <?php endif; ?>
                             <a class="card-menu-item card-set-page" role="menuitem" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('menu.set_page') ?></a>
                             <button class="card-menu-item card-rename" role="menuitem" type="button"><?= $t('menu.rename') ?></button>
                             <?php foreach ($set['instructions'] as $i => $instr): ?>
@@ -95,6 +123,14 @@
                     </div>
                     <?php endif; ?>
                 </div>
+                <?php $chips = array_filter($set['tags'], fn ($g) => isset($tagGroups[$g]), ARRAY_FILTER_USE_KEY); ?>
+                <?php if ($chips !== []): ?>
+                <ul class="card-tags">
+                    <?php foreach ($chips as $g => $v): ?>
+                    <li class="tag-chip"><span class="tag-chip-group"><?= $e($tagGroups[$g]['name']) ?></span> <?= $e($v) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
                 <?php if ($set['instructions'] !== []): ?>
                     <div class="instructions">
                     <?php foreach ($set['instructions'] as $i => $instr): ?>
@@ -158,6 +194,7 @@
         <div id="add-error" class="add-error" role="alert"></div>
         <div id="add-choices" class="add-choices" role="group" aria-label="<?= $t('add.choose_label') ?>" hidden></div>
         <div id="add-copies" class="add-choices" hidden></div>
+        <div id="add-tags" class="add-tags" hidden></div>
         <div class="dialog-actions">
             <button id="add-cancel" class="btn btn-big" type="button"><?= $t('add.cancel') ?></button>
             <button id="add-submit" class="btn btn-primary btn-big" type="submit"><?= $t('add.submit') ?></button>
@@ -201,4 +238,32 @@
     </form>
     <?php endif; ?>
 </dialog>
+<div id="select-bar" class="select-bar" hidden>
+    <span id="select-count" role="status" aria-live="polite"></span>
+    <button id="select-tag" class="btn btn-primary" type="button" disabled><?= $t('tags.tag_selected') ?></button>
+    <button id="select-cancel" class="btn" type="button"><?= $t('tags.select_done') ?></button>
+</div>
+
+<dialog id="tag-dialog" class="dialog" aria-labelledby="tag-title">
+    <form id="tag-form" method="dialog" novalidate>
+        <h2 id="tag-title" class="dialog-title"><?= $t('tags.edit_title') ?></h2>
+        <p id="tag-for" class="hint"></p>
+        <?php foreach ($tagGroups as $slug => $group): ?>
+        <label class="field-label" for="tag-<?= $e($slug) ?>"><?= $e($group['name']) ?></label>
+        <select id="tag-<?= $e($slug) ?>" class="tag-select" data-group="<?= $e($slug) ?>">
+            <option value="__keep"><?= $t('tags.keep') ?></option>
+            <option value=""><?= $t('tags.no_tag') ?></option>
+            <?php foreach ($group['values'] as $value): ?>
+            <option value="<?= $e($value) ?>"><?= $e($value) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endforeach; ?>
+        <div id="tag-error" class="add-error" role="alert"></div>
+        <div class="dialog-actions">
+            <button id="tag-cancel" class="btn btn-big" type="button"><?= $t('add.cancel') ?></button>
+            <button id="tag-save" class="btn btn-primary btn-big" type="submit"><?= $t('tags.save') ?></button>
+        </div>
+    </form>
+</dialog>
+<script id="tag-groups" type="application/json"><?= json_encode($tagGroups, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 </main>

@@ -172,3 +172,13 @@ Advanced mode adds a menu to every card: rename, catalog links, mark as sold, de
 | Light | Dark |
 | --- | --- |
 | ![The card menu, light](screenshots/card-menu-light.png) | ![The card menu, dark](screenshots/card-menu-dark.png) |
+
+## Tags
+
+Tag groups (for example where a set is, or whether it is built) and their values; a group can be
+required for new sets, and the add dialog then asks for it with big buttons. Cards show their tags,
+and a filter shows the sets with one tag.
+
+| Light | Dark |
+| --- | --- |
+| ![The tags page, light](screenshots/tags-light.png) | ![The tags page, dark](screenshots/tags-dark.png) |

@@ -36,7 +36,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
-        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-brand="lego" data-title="propellerflugzeug"', $html);
+        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-brand="lego" data-tags="" data-title="propellerflugzeug"', $html);
         $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F30640">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</a></h2>', $html);
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
@@ -186,6 +186,24 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('data-brand="acme"', $html);
         $this->assertStringContainsString('id="brand-filter"', $html);
         $this->assertStringNotContainsString('manual-form', $this->render([Mode::COOKIE => 'simple']));
+    }
+
+    public function testTagsOnCardsAndTheTagDialog(): void
+    {
+        $this->file('tags/location.txt', "name: Location\nmandatory: yes\nvalue: Basement\nvalue: Kid 1\n");
+        $this->file('sets/lego/1/set.txt', "name: One\ntag: location=Basement\ntag: gone=x\n");
+        $this->file('sets/lego/2/set.txt', "name: Two\n");
+        $html = $this->render();
+        $this->assertStringContainsString('data-tags="location=Basement|gone=x"', $html);
+        $this->assertStringContainsString('<li class="tag-chip"><span class="tag-chip-group">Location</span> Basement</li>', $html);
+        $this->assertStringNotContainsString('> x</li>', $html, 'a tag of a removed group is not shown');
+        $this->assertStringContainsString('<option value="location=Basement">Location: Basement</option>', $html);
+        $this->assertStringContainsString('<button id="select-start"', $html);
+        $this->assertStringContainsString('class="card-menu-item card-tags-edit"', $html);
+        $this->assertStringContainsString('<select id="tag-location" class="tag-select" data-group="location">', $html);
+        $this->assertMatchesRegularExpression('#<script id="tag-groups" type="application/json">\{"location":\{"name":"Location","mandatory":true#', $html);
+        $simple = $this->render([Mode::COOKIE => 'simple']);
+        $this->assertStringNotContainsString('select-start"', $simple);
     }
 
     public function testBrandLabels(): void

@@ -183,6 +183,30 @@ final class ApiTest extends TestCase
         $this->assertSame('source', $this->post('download', ['set_id' => '10002', 'source' => 'nowhere'])->data()['kind']);
     }
 
+    public function testTags(): void
+    {
+        $this->assertSame([], $this->api->handle('GET', 'tags', [], [])->data()['groups']);
+        $r = $this->post('tag_group_add', ['name' => 'Location', 'mandatory' => '1']);
+        $this->assertSame(['location'], array_keys($r->data()['groups']));
+        $this->assertSame('location', $r->data()['slug']);
+        $this->assertTrue($this->post('tag_value_add', ['group' => 'location', 'value' => 'Basement'])->data()['ok']);
+        $this->assertTrue($this->post('tag_value_add', ['group' => 'location', 'value' => 'Kid 1'])->data()['ok']);
+        $this->assertSame(400, $this->post('tag_value_add', ['group' => 'location', 'value' => 'kid 1'])->status);
+        $this->assertTrue($this->post('tag_group_mandatory', ['group' => 'location', 'mandatory' => '0'])->data()['ok']);
+        $set = $this->post('tags_set', ['set_ids' => '30640', 'tags' => ['location' => 'Basement']]);
+        $this->assertSame(['ok' => true, 'tags' => ['30640' => ['location' => 'Basement']]], $set->data());
+        $this->assertSame(400, $this->post('tags_set', ['set_ids' => '', 'tags' => []])->status);
+        $this->assertSame('99999: Set not found', $this->post('tags_set', ['set_ids' => '99999', 'tags' => ['location' => 'Basement']])->data()['error']);
+        // simple mode: groups are refused, tags only added
+        $this->assertSame(403, $this->post('tag_group_add', ['name' => 'X'], self::OK, [])->status);
+        $this->assertSame(['location' => 'Basement'], $this->post('tags_set', ['set_ids' => '30640', 'tags' => ['location' => 'Kid 1']], self::OK, [])->data()['tags']['30640']);
+        $this->assertTrue($this->post('tag_value_rename', ['group' => 'location', 'value' => 'Basement', 'new' => 'Cellar'])->data()['ok']);
+        $this->assertStringContainsString('tag: location=Cellar', (string) file_get_contents("{$this->dir}/30640/set.txt"));
+        $this->assertTrue($this->post('tag_value_remove', ['group' => 'location', 'value' => 'Cellar'])->data()['ok']);
+        $this->assertTrue($this->post('tag_group_remove', ['group' => 'location'])->data()['ok']);
+        $this->assertStringContainsString('tag_group_add Location', (string) file_get_contents("{$this->dir}/studstash.log"));
+    }
+
     public function testErrorKinds(): void
     {
         $this->assertSame('not_found', Api::errorKind('no source knows this set (lego.com: HTTP 404)'));

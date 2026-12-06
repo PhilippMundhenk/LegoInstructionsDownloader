@@ -158,6 +158,11 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Tags (#20): tag groups with values on a new *Tags* page (advanced mode: create, rename, delete,
+  required for new sets), stored as `tags/<group>.txt` and `tag: group=value` lines in `set.txt`;
+  tags on the cards, a tag filter, tagging one set from its menu or several selected sets at once;
+  the add dialog asks for required groups with big buttons, also in simple mode, where tags are
+  only ever added
 - Adding sets by hand in the add dialog (#61, advanced mode): brand (with a new brand), name, optional
   number, PDFs or booklet photos and a cover through `api.php?action=add`; cards show the brand's
   own name, and a brand filter appears once the collection has more than one brand

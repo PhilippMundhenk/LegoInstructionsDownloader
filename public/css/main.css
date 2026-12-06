@@ -848,6 +848,77 @@ input.big-input {
 
 .dialog-actions .btn-primary { flex: 1 1 160px; }
 
+/* ---------- tags (#20) ---------- */
+
+.card-tags,
+.tag-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 13px;
+}
+
+.tag-chip-group { color: var(--muted); }
+
+.btn-small { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.btn-danger { border-color: var(--bad); color: var(--bad); }
+
+.tag-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.tag-choice[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.add-tags { display: grid; gap: 8px; margin-top: 16px; }
+
+.cards.selecting .card { cursor: pointer; }
+.cards.selecting .card.is-selected { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.select-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+}
+
+#tag-filter { flex: 0 1 220px; }
+
+.tags-page .tag-group { display: grid; gap: 12px; margin-bottom: 16px; padding: 16px; }
+.tag-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tag-group-name { margin: 0; flex: 1; font-size: 17px; }
+.tag-mandatory { display: inline-flex; align-items: center; gap: 8px; }
+.tag-count { color: var(--muted); }
+.tag-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tag-form input[type="text"] { flex: 1 1 200px; }
+/* .card makes a column; the form is a row that wraps */
+.tags-page .tag-new-group { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
+.tag-new-group .section-title { flex-basis: 100%; margin: 0; }
+
 /* ---------- toasts and footer ---------- */
 
 .toast {

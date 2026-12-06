@@ -114,6 +114,7 @@ final class Library
             'links' => Links::for($id),
             'source' => $meta->get('source'),
             'no_instructions' => $meta->has('instructions_missing'),
+            'tags' => Tags::ofMeta($meta),
             'where_to_look' => $meta->has('instructions_missing') ? Links::whereToLook($id) : [],
         ];
     }
