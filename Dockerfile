@@ -22,6 +22,10 @@ RUN apt-get -y install \
 RUN cp /etc/lighttpd/conf-available/05-auth.conf /etc/lighttpd/conf-enabled/
 RUN cp /etc/lighttpd/conf-available/15-fastcgi-php.conf /etc/lighttpd/conf-enabled/
 RUN cp /etc/lighttpd/conf-available/10-fastcgi.conf /etc/lighttpd/conf-enabled/
+# Debian's php config passes only PATH, SHELL and USER to php-cgi; without that list php-cgi gets
+# the whole environment, so the STUDSTASH_* settings and their fallbacks reach the app
+RUN sed -i '/"bin-copy-environment"/,/),/d' /etc/lighttpd/conf-enabled/15-fastcgi-php.conf \
+ && ! grep -q bin-copy-environment /etc/lighttpd/conf-enabled/15-fastcgi-php.conf
 RUN echo 'dir-listing.activate = "enable"' >> /etc/lighttpd/lighttpd.conf
 # the configuration and the lock files in the data folder are not for the browser
 RUN printf '%s\n' '$HTTP["url"] =~ "^/downloads/(config\.json|locks/)" {' '  url.access-deny = ( "" )' '}' >> /etc/lighttpd/lighttpd.conf

@@ -44,10 +44,11 @@ page=$(curl -fsS "$base/")
 echo "$page" | grep 'data-id="lego/31099"' >/dev/null || fail "migrated set not on the page"
 echo "ok   page"
 
-code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Studstash: 1' -d set_id=10002 "$base/api.php?action=download")
-[ "$code" = 200 ] || fail "download returned $code"
+code=$(curl -s -o /tmp/smoke-download.json -w '%{http_code}' -X POST -H 'X-Studstash: 1' -d set_id=10002 "$base/api.php?action=download")
+[ "$code" = 200 ] || fail "download returned $code: $(cat /tmp/smoke-download.json)"
 test -f "$data/sets/lego/10002/6000011.pdf" || fail "downloaded PDF missing"
 curl -fsS "$base/downloads/sets/lego/10002/6000011.pdf" | grep '%PDF' >/dev/null || fail "PDF not served"
+docker exec studstash-smoke-app grep -q "\[lego/10002\] completed" /var/log/lego.log || fail "download not in the log"
 echo "ok   download from the simulator"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' "$base/downloads/config.json")
