@@ -8,6 +8,7 @@
  * @var bool $showSold
  * @var int $nSold
  * @var int $nVisible
+ * @var list<string> $sources the enabled sources, offered in advanced mode (#52)
  * @var bool $advanced advanced mode (#14): card menus and the sold filter
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -97,7 +98,18 @@
                     <?php endforeach; ?>
                     </div>
                 <?php else: ?>
-                    <div class="instructions-empty"><?= $t('card.no_instructions') ?></div>
+                    <div class="instructions-empty">
+                        <?php if ($set['no_instructions']): ?>
+                            <span class="missing-badge"><?= $t('card.no_instructions_found') ?></span>
+                            <?php if ($advanced && $set['where_to_look'] !== []): ?>
+                            <span class="where-to-look"><?= $t('card.where_to_look') ?>
+                                <?php foreach ($set['where_to_look'] as $i => $link): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a><?php endforeach; ?>
+                            </span>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?= $t('card.no_instructions') ?>
+                        <?php endif; ?>
+                    </div>
                 <?php endif; ?>
             </div>
         </li>
@@ -116,12 +128,22 @@
         <label class="field-label" for="add-number"><?= $t('add.label') ?></label>
         <input id="add-number" class="big-input" name="set_id" type="text" inputmode="numeric" enterkeyhint="go" spellcheck="false" aria-describedby="add-hint add-error">
         <p id="add-hint" class="hint"><?= $t('add.hint') ?></p>
+        <?php if ($advanced && count($sources) > 1): ?>
+        <label class="field-label add-source-label" for="add-source"><?= $t('add.source') ?></label>
+        <select id="add-source" name="source">
+            <option value=""><?= $t('add.source_auto') ?></option>
+            <?php foreach ($sources as $source): ?>
+            <option value="<?= $e($source) ?>"><?= $e($source) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
         <div id="add-progress" class="add-progress" role="status" aria-live="polite" hidden>
             <span class="spinner" aria-hidden="true"></span>
             <span id="add-progress-text"></span>
         </div>
         <div id="add-error" class="add-error" role="alert"></div>
         <div id="add-choices" class="add-choices" role="group" aria-label="<?= $t('add.choose_label') ?>" hidden></div>
+        <div id="add-copies" class="add-choices" hidden></div>
         <div class="dialog-actions">
             <button id="add-cancel" class="btn btn-big" type="button"><?= $t('add.cancel') ?></button>
             <button id="add-submit" class="btn btn-primary btn-big" type="submit"><?= $t('add.submit') ?></button>

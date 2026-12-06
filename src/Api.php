@@ -98,7 +98,7 @@ final class Api
         if ($action === 'mode' && $method === 'GET') {
             return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'mode'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -144,6 +144,7 @@ final class Api
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             'quantity' => $this->quantity($id, (string) ($post['quantity'] ?? '')),
+            'add_copy' => $this->addCopy($id),
             default => $this->sold($id, trim((string) ($post['sold'] ?? ''))),
         };
     }
@@ -234,7 +235,7 @@ final class Api
         }
         $downloader = ($this->downloader)($only === '' ? null : $only);
         if ($downloader === null) {
-            return Response::json(400, ['ok' => false, 'error' => "Unknown or disabled source: $only"]);
+            return Response::json(400, ['ok' => false, 'error' => "Unknown or disabled source: $only", 'kind' => 'source']);
         }
         $results = [];
         $errors = [];
@@ -392,6 +393,21 @@ final class Api
         }
         $this->log->line('api', "renamed set $id to '{$r['name']}'");
         return Response::json(200, ['ok' => true, 'name' => $r['name']]);
+    }
+
+    /**
+     * One more copy of an owned set (#29), from the add dialog. Allowed in simple mode: it only
+     * ever adds, the copies are lowered on the set page in advanced mode.
+     */
+    private function addCopy(string $raw): Response
+    {
+        $id = SetId::parse($raw);
+        $dir = $id === null ? null : $this->library->dirOf($id);
+        $info = $dir === null ? null : $this->library->info($dir, $id);
+        if ($info === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Set not found: $raw"]);
+        }
+        return $this->quantity($id->id(), (string) ($info['quantity'] + 1));
     }
 
     private function quantity(string $id, string $quantity): Response

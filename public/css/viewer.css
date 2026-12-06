@@ -27,8 +27,6 @@
 .viewer-pages { display: flex; flex: none; gap: 4px; margin: auto; }
 .viewer-pages canvas { display: block; background: #FFFFFF; }
 .viewer-message { margin: auto; padding: 16px; color: var(--muted); text-align: center; }
-.viewer-message[hidden], .viewer-pages canvas[hidden] { display: none; }
-
 /* ---- overlays ---- */
 .viewer-ui {
   position: absolute;
@@ -85,7 +83,6 @@
   color: var(--ov-fg);
 }
 
-.viewer-menu-panel[hidden] { display: none; }
 .viewer-title { margin: 0; padding: 6px 12px 10px; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .viewer-number { font-variant-numeric: tabular-nums; }
 .viewer-docs { display: flex; flex-direction: column; gap: 2px; }
@@ -106,7 +103,6 @@
   cursor: pointer;
 }
 
-.viewer-item[hidden] { display: none; }
 .viewer-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
 .viewer-item:disabled { cursor: not-allowed; opacity: 0.45; }
 .viewer-item[aria-current="page"] { font-weight: 700; background: rgba(255, 255, 255, 0.14); }
@@ -141,7 +137,6 @@
 
 .viewer-bottom { bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; }
 .viewer-resume { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px); margin: 0; padding: 6px 6px 6px 18px; }
-.viewer-resume[hidden] { display: none; }
 .viewer-jump { display: flex; align-items: center; gap: 8px; margin: 0; }
 .viewer-status { padding-left: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 

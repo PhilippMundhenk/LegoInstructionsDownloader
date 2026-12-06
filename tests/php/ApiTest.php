@@ -170,6 +170,18 @@ final class ApiTest extends TestCase
         $this->assertTrue($api->handle('GET', 'mode', [], [])->data()['advanced']);
     }
 
+    public function testAddCopyOnlyAddsAndWorksInSimpleMode(): void
+    {
+        $this->file('sets/lego/10002/set.txt', "name: Tiny Car\nquantity: 2\n");
+        $r = $this->post('add_copy', ['set_id' => 'lego/10002'], self::OK, []);
+        $this->assertSame(['ok' => true, 'quantity' => 3], $r->data());
+        $this->assertStringContainsString("quantity: 3\n", (string) file_get_contents("{$this->dir}/sets/lego/10002/set.txt"));
+        $this->assertSame(['ok' => true, 'quantity' => 2], $this->post('add_copy', ['set_id' => '30640'])->data(), 'an old folder');
+        $this->assertSame(400, $this->post('add_copy', ['set_id' => '99999'])->status);
+        $this->assertSame(400, $this->post('add_copy', ['set_id' => '../x'])->status);
+        $this->assertSame('source', $this->post('download', ['set_id' => '10002', 'source' => 'nowhere'])->data()['kind']);
+    }
+
     public function testErrorKinds(): void
     {
         $this->assertSame('not_found', Api::errorKind('no source knows this set (lego.com: HTTP 404)'));

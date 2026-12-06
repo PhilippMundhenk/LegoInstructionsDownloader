@@ -54,7 +54,8 @@ final class Page
     ];
 
     /** @param array<string, string> $cookie */
-    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null): string
+    /** @param array<string, bool> $sources source name => enabled (SourceChain::enabled), for the choice in advanced mode (#52) */
+    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null, array $sources = []): string
     {
         $mode ??= new Mode('');
         $advanced = $mode->advanced($cookie);
@@ -69,6 +70,7 @@ final class Page
             'showSold' => $showSold,
             'nSold' => $nSold,
             'nVisible' => $showSold ? count($sets) : count($sets) - $nSold,
+            'sources' => array_keys(array_filter($sources)),
         ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js'], null, $mode);
     }
 

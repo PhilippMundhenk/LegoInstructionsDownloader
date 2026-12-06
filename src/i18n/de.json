@@ -281,5 +281,12 @@
   "backup.result": "%d Dateien wiederhergestellt; %d abweichende Dateien blieben unverändert.",
   "backup.failed": "Wiederherstellung nicht möglich: %s",
   "backup.checking": "Sicherung wird geprüft …",
-  "backup.no_file": "Wähle zuerst die Sicherung (Zip)."
+  "backup.no_file": "Wähle zuerst die Sicherung (Zip).",
+  "add.source": "Woher",
+  "add.source_auto": "Automatisch (alle Quellen nacheinander)",
+  "add.error.source": "%s ist in den Einstellungen ausgeschaltet. Wähle eine andere Quelle oder Automatisch.",
+  "add.another_copy": "Noch ein Exemplar von %s hinzufügen",
+  "add.copy_added": "%s: Du hast jetzt %d Exemplare.",
+  "card.no_instructions_found": "Keine Anleitung gefunden",
+  "card.where_to_look": "Suchen auf:"
 }

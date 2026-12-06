@@ -281,5 +281,12 @@
   "backup.result": "Restored %d files; %d different files were left as they were.",
   "backup.failed": "Could not restore: %s",
   "backup.checking": "Checking the backup …",
-  "backup.no_file": "Choose the backup zip first."
+  "backup.no_file": "Choose the backup zip first.",
+  "add.source": "Where from",
+  "add.source_auto": "Automatic (every source in turn)",
+  "add.error.source": "%s is switched off in the settings. Choose another source or Automatic.",
+  "add.another_copy": "Add another copy of %s",
+  "add.copy_added": "%s: you now have %d copies.",
+  "card.no_instructions_found": "No instructions found",
+  "card.where_to_look": "Look for them on:"
 }

@@ -281,5 +281,12 @@
   "backup.result": "%d फ़ाइलें रीस्टोर हुईं; %d अलग फ़ाइलें जैसी थीं वैसी छोड़ी गईं।",
   "backup.failed": "रीस्टोर नहीं हो सका: %s",
   "backup.checking": "बैकअप की जाँच हो रही है …",
-  "backup.no_file": "पहले बैकअप ज़िप चुनें।"
+  "backup.no_file": "पहले बैकअप ज़िप चुनें।",
+  "add.source": "कहाँ से",
+  "add.source_auto": "स्वचालित (हर स्रोत बारी-बारी से)",
+  "add.error.source": "%s सेटिंग में बंद है। कोई और स्रोत या स्वचालित चुनें।",
+  "add.another_copy": "%s की एक और प्रति जोड़ें",
+  "add.copy_added": "%s: अब आपके पास %d प्रतियाँ हैं।",
+  "card.no_instructions_found": "कोई निर्देश नहीं मिले",
+  "card.where_to_look": "यहाँ खोजें:"
 }

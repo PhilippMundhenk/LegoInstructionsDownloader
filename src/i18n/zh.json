@@ -281,5 +281,12 @@
   "backup.result": "已恢复 %d 个文件；%d 个不同的文件保持原样。",
   "backup.failed": "无法恢复：%s",
   "backup.checking": "正在检查备份 …",
-  "backup.no_file": "请先选择备份 zip。"
+  "backup.no_file": "请先选择备份 zip。",
+  "add.source": "来源",
+  "add.source_auto": "自动（依次尝试所有来源）",
+  "add.error.source": "%s 已在设置中关闭。请选择其他来源或“自动”。",
+  "add.another_copy": "再添加一套 %s",
+  "add.copy_added": "%s：你现在有 %d 套。",
+  "card.no_instructions_found": "未找到说明书",
+  "card.where_to_look": "可在以下网站查找："
 }

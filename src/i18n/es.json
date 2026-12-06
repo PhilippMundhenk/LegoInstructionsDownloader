@@ -281,5 +281,12 @@
   "backup.result": "Se restauraron %d archivos; %d archivos distintos se dejaron como estaban.",
   "backup.failed": "No se pudo restaurar: %s",
   "backup.checking": "Comprobando la copia …",
-  "backup.no_file": "Elige primero el zip de la copia."
+  "backup.no_file": "Elige primero el zip de la copia.",
+  "add.source": "De dónde",
+  "add.source_auto": "Automático (todas las fuentes por turno)",
+  "add.error.source": "%s está desactivado en la configuración. Elige otra fuente o Automático.",
+  "add.another_copy": "Añadir otra copia de %s",
+  "add.copy_added": "%s: ahora tienes %d copias.",
+  "card.no_instructions_found": "No se encontraron instrucciones",
+  "card.where_to_look": "Búscalas en:"
 }
