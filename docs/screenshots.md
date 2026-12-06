@@ -158,6 +158,16 @@ what needs a choice; only the new sets you select are put in the download queue.
 | ![Import after checking a list, light](screenshots/import-light.png) | ![Import after checking a list, dark](screenshots/import-dark.png) |
 | ![Import on a phone, light](screenshots/import-phone-light.png) | ![Import on a phone, dark](screenshots/import-phone-dark.png) |
 
+## Statistics
+
+Sets per theme, year (or decade) and brand, per value of every tag group, the pieces and minifigures
+in the house and the oldest and largest sets. Open in every mode; sold sets are not counted.
+
+| Light | Dark |
+| --- | --- |
+| ![The statistics page, light](screenshots/stats-light.png) | ![The statistics page, dark](screenshots/stats-dark.png) |
+| ![The statistics page on a phone, light](screenshots/stats-phone-light.png) | ![The statistics page on a phone, dark](screenshots/stats-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
