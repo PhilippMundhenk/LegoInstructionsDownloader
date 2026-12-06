@@ -211,6 +211,13 @@ const SCREENS = [
     await page.goto(BASE + '/ldraw.php');
     await page.waitForLoadState('networkidle');
   }],
+  // a bin's label (#35), advanced mode, with the fake Labeler's 12 mm tape
+  ['labels', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/bins.php');
+    await page.locator('.bin-card').first().getByRole('button', { name: 'Label' }).click();
+    await page.locator('#label-preview:visible').waitFor();
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');
@@ -261,7 +268,8 @@ async function waitFor(url) {
 async function seed() {
   // the catalog comes from the simulator's synthetic Rebrickable dumps
   mkdirSync(resolve(run, 'data'), { recursive: true });
-  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
+  // labels (#35) through the simulator's fake Labeler
+  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, labeler: { enabled: true, url: `http://127.0.0.1:${SIM_PORT}/labeler` } }));
   const res = await fetch(`${BASE}/api.php?action=download`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN },

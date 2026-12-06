@@ -1,0 +1,19 @@
+/* Labels for bins and set boxes (#35). Colours and components from docs/BRANDING.md (tokens in main.css). */
+.label-dialog {
+  max-width: min(640px, 94vw);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+}
+.label-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.label-dialog h3 { margin: 0 0 12px; }
+/* the label itself is black on white, in light and dark */
+.label-preview { overflow-x: auto; padding: 8px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; }
+.label-preview img { display: block; max-width: none; height: 76px; image-rendering: pixelated; }
+.label-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 12px; }
+.label-actions .btn { text-decoration: none; }
+.label-dialog .form-status { min-height: 1.4em; margin: 8px 0 0; }
+.label-dialog .form-status.err { color: var(--bad); }

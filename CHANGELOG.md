@@ -20,6 +20,14 @@ All notable changes to this project are documented here. The format follows
   and shows why), *Remove* drops it. `wishlist-share.php` is a read-only page to hand around or print
   (no buttons, no navigation, print style), sets that arrived are left out. New file only: nothing
   to migrate or backfill
+
+- Labels for bins and set boxes (#35), off by default (`labeler.enabled`, `labeler.url`,
+  `labeler.token`, `labeler.printer` in `config.json`, `STUDSTASH_LABELER_*` overrides): in advanced
+  mode a *Label* button on every bin and set page opens a preview drawn in black and white at the
+  height of the printer's tape, printed through a Labeler's HTTP API (`label-api.php` sends it on,
+  the token stays on the server), and a PDF sheet of 3 × 8 labels works without a printer (also
+  *Labels for all bins*). When labels are off nothing about them appears and `label-api.php`
+  answers 404. Nothing is stored, so nothing is migrated
 - Collection statistics (#30), `stats.php` in every mode (footer link): sets, copies, pieces and
   minifigures in the house, sets per theme (top ten, the rest as "other"), year (by decade when
   there are more than twenty years) and brand, and per value of every tag group (sets without a

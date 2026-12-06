@@ -1,0 +1,15 @@
+{
+  "labels.button": "लेबल",
+  "labels.title": "लेबल",
+  "labels.preview": "लेबल का पूर्वावलोकन",
+  "labels.copies": "प्रतियाँ",
+  "labels.print": "प्रिंट करें",
+  "labels.pdf": "लेबल शीट (PDF)",
+  "labels.close": "बंद करें",
+  "labels.all_bins": "सभी डिब्बों के लेबल (PDF)",
+  "labels.loading": "लेबल तैयार हो रहा है …",
+  "labels.printed": "प्रिंट हुए: %s।",
+  "labels.failed": "यह नहीं हो पाया: %s",
+  "labels.not_ready": "लेबल प्रिंटर तैयार नहीं है: %s",
+  "labels.no_printer": "कोई लेबल प्रिंटर सेट नहीं है। इसके बजाय PDF शीट प्रिंट करें।"
+}

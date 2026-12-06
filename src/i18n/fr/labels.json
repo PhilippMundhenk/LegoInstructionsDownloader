@@ -1,0 +1,15 @@
+{
+  "labels.button": "Étiquette",
+  "labels.title": "Étiquette",
+  "labels.preview": "Aperçu de l’étiquette",
+  "labels.copies": "Copies",
+  "labels.print": "Imprimer",
+  "labels.pdf": "Planche d’étiquettes (PDF)",
+  "labels.close": "Fermer",
+  "labels.all_bins": "Étiquettes de toutes les boîtes (PDF)",
+  "labels.loading": "Préparation de l’étiquette …",
+  "labels.printed": "Imprimées : %s.",
+  "labels.failed": "Cela n’a pas marché : %s",
+  "labels.not_ready": "L’imprimante d’étiquettes n’est pas prête : %s",
+  "labels.no_printer": "Aucune imprimante d’étiquettes n’est configurée. Imprimez plutôt la planche PDF."
+}

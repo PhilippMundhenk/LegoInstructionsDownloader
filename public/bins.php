@@ -12,6 +12,7 @@ use Studstash\Config;
 use Studstash\I18n;
 use Studstash\Library;
 use Studstash\Log;
+use Studstash\Labels;
 use Studstash\Mode;
 use Studstash\PartsLibrary;
 
@@ -28,7 +29,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
-$version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'js/corrections.js', 'js/bins.js', 'css/main.css', 'css/parts.css', 'css/corrections.css', 'css/loose.css', 'css/bins.css']));
+$version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'js/corrections.js', 'js/bins.js', 'js/labels.js', 'css/main.css', 'css/parts.css', 'css/corrections.css', 'css/loose.css', 'css/bins.css']));
 $catalog = new Catalog($config->dataDir);
 $library = new PartsLibrary(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog);
-echo BinsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, $config->dataDir, Mode::fromConfig($config), $library->tags()->filter($_GET['tag'] ?? ''));
+echo BinsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, $config->dataDir, Mode::fromConfig($config), $library->tags()->filter($_GET['tag'] ?? ''), Labels::fromConfig($config));

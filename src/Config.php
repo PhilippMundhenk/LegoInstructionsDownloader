@@ -43,6 +43,9 @@ final class Config
             'library_url' => 'https://library.ldraw.org/library/updates/complete.zip',
             'omr_base_url' => 'https://library.ldraw.org',
         ],
+        // labels for bins and set boxes (#35), off by default: printed through a Labeler
+        // (github.com/PhilippMundhenk/labeler) at url, else only as a PDF sheet
+        'labeler' => ['enabled' => false, 'url' => '', 'token' => '', 'printer' => ''],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
