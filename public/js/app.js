@@ -189,6 +189,11 @@
             addInput.focus();
             return;
         }
+        // words without any number ("fire station"): search the catalog by name (#24)
+        if (numbers.every((n) => !/^[0-9]/.test(n)) && /\p{L}/u.test(addInput.value)) {
+            await searchByName(addInput.value.trim());
+            return;
+        }
         showErrors([]);
         showChoices(null);
         showCopies([]);
@@ -290,6 +295,78 @@
             tagsBox.hidden = false;
             tagsBox.querySelector('button').focus();
         });
+    }
+
+    // ---- a set by name or picture (#24): the local catalog, big pictures to tap ----
+    async function searchByName(query) {
+        showErrors([]);
+        showChoices(null);
+        lock(true);
+        progressText.textContent = tr('add.searching', query);
+        let data;
+        try {
+            data = await (await fetch('api.php?action=search_sets&q=' + encodeURIComponent(query), { headers: { 'Accept': 'application/json' } })).json();
+        } catch (err) {
+            data = null;
+        }
+        lock(false);
+        addInput.focus();
+        if (data === null) return showErrors([tr('add.error.network')]);
+        if (!data.available) return showErrors([tr('add.search_no_catalog')]);
+        if (data.sets.length === 0) return showErrors([tr('add.search_none', query)]);
+        showResults(data.sets);
+    }
+
+    function showResults(sets) {
+        const question = document.createElement('p');
+        question.className = 'choices-question';
+        question.textContent = tr('add.search_question');
+        const grid = document.createElement('div');
+        grid.className = 'search-results';
+        const buttons = sets.map((set) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn search-result';
+            b.dataset.year = set.year === null ? '' : String(set.year);
+            if (set.image !== null) {
+                const img = document.createElement('img');
+                img.src = set.image;
+                img.alt = '';
+                img.loading = 'lazy';
+                b.append(img);
+            }
+            const name = document.createElement('strong');
+            name.textContent = set.name;
+            const details = document.createElement('span');
+            details.textContent = ['#' + set.set_num, set.year].filter((x) => x !== null).join(' · ');
+            b.append(name, details);
+            b.addEventListener('click', () => {
+                addInput.value = set.set_num;
+                addForm.requestSubmit();
+            });
+            return b;
+        });
+        grid.append(...buttons);
+        const parts = [question];
+        // a year to narrow many results down
+        const years = [...new Set(sets.map((set) => set.year).filter((y) => y !== null))].sort((a, b) => b - a);
+        if (years.length > 1) {
+            const label = document.createElement('label');
+            label.className = 'field-label';
+            label.textContent = tr('add.search_year');
+            const select = document.createElement('select');
+            select.className = 'search-year';
+            select.append(new Option(tr('add.search_all_years'), ''), ...years.map((y) => new Option(String(y), String(y))));
+            select.addEventListener('change', () => {
+                for (const b of buttons) b.hidden = select.value !== '' && b.dataset.year !== select.value;
+            });
+            label.append(select);
+            parts.push(label);
+        }
+        parts.push(grid);
+        choicesBox.replaceChildren(...parts);
+        choicesBox.hidden = false;
+        buttons[0].focus();
     }
 
     // A set already owned (#29, #63): a button adds one more copy; it only ever adds, so it works

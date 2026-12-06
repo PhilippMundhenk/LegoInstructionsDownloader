@@ -179,7 +179,7 @@ test('good and bad numbers together: the good ones are added, the bad ones stay 
 
 test('invalid input is refused before anything is fetched', async ({ page }) => {
   await page.goto('/');
-  for (const bad of ['abc', '../../etc', '1;id', '123456789']) {
+  for (const bad of ['1;id', '12/../etc', '123456789', '9-a-b']) {
     await add(page, bad);
     await expect(errors(page)).toHaveText(`“${bad}” is not a set number. Set numbers are digits, for example 31099.`);
   }

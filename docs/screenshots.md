@@ -167,6 +167,15 @@ automatic update and the button to update it now.
 | --- | --- |
 | ![The catalog page, light](screenshots/catalog-light.png) | ![The catalog page, dark](screenshots/catalog-dark.png) |
 
+## A set by name
+
+Children who do not know the number type a word, for example *castle*: the dialog shows the sets of
+the local catalog with big pictures, newest first, and a tap adds the set.
+
+| Light | Dark |
+| --- | --- |
+| ![Search by name, light](screenshots/add-search-light.png) | ![Search by name, dark](screenshots/add-search-dark.png) |
+
 ## Adding a set by hand
 
 In advanced mode the add dialog also takes sets of other brands and your own booklets: brand,

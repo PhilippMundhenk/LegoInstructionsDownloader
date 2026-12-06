@@ -89,4 +89,15 @@ final class CatalogApiTest extends TestCase
         $this->assertSame(404, $api->handle('GET', 'catalog', [], [])->status);
         $this->assertSame(404, $api->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED)->status);
     }
+
+    public function testSearchSets(): void
+    {
+        $api = $this->api();
+        $this->assertSame(['ok' => true, 'available' => false, 'sets' => []], $api->handle('GET', 'search_sets', ['q' => 'castle'], [])->data());
+        $this->installCatalog();
+        $r = $api->handle('GET', 'search_sets', ['q' => 'old castle'], [])->data();
+        $this->assertSame([['set_num' => '6080-1', 'name' => 'Old Castle', 'year' => 1984, 'pieces' => 679, 'image' => 'part-image.php?set=6080-1']], $r['sets']);
+        $this->assertSame([], $api->handle('GET', 'search_sets', ['q' => 'c'], [])->data()['sets'], 'at least two letters');
+        $this->assertNull($api->handle('GET', 'search_sets', ['q' => 'og title'], [])->data()['sets'][0]['image']);
+    }
 }

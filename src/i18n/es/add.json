@@ -2,7 +2,7 @@
   "add.open": "Añadir un set",
   "add.title": "Añadir un set",
   "add.label": "Número del set",
-  "add.hint": "Está en la caja, por ejemplo 31099. Varios números: sepáralos con espacios o comas.",
+  "add.hint": "Está en la caja, por ejemplo 31099. ¿No lo sabes? Escribe el nombre, por ejemplo castillo.",
   "add.submit": "Descargar",
   "add.cancel": "Cancelar",
   "add.close": "Cerrar",
@@ -32,5 +32,11 @@
   "add.another_copy": "Añadir otra copia de %s",
   "add.copy_added": "%s: ahora tienes %d copias.",
   "add.files": "Descargando las instrucciones de %s: %d de %d archivos…",
-  "add.storing": "Guardando %s…"
+  "add.storing": "Guardando %s…",
+  "add.searching": "Buscando «%s» en el catálogo…",
+  "add.search_question": "¿Es uno de estos? Toca tu set.",
+  "add.search_none": "No se encontró nada para «%s». Prueba otra palabra o el número de la caja.",
+  "add.search_no_catalog": "Buscar por nombre necesita el catálogo. Descárgalo en la página Catálogo en modo avanzado, o escribe el número de la caja.",
+  "add.search_year": "Año",
+  "add.search_all_years": "Todos los años"
 }

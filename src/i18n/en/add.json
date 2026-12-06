@@ -2,7 +2,7 @@
   "add.open": "Add a set",
   "add.title": "Add a set",
   "add.label": "Set number",
-  "add.hint": "It is on the box, for example 31099. Several numbers: separate them with spaces or commas.",
+  "add.hint": "It is on the box, for example 31099. Don't know it? Type the name, for example castle.",
   "add.submit": "Download",
   "add.cancel": "Cancel",
   "add.close": "Close",
@@ -32,5 +32,11 @@
   "add.another_copy": "Add another copy of %s",
   "add.copy_added": "%s: you now have %d copies.",
   "add.files": "Downloading the instructions for %s: %d of %d files…",
-  "add.storing": "Saving %s…"
+  "add.storing": "Saving %s…",
+  "add.searching": "Looking for “%s” in the catalog…",
+  "add.search_question": "Is it one of these? Tap your set.",
+  "add.search_none": "Nothing found for “%s”. Try another word or the number on the box.",
+  "add.search_no_catalog": "Searching by name needs the catalog. Download it on the Catalog page in advanced mode, or type the number on the box.",
+  "add.search_year": "Year",
+  "add.search_all_years": "All years"
 }

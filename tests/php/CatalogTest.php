@@ -119,4 +119,18 @@ final class CatalogTest extends TestCase
         $this->assertCount(2, $this->catalog->searchParts('plate', 2));
         $this->assertSame('Minifig Head', $this->catalog->searchParts('3626c')[0]['name']);
     }
+
+    public function testSearchSets(): void
+    {
+        $this->assertSame([], $this->catalog->searchSets('castle'));
+        $this->installCatalog();
+        $this->assertSame([], $this->catalog->searchSets(' '));
+        $this->assertSame(['6080-1', '375-1', '375-2'], array_column($this->catalog->searchSets('CASTLE'), 'set_num'), 'newest first');
+        $this->assertSame(['375-2'], array_column($this->catalog->searchSets('castle yellow'), 'set_num'), 'every word');
+        $this->assertSame(['375-1', '375-2'], array_column($this->catalog->searchSets('375'), 'set_num'), 'by number');
+        $this->assertSame('6080-1', $this->catalog->searchSets('6080-1')[0]['set_num']);
+        $this->assertCount(1, $this->catalog->searchSets('castle', 1));
+        $this->assertSame('http://sim/media/sets/6080-1.jpg', $this->catalog->searchSets('old castle')[0]['img_url']);
+        $this->assertSame('', $this->catalog->searchSets('og title')[0]['img_url']);
+    }
 }

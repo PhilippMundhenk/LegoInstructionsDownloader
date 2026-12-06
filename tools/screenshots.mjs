@@ -49,6 +49,14 @@ const SCREENS = [
     await page.goto(BASE + '/tags.php');
     await page.waitForLoadState('networkidle');
   }],
+  // a set by name (#24): the catalog's sets with big pictures, on a phone in simple mode
+  ['add-search', 'phone', async (page) => {
+    await page.locator('#add-open').click();
+    await page.locator('#add-number').fill('castle');
+    await page.locator('#add-submit').click();
+    await page.locator('#add-choices .search-result').first().waitFor();
+    await page.waitForLoadState('networkidle');
+  }],
   ['add', 'phone', async (page) => {
     await page.locator('#add-open').click();
     await page.locator('#add-number').fill('10014');

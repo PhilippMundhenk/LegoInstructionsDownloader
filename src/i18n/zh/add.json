@@ -2,7 +2,7 @@
   "add.open": "添加套装",
   "add.title": "添加套装",
   "add.label": "套装编号",
-  "add.hint": "编号印在盒子上，例如 31099。多个编号请用空格或逗号分隔。",
+  "add.hint": "编号印在盒子上，例如 31099。不知道？输入名称，例如 castle。",
   "add.submit": "下载",
   "add.cancel": "取消",
   "add.close": "关闭",
@@ -32,5 +32,11 @@
   "add.another_copy": "再添加一套 %s",
   "add.copy_added": "%s：你现在有 %d 套。",
   "add.files": "正在下载 %s 的说明书：第 %d 个，共 %d 个文件…",
-  "add.storing": "正在保存 %s…"
+  "add.storing": "正在保存 %s…",
+  "add.searching": "正在目录中查找“%s”…",
+  "add.search_question": "是其中一个吗？点一下你的套装。",
+  "add.search_none": "没有找到“%s”。换个词试试，或输入盒子上的编号。",
+  "add.search_no_catalog": "按名称搜索需要目录。请在高级模式的“目录”页面下载，或输入盒子上的编号。",
+  "add.search_year": "年份",
+  "add.search_all_years": "所有年份"
 }

@@ -85,6 +85,8 @@ more) are planned, see below.
 - **Log view** with the last output of the downloader, and an empty page that tells you what it
   sees when the downloads folder is missing or unreadable.
 
+- **Add a set by name.** Do not know the number? Type the name, for example *castle*, and tap
+  your set among the pictures (needs the local catalog).
 - **Tags.** Sort your sets with your own tag groups, for example *Location* (living room, kids
   room) or *Status* (built, in the box), and filter the grid by them. A group can be required for
   new sets; the add dialog then asks for it with big buttons.
