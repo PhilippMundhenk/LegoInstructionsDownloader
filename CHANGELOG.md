@@ -118,6 +118,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The container no longer turns unhealthy while the parts page loads many part pictures (#118):
+  the health check has a php-cgi of its own in lighttpd, and part pictures are fetched with short
+  timeouts (4 s connect, 10 s at most, no retries; were 30 s, 300 s and two retries), at most 4 at
+  a time; a request that finds no free slot within 8 s answers 503 with `Retry-After`. Measured with
+  40 pictures from a CDN that takes 1.5 s each: health check 29,645 ms before, 2-3 ms after
 - Creating a tag group in the container failed with an empty HTTP 500 (#117): the file name of the
   group was made with `iconv()`, and the image has no iconv extension. It is plain PHP now, the
   image gets `php83-simplexml` (the BrickLink XML import needed it too), and

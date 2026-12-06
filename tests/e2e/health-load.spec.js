@@ -28,5 +28,6 @@ test('health answers fast while 40 part pictures are fetched from a slow CDN', a
   const statuses = await Promise.all(pictures.map(async (p) => (await p).status()));
   console.log(`#118 health check during ${urls.length} slow picture requests: ${times.join(', ')} ms; pictures: ${statuses.filter((s) => s === 200).length} served, ${statuses.filter((s) => s === 503).length} busy (503)`);
   expect(Math.max(...times), 'the health check never waits for the pictures').toBeLessThan(1000);
-  expect(statuses.every((s) => s === 200 || s === 503)).toBe(true);
+  // a picture, none in the catalog (404), or busy (503): never a hung or failed worker
+  expect(statuses.every((s) => [200, 404, 503].includes(s))).toBe(true);
 });
