@@ -8,12 +8,15 @@ use Studstash\Api;
 use Studstash\Config;
 use Studstash\Downloader;
 use Studstash\I18n;
+use Studstash\Mode;
 use Studstash\Library;
 use Studstash\Lock;
 use Studstash\Log;
 
 final class CatalogApiTest extends TestCase
 {
+    /** changes need advanced mode (#14) */
+    private const ADVANCED = [Mode::COOKIE => 'advanced'];
     use CatalogFixture;
 
     private const OK = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
@@ -38,23 +41,23 @@ final class CatalogApiTest extends TestCase
         $this->assertSame(405, $api->handle('GET', 'catalog_refresh', [], self::OK)->status);
         $this->assertSame(403, $api->handle('POST', 'catalog_refresh', [], ['HTTP_HOST' => 'x'])->status);
 
-        $r = $api->handle('POST', 'catalog_refresh', [], self::OK);
+        $r = $api->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED);
         $this->assertSame(200, $r->status);
         $data = $r->data();
         $this->assertSame(['updated', 1, true, 11], [$data['result'], $data['backfill']['filled'], $data['status']['available'], $data['status']['rows']['sets']]);
         $this->assertStringContainsString('name: Old Castle', (string) file_get_contents("{$this->dir}/sets/lego/6080/set.txt"));
-        $this->assertSame('current', $api->handle('POST', 'catalog_refresh', [], self::OK)->data()['result']);
-        $this->assertSame('updated', $api->handle('POST', 'catalog_refresh', ['force' => '1'], self::OK)->data()['result']);
+        $this->assertSame('current', $api->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED)->data()['result']);
+        $this->assertSame('updated', $api->handle('POST', 'catalog_refresh', ['force' => '1'], self::OK, [], self::ADVANCED)->data()['result']);
     }
 
     public function testRefreshFailureAndBusy(): void
     {
-        $failed = $this->api(['STUDSTASH_CATALOG_BASE_URL' => SimServer::url() . '/corrupt/media/downloads'])->handle('POST', 'catalog_refresh', [], self::OK);
+        $failed = $this->api(['STUDSTASH_CATALOG_BASE_URL' => SimServer::url() . '/corrupt/media/downloads'])->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED);
         $this->assertSame(502, $failed->status);
         $this->assertSame(['failed', null], [$failed->data()['result'], $failed->data()['backfill']]);
         $this->assertSame('sets.csv.gz: not a gzip file', $failed->data()['status']['last_error']);
         $lock = Lock::acquire($this->dir, 'catalog');
-        $busy = $this->api()->handle('POST', 'catalog_refresh', [], self::OK);
+        $busy = $this->api()->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED);
         $lock?->release();
         $this->assertSame([409, 'busy'], [$busy->status, $busy->data()['result']]);
     }
@@ -62,7 +65,7 @@ final class CatalogApiTest extends TestCase
     public function testRefreshWithoutBackfill(): void
     {
         $this->file('sets/lego/6080/set.txt', "name: Set 6080\n");
-        $r = $this->api(['STUDSTASH_CATALOG_BACKFILL' => '0'])->handle('POST', 'catalog_refresh', [], self::OK)->data();
+        $r = $this->api(['STUDSTASH_CATALOG_BACKFILL' => '0'])->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED)->data();
         $this->assertSame(['updated', null], [$r['result'], $r['backfill']]);
         $this->assertStringContainsString('name: Set 6080', (string) file_get_contents("{$this->dir}/sets/lego/6080/set.txt"));
     }
@@ -84,6 +87,6 @@ final class CatalogApiTest extends TestCase
         $log = new Log("{$this->dir}/studstash.log");
         $api = new Api($library, $log, new I18n('en'), fn (): Downloader => throw new \LogicException('not used'));
         $this->assertSame(404, $api->handle('GET', 'catalog', [], [])->status);
-        $this->assertSame(404, $api->handle('POST', 'catalog_refresh', [], self::OK)->status);
+        $this->assertSame(404, $api->handle('POST', 'catalog_refresh', [], self::OK, [], self::ADVANCED)->status);
     }
 }

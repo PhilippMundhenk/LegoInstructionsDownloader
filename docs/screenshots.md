@@ -25,7 +25,8 @@ Two cards per row and large touch targets.
 
 ## Menu
 
-The menu in the top bar switches the theme (system, light, dark) and the language.
+The menu in the top bar switches between simple and advanced mode, the theme (system, light,
+dark) and the language. The other pictures show simple mode, the default.
 
 | Light | Dark |
 | --- | --- |
@@ -62,13 +63,20 @@ makes the set incomplete.
 
 ## Instructions viewer
 
-A booklet in the built-in viewer: the page fits the screen, with big buttons to turn it on both
-sides, a box to jump to a page and zoom. On a phone a swipe turns the page.
+A booklet in the built-in viewer. The page fills the whole screen; the controls are translucent
+overlays that fade out after a few seconds and come back with a tap in the middle (or a mouse
+move): back, the menu (booklets, download, fit width, two pages, full screen, zoom), the arrows
+on both edges and *Page N of M* with a box to jump to a page. A tap on the left or right third of
+the page and a swipe turn it too. On a wide screen in landscape the booklet can be shown two pages
+at a time.
 
 | Light | Dark |
 | --- | --- |
 | ![The viewer, light](screenshots/viewer-light.png) | ![The viewer, dark](screenshots/viewer-dark.png) |
+| ![The viewer's menu, light](screenshots/viewer-menu-light.png) | ![The viewer's menu, dark](screenshots/viewer-menu-dark.png) |
 | ![The viewer on a phone, light](screenshots/viewer-phone-light.png) | ![The viewer on a phone, dark](screenshots/viewer-phone-dark.png) |
+| ![The viewer on a tablet in portrait, light](screenshots/viewer-tablet-light.png) | ![The viewer on a tablet in portrait, dark](screenshots/viewer-tablet-dark.png) |
+| ![Two pages on a tablet in landscape, light](screenshots/viewer-tablet-landscape-light.png) | ![Two pages on a tablet in landscape, dark](screenshots/viewer-tablet-landscape-dark.png) |
 
 ## Missing parts
 
@@ -96,3 +104,11 @@ automatic update and the button to update it now.
 | Light | Dark |
 | --- | --- |
 | ![The catalog page, light](screenshots/catalog-light.png) | ![The catalog page, dark](screenshots/catalog-dark.png) |
+
+## Advanced mode
+
+Advanced mode adds a menu to every card: rename, catalog links, mark as sold, delete.
+
+| Light | Dark |
+| --- | --- |
+| ![The card menu, light](screenshots/card-menu-light.png) | ![The card menu, dark](screenshots/card-menu-dark.png) |

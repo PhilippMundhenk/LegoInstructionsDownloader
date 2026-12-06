@@ -8,6 +8,7 @@ use Studstash\Api;
 use Studstash\Catalog;
 use Studstash\Config;
 use Studstash\I18n;
+use Studstash\Mode;
 use Studstash\Library;
 use Studstash\Meta;
 use Studstash\PartsInventory;
@@ -15,6 +16,8 @@ use Studstash\PartsLibrary;
 
 final class QuantityTest extends TestCase
 {
+    /** changes need advanced mode (#14) */
+    private const ADVANCED = [Mode::COOKIE => 'advanced'];
     use CatalogFixture;
 
     private const OK = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
@@ -42,9 +45,9 @@ final class QuantityTest extends TestCase
     {
         $this->file('sets/lego/6080/set.txt', "name: Castle\n");
         $api = Api::fromConfig(Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/log"]), new I18n('en'));
-        $this->assertSame(['ok' => true, 'quantity' => 4], $api->handle('POST', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '4'], self::OK)->data());
+        $this->assertSame(['ok' => true, 'quantity' => 4], $api->handle('POST', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '4'], self::OK, [], self::ADVANCED)->data());
         $this->assertStringContainsString('set lego/6080: 4 copies', (string) file_get_contents("{$this->dir}/log"));
-        $bad = $api->handle('POST', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '0'], self::OK);
+        $bad = $api->handle('POST', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '0'], self::OK, [], self::ADVANCED);
         $this->assertSame([400, 'Quantity must be a whole number from 1 to 999'], [$bad->status, $bad->data()['error']]);
         $this->assertSame(405, $api->handle('GET', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '2'], self::OK)->status);
         $this->assertSame(403, $api->handle('POST', 'quantity', ['set_id' => 'lego/6080', 'quantity' => '2'], ['HTTP_HOST' => 'x'])->status);

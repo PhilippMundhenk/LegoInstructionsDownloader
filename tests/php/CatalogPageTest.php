@@ -11,16 +11,27 @@ use Studstash\HttpClient;
 use Studstash\I18n;
 use Studstash\Lock;
 use Studstash\Log;
+use Studstash\Mode;
 
 final class CatalogPageTest extends TestCase
 {
     use CatalogFixture;
 
-    private function render(array $env = [], string $locale = 'en'): string
+    private function render(array $env = [], string $locale = 'en', array $cookie = []): string
     {
         $config = Config::load($env + ['STUDSTASH_DATA_DIR' => $this->dir]);
         $updater = new CatalogUpdater($this->dir, new HttpClient(1, 0), 'http://sim', new Log("{$this->dir}/test.log"));
-        return CatalogPage::render($updater, $config, new I18n($locale), [], '7');
+        return CatalogPage::render($updater, $config, new I18n($locale), $cookie, '7');
+    }
+
+    public function testUpdatingNeedsAdvancedMode(): void
+    {
+        $simple = $this->render();
+        $this->assertStringContainsString('type="button" disabled>Download catalog</button>', $simple);
+        $this->assertStringContainsString('Switch to advanced mode in the menu to download or update the catalog.', $simple);
+        $advanced = $this->render([], 'en', [Mode::COOKIE => 'advanced']);
+        $this->assertStringContainsString('type="button">Download catalog</button>', $advanced);
+        $this->assertStringContainsString('data-mode="advanced"', $advanced);
     }
 
     public function testBeforeTheFirstDownload(): void

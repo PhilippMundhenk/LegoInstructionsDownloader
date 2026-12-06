@@ -243,7 +243,8 @@ use it (under the lock below).
 
 - The first start writes the file with every key and its default; a newer version adds its new keys
   with their defaults and keeps the values and unknown keys already there.
-- Optional features (labeler integration #35, admin PIN #14, catalog refresh #18) get their own
+- Optional features (labeler integration #35, admin PIN #14 as `admin.pin`, empty by default,
+  catalog refresh #18) get their own
   section, switched off by default, and are switched on and configured there.
 - An environment variable `STUDSTASH_<SECTION>_<KEY>` (for example `STUDSTASH_LEGO_LOCALE`)
   overrides a single key; it is not written to the file. The variable names of earlier versions

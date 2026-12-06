@@ -26,6 +26,8 @@ final class Config
         ],
         'uploads' => ['max_mb' => 100],
         'backfill' => ['enabled' => true, 'delay_ms' => 2000, 'retry_days' => 30],
+        // optional admin PIN for advanced mode (#14); empty: no PIN
+        'admin' => ['pin' => ''],
         'log' => ['file' => '/var/log/studstash.log'],
         'web' => ['public_prefix' => '/downloads'],
         // local catalog (#18): refresh_days 0 = download only when asked for in the UI
@@ -110,6 +112,10 @@ final class Config
         }
         $default = self::DEFAULTS[$section][$key];
         $value = $this->file[$section][$key] ?? null;
+        // a number where text is expected (a PIN written as "pin": 1234) is meant as text
+        if (is_string($default) && (is_int($value) || is_float($value))) {
+            return (string) $value;
+        }
         return $value !== null && get_debug_type($value) === get_debug_type($default) ? $value : $default;
     }
 

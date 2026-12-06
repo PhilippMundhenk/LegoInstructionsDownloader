@@ -31,8 +31,9 @@
         <dd><?= $days > 0 ? $t('catalog.schedule_days', [$days]) : $t('catalog.schedule_off') ?></dd>
     </dl>
     <p class="catalog-actions">
-        <button id="catalog-refresh" class="btn btn-primary" type="button"<?= $status['running'] ? ' disabled' : '' ?>><?= $t($status['available'] ? 'catalog.update' : 'catalog.download') ?></button>
-        <span class="catalog-hint"><?= $t('catalog.size') ?></span>
+        <?php /* updating the catalog is an advanced-mode change (#14); the server refuses it too */ ?>
+        <button id="catalog-refresh" class="btn btn-primary" type="button"<?= $status['running'] || !$advanced ? ' disabled' : '' ?>><?= $t($status['available'] ? 'catalog.update' : 'catalog.download') ?></button>
+        <span class="catalog-hint"><?= $t($advanced ? 'catalog.size' : 'catalog.advanced_only') ?></span>
     </p>
     <p id="catalog-status" class="catalog-status<?= $status['last_error'] !== null ? ' err' : '' ?>" role="status" aria-live="polite"><?php
         if ($status['running']) {

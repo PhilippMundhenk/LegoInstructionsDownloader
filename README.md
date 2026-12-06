@@ -26,8 +26,11 @@ more) are planned, see below.
   separated by spaces or commas, work too. If a number is wrong or not found, the box says so in
   plain words and keeps what you typed.
 - **Read the instructions in the page.** Tap a booklet on a card and it opens in a built-in
-  viewer: big *previous* and *next* buttons on both sides, swipe on a phone or tablet, arrow keys on
-  a computer, zoom, and a box to jump to a page. The viewer remembers the page you were on, for
+  viewer that fills the whole screen: the controls are translucent overlays that fade out and come
+  back with a tap in the middle. Turn pages with the arrows on the edges, a tap on the left or right
+  third, a swipe on a phone or tablet, or the arrow keys; double-tap in the middle to switch between
+  the whole page and the page width, pinch to zoom, and show two pages side by side in landscape. A
+  full-screen button and (on HTTPS or `localhost`) a screen that stays on while you build. The viewer remembers the page you were on, for
   each set and in each browser, and offers to start over. It works offline (the viewer is part of
   the image, nothing is loaded from the internet), also for booklets made from page scans. *Download
   PDF* is in the viewer and in the card menu.
@@ -126,6 +129,19 @@ The catalog takes about 18 MB to download and about 200 MB on disk (`catalog/reb
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
 `lang` and `show_sold` (*Show sold sets*).
+
+### Simple and advanced mode
+
+The page starts in **simple mode**, made for children: add a set with the **+** button, browse,
+search and open the instructions. Nothing in simple mode deletes or changes a set, and the server
+refuses such requests too. **Advanced mode** (*Menu, Mode, Advanced*) adds the menu on each card
+(rename, mark as sold, delete, links to catalog sites) and *Show sold sets*. The choice is kept
+per browser.
+
+To keep children out of advanced mode, set an admin PIN in `config.json` in the data folder
+(`"admin": { "pin": "2468" }`) or with `STUDSTASH_ADMIN_PIN`. Switching to advanced mode then asks
+for it; changing the PIN sends every browser back to simple mode. The PIN only guards the page in
+your home network; it is no replacement for keeping Studstash off the internet.
 
 ## Screenshots
 

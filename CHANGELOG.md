@@ -17,6 +17,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Instructions viewer (#84): the page fills the screen and every control is a translucent overlay
+  that fades out (back, menu with booklets, download, fit width, two pages, full screen and zoom,
+  edge arrows, *Page N of M* with a jump box); taps on the left/right third turn the page, a tap in
+  the middle brings the overlays back, a double tap switches between the whole page and the page
+  width, two pages side by side on a wide landscape screen, full screen button, Screen Wake Lock
+  while the viewer is open; the set number uses the body font. Pages without brand bar and footer
+  use `Page::render(..., bare: true)`
+
 - Part numbers in the body font with tabular figures, like set numbers; the simulator draws grey part, minifigure and set pictures for the screenshots instead of green squares (#82)
 - Release runs on main no longer cancel each other: the running one finishes (tests and `edge` image), newer pushes queue; only pull-request runs are replaced (#77)
 - New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)
@@ -111,6 +119,12 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Simple and advanced mode (#14): simple by default (add, browse, open; larger text and 48 px
+  targets), advanced adds the card menu and the sold filter; switch in the menu, kept per browser
+  in an HttpOnly cookie; optional admin PIN (`admin.pin`, `STUDSTASH_ADMIN_PIN`) signs the cookie;
+  `api.php` refuses delete, rename, sold, brand and source choice in simple mode and never
+  downloads an owned set again there; `api.php?action=mode`; the copies form, the part corrections
+  and the loose parts page are read-only in simple mode and `parts-api.php` refuses changes (#81)
 - Add dialog (#63): the box and both buttons are visibly disabled while a download runs; a set
   already in the collection is named ("You already have …") instead of being downloaded again
   (`only_new=1` on `api.php?action=download` answers 409 with `owned`)
