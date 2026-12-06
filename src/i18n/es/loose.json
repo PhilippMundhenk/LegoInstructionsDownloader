@@ -1,6 +1,6 @@
 {
-  "loose.title": "Piezas y minifiguras sueltas",
-  "loose.intro": "Piezas y minifiguras que no pertenecen a un set: Pick a Brick, pedidos de BrickLink, lotes, minifiguras de una LEGOLAND Minifigure Factory. Cuentan en la biblioteca de piezas.",
+  "loose.title": "Piezas sueltas",
+  "loose.intro": "Piezas que no pertenecen a un set: Pick a Brick, pedidos de BrickLink, lotes. Cuentan en la biblioteca de piezas. Las minifiguras sueltas están en la pestaña Minifiguras.",
   "loose.lots": "Lotes",
   "loose.new_lot": "Nuevo lote",
   "loose.name": "Nombre",
@@ -24,5 +24,8 @@
   "loose.add_fig": "Añadir minifigura",
   "loose.no_figs": "Aún no hay minifiguras sueltas.",
   "loose.custom": "propia",
-  "loose.catalog_parts": "Cuenta con las piezas del catálogo de esta figura hasta que anotes sus piezas."
+  "loose.catalog_parts": "Cuenta con las piezas del catálogo de esta figura hasta que anotes sus piezas.",
+  "loose.note": "Nota",
+  "loose.edit": "Editar",
+  "loose.save": "Guardar"
 }

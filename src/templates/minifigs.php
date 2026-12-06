@@ -7,6 +7,12 @@
  * @var int $total
  * @var int $lost
  * @var string $photoBase
+ * @var array<string, array<string, mixed>> $loose LooseMinifigs::all()
+ * @var array<string, array{name: string, rgb: string}> $colors
+ * @var array<string, string> $names
+ * @var array<string, string> $images
+ * @var bool $catalogReady
+ * @var array<string, string> $corrections strings of corrections.js
  * @var array<string, string> $strings
  * @var array<string, string> $tagOptions tags for the filter (#100)
  * @var string $tag
@@ -17,11 +23,18 @@
  */
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/picker.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page minifigs-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
     <?php $tab = 'minifigs'; include __DIR__ . '/parts-tabs.php'; ?>
     <?php include __DIR__ . '/parts-tag-filter.php'; ?>
     <p class="parts-intro"><?= $t('minifigs.intro') ?></p>
+    <section class="minifigs-how" aria-labelledby="minifigs-how-title">
+        <h3 id="minifigs-how-title"><?= $t('minifigs.how_title') ?></h3>
+        <p><?= $t('minifigs.how_auto') ?></p>
+        <?php if ($advanced): ?><p><?= $t('minifigs.how_add') ?></p><?php endif; ?>
+    </section>
 <?php if ($figs === []): ?>
     <p class="empty"><?= $t('minifigs.empty') ?></p>
 <?php else: ?>
@@ -48,7 +61,7 @@
         $data = $fig['loose']
             ? ' data-action="fig_lost" data-fig="' . $e($fig['slug']) . '"'
             : ' data-action="missing" data-set-id="' . $e($fig['set_id']) . '" data-part="' . $e($fig['fig']) . '" data-color="-" data-spare="' . ($fig['spare'] ? '1' : '0') . '" data-kind="minifig"';
-        $search = mb_strtolower(implode(' ', [$fig['name'], $fig['fig'], $fig['set_number'], $fig['set_title'], $fig['origin']])); ?>
+        $search = mb_strtolower(implode(' ', [$fig['name'], $fig['fig'], $fig['set_number'], $fig['set_title'], $fig['origin'], $fig['note']])); ?>
         <li class="part-row fig-row<?= $fig['lost'] > 0 ? ' part-row--missing' : '' ?>" data-search="<?= $e($search) ?>" data-source="<?= $fig['loose'] ? 'loose' : 'set' ?>" data-lost="<?= $fig['lost'] > 0 ? '1' : '0' ?>">
             <?php if ($fig['photo'] !== null): ?>
                 <img class="part-img" loading="lazy" src="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>" alt="" width="64" height="64">
@@ -60,7 +73,7 @@
             <div class="part-info">
                 <div><span class="part-name fig-name"><?= $e($fig['name']) ?></span><?php if ($fig['fig'] !== ''): ?> <span class="part-num"><?= $e($fig['fig']) ?></span><?php endif; ?></div>
                 <?php if ($fig['loose']): ?>
-                    <div class="part-sets"><a class="fig-badge" href="loose.php"><?= $t('minifigs.loose') ?></a><?= $fig['origin'] !== '' ? ' ' . $e($fig['origin']) : '' ?></div>
+                    <div class="part-sets"><a class="fig-badge" href="#fig-<?= $e($fig['slug']) ?>"><?= $t('minifigs.loose') ?></a><?= $fig['origin'] !== '' ? ' ' . $e($fig['origin']) : '' ?></div>
                 <?php else: ?>
                     <div class="part-sets"><?= $t('minifigs.from_set') ?> <a href="set.php?id=<?= $e(rawurlencode($fig['set_id'])) ?>"><?= $e($fig['set_number'] . ' ' . $fig['set_title']) ?></a><?= $fig['spare'] ? ' · ' . $t('setpage.spare') : '' ?></div>
                 <?php endif; ?>
@@ -81,5 +94,57 @@
     </ul>
     </div>
 <?php endif; ?>
+<?php if ($advanced || $loose !== []): ?>
+    <section id="minifigs-manage" class="minifigs-manage" data-refresh="reload" aria-labelledby="minifigs-manage-title">
+        <h3 id="minifigs-manage-title"><?= $t('minifigs.manage_title') ?></h3>
+        <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
+        <?php if ($advanced): ?>
+        <form class="corrections-form loose-card" data-action="fig_add">
+            <h4><?= $t('loose.new_fig') ?></h4>
+            <p class="loose-meta"><?= $t('loose.fig_hint') ?></p>
+            <?php $fig = ['catalog' => '', 'name' => '', 'quantity' => 1, 'source' => '', 'date' => '', 'note' => '']; $withPhoto = true; $helpId = 'catalog-help-new'; include __DIR__ . '/minifig-fields.php'; ?>
+            <button class="btn btn-primary" type="submit"><?= $t('loose.add_fig') ?></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <?php endif; ?>
+    <?php foreach ($loose as $fig): ?>
+        <article class="loose-card loose-fig" id="fig-<?= $e($fig['slug']) ?>" data-fig="<?= $e($fig['slug']) ?>">
+            <header class="loose-card-head">
+                <?php if ($fig['photo'] !== null): ?>
+                    <img class="loose-photo" src="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>" alt="">
+                <?php endif; ?>
+                <h4><?= $e($fig['name']) ?> <span class="loose-badge"><?= $fig['catalog'] !== '' ? $e($fig['catalog']) : $t('loose.custom') ?></span></h4>
+                <span class="loose-meta"><?= $e(implode(' · ', array_filter(['×' . $fig['quantity'], $fig['source'], $fig['date'], $fig['note']]))) ?></span>
+                <?php if ($advanced): ?><button class="btn btn-small btn-danger" type="button" data-action="fig_delete" data-fig="<?= $e($fig['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$fig['name']]) ?>"><?= $t('loose.delete') ?></button><?php endif; ?>
+            </header>
+            <?php if ($advanced): ?>
+            <details class="loose-edit">
+                <summary class="btn btn-small"><?= $t('minifigs.edit') ?></summary>
+                <form class="corrections-form" data-action="fig_update">
+                    <input type="hidden" name="fig" value="<?= $e($fig['slug']) ?>">
+                    <?php $withPhoto = true; $helpId = 'catalog-help-' . $fig['slug']; include __DIR__ . '/minifig-fields.php'; ?>
+                    <?php if ($fig['photo'] !== null): ?><label class="field field--check"><input type="checkbox" name="remove_photo" value="1"> <?= $t('minifigs.remove_photo') ?></label><?php endif; ?>
+                    <button class="btn btn-primary" type="submit"><?= $t('minifigs.save') ?></button>
+                    <p class="form-status" role="status" aria-live="polite"></p>
+                </form>
+            </details>
+            <?php endif; ?>
+            <?php if ($fig['rows'] === [] && $fig['catalog'] !== ''): ?>
+                <p class="loose-meta"><?= $t('loose.catalog_parts') ?></p>
+            <?php endif; ?>
+            <?php if ($fig['rows'] !== []): $rows = $fig['rows']; $action = 'fig_part_remove'; $key = 'fig'; $slug = $fig['slug']; $signed = false; include __DIR__ . '/part-lines.php'; endif; ?>
+            <?php if ($advanced): ?>
+            <form class="corrections-form" data-action="fig_part_add">
+                <input type="hidden" name="fig" value="<?= $e($fig['slug']) ?>">
+                <?php $signed = false; $prefix = 'fig-' . $fig['slug']; include __DIR__ . '/part-fields.php'; ?>
+                <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
+                <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <?php endif; ?>
+        </article>
+    <?php endforeach; ?>
+    </section>
+<?php endif; ?>
 </main>
 <script id="minifigs-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

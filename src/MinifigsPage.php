@@ -18,7 +18,15 @@ final class MinifigsPage
         foreach (self::JS_KEYS as $key) {
             $strings[$key] = $i18n->t($key);
         }
+        $loose = (new LooseMinifigs($library->dataDir, $catalog))->all();
+        $partRows = array_merge([], ...array_column($loose, 'rows'));
         return Page::render('minifigs', [
+            'loose' => $loose,
+            'colors' => $catalog->colors(),
+            'names' => array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($partRows, 'part'))),
+            'images' => $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $partRows)),
+            'catalogReady' => $catalog->available(),
+            'corrections' => SetPage::correctionStrings($i18n),
             'tagOptions' => (new Tags($library))->options(),
             'tag' => $tag,
             'figs' => $figs,
@@ -27,6 +35,6 @@ final class MinifigsPage
             'photoBase' => $publicPrefix . '/loose-minifigs/',
             'strings' => $strings,
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/minifigs.js'], $i18n->t('minifigs.title'), $mode);
+        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/minifigs.js', 'js/picker.js', 'js/corrections.js'], $i18n->t('minifigs.title'), $mode);
     }
 }

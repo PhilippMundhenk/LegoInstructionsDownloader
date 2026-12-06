@@ -83,6 +83,34 @@ final class PartsApiTest extends TestCase
         $this->assertStringContainsString("3023\t1\t1", (string) file_get_contents("{$this->dir}/loose-parts/2026-11-lot.tsv"));
     }
 
+    public function testEditingFiguresAndLots(): void
+    {
+        $this->installCatalog();
+        $this->assertTrue($this->post('fig_add', ['name' => 'Astronaut'])->data()['ok']);
+        $this->assertTrue($this->post('lot_create', ['name' => 'Lot', 'date' => '2026-11-20'])->data()['ok']);
+        $ok = $this->post('fig_update', ['fig' => 'astronaut', 'name' => 'Cosmonaut', 'quantity' => '2', 'source' => 'Gift', 'note' => 'n']);
+        $this->assertSame(['ok' => true], $ok->data());
+        $this->assertStringContainsString("name: Cosmonaut\n", (string) file_get_contents("{$this->dir}/loose-minifigs/astronaut/minifig.txt"));
+        $png = $this->file('up.tmp', (string) base64_decode(Simulator::PNG));
+        $withPhoto = $this->post('fig_update', ['fig' => 'astronaut', 'name' => 'Cosmonaut', 'quantity' => '2'], ['photo' => ['name' => 'a.png', 'tmp_name' => $png, 'error' => 0]]);
+        $this->assertSame(['ok' => true], $withPhoto->data());
+        $this->assertFileExists("{$this->dir}/loose-minifigs/astronaut/photo.png");
+        $this->assertSame(['ok' => true], $this->post('fig_update', ['fig' => 'astronaut', 'name' => 'Cosmonaut', 'quantity' => '2', 'remove_photo' => '1'])->data());
+        $this->assertFileDoesNotExist("{$this->dir}/loose-minifigs/astronaut/photo.png");
+        $bad = $this->post('fig_update', ['fig' => 'astronaut', 'name' => 'x'], ['photo' => ['name' => 'a.png', 'tmp_name' => '/etc/passwd', 'error' => 0]]);
+        $this->assertSame(400, $bad->status);
+        $this->assertSame(400, $this->post('fig_update', ['fig' => 'nope', 'name' => 'x'])->status);
+        $this->assertSame(['ok' => true], $this->post('lot_update', ['lot' => '2026-11-lot', 'name' => 'Renamed', 'source' => 's', 'date' => '2026-12-01', 'note' => 'n'])->data());
+        $this->assertStringContainsString("# name: Renamed\n# source: s\n# date: 2026-12-01\n# note: n\n", (string) file_get_contents("{$this->dir}/loose-parts/2026-11-lot.tsv"));
+        $this->assertSame(400, $this->post('lot_update', ['lot' => '2026-11-lot', 'name' => ''])->status);
+        // simple mode refuses both
+        $api = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, new Mode(''));
+        foreach (['fig_update' => ['fig' => 'astronaut', 'name' => 'Hacked'], 'lot_update' => ['lot' => '2026-11-lot', 'name' => 'Hacked']] as $action => $form) {
+            $this->assertSame(403, $api->handle('POST', $action, [], $form, self::OK)->status);
+        }
+        $this->assertStringNotContainsString('Hacked', (string) file_get_contents("{$this->dir}/loose-minifigs/astronaut/minifig.txt"));
+    }
+
     public function testMissingParts(): void
     {
         $this->installCatalog();

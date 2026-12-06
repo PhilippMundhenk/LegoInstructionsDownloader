@@ -14,5 +14,15 @@
   "minifigs.lost": "Perdue",
   "minifigs.lost_n": "%d perdues",
   "minifigs.of": "sur %d perdues",
-  "minifigs.none": "Aucune minifigurine ne correspond."
+  "minifigs.none": "Aucune minifigurine ne correspond.",
+  "minifigs.how_title": "D'où viennent les figurines ?",
+  "minifigs.how_auto": "Les figurines de vos sets sont trouvées automatiquement dans le catalogue, avec leur quantité. Vous n'avez pas à les saisir.",
+  "minifigs.how_add": "Une figurine construite ailleurs, par exemple à une station de minifigurines ? Ajoutez-la ci-dessous : comme figurine du catalogue par son numéro, ou comme figurine à vous avec un nom, une photo et, si vous voulez, ses pièces.",
+  "minifigs.manage_title": "Vos minifigurines isolées",
+  "minifigs.catalog_help": "Un numéro de catalogue ressemble à fig-012345. Laissez vide pour une figurine à vous.",
+  "minifigs.edit": "Modifier",
+  "minifigs.save": "Enregistrer",
+  "minifigs.remove_photo": "Retirer la photo",
+  "minifigs.new_photo": "Nouvelle photo",
+  "minifigs.parts_title": "Pièces de cette figurine"
 }

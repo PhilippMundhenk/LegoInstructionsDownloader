@@ -1,6 +1,6 @@
 {
-  "loose.title": "Pièces et minifigurines détachées",
-  "loose.intro": "Pièces et minifigurines qui n'appartiennent à aucun set : Pick a Brick, commandes BrickLink, lots en vrac, minifigurines d'une LEGOLAND Minifigure Factory. Elles comptent dans la bibliothèque de pièces.",
+  "loose.title": "Pièces détachées",
+  "loose.intro": "Pièces qui n'appartiennent à aucun set : Pick a Brick, commandes BrickLink, lots en vrac. Elles comptent dans la bibliothèque de pièces. Les minifigurines isolées sont dans l'onglet Minifigurines.",
   "loose.lots": "Lots",
   "loose.new_lot": "Nouveau lot",
   "loose.name": "Nom",
@@ -24,5 +24,8 @@
   "loose.add_fig": "Ajouter la minifigurine",
   "loose.no_figs": "Pas encore de minifigurines détachées.",
   "loose.custom": "personnelle",
-  "loose.catalog_parts": "Compte avec les pièces du catalogue de cette figurine tant que vous n'indiquez pas ses pièces."
+  "loose.catalog_parts": "Compte avec les pièces du catalogue de cette figurine tant que vous n'indiquez pas ses pièces.",
+  "loose.note": "Note",
+  "loose.edit": "Modifier",
+  "loose.save": "Enregistrer"
 }

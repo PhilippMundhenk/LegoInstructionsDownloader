@@ -8,6 +8,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Minifigures in one place (#131): the *Minifigures* tab explains that figures of your sets are found
+  automatically and how to add one built elsewhere (a catalog figure by its number, or your own with name,
+  photo and parts); adding and editing loose figures moved there from the Loose parts page, which now keeps
+  only lots. Every field of a loose figure (name, catalog number, quantity, source, date, note, photo) and of
+  a lot (name, source, date, note) can be edited afterwards in advanced mode. Existing figures and lots stay
+  as they are, nothing to migrate
+
+### Fixed
+
+- A loose minifigure added by hand was not found on the Minifigures tab (#143): the catalog-number field no
+  longer shows an example that looks like a value (help text instead), an unknown number is refused with a
+  hint, the note is searched too, and figures saved with the old example number `fig-000001` and a name or
+  photo of their own become your own figures when the backfill runs (the number is cleared)
+
+### Added
+
 - Part picker (#134) on every parts list form (set corrections, loose lots, loose minifigures): one search
   box for a part number, a LEGO element ID (the colour is filled in from `elements.csv`), a BrickLink
   number that equals the Rebrickable one, or words, with a help text; the minifigure categories (heads,

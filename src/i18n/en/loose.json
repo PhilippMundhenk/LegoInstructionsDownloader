@@ -1,6 +1,6 @@
 {
-  "loose.title": "Loose parts and minifigures",
-  "loose.intro": "Parts and minifigures that do not belong to a set: Pick a Brick, BrickLink orders, bulk lots, minifigures from a LEGOLAND Minifigure Factory. They count in the parts library.",
+  "loose.title": "Loose parts",
+  "loose.intro": "Parts that do not belong to a set: Pick a Brick, BrickLink orders, bulk lots. They count in the parts library. Loose minifigures are on the Minifigures tab.",
   "loose.lots": "Lots",
   "loose.new_lot": "New lot",
   "loose.name": "Name",
@@ -24,5 +24,8 @@
   "loose.add_fig": "Add minifigure",
   "loose.no_figs": "No loose minifigures yet.",
   "loose.custom": "custom",
-  "loose.catalog_parts": "Counts with the catalog's parts of this figure until you list its parts."
+  "loose.catalog_parts": "Counts with the catalog's parts of this figure until you list its parts.",
+  "loose.note": "Note",
+  "loose.edit": "Edit",
+  "loose.save": "Save"
 }
