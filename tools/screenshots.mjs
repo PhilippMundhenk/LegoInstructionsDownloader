@@ -163,6 +163,7 @@ const SCREENS = [
     await page.goto(BASE + '/loose.php');
     await page.locator('.loose-lot input[name="part"]').fill('brick');
     await page.locator('.loose-lot .part-picker-item').first().waitFor();
+    await page.locator('.loose-lot .part-picker-results').scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
   }],
   ['picker-phone', 'phone', async (page) => {
@@ -170,6 +171,7 @@ const SCREENS = [
     await page.goto(BASE + '/loose.php');
     await page.locator('.loose-lot input[name="part"]').fill('brick');
     await page.locator('.loose-lot .part-picker-item').first().waitFor();
+    await page.locator('.loose-lot .part-picker-results').scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
   }],
   ['loose-phone', 'phone', async (page) => {
