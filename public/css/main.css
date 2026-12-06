@@ -915,7 +915,8 @@ input.big-input {
 .tag-count { color: var(--muted); }
 .tag-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .tag-form input[type="text"] { flex: 1 1 200px; }
-.tag-new-group { padding: 16px; }
+/* .card makes a column; the form is a row that wraps */
+.tags-page .tag-new-group { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
 .tag-new-group .section-title { flex-basis: 100%; margin: 0; }
 
 /* ---------- toasts and footer ---------- */
