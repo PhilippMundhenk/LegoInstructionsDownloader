@@ -71,8 +71,15 @@ final class Simulator
         if (preg_match('#^/(?:(broken|corrupt|wrongcols)/)?media/downloads/([a-z_]+)\.csv\.gz$#', $path, $m)) {
             return $this->dump($m[2], $m[1], $base . ($m[1] !== '' ? "/{$m[1]}" : ''), $method);
         }
-        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/(?:sets|parts/elements)/[\w.-]+\.jpg$#', $path)) {
-            return [200, 'image/jpeg', (string) base64_decode(self::PNG)];
+        // the catalog's pictures, always PNGs behind .jpg names: parts, minifigures, sets
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/parts/elements/([\w.-]+?)-(-?\d+)\.jpg$#', $path, $m)) {
+            return [200, 'image/jpeg', $this->partPicture($m[1])];
+        }
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/sets/(fig-[\w.-]+)\.jpg$#', $path)) {
+            return [200, 'image/jpeg', self::minifigPicture()];
+        }
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/sets/([\w.-]+\.jpg)$#', $path, $m)) {
+            return [200, 'image/jpeg', self::picture($m[1], false)];
         }
         return [404, 'text/plain', 'not found'];
     }
@@ -196,12 +203,167 @@ final class Simulator
                 $rect($j, $y, 1, $bh, $shade);
             }
         }
+        return self::png($w, $h, $rows, false);
+    }
+
+    /** Neutral greys of the part pictures: face, top, shade, outline. */
+    private const GREY = [[0xA0, 0xA5, 0xA9], [0xC9, 0xCD, 0xD0], [0x7C, 0x80, 0x84], [0x5A, 0x5D, 0x60]];
+
+    /** @var array<string, array{0: string, 1: string}>|null part number => name, category name */
+    private ?array $parts = null;
+
+    /**
+     * A synthetic picture of a part for the screenshots: a grey silhouette on a transparent
+     * background whose shape follows the part's category in parts.csv (brick, plate, round, technic
+     * pin, minifigure head, torso, legs, sticker sheet) and, for bricks and plates, its width in studs.
+     */
+    public function partPicture(string $part): string
+    {
+        if ($this->parts === null) {
+            $this->parts = [];
+            $cats = [];
+            foreach ($this->csv('part_categories') as $f) {
+                $cats[$f[0]] = $f[1] ?? '';
+            }
+            foreach ($this->csv('parts') as $f) {
+                $this->parts[$f[0]] = [$f[1] ?? '', $cats[$f[2] ?? ''] ?? ''];
+            }
+        }
+        [$name, $cat] = $this->parts[$part] ?? ['', ''];
+        $shape = match (true) {
+            str_contains($cat, 'Minifig Head') => 'head',
+            str_contains($cat, 'Minifig Upper') => 'torso',
+            str_contains($cat, 'Minifig Lower') => 'legs',
+            str_contains($cat, 'Technic') => 'pin',
+            str_contains($cat, 'Sticker') => 'sticker',
+            str_contains($cat, 'Plate') => 'plate',
+            default => 'brick',
+        };
+        $studs = preg_match('/(\d+) x (\d+)/', $name, $m) ? max(1, min(4, (int) $m[2])) : 2;
+        return self::shape($shape, $studs, str_contains($name, 'Round'));
+    }
+
+    /** A grey minifigure silhouette for the catalog's minifigures. */
+    public static function minifigPicture(): string
+    {
+        return self::shape('minifig', 0, false);
+    }
+
+    /** @return list<list<string>> the rows of a table in the dumps, without the header */
+    private function csv(string $table): array
+    {
+        $fh = @fopen("{$this->dumpDir}/$table.csv", 'rb');
+        $out = [];
+        if ($fh !== false) {
+            fgetcsv($fh, null, ',', '"', '');
+            while (($f = fgetcsv($fh, null, ',', '"', '')) !== false) {
+                $out[] = array_map('strval', $f);
+            }
+            fclose($fh);
+        }
+        return $out;
+    }
+
+    /** Draws one grey shape on a transparent 128 x 128 picture. */
+    private static function shape(string $shape, int $studs, bool $round): string
+    {
+        $size = 128;
+        $rows = array_fill(0, $size, str_repeat("\0\0\0\0", $size));
+        $rect = static function (int $x, int $y, int $w, int $h, array $c) use (&$rows): void {
+            $fill = str_repeat(pack('C4', ...[...$c, 0xFF]), $w);
+            for ($yy = $y; $yy < $y + $h; $yy++) {
+                $rows[$yy] = substr_replace($rows[$yy], $fill, $x * 4, strlen($fill));
+            }
+        };
+        $oval = static function (int $cx, int $cy, int $rx, int $ry, array $c) use ($rect): void {
+            for ($dy = -$ry; $dy <= $ry; $dy++) {
+                $dx = (int) round($rx * sqrt(1 - ($dy / $ry) ** 2));
+                $rect($cx - $dx, $cy + $dy, 2 * $dx + 1, 1, $c);
+            }
+        };
+        // a block with an outline, a lighter top edge and a shaded bottom
+        $block = static function (int $x, int $y, int $w, int $h) use ($rect): void {
+            $rect($x - 2, $y - 2, $w + 4, $h + 4, self::GREY[3]);
+            $rect($x, $y, $w, $h, self::GREY[0]);
+            $rect($x, $y, $w, max(2, intdiv($h, 6)), self::GREY[1]);
+            $rect($x, $y + $h - max(2, intdiv($h, 6)), $w, max(2, intdiv($h, 6)), self::GREY[2]);
+        };
+        switch ($shape) {
+            case 'brick':
+            case 'plate':
+                $unit = $round ? 40 : intdiv(104, max(2, $studs));
+                $n = $round ? 1 : $studs;
+                $w = $unit * $n;
+                $h = $shape === 'plate' ? intdiv($unit, 2) + 4 : $unit + 12;
+                $x = intdiv($size - $w, 2);
+                $y = intdiv($size - $h, 2) + 8;
+                for ($i = 0; $i < $n; $i++) {
+                    $block($x + $i * $unit + intdiv($unit, 5), $y - 12, $unit - 2 * intdiv($unit, 5), 12);
+                }
+                $block($x, $y, $w, $h);
+                break;
+            case 'pin':
+                $block(18, 50, 40, 28);
+                $block(70, 50, 40, 28);
+                $block(56, 44, 16, 40);
+                break;
+            case 'sticker':
+                $rect(20, 14, 88, 100, self::GREY[3]);
+                $rect(22, 16, 84, 96, [0xF4, 0xF4, 0xF4]);
+                foreach ([[30, 24, 30, 30], [68, 24, 30, 14], [68, 44, 30, 10], [30, 62, 68, 18], [30, 88, 44, 16]] as [$x, $y, $w, $h]) {
+                    $rect($x, $y, $w, $h, self::GREY[0]);
+                }
+                break;
+            case 'head':
+                $block(52, 20, 24, 14);
+                $oval(64, 66, 34, 32, self::GREY[3]);
+                $oval(64, 66, 32, 30, self::GREY[0]);
+                $rect(50, 58, 6, 8, self::GREY[3]);
+                $rect(72, 58, 6, 8, self::GREY[3]);
+                $rect(54, 78, 20, 3, self::GREY[3]);
+                $block(50, 100, 28, 12);
+                break;
+            case 'torso':
+                for ($i = 0; $i < 70; $i++) {
+                    $half = 28 + intdiv($i * 14, 70);
+                    $rect(64 - $half - 2, 26 + $i, 2 * $half + 4, 1, self::GREY[3]);
+                    $rect(64 - $half, 26 + $i, 2 * $half, 1, $i < 8 ? self::GREY[1] : self::GREY[0]);
+                }
+                $block(14, 34, 12, 56);
+                $block(102, 34, 12, 56);
+                $block(54, 16, 20, 10);
+                break;
+            case 'legs':
+                $block(26, 22, 76, 18);
+                $block(28, 44, 34, 62);
+                $block(66, 44, 34, 62);
+                break;
+            default: // minifig
+                $block(56, 6, 16, 8);
+                $oval(64, 28, 16, 15, self::GREY[3]);
+                $oval(64, 28, 14, 13, self::GREY[0]);
+                for ($i = 0; $i < 38; $i++) {
+                    $half = 18 + intdiv($i * 8, 38);
+                    $rect(64 - $half, 46 + $i, 2 * $half, 1, self::GREY[0]);
+                }
+                $block(30, 50, 8, 30);
+                $block(90, 50, 8, 30);
+                $block(46, 86, 36, 8);
+                $block(46, 96, 16, 28);
+                $block(66, 96, 16, 28);
+        }
+        return self::png($size, $size, $rows, true);
+    }
+
+    /** @param list<string> $rows raw RGB or RGBA rows */
+    private static function png(int $w, int $h, array $rows, bool $alpha): string
+    {
         $raw = '';
         foreach ($rows as $row) {
             $raw .= "\0" . $row;
         }
         $chunk = static fn (string $type, string $data): string => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
-        return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNC5', $w, $h, 8, 2, 0, 0, 0)) . $chunk('IDAT', (string) gzcompress($raw)) . $chunk('IEND', '');
+        return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNC5', $w, $h, 8, $alpha ? 6 : 2, 0, 0, 0)) . $chunk('IDAT', (string) gzcompress($raw)) . $chunk('IEND', '');
     }
 
     /** @return array{0: int, 1: string, 2: string} the items whose set lists the searched number */
