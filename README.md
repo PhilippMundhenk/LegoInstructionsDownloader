@@ -34,6 +34,9 @@ more) are planned, see below.
   each set and in each browser, and offers to start over. It works offline (the viewer is part of
   the image, nothing is loaded from the internet), also for booklets made from page scans. *Download
   PDF* is in the viewer and in the card menu.
+- **Install it on a phone or tablet** (a web app, no store): add Studstash to the home screen and
+  the pages and instructions you opened before keep working without a network at home. Installing
+  needs HTTPS, so put a reverse proxy in front for phones; see [docs/pwa.md](docs/pwa.md).
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.

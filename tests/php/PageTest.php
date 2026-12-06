@@ -55,6 +55,11 @@ final class PageTest extends TestCase
         $this->assertMatchesRegularExpression('#<script id="i18n" type="application/json">\{"rename.save":"Save".*\}</script>#', $html);
         $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
+        // the app version for the service worker (#33): the same on every page, and a number
+        $this->assertMatchesRegularExpression('/<meta name="app-version" content="\d{9,}">/', $html);
+        $this->assertStringContainsString('content="' . Page::appVersion() . '"', $html);
+        $this->assertStringContainsString('<script src="js/pwa.js?v=42"></script>', $html);
+        $this->assertLessThan(strpos($html, 'js/chrome.js'), strpos($html, 'js/pwa.js'));
         $this->assertStringContainsString('<span class="brand-badge">LEGO</span>', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Instructions 2 for set 31099</span>', $html);
         $this->assertStringContainsString('<a class="instruction" href="viewer.php?id=lego%2F31099&amp;doc=2">', $html);

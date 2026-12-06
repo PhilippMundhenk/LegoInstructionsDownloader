@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Installable web app (#33): a service worker (`sw.js`, `js/pwa.js`) saves the pages you open and the
+  instructions you read in the viewer for offline use at home (network first, never a stale page
+  online), a new release replaces the old saved shell and says so, an offline page and notice,
+  manifest with `id`, `scope` and relative `start_url`; docs/pwa.md says that installing on phones
+  needs HTTPS (reverse proxy), ADR 0004. Also: `node_modules` is ignored as a link too (an
+  accidentally committed link is removed)
 - Instructions viewer (#25): a booklet opens in the page (`viewer.php`) with the bundled pdf.js
   (no CDN, works offline), big previous/next buttons, swipe and arrow keys, zoom and a page box; the
   last page is remembered per set and per browser (localStorage); booklets made from page scans

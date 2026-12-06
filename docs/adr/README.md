@@ -8,6 +8,7 @@ consequences; superseded records stay here with a note.
 | [0001](0001-storage.md) | Plain text files in one data folder, one folder per set |
 | [0002](0002-catalog-index.md) | Local catalog: Rebrickable dumps with bucketed plain-text index files |
 | [0003](0003-bundled-pdfjs.md) | The instructions viewer uses a bundled pdf.js, copied into the repository |
+| [0004](0004-pwa-caching.md) | PWA: network first, a saved copy only as fallback |
 
 Adding a record: copy the template into `NNNN-short-title.md` and add a row here.
 

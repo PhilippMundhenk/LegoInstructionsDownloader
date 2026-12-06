@@ -9,6 +9,7 @@
 | `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
 | `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
 | `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0003](adr/0003-bundled-pdfjs.md)) |
+| `public/sw.js`, `public/js/pwa.js`, `public/offline.html` | the service worker and its registration ([docs/pwa.md](pwa.md), [ADR 0004](adr/0004-pwa-caching.md)) |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
 | `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |
 | `tools/catalog-bench.php` | measures the catalog on the full Rebrickable dumps (workflow *Catalog benchmark*) |
