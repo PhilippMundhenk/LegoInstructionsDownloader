@@ -1,5 +1,5 @@
 // Minifigures (#31): from the sets owned and loose ones, with pictures, searchable, lost ones marked.
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, readData, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
@@ -94,3 +94,19 @@ for (const theme of ['light', 'dark']) {
     await axe(page, `minifigures ${theme}`);
   });
 }
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('shows the figures and what is lost, but nothing to change', async ({ page }) => {
+    // the fixture data is written directly: simple mode cannot add or mark anything
+    mkdirSync(resolve(DATA, 'loose-minifigs/astronaut'), { recursive: true });
+    writeFileSync(resolve(DATA, 'loose-minifigs/astronaut/minifig.txt'), 'name: Astronaut\nquantity: 1\nlost: 1\n');
+    await page.goto('/minifigs.php');
+    await expect(page.locator('.missing-count')).toHaveText('1 lost');
+    await expect(page.getByRole('button', { name: 'Lost' })).toHaveCount(0);
+    const res = await page.request.post('/parts-api.php?action=fig_lost', { headers: API_HEADERS, form: { fig: 'astronaut', quantity: '0' } });
+    expect([res.status(), (await res.json()).kind]).toEqual([403, 'simple_mode']);
+    expect(readData('loose-minifigs/astronaut/minifig.txt')).toContain('lost: 1\n');
+  });
+});

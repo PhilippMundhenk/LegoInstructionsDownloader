@@ -11,6 +11,7 @@ use Studstash\Library;
 use Studstash\Log;
 use Studstash\LooseMinifigs;
 use Studstash\MinifigsPage;
+use Studstash\Mode;
 use Studstash\Minifigures;
 use Studstash\PartImages;
 use Studstash\PartsApi;
@@ -90,6 +91,11 @@ final class MinifiguresTest extends TestCase
         $this->assertSame(['ok' => true], $api->handle('POST', 'fig_lost', [], ['fig' => 'pilot', 'quantity' => '2'], $ok)->data());
         $this->assertSame(400, $api->handle('POST', 'fig_lost', [], ['fig' => 'pilot', 'quantity' => '9'], $ok)->status);
         $this->assertSame(403, $api->handle('POST', 'fig_lost', [], ['fig' => 'pilot', 'quantity' => '1'], ['HTTP_HOST' => 'x'])->status);
+        // simple mode is refused on the server
+        $simple = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, new Mode(''));
+        $refused = $simple->handle('POST', 'fig_lost', [], ['fig' => 'pilot', 'quantity' => '0'], $ok);
+        $this->assertSame([403, 'simple_mode'], [$refused->status, $refused->data()['kind']]);
+        $this->assertStringContainsString("lost: 2\n", (string) file_get_contents("{$this->dir}/loose-minifigs/pilot/minifig.txt"));
     }
 
     public function testPictures(): void
@@ -105,12 +111,12 @@ final class MinifiguresTest extends TestCase
     public function testPage(): void
     {
         $this->installCatalog();
-        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [], '5', '/downloads');
+        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '5', '/downloads');
         $this->assertStringContainsString('No minifigures yet.', $html);
         $this->assertStringContainsString('<a href="minifigs.php" aria-current="page">Minifigures</a>', $html);
 
         $this->collection();
-        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('de'), [], '5', '/downloads');
+        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('de'), [Mode::COOKIE => 'advanced'], '5', '/downloads');
         $this->assertStringContainsString('8 Minifiguren, 2 verloren', $html);
         $this->assertStringContainsString('src="/downloads/loose-minifigs/astronaut/photo.png"', $html);
         $this->assertStringContainsString('src="part-image.php?fig=fig-000001"', $html);
@@ -125,7 +131,12 @@ final class MinifiguresTest extends TestCase
         $this->assertStringContainsString('"missing.failed":', $html);
         // one lost of one: no number to choose
         (new LooseMinifigs($this->dir, new Catalog($this->dir)))->setLost('astronaut', '1');
-        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [], '5', '/downloads');
+        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '5', '/downloads');
+        $this->assertStringContainsString('<span class="missing-count">1 lost</span>', $html);
+        // simple mode (#14) shows what is lost but cannot change it
+        $html = MinifigsPage::render(new Library($this->dir), new Catalog($this->dir), new I18n('en'), [], '5', '/downloads', new Mode(''));
+        $this->assertStringNotContainsString('missing-toggle', $html);
+        $this->assertStringNotContainsString('type="number"', $html);
         $this->assertStringContainsString('<span class="missing-count">1 lost</span>', $html);
     }
 

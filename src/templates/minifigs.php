@@ -9,6 +9,7 @@
  * @var string $photoBase
  * @var array<string, string> $strings
  * @var string $assetVersion
+ * @var bool $advanced simple mode shows the lost ones but cannot mark them (#14)
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -63,8 +64,10 @@
             </div>
             <div class="part-qty"><strong class="qty"><?= (int) $fig['quantity'] ?></strong></div>
             <div class="part-missing">
+                <?php if ($advanced): /* marking a figure as lost changes data (#14, #81) */ ?>
                 <button class="btn btn-small missing-toggle" type="button" aria-pressed="<?= $fig['lost'] > 0 ? 'true' : 'false' ?>"<?= $data ?>><?= $t('minifigs.lost') ?></button>
-                <?php if ($fig['lost'] > 0 && $fig['quantity'] > 1): ?>
+                <?php endif; ?>
+                <?php if ($fig['lost'] > 0 && $fig['quantity'] > 1 && $advanced): ?>
                     <label class="missing-count"><input type="number" min="0" max="<?= (int) $fig['quantity'] ?>" step="1" value="<?= (int) $fig['lost'] ?>"<?= $data ?>> <?= $t('minifigs.of', [$fig['quantity']]) ?></label>
                 <?php elseif ($fig['lost'] > 0): ?>
                     <span class="missing-count"><?= $t('minifigs.lost_n', [$fig['lost']]) ?></span>

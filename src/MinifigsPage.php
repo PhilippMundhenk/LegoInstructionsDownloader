@@ -11,7 +11,7 @@ final class MinifigsPage
     public const JS_KEYS = ['missing.failed', 'status.network_error'];
 
     /** @param array<string, string> $cookie */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $publicPrefix): string
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $publicPrefix, ?Mode $mode = null): string
     {
         $figs = (new Minifigures($library, $catalog))->all();
         $strings = [];
@@ -25,6 +25,6 @@ final class MinifigsPage
             'photoBase' => $publicPrefix . '/loose-minifigs/',
             'strings' => $strings,
             'assetVersion' => $assetVersion,
-        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/minifigs.js'], $i18n->t('minifigs.title'));
+        ], $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/minifigs.js'], $i18n->t('minifigs.title'), $mode);
     }
 }
