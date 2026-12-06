@@ -12,6 +12,7 @@
  * @var list<array<string, mixed>> $adjust lines of parts-adjust.tsv
  * @var array<string, int> $missing missing pieces by inventory line (MissingParts::key)
  * @var int $missingTotal
+ * @var array<string, string> $binOf "part<TAB>color" => the bin it goes into (#45)
  * @var array<string, bool> $figImages minifigure number => whether the catalog has its picture
  * @var array<string, string> $corrections strings of corrections.js
  * @var array<string, string> $strings
@@ -92,6 +93,9 @@
                     <div class="part-color"><?= $t('setpage.minifig') ?></div>
                 <?php else: ?>
                     <div class="part-color"><span class="swatch" data-rgb="<?= $e($color['rgb'] ?? '') ?>"></span><?= $e($color['name'] ?? $row['color']) ?></div>
+                    <?php if (isset($binOf[$row['part'] . "\t" . $row['color']])): ?>
+                        <div class="part-bin"><?= $t('bins.in_bin', [$binOf[$row['part'] . "\t" . $row['color']]]) ?></div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
             <div class="part-qty">

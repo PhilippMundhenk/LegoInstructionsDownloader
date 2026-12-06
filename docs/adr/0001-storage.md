@@ -42,6 +42,7 @@ One data folder, `STUDSTASH_DATA_DIR` (falls back to `DOWNLOADS_DIR`, default `/
   loose-parts/<lot>.tsv         parts not tied to a set (#47)
   loose-minifigs/<slug>/        minifigures not from a set (#47): minifig.txt, parts.tsv, photo
   tags/<group>.txt              tag groups and their values (#20)
+  bins/<slug>.txt               storage bins and what goes in them (#45)
   brands/<brand>.txt            brands added by the user (#21), optional
   catalog/rebrickable/          catalog dumps (#18)
   cache/                        derived data, safe to delete
@@ -213,6 +214,27 @@ catalog's inventory);
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
 grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv
 loose-minifigs/*/parts.tsv`.
+
+### Storage bins (#45)
+
+`bins/<slug>.txt` per bin, in the `set.txt` format: `name`, `location`, `note` and what goes in,
+one rule per line (a key may repeat):
+
+```
+name: Red
+location: Shelf 2, left
+part: 3001 4
+category: 11
+color: 4
+other: yes
+```
+
+`part: <number>[ <colour>]` is a part in any or one colour, `category: <id>[ <colour>]` a
+Rebrickable part category, `color: <id>` every part of a colour, `other: yes` everything no
+other bin takes. A part goes into the bin whose rule fits it most closely (part and colour, part,
+category and colour, category, colour, other); on a tie the first bin by name. The suggested
+sorting scheme only creates bins that do not exist yet (by name) and never changes a bin.
+`grep -l "^color: 4$" bins/*.txt` finds the bins of red parts.
 
 ### Tags (#20)
 

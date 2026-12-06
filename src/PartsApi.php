@@ -6,7 +6,7 @@ namespace Studstash;
 
 /**
  * The endpoints of the manual part corrections behind public/parts-api.php?action=… (#47): spares
- * and adjustments of a set, its missing parts (#26), loose parts lots with imports, loose minifigures, and the part search.
+ * and adjustments of a set, its missing parts (#26), storage bins (#45), loose parts lots with imports, loose minifigures, and the part search.
  * Changes need POST with the X-Studstash header and the same origin, as in Api.
  */
 final class PartsApi
@@ -34,7 +34,7 @@ final class PartsApi
         if ($action === 'search') {
             return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -64,15 +64,44 @@ final class PartsApi
             'fig_add' => $this->addFig($figs, $post, $files),
             'fig_delete' => $figs->delete($p('fig')),
             'fig_part_add' => $figs->addPart($p('fig'), $post),
+            'bin_create' => (new Bins($this->library->dataDir))->create($p('name'), $p('location'), $p('note')),
+            'bin_update' => (new Bins($this->library->dataDir))->update($p('bin'), $p('name'), $p('location'), $p('note')),
+            'bin_delete' => (new Bins($this->library->dataDir))->delete($p('bin')),
+            'bin_rule_add' => (new Bins($this->library->dataDir))->addRule($p('bin'), $post),
+            'bin_rule_remove' => (new Bins($this->library->dataDir))->removeRule($p('bin'), $p('type'), $p('value')),
+            'bins_apply' => $this->applySuggestion($p('other_name')),
             'fig_lost' => $figs->setLost($p('fig'), $p('quantity')),
             'missing' => (new MissingParts($this->library))->set($p('set_id'), $post),
             default => $figs->removePart($p('fig'), $p('index')),
         };
-        $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($r['slug'] ?? '')));
+        $subject = $p('set_id') ?: ($p('lot') ?: ($p('fig') ?: ($p('bin') ?: ($r['slug'] ?? ''))));
         $this->log->line('parts', $r['ok'] ? "$action $subject" : "$action $subject refused: {$r['error']}");
         return $r['ok']
             ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
             : Response::json(400, ['ok' => false, 'error' => $r['error']]);
+    }
+
+    /**
+     * Creates the bins of the suggested sorting scheme (#45) that do not exist yet (by name); bins
+     * the user already has are never changed.
+     *
+     * @return array{ok: bool, error: ?string}
+     */
+    private function applySuggestion(string $otherName): array
+    {
+        $bins = new Bins($this->library->dataDir);
+        $have = array_map('mb_strtolower', array_column($bins->all(), 'name'));
+        $suggestion = SortingSuggestion::suggest((new PartsLibrary($this->library, $this->catalog))->totals()['rows'], $this->catalog->categories(), $this->catalog->colors(), $otherName !== '' ? $otherName : 'Everything else');
+        foreach ($suggestion['bins'] as $bin) {
+            if (in_array(mb_strtolower($bin['name']), $have, true)) {
+                continue;
+            }
+            $r = $bins->create($bin['name'], '', '', $bin['rules']);
+            if (!$r['ok']) {
+                return ['ok' => false, 'error' => $r['error']];
+            }
+        }
+        return ['ok' => true, 'error' => null];
     }
 
     /**

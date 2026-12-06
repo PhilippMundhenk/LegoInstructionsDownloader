@@ -60,6 +60,11 @@ more) are planned, see below.
 - **Minifigures** (*Minifigures* tab of the parts page): every minifigure in the house, from your
   sets and loose ones, with pictures and where each came from; search, filter, and mark the lost
   ones, which then no longer count in the parts library.
+- **Bins** (*Bins* tab of the parts page): Studstash suggests how to sort your parts (by colour,
+  by category, or by category and colour, depending on how many you have) with the expected fill
+  of each bin, creates those bins for you, and lets you describe your own (name, place, which
+  parts, categories or colours go in). *Find a part* shows which bin a part belongs in, and a
+  set's parts list shows the bin of every part.
 - **Missing parts**: lost a part? Press *Missing* next to it on the set's page. The set shows as
   incomplete, the parts library stops counting the part, and the *Missing* tab of the parts page
   lists every incomplete set with a combined wanted list to download (BrickLink XML or

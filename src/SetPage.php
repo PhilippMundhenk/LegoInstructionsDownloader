@@ -26,14 +26,25 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
-            'missing' => [], 'missingTotal' => 0, 'figImages' => [],
+            'missing' => [], 'missingTotal' => 0, 'figImages' => [], 'binOf' => [],
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
             $vars['parts'] = PartsInventory::read("$dir/parts.tsv");
             $rows = $vars['parts']['rows'] ?? [];
             $vars['colors'] = $catalog->colors();
-            $vars['names'] = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
+            $known = $catalog->parts(array_column($rows, 'part'));
+            $vars['names'] = array_map(fn (array $p): string => $p['name'], $known);
+            // the bin each part goes into (#45)
+            $store = new Bins($library->dataDir);
+            $bins = $store->all();
+            $resolve = $store->resolver();
+            foreach ($bins === [] ? [] : $rows as $r) {
+                $slug = $r['kind'] === 'part' ? $resolve($r['part'], $r['color'], $known[$r['part']]['cat_id'] ?? '') : null;
+                if ($slug !== null) {
+                    $vars['binOf']["{$r['part']}\t{$r['color']}"] = $bins[$slug]['name'] . ($bins[$slug]['location'] !== '' ? ' · ' . $bins[$slug]['location'] : '');
+                }
+            }
             foreach ($rows as $r) {
                 if ($r['kind'] === 'minifig') {
                     $fig = $catalog->minifig($r['part']);
