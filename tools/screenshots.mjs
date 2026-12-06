@@ -43,6 +43,12 @@ const SCREENS = [
     await page.reload();
     await page.locator('.card').nth(1).locator('.card-menu-btn').click();
   }],
+  // every setting of config.json (#90, advanced mode)
+  ['settings', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/settings.php');
+    await page.waitForLoadState('networkidle');
+  }],
   // tag groups and their values (#20, advanced mode)
   ['tags', 'desktop', async (page) => {
     await advanced(page);

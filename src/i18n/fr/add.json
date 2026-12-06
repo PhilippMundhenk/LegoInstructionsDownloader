@@ -1,7 +1,7 @@
 {
   "add.open": "Ajouter un set",
   "add.title": "Ajouter un set",
-  "add.label": "Numéro du set",
+  "add.label": "Numéro ou nom du set",
   "add.hint": "Il est sur la boîte, par exemple 31099. Tu ne le connais pas ? Tape le nom, par exemple château.",
   "add.submit": "Télécharger",
   "add.cancel": "Annuler",

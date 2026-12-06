@@ -70,7 +70,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<span class="copies-badge"><span aria-hidden="true">&times;2</span><span class="visually-hidden">2 copies</span></span>', $html);
         $this->assertSame(1, substr_count($html, 'copies-badge'), 'only the set with more than one copy');
         $this->assertStringContainsString('<dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">', $html);
-        $this->assertStringContainsString('<label class="field-label" for="add-number">Set number</label>', $html);
+        $this->assertStringContainsString('<label class="field-label" for="add-number">Set number or name</label>', $html);
         $this->assertStringContainsString('<span class="visually-hidden">Add a set</span>', $html);
         $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent open-source project.', $html);
     }

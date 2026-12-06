@@ -182,6 +182,10 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Settings page (#90, *Menu, Settings* in advanced mode): every key of `config.json` with labels in six
+  languages, saved at once through `settings-api.php`, environment and container keys read only;
+  the admin PIN is set, changed or removed there (the current PIN is needed). The add box is labelled
+  *Set number or name*
 - Add a set by name or picture (#24): words instead of a number search the local catalog
   (`api.php?action=search_sets`); the dialog shows the sets with big pictures, newest first, with a
   year filter, and a tap adds the set

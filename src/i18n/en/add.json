@@ -1,7 +1,7 @@
 {
   "add.open": "Add a set",
   "add.title": "Add a set",
-  "add.label": "Set number",
+  "add.label": "Set number or name",
   "add.hint": "It is on the box, for example 31099. Don't know it? Type the name, for example castle.",
   "add.submit": "Download",
   "add.cancel": "Cancel",
