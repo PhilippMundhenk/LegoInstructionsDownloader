@@ -68,8 +68,9 @@ test('missing parts, minifigures and bins with a tag', async ({ page }) => {
   // bins: the finder holds the parts of the tag, the suggested scheme stays about everything
   await page.goto('/bins.php');
   await expect(page.locator('#bins-find-list .part-row')).toHaveCount(6);
+  const suggestion = await page.locator('.bins-suggestion').innerText();
   await navigatedBy(page, () => tagFilter(page).selectOption('location=Kids room'));
   await expect(page.locator('#bins-find-list .part-row')).toHaveCount(2);
-  await expect(page.locator('.bins-suggestion')).toContainText('17 pieces in 4 different parts');
+  expect(await page.locator('.bins-suggestion').innerText()).toBe(suggestion);
   await axe(page, 'bins with a tag');
 });
