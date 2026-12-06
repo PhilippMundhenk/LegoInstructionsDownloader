@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "Saving…",
+  "corrections.failed": "Could not save: %s",
+  "corrections.title": "Corrections",
+  "corrections.intro": "What is really in the box: spare parts, parts given away or lost, extra parts. Corrections count once, for all copies, and a catalog update never changes them.",
+  "corrections.count_spares": "Count the spare parts from the box",
+  "corrections.remove": "Remove",
+  "corrections.add": "Add",
+  "corrections.is_spare": "spare part",
+  "corrections.part": "Part",
+  "corrections.color": "Colour",
+  "corrections.no_color": "No colour",
+  "corrections.quantity": "Quantity",
+  "corrections.note": "Note"
+}

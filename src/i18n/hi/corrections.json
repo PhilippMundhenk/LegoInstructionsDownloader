@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "सहेजा जा रहा है…",
+  "corrections.failed": "सहेजा नहीं जा सका: %s",
+  "corrections.title": "सुधार",
+  "corrections.intro": "डिब्बे में असल में क्या है: अतिरिक्त पार्ट्स, दिए गए या खोए पार्ट्स, ज़्यादा पार्ट्स। सुधार सभी प्रतियों के लिए एक बार गिने जाते हैं, और कैटलॉग अपडेट उन्हें कभी नहीं बदलता।",
+  "corrections.count_spares": "डिब्बे के अतिरिक्त पार्ट्स गिनें",
+  "corrections.remove": "हटाएँ",
+  "corrections.add": "जोड़ें",
+  "corrections.is_spare": "अतिरिक्त पार्ट",
+  "corrections.part": "पार्ट",
+  "corrections.color": "रंग",
+  "corrections.no_color": "कोई रंग नहीं",
+  "corrections.quantity": "संख्या",
+  "corrections.note": "टिप्पणी"
+}

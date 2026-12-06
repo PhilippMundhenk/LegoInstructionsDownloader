@@ -1,0 +1,18 @@
+{
+  "setpage.back": "← Pièces",
+  "setpage.not_found": "Ce set n'existe pas.",
+  "setpage.year": "%s",
+  "setpage.theme": "%s",
+  "setpage.pieces": "%s pièces",
+  "setpage.quantity_label": "Exemplaires possédés",
+  "setpage.save": "Enregistrer",
+  "setpage.saved": "Enregistré : %d exemplaires.",
+  "setpage.failed": "Impossible d'enregistrer : %s",
+  "setpage.parts": "Pièces de ce set",
+  "setpage.no_parts": "Pas encore de liste de pièces. Elle est complétée depuis le catalogue quand il connaît le set.",
+  "setpage.counted": "Par exemplaire ; la bibliothèque de pièces les compte %d fois.",
+  "setpage.version": "Version d'inventaire %s sur %s.",
+  "setpage.in_library": "Voir dans la bibliothèque de pièces",
+  "setpage.minifig": "Minifigurine",
+  "setpage.spare": "rechange"
+}

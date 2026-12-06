@@ -1,0 +1,18 @@
+{
+  "minifigs.title": "Minifiguras",
+  "minifigs.intro": "Todas las minifiguras de la casa: de tus sets y sueltas. Marca las perdidas; dejan de contar en el inventario de piezas.",
+  "minifigs.empty": "Aún no hay minifiguras. Vienen de las listas de piezas de tus sets y de las minifiguras sueltas.",
+  "minifigs.summary": "%d minifiguras, %d perdidas",
+  "minifigs.search_placeholder": "Nombre, número o set",
+  "minifigs.source_label": "Origen",
+  "minifigs.source_all": "Todas",
+  "minifigs.source_set": "De sets",
+  "minifigs.source_loose": "Sueltas",
+  "minifigs.source_lost": "Perdidas",
+  "minifigs.from_set": "Del set",
+  "minifigs.loose": "Suelta",
+  "minifigs.lost": "Perdida",
+  "minifigs.lost_n": "%d perdidas",
+  "minifigs.of": "de %d perdidas",
+  "minifigs.none": "Ninguna minifigura coincide."
+}

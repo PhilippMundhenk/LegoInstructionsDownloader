@@ -30,6 +30,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- UI strings are split into one file per feature area and language, `src/i18n/<lang>/<area>.json`,
+  merged at load time; CI checks for missing and duplicate keys (#94)
 - Instructions viewer (#84): the page fills the screen and every control is a translucent overlay
   that fades out (back, menu with booklets, download, fit width, two pages, full screen and zoom,
   edge arrows, *Page N of M* with a jump box); taps on the left/right third turn the page, a tap in

@@ -1,0 +1,13 @@
+{
+  "missing.title": "Fehlende Teile",
+  "missing.intro": "Teile, die auf der Seite eines Sets als fehlend oder verloren markiert sind. Der Teilebestand zählt sie nicht mit. Als Wunschliste exportiert lassen sie sich nachbestellen.",
+  "missing.empty": "Keinem Set fehlen Teile. Fehlende Teile markierst du auf der Seite eines Sets.",
+  "missing.summary": "%d unvollständige Sets, %d Teile fehlen",
+  "missing.export": "Wunschliste",
+  "missing.n": "%d fehlen",
+  "missing.incomplete": "Unvollständig: %d Teile fehlen",
+  "missing.hint": "Ein Teil verloren? Drücke daneben auf „Fehlt“. Das Set gilt dann als unvollständig und das Teil kommt auf die Wunschliste.",
+  "missing.mark": "Fehlt",
+  "missing.of": "von %d fehlen",
+  "missing.failed": "Konnte nicht speichern: %s"
+}

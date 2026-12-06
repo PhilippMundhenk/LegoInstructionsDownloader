@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "正在保存…",
+  "corrections.failed": "无法保存：%s",
+  "corrections.title": "修正",
+  "corrections.intro": "盒子里实际有什么：备用零件、送人或丢失的零件、额外的零件。修正对所有份数只计一次，目录更新不会改变它们。",
+  "corrections.count_spares": "计入盒中的备用零件",
+  "corrections.remove": "移除",
+  "corrections.add": "添加",
+  "corrections.is_spare": "备用零件",
+  "corrections.part": "零件",
+  "corrections.color": "颜色",
+  "corrections.no_color": "无颜色",
+  "corrections.quantity": "数量",
+  "corrections.note": "备注"
+}

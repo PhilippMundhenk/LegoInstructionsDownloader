@@ -1,0 +1,15 @@
+{
+  "corrections.saving": "Speichere…",
+  "corrections.failed": "Speichern fehlgeschlagen: %s",
+  "corrections.title": "Korrekturen",
+  "corrections.intro": "Was wirklich in der Schachtel ist: Ersatzteile, verschenkte oder verlorene Teile, zusätzliche Teile. Korrekturen zählen einmal, für alle Exemplare, und eine Katalogaktualisierung ändert sie nie.",
+  "corrections.count_spares": "Ersatzteile aus der Schachtel mitzählen",
+  "corrections.remove": "Entfernen",
+  "corrections.add": "Hinzufügen",
+  "corrections.is_spare": "Ersatzteil",
+  "corrections.part": "Teil",
+  "corrections.color": "Farbe",
+  "corrections.no_color": "Keine Farbe",
+  "corrections.quantity": "Anzahl",
+  "corrections.note": "Notiz"
+}

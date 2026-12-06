@@ -1,0 +1,18 @@
+{
+  "minifigs.title": "Minifigurines",
+  "minifigs.intro": "Toutes les minifigurines de la maison : celles de vos sets et les isolées. Marquez les perdues ; elles ne comptent plus dans l'inventaire des pièces.",
+  "minifigs.empty": "Pas encore de minifigurines. Elles viennent des listes de pièces de vos sets et des minifigurines isolées.",
+  "minifigs.summary": "%d minifigurines, %d perdues",
+  "minifigs.search_placeholder": "Nom, numéro ou set",
+  "minifigs.source_label": "Origine",
+  "minifigs.source_all": "Toutes",
+  "minifigs.source_set": "Des sets",
+  "minifigs.source_loose": "Isolées",
+  "minifigs.source_lost": "Perdues",
+  "minifigs.from_set": "Du set",
+  "minifigs.loose": "Isolée",
+  "minifigs.lost": "Perdue",
+  "minifigs.lost_n": "%d perdues",
+  "minifigs.of": "sur %d perdues",
+  "minifigs.none": "Aucune minifigurine ne correspond."
+}
