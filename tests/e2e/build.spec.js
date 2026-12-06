@@ -29,7 +29,7 @@ test('sets that can be built, in any colour, with the sets owned, and their want
   await page.getByLabel('Include sets I own').check();
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page).toHaveURL(/color=any/);
-  await expect(page.locator('.build-card .part-num')).toHaveText(['31099-1', '7696-1', '30640-1', '30699-1', '10002-1']);
+  await expect(page.locator('.build-name .part-num')).toHaveText(['31099-1', '7696-1', '30640-1', '30699-1', '10002-1']);
   await expect(page.locator('.build-card--complete')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#build-summary')).toContainText('(saved result)');
