@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Studstash;
 
 /**
- * What can be built from the parts in the house (#22, docs/adr/0003-buildable.md): every catalog
+ * What can be built from the parts in the house (#22, docs/adr/0005-buildable.md): every catalog
  * set in the build index (BuildIndex) and every imported MOC is compared with the parts library.
  * One pass over build/sets.tsv: a set is skipped as soon as its missing pieces pass the limit,
  * and before that when even all owned pieces could not make up its size. Results are cached in

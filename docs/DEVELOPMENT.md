@@ -8,7 +8,7 @@
 | `src/templates/` | page markup, rendered by `Page`: `layout.php` (shared chrome) and one template per page |
 | `src/i18n/<lang>/<area>.json` | UI strings in en, de, es, fr, hi, zh, one file per feature area (`core`, `sets`, `add`, `parts`, …) |
 | `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
-| `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0003](adr/0003-bundled-pdfjs.md)) |
+| `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0005](adr/0003-bundled-pdfjs.md)) |
 | `public/backup.php`, `backup-api.php`, `backup-download.php`, `src/Backup*.php`, `src/Zip*.php` | backup and restore (#34); `Backup::validate()` decides which paths of an archive are accepted |
 | `public/status.php`, `public/js/health.js`, `src/Health*.php`, `src/SourceCheckLog.php` | the status page and the health check (#36), advanced mode; `api.php?action=health` (monitoring, 503 when the data folder cannot be written) and `action=status` (JSON of the page) |
 | `src/Queue.php`, `QueueWorker.php`, `Progress.php`, `bin/queue.php` | the persistent download queue and the progress of a download (#32, #57), see [queue.md](queue.md) |
@@ -41,7 +41,7 @@ sets from it ([ADR 0002](adr/0002-catalog-index.md)). `PartsInventory` reads and
 sets and the loose ones (#31) for `MinifigsPage` (`public/minifigs.php`), pictures come through
 `part-image.php?fig=`; `BuildIndex` precomputes what every catalog set is made of, `Buildable` compares it and the
 imported MOCs (`Mocs`) with the parts library and `BuildPage` shows it (`public/build.php`, #22,
-[ADR 0003](adr/0003-buildable.md)); `tools/build-bench.php` measures it. `Bins` keeps the storage bins (#45), `SortingSuggestion` proposes a scheme and `BinsPage`
+[ADR 0005](adr/0005-buildable.md)); `tools/build-bench.php` measures it. `Bins` keeps the storage bins (#45), `SortingSuggestion` proposes a scheme and `BinsPage`
 shows them (`public/bins.php`); the pages of the parts area share the tabs of
 `templates/parts-tabs.php`.
 
@@ -110,7 +110,7 @@ the menu (theme, language), toasts in `#status`, and the footer with the disclai
 ## Updating pdf.js
 
 pdf.js is bundled in `public/vendor/pdfjs/` (see its `README.md` for the version and
-[ADR 0003](adr/0003-bundled-pdfjs.md) for why). To update it, in an empty folder:
+[ADR 0005](adr/0003-bundled-pdfjs.md) for why). To update it, in an empty folder:
 
     npm pack pdfjs-dist && tar -xzf pdfjs-dist-*.tgz
 

@@ -220,7 +220,7 @@ loose-minifigs/*/parts.tsv`.
 
 `mocs/<slug>.tsv` holds the parts list of a MOC or a third-party set the user imported from a
 Rebrickable CSV or BrickLink XML file, in the `parts.tsv` format with `# name`, `# source` and
-`# date` lines. It is compared with the parts library like a catalog set (ADR 0003).
+`# date` lines. It is compared with the parts library like a catalog set (ADR 0005).
 
 ### Storage bins (#45)
 

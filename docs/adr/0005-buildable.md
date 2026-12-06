@@ -1,4 +1,4 @@
-# 0003. What can be built: a precomputed build index, one pass per search, cached results
+# 0005. What can be built: a precomputed build index, one pass per search, cached results
 
 Date: 2026-12-06 · Status: accepted
 

@@ -1,6 +1,6 @@
 <?php
 
-// Measures "what can I build" (#22, docs/adr/0003-buildable.md) on the full Rebrickable dumps:
+// Measures "what can I build" (#22, docs/adr/0005-buildable.md) on the full Rebrickable dumps:
 // the build index (time, memory, size) and searches for synthetic collections of different sizes.
 //   php tools/build-bench.php DATA_DIR      (after tools/catalog-bench.php filled DATA_DIR)
 // Run by .github/workflows/catalog-bench.yml; prints a Markdown table.

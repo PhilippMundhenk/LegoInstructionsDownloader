@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Studstash;
 
 /**
- * The precomputed index of what every catalog set is made of (#22, docs/adr/0003-buildable.md):
+ * The precomputed index of what every catalog set is made of (#22, docs/adr/0005-buildable.md):
  * <catalog>/build/sets.tsv, one line per set with its latest inventory, the minifigures and the
  * sets of a multipack expanded into their parts, spare parts left out:
  *
