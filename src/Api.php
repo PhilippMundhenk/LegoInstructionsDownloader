@@ -100,6 +100,10 @@ final class Api
             if (!$this->advanced($cookie)) {
                 return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
             }
+            if (($post['measured'] ?? '') === '1') {
+                // the status page asks whether its background measurement is done (#123)
+                return Response::json(200, ['ok' => true, 'measured' => $this->health->measured()['measured'] ?? null, 'measuring' => $this->health->measuring()]);
+            }
             return Response::json(200, ['ok' => true] + $this->health->report());
         }
         if ($action === 'log') {

@@ -27,6 +27,8 @@ test('several numbers are queued, downloaded one after the other and listed with
 test('a set no source knows fails at once; the status page can retry and remove it', async ({ page }) => {
   await page.request.post('/api.php?action=download', form({ set_id: '99999', queue: '1' }));
   await expect.poll(async () => (await queue(page)).counts.failed, { timeout: 30000 }).toBe(1);
+  // measured first, so the page does not reload itself while the test runs (#123)
+  await page.request.get('/api.php?action=status');
   await page.goto('/status.php');
   const failed = job(page, 'failed');
   await expect(failed).toContainText('lego/99999: failed, attempt 1, no source knows this set');
@@ -52,6 +54,8 @@ test('the status page follows a running job and shows the retry time of a waitin
     calls += 1;
     return route.fulfill({ json: { ok: true, running: true, counts: { queued: 1, running: 1, done: 1, failed: 0 }, jobs } });
   });
+  // measured first, so the page does not reload itself while the test runs (#123)
+  await page.request.get('/api.php?action=status');
   await page.goto('/status.php');
   await expect(page.locator('#queue-summary')).toHaveText('1 waiting, 1 running, 0 failed');
   await expect(job(page, 'running')).toHaveText(/lego\/10001: downloading, downloading files, 2 of 5 files/);
@@ -73,6 +77,8 @@ test('the buttons call the queue endpoints and survive a failing request', async
     seen.push(route.request().url().split('action=')[1] + ' ' + route.request().postData());
     return route.abort();
   });
+  // measured first, so the page does not reload itself while the test runs (#123)
+  await page.request.get('/api.php?action=status');
   await page.goto('/status.php');
   await page.locator('#queue-retry-all').click();
   await page.locator('#queue-clear').click();

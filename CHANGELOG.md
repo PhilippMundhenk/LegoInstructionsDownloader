@@ -152,6 +152,14 @@ All notable changes to this project are documented here. The format follows
   (`parts.php?fragment=1`), and work without the script as a GET form. On a synthetic collection of
   300 sets and 3,187 different parts (`tools/collection-bench.php`, also run by the *Collection
   benchmark* workflow): page 1,133 ms → 133 ms, HTML 3,368 KB → 230 KB
+
+- The status page opens at once (#123): the slow part (disk use of every set, the sets with
+  problems, what the catalog backfill did, the sets with several variants) is measured in the
+  background (`bin/status-measure.php`) into `cache/status.json` and shown with its time; it is
+  measured again when older than 5 minutes or when a set folder changed, and the page reloads
+  itself when the new figures are there. On a synthetic collection of 300 sets: 934 ms → 40 ms
+  (the measurement itself takes 900 ms in the background). `api.php?action=status` still measures
+  at once; `&measured=1` only says when the last measurement was made
 - The container no longer turns unhealthy while the parts page loads many part pictures (#118):
   the health check has a php-cgi of its own in lighttpd, and part pictures are fetched with short
   timeouts (4 s connect, 10 s at most, no retries; were 30 s, 300 s and two retries), at most 4 at

@@ -1,0 +1,6 @@
+{
+  "statusmeasure.measured": "डिस्क उपयोग और समस्याएँ %s पर मापी गईं।",
+  "statusmeasure.none": "डिस्क उपयोग और समस्याएँ अभी मापी नहीं गई हैं।",
+  "statusmeasure.measuring": "डेटा फ़ोल्डर अभी मापा जा रहा है; पेज अपने आप अपडेट होगा।",
+  "statusmeasure.pending": "मापा जा रहा है …"
+}

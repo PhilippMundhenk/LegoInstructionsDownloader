@@ -1,0 +1,6 @@
+{
+  "statusmeasure.measured": "Disk use and problems as measured at %s.",
+  "statusmeasure.none": "Disk use and problems are not measured yet.",
+  "statusmeasure.measuring": "Measuring the data folder now; the page updates itself.",
+  "statusmeasure.pending": "Being measured …"
+}

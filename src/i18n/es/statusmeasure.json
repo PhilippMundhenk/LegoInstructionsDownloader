@@ -1,0 +1,6 @@
+{
+  "statusmeasure.measured": "Uso de disco y problemas medidos a las %s.",
+  "statusmeasure.none": "El uso de disco y los problemas aún no se han medido.",
+  "statusmeasure.measuring": "Midiendo la carpeta de datos; la página se actualiza sola.",
+  "statusmeasure.pending": "Midiendo …"
+}
