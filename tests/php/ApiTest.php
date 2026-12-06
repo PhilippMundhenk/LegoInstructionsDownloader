@@ -102,6 +102,17 @@ final class ApiTest extends TestCase
         $this->assertSame(['lego/10002' => true, 'lego/99999' => false], $failed->data()['results']);
         $this->assertStringStartsWith('Download failed. lego/99999: no source knows this set (lego.com: failed to fetch', $failed->data()['error']);
         $this->assertSame(['lego/10002' => 'lego.com'], $failed->data()['sources']);
+        $this->assertSame(['lego/99999' => 'not_found'], $failed->data()['kinds']);
+        $this->assertSame(['invalid', 'abc'], [$bad->data()['kind'], $bad->data()['invalid']]);
+    }
+
+    public function testErrorKinds(): void
+    {
+        $this->assertSame('not_found', Api::errorKind('no source knows this set (lego.com: HTTP 404)'));
+        $this->assertSame('not_found', Api::errorKind('no asset URLs found: set may be retired'));
+        $this->assertSame('partial', Api::errorKind('1 of 5 files failed'));
+        $this->assertSame('failed', Api::errorKind('all downloads failed'));
+        $this->assertSame('failed', Api::errorKind("data folder '/x' does not exist"));
     }
 
     private function catalog(): void

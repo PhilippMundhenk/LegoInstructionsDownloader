@@ -57,9 +57,9 @@ test('"/" focuses the search and Escape clears it', async ({ page }) => {
   await expect(page.locator('#search')).toHaveValue('');
   await expect(cards(page)).toHaveCount(3);
   // "/" while typing in a field is just a character
-  await page.locator('#set_id').fill('');
-  await page.locator('#set_id').press('/');
-  await expect(page.locator('#set_id')).toHaveValue('/');
+  await page.locator('#add-open').click();
+  await page.locator('#add-number').press('/');
+  await expect(page.locator('#add-number')).toHaveValue('/');
 });
 
 test('sold sets are hidden until "Show sold sets", and the choice is kept', async ({ page }) => {
@@ -92,7 +92,7 @@ test('the language follows the browser, the switcher and the cookie', async ({ b
   for (const lang of ['es', 'hi', 'zh', 'en']) {
     await page.goto(`/?lang=${lang}`);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('#download-btn .btn-label')).not.toHaveText('form.download');
+    await expect(page.locator('#add-submit')).not.toHaveText('add.submit');
   }
   await context.close();
 });
@@ -109,6 +109,6 @@ test('an empty data folder says how to start', async ({ page }) => {
   rmSync(DATA, { recursive: true, force: true });
   mkdirSync(DATA);
   await page.goto('/');
-  await expect(page.locator('main .empty')).toHaveText('No sets yet. Enter a Set ID above to download instructions.');
+  await expect(page.locator('main .empty')).toHaveText('No sets yet. Press + to add your first set.');
   await expect(page.locator('#count')).toHaveText('0 sets');
 });

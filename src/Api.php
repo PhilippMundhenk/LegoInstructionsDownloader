@@ -123,7 +123,7 @@ final class Api
         foreach (array_filter(array_map('trim', explode(',', $raw))) as $part) {
             $id = SetId::parse($part);
             if ($id === null) {
-                return Response::json(400, ['ok' => false, 'error' => "Invalid set id: $part"]);
+                return Response::json(400, ['ok' => false, 'error' => "Invalid set id: $part", 'kind' => 'invalid', 'invalid' => $part]);
             }
             $ids[$id->id()] = $id;
         }
@@ -154,6 +154,7 @@ final class Api
         $errors = [];
         $noInstructions = [];
         $sources = [];
+        $kinds = [];
         foreach ($ids as $key => $id) {
             $r = $downloader->download($id);
             $results[$key] = $r['ok'];
@@ -165,11 +166,12 @@ final class Api
             }
             if (!$r['ok']) {
                 $errors[] = "$key: {$r['error']}";
+                $kinds[$key] = self::errorKind((string) $r['error']);
             }
         }
         $extra = ['results' => $results, 'sources' => $sources, 'no_instructions' => $noInstructions];
         if ($errors !== []) {
-            return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors)] + $extra);
+            return Response::json(500, ['ok' => false, 'error' => 'Download failed. ' . implode('; ', $errors), 'kinds' => $kinds] + $extra);
         }
         return Response::json(200, ['ok' => true] + $extra);
     }
@@ -252,6 +254,20 @@ final class Api
         }
         $candidates = $this->variants?->candidates($id) ?? [];
         return Response::json(200, ['ok' => true, 'id' => $id->id(), 'candidates' => $candidates, 'ambiguous' => ($this->variants?->choices($id) ?? []) !== []]);
+    }
+
+    /**
+     * What a failed download means for the person who typed the number, for the add dialog's
+     * plain-words message: not_found (no source knows the set), partial (the set was kept, some
+     * files are missing) or failed (anything else: unreachable sources, the data folder).
+     */
+    public static function errorKind(string $error): string
+    {
+        return match (true) {
+            str_starts_with($error, 'no source knows this set'), str_starts_with($error, 'no asset URLs found') => 'not_found',
+            (bool) preg_match('/^\d+ of \d+ files failed/', $error) => 'partial',
+            default => 'failed',
+        };
     }
 
     private function delete(string $id): Response

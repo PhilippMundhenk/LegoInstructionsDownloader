@@ -53,6 +53,12 @@ All notable changes to this project are documented here. The format follows
   chrome for further pages; cleaner cards with brand badge, responsive grid and 44 px targets;
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
+- Add-set dialog (#12): a round + button opens one box with a short label and a hint; Enter or
+  *Download* adds the set while the page is locked (modal, `aria-busy`, Escape only when idle) and
+  shows what is happening; the new sets are highlighted after the reload; plain-words messages
+  for unknown numbers, partial downloads and network errors keep the input; several numbers
+  separated by spaces or commas; when several sets share a number (#16) the dialog asks which one
+  with big buttons; `api.php?action=download` names the kind of each failure
 - Footer disclaimer in the wording of the README in all six languages, `theme-color`, link to
   the source code (#9)
 

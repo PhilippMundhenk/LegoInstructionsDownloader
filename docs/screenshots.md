@@ -30,3 +30,13 @@ The menu in the top bar switches the theme (system, light, dark) and the languag
 | Light | Dark |
 | --- | --- |
 | ![The menu, light](screenshots/menu-light.png) | ![The menu, dark](screenshots/menu-dark.png) |
+
+## Add a set
+
+The round **+** button opens one box for the set number, with a hint below it. While the
+download runs, the dialog shows what is happening and the page behind it is locked.
+
+| Phone, ready | Wide screen, downloading |
+| --- | --- |
+| ![The add dialog on a phone](screenshots/add-light.png) | ![The add dialog while downloading](screenshots/add-busy-light.png) |
+| ![The add dialog on a phone, dark](screenshots/add-dark.png) | ![The add dialog while downloading, dark](screenshots/add-busy-dark.png) |

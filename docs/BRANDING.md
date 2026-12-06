@@ -72,15 +72,17 @@ always comes with a word or a mark.
 ## 3. Typography
 
 System font stack (`system-ui`), 15 px / 1.5. Section titles 13 px, muted, all caps, 0.04 em
-spacing. Monospace for set numbers, paths and the log. Simple mode (children) uses larger text
+spacing. Set numbers in the body font with tabular figures (`font-variant-numeric: tabular-nums`); monospace
+only for paths and the log. Simple mode (children) uses larger text
 and targets of at least 48 px.
 
 ## 4. Components
 
 Brand bar with icon, name, navigation and the menu (theme, language) · set cards (picture,
-brand badge, number in monospace, name, instruction thumbnails, three-dot menu) · one filled
+brand badge, number with tabular figures, name, instruction thumbnails, three-dot menu) · one filled
 primary button per screen, secondary buttons outlined · the three-dot menu on a card · dialogs
-(add set, rename, delete confirmation) · toasts for results · notices on `--card` with a `--warn`
+(add set, rename, delete confirmation) · the round **+** button (64 px, `--primary`, bottom right) that
+opens the add-set dialog · toasts for results · notices on `--card` with a `--warn`
 or `--bad` left border · footer with the independence disclaimer and the link to the log.
 
 ## 5. Icon

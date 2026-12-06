@@ -57,6 +57,9 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<span class="visually-hidden">Instructions 2 for set 31099</span>', $html);
         $this->assertStringContainsString('<a class="nav-link" href="./" aria-current="page">Sets</a>', $html);
         $this->assertStringContainsString('<title>Studstash</title>', $html);
+        $this->assertStringContainsString('<dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">', $html);
+        $this->assertStringContainsString('<label class="field-label" for="add-number">Set number</label>', $html);
+        $this->assertStringContainsString('<span class="visually-hidden">Add a set</span>', $html);
         $this->assertStringContainsString('<p class="disclaimer">Studstash is an independent open-source project.', $html);
     }
 
@@ -80,7 +83,8 @@ final class PageTest extends TestCase
 
     public function testEmptyStates(): void
     {
-        $this->assertStringContainsString('No sets yet.', $this->render());
+        $this->assertStringContainsString('No sets yet. Press + to add your first set.', $this->render());
+        $this->assertStringContainsString('id="add-open"', $this->render(), 'the + button is there when the collection is empty');
         $this->assertStringContainsString("{$this->dir}/missing does not exist inside the container. Check your volume mount.", $this->render([], 'en', "{$this->dir}/missing"));
         $this->file('random/x');
         $this->assertStringContainsString('No set directories found — but 1 entries in', $this->render());
