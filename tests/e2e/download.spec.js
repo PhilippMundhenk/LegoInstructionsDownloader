@@ -1,65 +1,185 @@
-// Downloads through the real endpoints from the source simulator (tools/source-sim).
+// Adding sets with the + dialog (#12), through the real endpoints from the source simulator.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test, expect, readData, exists, log, DATA } from './fixtures.js';
+import { test, expect, readData, exists, log, DATA, axe } from './fixtures.js';
 
-test('downloads a set and shows it after the reload', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#set_id').fill('10001');
+const dialog = (page) => page.locator('#add-dialog');
+const errors = (page) => page.locator('#add-error');
+
+/** Opens the dialog, types the numbers and presses Download. */
+async function add(page, numbers, { enter = false } = {}) {
+  if (!(await dialog(page).isVisible())) await page.locator('#add-open').click();
+  await expect(page.locator('#add-number')).toBeFocused();
+  await page.locator('#add-number').fill(numbers);
+  if (enter) await page.locator('#add-number').press('Enter');
+  else await page.locator('#add-submit').click();
+}
+
+/** Adds and waits for the reload that shows the new cards. */
+async function addAndReload(page, numbers, options) {
   const reloaded = page.waitForEvent('load');
-  await page.locator('#download-btn').click();
+  await add(page, numbers, options);
   await reloaded;
+  await expect(dialog(page)).toBeHidden();
+}
+
+test('the + button opens one box; Cancel and Escape close it', async ({ page }) => {
+  await page.goto('/');
+  await expect(dialog(page)).toBeHidden();
+  const fab = await page.locator('#add-open').boundingBox();
+  expect(fab.width).toBeGreaterThanOrEqual(64);
+  await page.locator('#add-open').click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(page.locator('label[for="add-number"]')).toHaveText('Set number');
+  await expect(page.locator('#add-hint')).toContainText('It is on the box, for example 31099.');
+  await page.locator('#add-cancel').click();
+  await expect(dialog(page)).toBeHidden();
+  await page.locator('#add-open').click();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  // nothing typed: a hint, nothing sent
+  await page.locator('#add-open').click();
+  await page.locator('#add-number').fill('  , ');
+  await page.locator('#add-submit').click();
+  await expect(errors(page)).toHaveText('Type the set number first.');
+  expect(log()).not.toContain('looking up');
+});
+
+test('adds a set and highlights it after the reload', async ({ page }) => {
+  await page.goto('/');
+  await addAndReload(page, '10001');
   const card = page.locator('.card[data-id="lego/10001"]');
+  await expect(card).toHaveClass(/is-new/);
+  await expect(card).toBeInViewport();
   await expect(card.locator('.card-title')).toHaveText('Sample Propeller Plane');
   await expect(card.locator('a.instruction')).toHaveCount(3);
   await expect(card.locator('.card-image img')).toHaveAttribute('src', '/downloads/sets/lego/10001/10001_Prod.jpg');
+  await expect(page.locator('#status')).toHaveText('Added: 10001');
   expect(readData('sets/lego/10001/set.txt')).toContain('source: lego.com\n');
   expect(log()).toContain("[lego/10001] completed — 8 ok, 0 failed — 'Sample Propeller Plane'");
+  // the highlight is for this one reload only
+  await page.reload();
+  await expect(card).not.toHaveClass(/is-new/);
+  await expect(page.locator('#status')).toHaveText('');
 });
 
-test('downloads several sets and a variant at once', async ({ page }) => {
+test('the first set of an empty collection', async ({ page }) => {
+  for (const id of ['31099', '30640', '7696', '30699']) {
+    await page.request.post('/api.php?action=delete', { form: { set_id: id }, headers: { 'X-Studstash': '1' } });
+  }
   await page.goto('/');
-  await page.locator('#set_id').fill('10002, 6080-1');
-  const reloaded = page.waitForEvent('load');
-  await page.locator('#set_id').press('Enter');
-  await reloaded;
-  await expect(page.locator('.card[data-id="lego/10002"] .card-title')).toHaveText('Tiny Car');
+  await expect(page.locator('main .empty')).toHaveText('No sets yet. Press + to add your first set.');
+  await addAndReload(page, '10002', { enter: true });
+  await expect(page.locator('.card[data-id="lego/10002"]')).toHaveClass(/is-new/);
+});
+
+test('several numbers with commas or spaces, and a variant', async ({ page }) => {
+  await page.goto('/');
+  const seen = [];
+  page.on('request', (r) => { if (r.url().includes('action=download')) seen.push(r.postData()); });
+  await addAndReload(page, '10002 6080-1,  10011', { enter: true });
+  expect(seen).toEqual(['set_id=10002', 'set_id=6080-1', 'set_id=10011']);
+  for (const id of ['10002', '6080-1', '10011']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
   await expect(page.locator('.card[data-id="lego/6080-1"] .card-id')).toHaveText('#6080-1');
   await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
+  await expect(page.locator('#status')).toHaveText('Added: 10002, 6080-1, 10011');
 });
 
-test('an unknown set is reported and leaves no card', async ({ page }) => {
+test('the page is locked while the download runs, with what is happening', async ({ page }) => {
   await page.goto('/');
-  for (const [id, text] of [['99999', 'HTTP 404'], ['10005', 'HTTP 500'], ['10007', 'all downloads failed']]) {
-    await page.locator('#set_id').fill(id);
-    await page.locator('#download-btn').click();
-    await expect(page.locator('#status')).toContainText(text);
-    await expect(page.locator('#status')).toHaveClass(/err/);
-    await expect(page.locator('#set_id')).toBeEnabled();
-    expect(exists(`sets/lego/${id}`)).toBe(false);
-  }
-  await expect(page.locator('#cards > .card')).toHaveCount(4);
-});
-
-test('a set that no source has instructions for is kept with what is known', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#set_id').fill('10004');
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  await page.route('**/api.php?action=download', async (route) => { await gate; await route.continue(); });
+  await add(page, '10002, 10013');
+  await expect(page.locator('#add-progress')).toBeVisible();
+  await expect(page.locator('#add-progress-text')).toHaveText('Set 1 of 2: looking up 10002…');
+  await expect(dialog(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#add-submit')).toBeDisabled();
+  await expect(page.locator('#add-cancel')).toBeDisabled();
+  await expect(page.locator('#add-number')).toHaveJSProperty('readOnly', true);
+  // Escape does not close it, Enter does not send twice, and the page behind does not react
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeVisible();
+  await page.locator('#add-number').press('Enter');
+  // the modal dialog makes the page behind it inert
+  const clickBehind = await page.locator('#search').click({ timeout: 1000 }).then(() => true, () => false);
+  expect(clickBehind).toBe(false);
   const reloaded = page.waitForEvent('load');
-  await page.locator('#download-btn').click();
+  release();
   await reloaded;
+  await expect(page.locator('#status')).toHaveText('Added: 10002, 10013');
+});
+
+test('one set: the progress names it', async ({ page }) => {
+  await page.goto('/');
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  await page.route('**/api.php?action=download', async (route) => { await gate; await route.continue(); });
+  await add(page, '10013');
+  await expect(page.locator('#add-progress-text')).toHaveText('Looking up 10013 and downloading its instructions…');
+  const reloaded = page.waitForEvent('load');
+  release();
+  await reloaded;
+});
+
+test('an unknown set gets a friendly message and the box keeps the number', async ({ page }) => {
+  await page.goto('/');
+  await add(page, '99999');
+  await expect(errors(page)).toHaveText('We could not find set 99999. Check the number on the box.');
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page)).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('#add-number')).toHaveValue('99999');
+  await expect(page.locator('#add-number')).toBeFocused();
+  await expect(page.locator('#add-progress')).toBeHidden();
+  expect(exists('sets/lego/99999')).toBe(false);
+  // a second try with the right number works from the same box
+  await addAndReload(page, '10002');
+  await expect(page.locator('.card[data-id="lego/10002"]')).toHaveClass(/is-new/);
+});
+
+test('good and bad numbers together: the good ones are added, the bad ones stay in the box', async ({ page }) => {
+  await page.goto('/');
+  await add(page, '10002, abc, 99999');
+  await expect(errors(page).locator('p')).toHaveText([
+    '“abc” is not a set number. Set numbers are digits, for example 31099.',
+    'We could not find set 99999. Check the number on the box.',
+  ]);
+  await expect(page.locator('#add-number')).toHaveValue('abc, 99999');
+  await expect(page.locator('#add-cancel')).toHaveText('Close');
+  expect(exists('sets/lego/10002/set.txt')).toBe(true);
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#add-cancel').click();
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/10002"]')).toHaveClass(/is-new/);
+  // the next opening starts fresh
+  await page.locator('#add-open').click();
+  await expect(page.locator('#add-cancel')).toHaveText('Cancel');
+  await expect(errors(page)).toBeEmpty();
+});
+
+test('invalid input is refused before anything is fetched', async ({ page }) => {
+  await page.goto('/');
+  for (const bad of ['abc', '../../etc', '1;id', '123456789']) {
+    await add(page, bad);
+    await expect(errors(page)).toHaveText(`“${bad}” is not a set number. Set numbers are digits, for example 31099.`);
+  }
+  expect(log()).not.toContain('looking up');
+});
+
+test('a set that no source has instructions for is kept and says so', async ({ page }) => {
+  await page.goto('/');
+  await addAndReload(page, '10004');
   const card = page.locator('.card[data-id="lego/10004"]');
   await expect(card.locator('.card-title')).toHaveText('Retired Set');
   await expect(card.locator('a.instruction')).toHaveCount(0);
+  await expect(page.locator('#status')).toHaveText('Added: 10004 No instructions were found for 10004; the set is kept with its name and picture.');
   expect(readData('sets/lego/10004/set.txt')).toMatch(/^instructions_missing: \d{4}-\d{2}-\d{2}$/m);
   expect(log()).toContain('[lego/10004] no instructions found');
 });
 
 test('an old set that lego.com no longer lists comes from archive.org', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#set_id').fill('6081');
-  const reloaded = page.waitForEvent('load');
-  await page.locator('#download-btn').click();
-  await reloaded;
+  await addAndReload(page, '6081');
   await expect(page.locator('.card[data-id="lego/6081"] a.instruction')).toHaveCount(1);
   expect(readData('sets/lego/6081/set.txt')).toContain('source: archive.org\n');
   expect(log()).toContain('[lego/6081] ERROR: lego.com: failed to fetch');
@@ -67,69 +187,70 @@ test('an old set that lego.com no longer lists comes from archive.org', async ({
 
 test('scanned booklets are used only when switched on in config.json', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#set_id').fill('6082');
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toContainText('no source knows this set');
+  await add(page, '6082');
+  await expect(errors(page)).toHaveText('We could not find set 6082. Check the number on the box.');
+  expect(log()).toContain('no source knows this set');
   expect(exists('sets/lego/6082')).toBe(false);
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ sources: { brickinstructions: true } }));
   const reloaded = page.waitForEvent('load');
-  await page.locator('#download-btn').click();
+  await page.locator('#add-submit').click();
   await reloaded;
   await expect(page.locator('.card[data-id="lego/6082"] a.instruction')).toHaveCount(1);
   expect(readData('sets/lego/6082/set.txt')).toContain('source: brickinstructions.com\n');
   expect(exists('sets/lego/6082/scans.pdf')).toBe(true);
 });
 
-test('a number with several variants is not guessed, a chosen variant keeps its folder', async ({ page }) => {
+test('a number with several variants is not guessed: the dialog asks which one', async ({ page }) => {
   mkdirSync(resolve(DATA, 'catalog/rebrickable'), { recursive: true });
   writeFileSync(resolve(DATA, 'catalog/rebrickable/sets.csv'),
-    'set_num,name,year,theme_id,num_parts,img_url\n6080-1,Old Castle,1984,1,600,\n6080-2,Old Castle Reissue,1990,1,610,\n');
+    'set_num,name,year,theme_id,num_parts,img_url\n6080-1,Old Castle,1984,1,600,\n6080-2,Old Castle Reissue,1990,1,,\n');
   const offered = await (await page.request.get('/api.php?action=variants&set_id=6080')).json();
   expect(offered.ambiguous).toBe(true);
   expect(offered.candidates.map((c) => [c.id, c.name, c.year])).toEqual([['lego/6080-1', 'Old Castle', 1984], ['lego/6080-2', 'Old Castle Reissue', 1990]]);
   await page.goto('/');
-  await page.locator('#set_id').fill('6080');
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toContainText('Several sets share this number');
+  await add(page, '10002 6080');
+  const choices = page.locator('#add-choices');
+  await expect(choices.locator('.choices-question')).toHaveText('Several sets have the number 6080. Which one is yours?');
+  await expect(choices.locator('.choice')).toHaveText(['Old Castle#6080-1 · 1984 · 600 pieces', 'Old Castle Reissue#6080-2 · 1990']);
+  await expect(choices.locator('.choice').first()).toBeFocused();
+  await expect(errors(page)).toBeEmpty();
+  await expect(page.locator('#add-number')).toHaveValue('6080');
   expect(exists('sets/lego/6080')).toBe(false);
-  await page.locator('#set_id').fill('6080-2');
+  expect(exists('sets/lego/10002/set.txt')).toBe(true);
+  await axe(page, 'variant choice');
   const reloaded = page.waitForEvent('load');
-  await page.locator('#download-btn').click();
+  await choices.locator('.choice', { hasText: 'Reissue' }).click();
   await reloaded;
   expect(readData('sets/lego/6080-2/set.txt')).toContain('year: 1990\n');
+  for (const id of ['10002', '6080-2']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
+  // the next time the number is owned, the choice says so
+  await page.locator('#add-open').click();
+  await add(page, '6080');
+  await expect(page.locator('#add-choices .choice').nth(1)).toContainText('already in your collection');
 });
 
-test('a partly failed download keeps what arrived', async ({ page }) => {
+test('a partly failed download keeps what arrived and says to try again', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#set_id').fill('10003');
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toHaveText('Download failed. lego/10003: 1 of 5 files failed');
-  await page.reload();
+  await add(page, '10003');
+  await expect(errors(page)).toHaveText('Set 10003 was added, but some files did not arrive. Try again later to get the rest.');
+  await expect(page.locator('#add-cancel')).toHaveText('Close');
+  const reloaded = page.waitForEvent('load');
+  await page.keyboard.press('Escape');
+  await reloaded;
+  await expect(page.locator('.card[data-id="lego/10003"]')).toHaveClass(/is-new/);
   await expect(page.locator('.card[data-id="lego/10003"] a.instruction')).toHaveCount(1);
-});
-
-test('invalid input is refused before anything is fetched', async ({ page }) => {
-  await page.goto('/');
-  for (const bad of ['abc', '../../etc', '1;id', '123456789']) {
-    await page.locator('#set_id').fill(bad);
-    await page.locator('#download-btn').click();
-    await expect(page.locator('#status')).toHaveText(`Invalid set id: ${bad}`);
-  }
-  // only spaces: the form does not send
-  await page.locator('#set_id').fill('   ');
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toHaveText('Invalid set id: 123456789');
-  expect(log()).not.toContain('looking up');
 });
 
 test('server and network errors while downloading', async ({ page }) => {
   await page.goto('/');
   await page.route('**/api.php?action=download', (route) => route.fulfill({ status: 500, json: { ok: false } }), { times: 1 });
-  await page.locator('#set_id').fill('10002');
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toHaveText('Download failed. See log.');
+  await add(page, '10002');
+  await expect(errors(page)).toHaveText('Set 10002 could not be downloaded right now. Try again later.');
   await page.route('**/api.php?action=download', (route) => route.abort(), { times: 1 });
-  await page.locator('#download-btn').click();
-  await expect(page.locator('#status')).toContainText('Network error:');
-  await expect(page.locator('#download-btn')).toBeEnabled();
+  await page.locator('#add-submit').click();
+  await expect(errors(page)).toHaveText('Studstash did not answer. Check the connection and try again.');
+  await expect(page.locator('#add-submit')).toBeEnabled();
+  await page.route('**/api.php?action=download', (route) => route.fulfill({ status: 502, body: '<html>bad gateway</html>' }), { times: 1 });
+  await page.locator('#add-submit').click();
+  await expect(errors(page)).toHaveText('Studstash did not answer. Check the connection and try again.');
 });

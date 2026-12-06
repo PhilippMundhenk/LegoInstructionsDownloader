@@ -23,7 +23,10 @@ final class I18n
         'delete.confirm', 'delete.success', 'delete.failed',
         'menu.mark_sold', 'menu.mark_unsold', 'card.sold_badge', 'card.sold_on',
         'filter.sold_count', 'sold.success', 'unsold.success', 'sold.failed',
-        'status.downloading', 'status.done', 'status.download_failed', 'status.network_error',
+        'status.network_error',
+        'add.cancel', 'add.close', 'add.looking_up', 'add.looking_up_n', 'add.done', 'add.added', 'add.no_instructions',
+        'add.error.empty', 'add.error.invalid', 'add.error.not_found', 'add.error.partial', 'add.error.failed', 'add.error.network',
+        'add.choose', 'add.pieces', 'add.owned',
         'count.set', 'count.sets',
     ];
 

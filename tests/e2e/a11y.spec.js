@@ -1,4 +1,4 @@
-// Accessibility (#13): axe-core (WCAG 2.1 A and AA, contrast included) on every screen and state,
+// Accessibility (#13, #12): axe-core (WCAG 2.1 A and AA, contrast included) on every screen and state,
 // in light and dark, on a wide screen and a phone.
 import { test, expect, axe } from './fixtures.js';
 
@@ -16,8 +16,27 @@ for (const theme of ['light', 'dark']) {
       await page.locator('.card[data-id="lego/30640"] .card-menu-btn').click();
       await axe(page, `card menu ${theme} ${device}`);
       await page.keyboard.press('Escape');
-      await page.locator('#set_id').fill('abc');
-      await page.locator('#download-btn').click();
+      // the add dialog: idle, with an error, and locked while it downloads
+      await page.locator('#add-open').click();
+      await axe(page, `add dialog ${theme} ${device}`);
+      await page.locator('#add-number').fill('abc');
+      await page.locator('#add-submit').click();
+      await expect(page.locator('#add-error')).not.toBeEmpty();
+      await axe(page, `add dialog error ${theme} ${device}`);
+      let release;
+      const gate = new Promise((r) => { release = r; });
+      await page.route('**/api.php?action=download', async (route) => { await gate; await route.abort(); });
+      await page.locator('#add-number').fill('10002');
+      await page.locator('#add-submit').click();
+      await expect(page.locator('#add-dialog')).toHaveAttribute('aria-busy', 'true');
+      await axe(page, `add dialog busy ${theme} ${device}`);
+      release();
+      await expect(page.locator('#add-dialog')).toHaveAttribute('aria-busy', 'false');
+      await page.locator('#add-cancel').click();
+      // a toast with an error
+      await page.route('**/api.php?action=sold', (route) => route.fulfill({ status: 400, json: { ok: false, error: 'Set not found' } }));
+      await page.locator('.card[data-id="lego/30640"] .card-menu-btn').click();
+      await page.locator('.card[data-id="lego/30640"] .card-sold').click();
       await expect(page.locator('#status')).toHaveClass(/err/);
       await axe(page, `error toast ${theme} ${device}`);
     });

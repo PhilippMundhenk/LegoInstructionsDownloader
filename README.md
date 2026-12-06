@@ -20,8 +20,11 @@ more) are planned, see below.
 
 ## What it does today
 
-- **Download by set number.** Paste one or more set numbers, separated by commas. Studstash fetches
-  the PDF instructions, thumbnails and a product picture from lego.com.
+- **Add a set with the + button.** Type the number from the box and press *Download*: Studstash
+  fetches the PDF instructions, thumbnails and a product picture, while the page stays locked so
+  nothing else happens in between; the new set is then highlighted in the grid. Several numbers,
+  separated by spaces or commas, work too. If a number is wrong or not found, the box says so in
+  plain words and keeps what you typed.
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.

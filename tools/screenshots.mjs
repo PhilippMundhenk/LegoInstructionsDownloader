@@ -30,6 +30,18 @@ const SCREENS = [
     await page.locator('#app-menu summary').click();
     await page.locator('.app-menu-panel').waitFor();
   }],
+  ['add', 'phone', async (page) => {
+    await page.locator('#add-open').click();
+    await page.locator('#add-number').fill('10014');
+  }],
+  // locked while the download runs: the request is held, so the picture shows the progress
+  ['add-busy', 'desktop', async (page) => {
+    await page.route('**/api.php?action=download', () => {});
+    await page.locator('#add-open').click();
+    await page.locator('#add-number').fill('10014');
+    await page.locator('#add-submit').click();
+    await page.locator('#add-dialog[aria-busy="true"]').waitFor();
+  }],
 ];
 
 rmSync(run, { recursive: true, force: true });

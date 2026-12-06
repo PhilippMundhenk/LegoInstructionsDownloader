@@ -1,12 +1,9 @@
-// The collection page: download form, search, sold filter, card menus, rename, sold and delete.
+// The collection page: add-set dialog, search, sold filter, card menus, rename, sold and delete.
 // The shared chrome (menu, theme, language) is in chrome.js.
 // Strings come from the JSON in <script id="i18n">; changes go to api.php with the X-Studstash header.
 (function () {
     'use strict';
     const I18N = JSON.parse(document.getElementById('i18n').textContent);
-    const form = document.getElementById('download-form');
-    const btn = document.getElementById('download-btn');
-    const input = document.getElementById('set_id');
     const status = document.getElementById('status');
     const search = document.getElementById('search');
     const cards = document.getElementById('cards');
@@ -35,41 +32,172 @@
         return res.json();
     }
 
-    function setBusy(busy) {
-        btn.disabled = busy;
-        input.disabled = busy;
-        btn.classList.toggle('busy', busy);
-        form.setAttribute('aria-busy', busy ? 'true' : 'false');
-    }
-
     function setStatus(msg, ok) {
         status.textContent = msg;
         status.className = 'toast ' + (ok ? 'ok' : 'err');
     }
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const value = input.value.trim();
-        if (!value) return;
-        setBusy(true);
-        setStatus(tr('status.downloading', value), true);
-        try {
-            const data = await post('download', { set_id: value });
-            if (data.ok) {
-                setStatus(tr('status.done'), true);
-                window.location.reload();
-            } else {
-                setBusy(false);
-                setStatus(data.error || tr('status.download_failed'), false);
-            }
-        } catch (err) {
-            setBusy(false);
-            setStatus(tr('status.network_error', err.message), false);
+    // ---- add-set dialog (#12): one box, the whole page locked while the download runs ----
+    const ADDED = 'studstash.added';
+    const fab = document.getElementById('add-open');
+    const dialog = document.getElementById('add-dialog');
+    const addForm = document.getElementById('add-form');
+    const addInput = document.getElementById('add-number');
+    const addSubmit = document.getElementById('add-submit');
+    const addCancel = document.getElementById('add-cancel');
+    const progress = document.getElementById('add-progress');
+    const progressText = document.getElementById('add-progress-text');
+    const addError = document.getElementById('add-error');
+    const choicesBox = document.getElementById('add-choices');
+    let busy = false;
+    let added = [];
+
+    function lock(on) {
+        busy = on;
+        dialog.setAttribute('aria-busy', on ? 'true' : 'false');
+        dialog.classList.toggle('is-busy', on);
+        addInput.readOnly = on;
+        addSubmit.disabled = on;
+        addCancel.disabled = on;
+        progress.hidden = !on;
+    }
+
+    function showErrors(messages) {
+        addError.replaceChildren(...messages.map((m) => {
+            const p = document.createElement('p');
+            p.textContent = m;
+            return p;
+        }));
+    }
+
+    // Several sets share a number (#16): big buttons, one per variant; a tap puts the variant in
+    // the box in place of the number and sends again
+    function showChoices(pending) {
+        choicesBox.hidden = pending === null;
+        if (pending === null) return;
+        const question = document.createElement('p');
+        question.className = 'choices-question';
+        question.textContent = tr('add.choose', pending.number);
+        const buttons = pending.choices.map((c) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn choice';
+            const name = document.createElement('strong');
+            name.textContent = c.name;
+            const details = document.createElement('span');
+            details.textContent = ['#' + c.number, c.year, c.pieces === null ? null : tr('add.pieces', c.pieces), c.owned ? tr('add.owned') : null]
+                .filter((x) => x !== null).join(' · ');
+            b.append(name, details);
+            b.addEventListener('click', () => {
+                addInput.value = addInput.value.split(/[\s,]+/).map((n) => (n === pending.number ? c.number : n)).join(', ');
+                addForm.requestSubmit();
+            });
+            return b;
+        });
+        choicesBox.replaceChildren(question, ...buttons);
+        buttons[0].focus();
+    }
+
+    function openDialog() {
+        added = [];
+        addCancel.textContent = tr('add.cancel');
+        showErrors([]);
+        showChoices(null);
+        dialog.showModal();
+        addInput.focus();
+        addInput.select();
+    }
+
+    function finish() {
+        // something was added: show the collection with the new cards highlighted
+        if (added.length > 0) {
+            sessionStorage.setItem(ADDED, JSON.stringify(added));
+            window.location.reload();
         }
+    }
+
+    fab.addEventListener('click', openDialog);
+    addCancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', finish);
+    // Escape closes the dialog only when nothing runs
+    dialog.addEventListener('cancel', (e) => {
+        if (busy) e.preventDefault();
+    });
+
+    /** One set: null when it was added, a list of variants to choose from, else the message for the person. */
+    async function addOne(number) {
+        let data;
+        try {
+            data = await post('download', { set_id: number });
+        } catch (err) {
+            return tr('add.error.network');
+        }
+        if (data.needs_choice) return { number: number, choices: Object.values(data.choices)[0] };
+        if (data.ok) {
+            const id = Object.keys(data.results)[0];
+            added.push({ id: id, number: number, missing: data.no_instructions.includes(id) });
+            return null;
+        }
+        if (data.kind === 'invalid') return tr('add.error.invalid', data.invalid);
+        const kind = Object.values(data.kinds || {})[0] || 'failed';
+        if (kind === 'partial') added.push({ id: Object.keys(data.results)[0], number: number, missing: false });
+        return tr('add.error.' + kind, number);
+    }
+
+    addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const numbers = addInput.value.split(/[\s,]+/).filter((n) => n !== '');
+        if (numbers.length === 0) {
+            showErrors([tr('add.error.empty')]);
+            addInput.focus();
+            return;
+        }
+        showErrors([]);
+        showChoices(null);
+        lock(true);
+        const failed = [];
+        const messages = [];
+        let pending = null;
+        for (let i = 0; i < numbers.length; i++) {
+            progressText.textContent = numbers.length === 1
+                ? tr('add.looking_up', numbers[i])
+                : tr('add.looking_up_n', i + 1, numbers.length, numbers[i]);
+            const answer = await addOne(numbers[i]);
+            if (answer !== null) {
+                failed.push(numbers[i]);
+                if (typeof answer === 'string') messages.push(answer);
+                else pending = pending || answer;
+            }
+        }
+        if (failed.length === 0) {
+            progressText.textContent = tr('add.done');
+            dialog.close();
+            return;
+        }
+        lock(false);
+        // the box keeps what did not work, so a typo is fixed in place
+        addInput.value = failed.join(', ');
+        if (added.length > 0) addCancel.textContent = tr('add.close');
+        showErrors(messages);
+        addInput.focus();
+        showChoices(pending);
     });
 
     if (!cards) return;
     let items = Array.from(cards.children);
+
+    // the sets just added: highlighted, the first one scrolled into view, and a toast
+    const justAdded = JSON.parse(sessionStorage.getItem(ADDED) || '[]');
+    sessionStorage.removeItem(ADDED);
+    if (justAdded.length > 0) {
+        const fresh = justAdded.map((a) => cards.querySelector('.card[data-id="' + CSS.escape(a.id) + '"]')).filter((c) => c !== null);
+        fresh.forEach((c) => c.classList.add('is-new'));
+        if (fresh.length > 0) fresh[0].scrollIntoView({ block: 'center' });
+        const missing = justAdded.filter((a) => a.missing).map((a) => a.number);
+        setStatus(tr('add.added', justAdded.map((a) => a.number).join(', '))
+            + (missing.length > 0 ? ' ' + tr('add.no_instructions', missing.join(', ')) : ''), true);
+    }
 
     function isVisible(it) {
         return !it.hidden && (cards.classList.contains('show-sold') || !it.classList.contains('is-sold'));

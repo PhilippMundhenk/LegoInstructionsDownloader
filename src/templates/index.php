@@ -13,15 +13,6 @@
  */
 ?><main id="main" class="page">
 <div class="toolbar">
-    <form id="download-form" class="download-form" autocomplete="off">
-        <label class="visually-hidden" for="set_id"><?= $t('form.set_id_label') ?></label>
-        <input id="set_id" name="set_id" type="text" inputmode="numeric" placeholder="<?= $t('form.set_id_placeholder') ?>" required>
-        <button id="download-btn" class="btn btn-primary" type="submit">
-            <span class="btn-label"><?= $t('form.download') ?></span>
-            <span class="btn-label-busy"><?= $t('form.downloading') ?></span>
-            <span class="spinner" aria-hidden="true"></span>
-        </button>
-    </form>
     <div class="search-row">
         <label class="visually-hidden" for="search"><?= $t('search.label') ?></label>
         <input id="search" type="search" placeholder="<?= $t('search.placeholder') ?>" autocomplete="off">
@@ -101,4 +92,28 @@
     <?php endforeach; ?>
     </ul>
 <?php endif; ?>
+
+<button id="add-open" class="fab" type="button" aria-haspopup="dialog" aria-controls="add-dialog" title="<?= $t('add.open') ?>">
+    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+    <span class="visually-hidden"><?= $t('add.open') ?></span>
+</button>
+
+<dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">
+    <form id="add-form" class="add-form" method="dialog" autocomplete="off" novalidate>
+        <h2 id="add-title" class="dialog-title"><?= $t('add.title') ?></h2>
+        <label class="field-label" for="add-number"><?= $t('add.label') ?></label>
+        <input id="add-number" class="big-input" name="set_id" type="text" inputmode="numeric" enterkeyhint="go" spellcheck="false" aria-describedby="add-hint add-error">
+        <p id="add-hint" class="hint"><?= $t('add.hint') ?></p>
+        <div id="add-progress" class="add-progress" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="add-progress-text"></span>
+        </div>
+        <div id="add-error" class="add-error" role="alert"></div>
+        <div id="add-choices" class="add-choices" role="group" aria-label="<?= $t('add.choose_label') ?>" hidden></div>
+        <div class="dialog-actions">
+            <button id="add-cancel" class="btn btn-big" type="button"><?= $t('add.cancel') ?></button>
+            <button id="add-submit" class="btn btn-primary btn-big" type="submit"><?= $t('add.submit') ?></button>
+        </div>
+    </form>
+</dialog>
 </main>

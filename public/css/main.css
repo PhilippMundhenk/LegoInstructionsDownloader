@@ -368,7 +368,6 @@ input[type="checkbox"] {
   margin-bottom: 20px;
 }
 
-.download-form,
 .search-row {
   display: flex;
   flex-wrap: wrap;
@@ -376,7 +375,6 @@ input[type="checkbox"] {
   gap: 10px;
 }
 
-.download-form input { flex: 1 1 240px; font-family: var(--mono); }
 .search-row input[type="search"] { flex: 1 1 240px; }
 
 .filter-sold {
@@ -400,7 +398,8 @@ input[type="checkbox"] {
 }
 
 .spinner {
-  display: none;
+  display: inline-block;
+  flex: none;
   width: 16px;
   height: 16px;
   border: 2px solid currentColor;
@@ -409,10 +408,6 @@ input[type="checkbox"] {
   animation: spin 0.8s linear infinite;
 }
 
-.btn-label-busy { display: none; }
-#download-btn.busy .spinner,
-#download-btn.busy .btn-label-busy { display: inline-block; }
-#download-btn.busy .btn-label { display: none; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -526,8 +521,8 @@ input[type="checkbox"] {
 .card-meta { flex: 1; min-width: 0; padding-top: 4px; }
 
 .card-id {
-  font-family: var(--mono);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -644,6 +639,132 @@ input[type="checkbox"] {
   font-size: 13px;
 }
 
+/* a set just added */
+.card.is-new {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary), var(--shadow-pop);
+}
+
+/* ---------- add a set (#12) ---------- */
+
+.fab {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+
+.fab:hover { filter: brightness(1.08); }
+.fab:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+.dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+}
+
+.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+
+.dialog-title { margin: 0 0 16px; font-size: 22px; }
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input.big-input {
+  width: 100%;
+  min-height: 60px;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.dialog.is-busy input.big-input { opacity: 0.85; }
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.add-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.add-progress[hidden] { display: none; }
+
+.add-error:not(:empty) {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--bad);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.add-error p { margin: 0; }
+.add-error p + p { margin-top: 6px; }
+
+.add-choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.add-choices[hidden] { display: none; }
+
+.choices-question { margin: 0; font-weight: 600; }
+
+.btn.choice {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.btn.choice span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-big {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 17px;
+}
+
+.dialog-actions .btn-primary { flex: 1 1 160px; }
+
 /* ---------- toasts and footer ---------- */
 
 .toast {
@@ -663,10 +784,16 @@ input[type="checkbox"] {
 }
 
 .toast:empty { display: none; }
+
+@media (max-width: 700px) {
+  /* above the + button */
+  .toast { bottom: 96px; }
+}
 .toast.err { border-left-color: var(--bad); }
 
 .footer {
-  padding: 20px clamp(12px, 3vw, 32px) 28px;
+  /* room for the + button at the end of the page */
+  padding: 20px clamp(12px, 3vw, 32px) 104px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 13px;
