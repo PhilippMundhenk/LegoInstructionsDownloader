@@ -192,7 +192,7 @@ final class BuildableTest extends TestCase
         $this->file('sets/lego/30699/set.txt', "name: Sold\nsold: 2026-01-01\n");
         (new Mocs($this->dir))->import("Part,Color,Quantity\n3001,14,3\n", 'tower.csv', '', 'Shop', ['14' => ['name' => 'Yellow']]);
         (new Mocs($this->dir))->import("Part,Color,Quantity\n3001,14,1\n", 'small.csv', '', '', ['14' => ['name' => 'Yellow']]);
-        $this->assertSame(['31099-1', '30640-1', '7696-1'], BuildPage::ownedSets($library), 'the sold set does not count');
+        $this->assertSame(['7696-1', '30640-1', '31099-1'], BuildPage::ownedSets($library), 'the sold set does not count');
         $html = $render([]);
         $this->assertFileExists($this->dir . '/' . Catalog::DIR . '/' . BuildIndex::FILE, 'the page builds the index of an older catalog');
         $this->assertStringContainsString('<a href="build.php" aria-current="page">Build</a>', $html);

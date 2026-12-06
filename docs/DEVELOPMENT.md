@@ -39,7 +39,9 @@ sets from it ([ADR 0002](adr/0002-catalog-index.md)). `PartsInventory` reads and
 `LoosePage` (`public/loose.php`). `MissingParts` keeps the missing parts of a set (#26),
 `MissingPage` lists them (`public/missing.php`); `Minifigures` collects every minifigure from the
 sets and the loose ones (#31) for `MinifigsPage` (`public/minifigs.php`), pictures come through
-`part-image.php?fig=`; `Bins` keeps the storage bins (#45), `SortingSuggestion` proposes a scheme and `BinsPage`
+`part-image.php?fig=`; `BuildIndex` precomputes what every catalog set is made of, `Buildable` compares it and the
+imported MOCs (`Mocs`) with the parts library and `BuildPage` shows it (`public/build.php`, #22,
+[ADR 0003](adr/0003-buildable.md)); `tools/build-bench.php` measures it. `Bins` keeps the storage bins (#45), `SortingSuggestion` proposes a scheme and `BinsPage`
 shows them (`public/bins.php`); the pages of the parts area share the tabs of
 `templates/parts-tabs.php`.
 

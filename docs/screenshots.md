@@ -96,6 +96,15 @@ pieces per bin, and your own bins with what goes in them.
 | --- | --- |
 | ![Bins, light](screenshots/bins-light.png) | ![Bins, dark](screenshots/bins-dark.png) |
 
+## What can I build?
+
+Catalog sets that the parts in the house make, complete or with a few pieces missing (here up to
+5, in any colour), with what is missing and its wanted list, and a MOC from an imported parts list.
+
+| Light | Dark |
+| --- | --- |
+| ![Buildable sets, light](screenshots/build-light.png) | ![Buildable sets, dark](screenshots/build-dark.png) |
+
 ## Missing parts
 
 Parts marked as missing on a set's page: the incomplete sets with what each misses, and the
