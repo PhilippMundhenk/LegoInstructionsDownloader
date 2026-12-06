@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)
 - Container and release (#11, closes #4): the image is built in two stages on Alpine 3.22 (lighttpd,
   php-cgi 8.3, tini) instead of `python:3-bookworm`; image size 416 MB before (1.59 GB
   disk usage in `docker image ls`), 13.4 MB after (53.3 MB disk usage), measured in CI. lighttpd and php-cgi run as the user `UID`/`GID` (default 1000:1000), never as

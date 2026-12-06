@@ -14,8 +14,8 @@ Never start a shell command with `cd` and do not use `cd` inside one: use absolu
 - Product name **Studstash**, code name `studstash`, env prefix `STUDSTASH_`. The repository name
   `LegoInstructionsDownloader` and the image name stay as they are. Old environment variables
   (`DOWNLOADS_DIR`, `LEGO_LOG_FILE`, `LEGO_LOCALE`) stay accepted as fallbacks.
-- Independence disclaimer in the README, the page footer and docs/BRANDING.md; no brand logos or
-  brick shapes in the icon.
+- Independence disclaimer in the README, the page footer and docs/BRANDING.md; no brand logos in
+  the icon (a generic toy-brick silhouette is fine, see docs/BRANDING.md).
 - Every file keeps 95 % line coverage (PHP and browser JavaScript), gated in CI. Test working and
   blocking paths against the source simulator.
 - Never pass user input to a shell; validate set ids; no path traversal; escape output;
