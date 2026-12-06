@@ -58,6 +58,13 @@ checks() {
   test -f "$data/config.json" || fail "config.json not written"
   docker logs studstash-smoke-app 2>&1 | grep '31099 -> sets/lego/31099' >/dev/null || fail "migration not in docker logs"
   echo "ok   migration of an old folder"
+  # #117: a tag group with umlauts (its file name was made with iconv, which the image does not have)
+  out=$(curl -sS -X POST -H 'X-Studstash: 1' -b 'studstash_mode=advanced' --data-urlencode 'name=Räume' "$base/api.php?action=tag_group_add")
+  echo "$out" | grep '"ok":true' >/dev/null || fail "tag group: $out"
+  echo "ok   tag group"
+  # every PHP function the code calls exists in the image (BrickLink XML import: SimpleXML)
+  docker exec studstash-smoke-app php -r 'exit(function_exists("simplexml_load_string") && function_exists("libxml_use_internal_errors") && function_exists("mb_strtolower") ? 0 : 1);' || fail "PHP extensions"
+  echo "ok   PHP extensions"
 
   # list: the migrated set is on the page
   curl -fsS "$base/" | grep 'data-id="lego/31099"' >/dev/null || fail "migrated set not on the page"

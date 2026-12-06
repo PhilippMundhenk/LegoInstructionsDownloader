@@ -52,7 +52,7 @@ final class Tags
     public function addGroup(string $name, bool $mandatory): array
     {
         $name = mb_substr(Meta::clean($name), 0, self::MAX);
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name))), '-');
+        $slug = self::slug($name);
         if ($name === '') {
             return ['ok' => false, 'error' => 'A tag group needs a name', 'slug' => null];
         }
@@ -64,6 +64,22 @@ final class Tags
         $meta->set('name', $name);
         $meta->set('mandatory', $mandatory ? 'yes' : 'no');
         return $this->write($slug, $meta) ? ['ok' => true, 'error' => null, 'slug' => $slug] : ['ok' => false, 'error' => 'Could not write the tag group', 'slug' => null];
+    }
+
+    /**
+     * A file name for a group name: "Wohnzimmer Äpfel" gives "wohnzimmer-aepfel". Plain PHP: the
+     * image has no iconv extension (#117: iconv() there was an undefined function, an empty HTTP 500).
+     */
+    public static function slug(string $name): string
+    {
+        $name = strtr(mb_strtolower($name), [
+            'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'æ' => 'ae', 'ø' => 'o', 'œ' => 'oe', 'å' => 'a', 'ł' => 'l', 'đ' => 'd', 'ð' => 'd', 'þ' => 'th',
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ā' => 'a', 'ą' => 'a', 'ç' => 'c', 'ć' => 'c', 'č' => 'c', 'ď' => 'd',
+            'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ē' => 'e', 'ę' => 'e', 'ě' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+            'ñ' => 'n', 'ń' => 'n', 'ň' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ő' => 'o', 'ř' => 'r', 'ś' => 's', 'š' => 's',
+            'ť' => 't', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ů' => 'u', 'ű' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'ź' => 'z', 'ż' => 'z', 'ž' => 'z',
+        ]);
+        return trim((string) preg_replace('/[^a-z0-9]+/', '-', $name), '-');
     }
 
     /** @return array{ok: bool, error: ?string} */

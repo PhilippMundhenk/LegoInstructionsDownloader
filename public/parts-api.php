@@ -13,19 +13,18 @@ use Studstash\Log;
 use Studstash\Mode;
 use Studstash\PartsApi;
 
-$config = Config::load();
-$log = new Log($config->logFile());
-$response = (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), new Catalog($config->dataDir), $log, null, Mode::fromConfig($config)))->handle(
-    (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-    (string) ($_GET['action'] ?? ''),
-    $_GET,
-    $_POST,
-    $_SERVER,
-    $_FILES,
-    $_COOKIE,
-);
-http_response_code($response->status);
-header('Content-Type: ' . $response->contentType);
-header('X-Content-Type-Options: nosniff');
-header('Cache-Control: no-store');
-echo $response->body;
+// any failure becomes a JSON answer with a message, never an empty HTTP 500 (#117)
+$response = Studstash\ApiGuard::run(function (): Studstash\Response {
+    $config = Config::load();
+    $log = new Log($config->logFile());
+    return (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), new Catalog($config->dataDir), $log, null, Mode::fromConfig($config)))->handle(
+        (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+        (string) ($_GET['action'] ?? ''),
+        $_GET,
+        $_POST,
+        $_SERVER,
+        $_FILES,
+        $_COOKIE,
+    );
+});
+Studstash\ApiGuard::send($response);
