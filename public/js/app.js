@@ -141,7 +141,8 @@
         if (data.kind === 'invalid') return tr('add.error.invalid', data.invalid);
         const kind = Object.values(data.kinds || {})[0] || 'failed';
         if (kind === 'partial') added.push({ id: Object.keys(data.results)[0], number: number, missing: false });
-        return tr('add.error.' + kind, number);
+        const keys = { not_found: 'add.error.not_found', partial: 'add.error.partial' };
+        return tr(keys[kind] || 'add.error.failed', number);
     }
 
     addForm.addEventListener('submit', async (e) => {
