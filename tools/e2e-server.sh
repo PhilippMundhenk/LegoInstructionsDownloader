@@ -42,6 +42,21 @@ fastcgi.server = ( ".php" => ((
     "STUDSTASH_LDRAW_LIBRARY_URL" => "${STUDSTASH_LEGO_BASE_URL:-http://127.0.0.1:8865}/library/updates/complete.zip",
   ),
 )) )
+# the health check has a php-cgi of its own, as in docker/lighttpd.conf (#118)
+\$HTTP["url"] == "/api.php" {
+  \$HTTP["querystring"] =~ "(^|&)action=health(&|\$)" {
+    fastcgi.server = ( ".php" => ((
+      "bin-path" => "$phpcgi",
+      "socket" => "$run/php-health.sock",
+      "max-procs" => 1,
+      "bin-environment" => (
+        "PHP_FCGI_CHILDREN" => "1",
+        "STUDSTASH_DATA_DIR" => "$run/data",
+        "STUDSTASH_LOG_FILE" => "$run/studstash.log",
+      ),
+    )) )
+  }
+}
 CONF
 # lighttpd starts php-cgi in its own session, so the workers outlive a kill of this process
 # group. With Playwright's pipes as their stdout/stderr they keep the pipes open and Playwright's
