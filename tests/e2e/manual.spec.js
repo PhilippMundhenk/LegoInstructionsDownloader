@@ -77,7 +77,7 @@ test('refusals and failures keep the form with a plain message', async ({ page }
   await page.locator('#manual-files').setInputFiles(file('notes.txt', Buffer.from('hello'), 'text/plain'));
   await page.locator('#manual-submit').click();
   await expect(page.locator('#manual-error')).toContainText('The set could not be added: ');
-  await expect(page.locator('#manual-fields')).toBeEnabled();
+  await expect(page.locator('#manual-name')).toBeEnabled();
   await page.locator('#manual-files').setInputFiles([]);
   // a number that exists already
   await page.locator('#manual-brand').selectOption('lego');
@@ -101,7 +101,7 @@ test('refusals and failures keep the form with a plain message', async ({ page }
   await page.locator('#manual-brand-name').fill('Slow Bricks');
   await page.locator('#manual-submit').click();
   await expect(page.locator('#add-dialog')).toHaveAttribute('aria-busy', 'true');
-  await expect(page.locator('#manual-fields')).toBeDisabled();
+  await expect(page.locator('#manual-name')).toBeDisabled();
   await expect(page.locator('#manual-progress-text')).toHaveText('Saving Photo Set…');
   await page.keyboard.press('Escape');
   await expect(page.locator('#add-dialog')).toBeVisible();
