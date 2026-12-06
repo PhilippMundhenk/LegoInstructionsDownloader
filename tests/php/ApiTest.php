@@ -47,7 +47,7 @@ final class ApiTest extends TestCase
 
     public function testHealthAndLog(): void
     {
-        $this->assertSame(['ok' => true], $this->api->handle('GET', 'health', [], [])->data());
+        $this->assertSame(['ok' => true, 'version' => 'dev', 'data' => 'ok'], $this->api->handle('GET', 'health', [], [])->data());
         $missing = $this->api->handle('GET', 'log', [], []);
         $this->assertSame('text/plain; charset=utf-8', $missing->contentType);
         $this->assertStringContainsString('Log file not found', $missing->body);

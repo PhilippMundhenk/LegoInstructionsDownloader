@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Status page and health check (#36): `status.php` (advanced mode, linked in the footer) shows the
+  version, the data folder with its disk use and the largest sets, the catalog date, the state of the
+  fill-in of existing sets (backfill and catalog backfill) with a button to run it, the last source
+  check recorded on this server, the latest log lines and the sets with problems (empty or broken
+  folder, missing or empty files, no instructions found, several variants) with a *Download again*
+  repair for each (`api.php?action=repair`, advanced mode, removes only empty or non-PDF files first,
+  keeps name, tags and copies). `api.php?action=health` now also reports the version and answers
+  503 when the data folder is missing or read-only. `php bin/source-check.php --record <data>` writes
+  `source-check.txt` for the page. The image carries its version (`STUDSTASH_VERSION`, build argument
+  `VERSION`). The page reads what is on disk, so nothing is migrated or backfilled
 - Backup and restore (#34): `backup.php` downloads the collection as one zip (text files, tags,
   loose parts and minifigures, brands and `config.json` without the admin PIN; `media=1` adds PDFs
   and pictures; the catalog, caches and locks are never included) and, in advanced mode, restores such

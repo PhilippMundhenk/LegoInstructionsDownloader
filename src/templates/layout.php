@@ -120,6 +120,10 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
         <a href="api.php?action=log"><?= $t('footer.view_log') ?></a>
         <span aria-hidden="true">·</span>
         <a href="backup.php"><?= $t('footer.backup') ?></a>
+<?php if ($advanced): ?>
+        <span aria-hidden="true">·</span>
+        <a href="status.php"><?= $t('footer.status') ?></a>
+<?php endif; ?>
         <span aria-hidden="true">·</span>
         <a href="<?= $e(\Studstash\Config::PROJECT_URL) ?>" rel="noopener noreferrer"><?= $t('footer.source') ?></a>
     </p>

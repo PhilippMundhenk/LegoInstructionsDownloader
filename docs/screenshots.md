@@ -117,6 +117,18 @@ In simple mode (phone) the restore is not offered.
 | ![Backup and restore after checking a backup, light](screenshots/backup-light.png) | ![Backup and restore after checking a backup, dark](screenshots/backup-dark.png) |
 | ![Backup in simple mode on a phone, light](screenshots/backup-phone-light.png) | ![Backup in simple mode on a phone, dark](screenshots/backup-phone-dark.png) |
 
+## Status
+
+Advanced mode only: version, data folder and disk use, the catalog date, the fill-in of existing
+sets with a button to run it, the last source check recorded on this server, the sets that need a
+look (empty or broken folder, no instructions found, several variants) with a *Download again*
+button each, and the latest log lines.
+
+| Light | Dark |
+| --- | --- |
+| ![The status page, light](screenshots/status-light.png) | ![The status page, dark](screenshots/status-dark.png) |
+| ![The status page on a phone, light](screenshots/status-phone-light.png) | ![The status page on a phone, dark](screenshots/status-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the

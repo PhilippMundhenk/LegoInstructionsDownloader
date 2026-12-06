@@ -179,3 +179,10 @@ Implement `Source` (`name()` and `lookup(SetId): SourceResult`, throw `SourceExc
 reason that makes sense to a user), add it to `SourceChain::fromConfig()` and to
 `SourceChain::NAMES`, add its pages and files to `tools/source-sim/` including the failure paths,
 test it, and describe what it fetches here.
+
+## Source check result on the status page (#36)
+
+`php bin/source-check.php --record <data folder>` (where the real sources can be reached) also writes
+`<data>/source-check.txt`: a `checked:` line and one tab-separated line per reference
+(`ok|FAIL`, source, set, label, problems). The status page shows it; the app never runs the check
+itself. The weekly workflow does not write it (it runs outside your server).

@@ -30,6 +30,8 @@ final class Api
         private readonly bool $catalogBackfill = true,
         /** simple/advanced mode (#14); null: everything allowed (tests that build the Api by hand) */
         private readonly ?Mode $mode = null,
+        /** the health check and the status page (#36); null: health always answers ok, no status */
+        private readonly ?Health $health = null,
     ) {
     }
 
@@ -46,7 +48,10 @@ final class Api
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, Backfill::fromConfig($config, $log), self::spawnBackfill(...), CatalogUpdater::fromConfig($config, $log), $config->get('catalog', 'backfill') === true, Mode::fromConfig($config));
+        $backfill = Backfill::fromConfig($config, $log);
+        $updater = CatalogUpdater::fromConfig($config, $log);
+        $health = new Health($library, $log, Version::current(), $backfill, $updater);
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, $backfill, self::spawnBackfill(...), $updater, $config->get('catalog', 'backfill') === true, Mode::fromConfig($config), $health);
     }
 
     /** Starts bin/backfill.php in the background; nothing from the request goes into the command. */
@@ -63,13 +68,21 @@ final class Api
      * @param array<string, mixed> $files $_FILES
      */
     /** Changes that simple mode refuses on the server (#14): nothing in simple mode deletes or changes data. */
-    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity'];
+    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair'];
 
     /** @param array<string, mixed> $cookie */
     public function handle(string $method, string $action, array $post, array $server, array $files = [], array $cookie = []): Response
     {
         if ($action === 'health') {
-            return Response::json(200, ['ok' => true]);
+            $ping = $this->health?->ping() ?? ['ok' => true];
+            return Response::json($ping['ok'] ? 200 : 503, $ping);
+        }
+        if ($action === 'status' && $this->health !== null) {
+            // the log lines, paths and sizes are for the person who runs the server (#36)
+            if (!$this->advanced($cookie)) {
+                return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
+            }
+            return Response::json(200, ['ok' => true] + $this->health->report());
         }
         if ($action === 'log') {
             $text = $this->log->tail();
@@ -98,7 +111,7 @@ final class Api
         if ($action === 'mode' && $method === 'GET') {
             return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -141,6 +154,7 @@ final class Api
         return match ($action) {
             // simple mode never downloads an owned set again (that would change it)
             'download' => $this->download($id, trim((string) ($post['source'] ?? '')), !$advanced || ($post['only_new'] ?? '') === '1'),
+            'repair' => $this->repair($id),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
             'quantity' => $this->quantity($id, (string) ($post['quantity'] ?? '')),
@@ -358,6 +372,24 @@ final class Api
             (bool) preg_match('/^\d+ of \d+ files failed/', $error) => 'partial',
             default => 'failed',
         };
+    }
+
+    /**
+     * Downloads a set again after removing the files that are certainly broken (#36): the repair
+     * of the status page. The kept name, tags, sold date and copies are not touched.
+     */
+    private function repair(string $raw): Response
+    {
+        $id = SetId::parse($raw);
+        if ($id === null || $this->library->dirOf($id) === null) {
+            return Response::json(400, ['ok' => false, 'error' => 'Set not found: ' . trim($raw)]);
+        }
+        if ($id->brand !== 'lego') {
+            return Response::json(400, ['ok' => false, 'error' => 'This brand has no online source, there is nothing to download again', 'kind' => 'no_source']);
+        }
+        $removed = $this->health?->removeBroken($id) ?? 0;
+        $this->log->line('api', "repair {$id->id()}: $removed broken files removed, downloading again");
+        return $this->download($id->id(), '', false);
     }
 
     /** Downloads the catalog (unless unchanged) and fills the sets from it. */

@@ -11,7 +11,7 @@ test('changes need POST and the X-Studstash header from the same origin', async 
   expect(evil.status()).toBe(403);
   expect(exists('sets/lego/30640')).toBe(true);
   expect((await api.get('/api.php?action=unknown')).status()).toBe(404);
-  expect(await (await api.get('/api.php?action=health')).json()).toEqual({ ok: true });
+  expect(await (await api.get('/api.php?action=health')).json()).toEqual({ ok: true, version: 'dev', data: 'ok' });
 });
 
 test('a cross-site form post cannot delete a set', async ({ page }) => {

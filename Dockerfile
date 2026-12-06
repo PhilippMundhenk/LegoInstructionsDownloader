@@ -31,7 +31,10 @@ COPY --from=build /out/ /var/www/
 COPY start.sh /start.sh
 RUN chmod 755 /start.sh
 
-ENV TZ=Etc/UTC
+# the version the status page and the health check report; the release workflow sets it
+ARG VERSION=dev
+ENV TZ=Etc/UTC \
+    STUDSTASH_VERSION=$VERSION
 
 # Where the sets live: /data. A volume mounted at the old /downloads is used instead when it holds
 # something (start.sh); STUDSTASH_DATA_DIR and the old DOWNLOADS_DIR name any other folder.

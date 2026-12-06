@@ -1,0 +1,103 @@
+<?php
+/**
+ * The status page inside the layout (#36). Variables come from HealthPage::render(); every value
+ * is escaped with $e or $t. Repairing and running the backfill change data: advanced mode only.
+ *
+ * @var ?array<string, mixed> $report Health::report(), null in simple mode
+ * @var array<string, string> $strings
+ * @var string $assetVersion
+ * @var \Studstash\I18n $i18n
+ * @var \Closure(string): string $e
+ * @var \Closure(string, array): string $t
+ * @var \Closure(int): string $size
+ */
+?><link rel="stylesheet" href="css/health.css?v=<?= $e($assetVersion) ?>">
+<main id="main" class="page health-page">
+    <h2 class="health-title"><?= $t('health.title') ?></h2>
+<?php if ($report === null): ?>
+    <p class="empty" id="health-simple"><?= $t('health.simple_only') ?></p>
+<?php else:
+    $data = $report['data'];
+    $backfill = $report['backfill'];
+    $counts = $backfill['counts'];
+    $cat = $report['catalog']['sets'];
+    $check = $report['source_check'];
+?>
+    <p class="health-intro"><?= $t('health.intro') ?></p>
+
+    <section class="health-section" aria-labelledby="health-overview">
+        <h3 id="health-overview" class="section-title"><?= $t('health.title') ?></h3>
+        <dl class="health-facts" id="health-facts">
+            <dt><?= $t('health.version') ?></dt>
+            <dd data-field="version"><?= $e($report['version']) ?></dd>
+            <dt><?= $t('health.folder') ?></dt>
+            <dd data-field="folder"><code><?= $e($data['dir']) ?></code>, <span class="<?= $data['status'] === 'ok' ? 'ok' : 'err' ?>"><?= $t('health.folder_' . $data['status']) ?></span></dd>
+            <dt><?= $t('health.disk_label') ?></dt>
+            <dd data-field="disk"><?= $t('health.sets_count', [$data['sets']]) ?>, <?= $t('health.disk', [$size($data['bytes'])]) ?><?= $data['free'] !== null && $data['total'] !== null ? ', ' . $t('health.disk_free', [$size($data['free']), $size($data['total'])]) : '' ?></dd>
+            <dt><?= $t('health.largest') ?></dt>
+            <dd data-field="largest"><?php foreach ($data['largest'] as $i => $big): ?><?= $i > 0 ? ', ' : '' ?><a href="set.php?id=<?= $e(rawurlencode($big['id'])) ?>"><?= $e($big['id']) ?></a> (<?= $e($size($big['bytes'])) ?>)<?php endforeach; ?></dd>
+            <dt><?= $t('health.catalog_date') ?></dt>
+            <dd data-field="catalog"><?= $report['catalog']['date'] !== null ? $e($report['catalog']['date']) : $t('health.catalog_none') ?></dd>
+        </dl>
+    </section>
+
+    <section class="health-section" aria-labelledby="health-backfill">
+        <h3 id="health-backfill" class="section-title"><?= $t('health.backfill_title') ?></h3>
+        <p data-field="backfill"><strong><?= $t($backfill['running'] ? 'health.backfill_running' : 'health.backfill_idle') ?></strong>:
+            <?= $t('health.backfill_counts', [$counts['done'], $counts['missing'], $counts['error']]) ?></p>
+        <p data-field="catalog-counts"><?= $t('health.catalog_counts', [$cat['matched'], $cat['ambiguous'], $cat['unknown'], $cat['pending']]) ?></p>
+        <p class="health-actions">
+            <button id="health-backfill-run" class="btn btn-big" type="button"><?= $t('health.backfill_run') ?></button>
+            <span id="health-backfill-status" class="health-note" role="status" aria-live="polite"></span>
+        </p>
+    </section>
+
+    <section class="health-section" aria-labelledby="health-sources">
+        <h3 id="health-sources" class="section-title"><?= $t('health.source_title') ?></h3>
+<?php if ($check === null): ?>
+        <p id="health-source-never"><?= $t('health.source_never') ?></p>
+<?php else: ?>
+        <p><?= $t('health.source_checked', [$check['checked']]) ?></p>
+        <ul class="health-checks" id="health-checks">
+<?php foreach ($check['results'] as $r): ?>
+            <li class="<?= $r['ok'] ? 'ok' : 'err' ?>"><strong><?= $e($r['source']) ?></strong> <?= $e($r['set']) ?>: <?= $t($r['ok'] ? 'health.source_ok' : 'health.source_fail') ?><?= $r['problems'] !== [] ? ' (' . $e(implode('; ', $r['problems'])) . ')' : '' ?></li>
+<?php endforeach; ?>
+        </ul>
+<?php endif; ?>
+    </section>
+
+    <section class="health-section" aria-labelledby="health-problems">
+        <h3 id="health-problems" class="section-title"><?= $t('health.problems_title') ?></h3>
+<?php if ($report['problems'] === []): ?>
+        <p id="health-no-problems"><?= $t('health.problems_none') ?></p>
+<?php else: ?>
+        <ul class="health-problems" id="health-problems-list">
+<?php foreach ($report['problems'] as $p): ?>
+            <li class="health-problem" data-id="<?= $e($p['id']) ?>" data-kind="<?= $e($p['kind']) ?>">
+                <span class="health-problem-text"><a href="set.php?id=<?= $e(rawurlencode($p['id'])) ?>"><?= $e($p['id']) ?></a>:
+                    <?= $t('health.kind_' . $p['kind']) ?><?= $p['detail'] !== '' ? ' (' . $e($p['detail']) . ')' : '' ?></span>
+<?php if ($p['repairable']): ?>
+                <button class="btn health-repair" type="button" data-id="<?= $e($p['id']) ?>"><?= $t('health.repair') ?></button>
+<?php elseif ($p['kind'] === 'variant'): ?>
+                <span class="health-note"><?= $t('health.variant_hint') ?></span>
+<?php else: ?>
+                <span class="health-note"><?= $t('health.no_repair') ?></span>
+<?php endif; ?>
+                <span class="health-result" role="status" aria-live="polite"></span>
+            </li>
+<?php endforeach; ?>
+        </ul>
+<?php endif; ?>
+    </section>
+
+    <section class="health-section" aria-labelledby="health-log">
+        <h3 id="health-log" class="section-title"><?= $t('health.log_title') ?></h3>
+<?php if ($report['log'] === []): ?>
+        <p id="health-log-empty"><?= $t('health.log_empty') ?></p>
+<?php else: ?>
+        <pre class="health-log" id="health-log-lines" tabindex="0"><?= $e(implode("\n", $report['log'])) ?></pre>
+<?php endif; ?>
+    </section>
+<?php endif; ?>
+</main>
+<script id="health-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
