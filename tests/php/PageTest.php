@@ -36,7 +36,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
-        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-title="propellerflugzeug"', $html);
+        $this->assertStringContainsString('data-id="lego/31099" data-number="31099" data-brand="lego" data-title="propellerflugzeug"', $html);
         $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F30640">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</a></h2>', $html);
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
@@ -169,6 +169,23 @@ final class PageTest extends TestCase
         $this->assertStringNotContainsString('id="add-source"', $simple);
         $this->assertStringNotContainsString('where-to-look', $simple);
         $this->assertStringContainsString('missing-badge', $simple);
+    }
+
+    public function testBrandFilterAndAddingByHand(): void
+    {
+        $this->file('sets/lego/1/set.txt', "name: A\n");
+        $advanced = $this->render();
+        $this->assertStringNotContainsString('id="brand-filter"', $advanced, 'one brand: nothing to filter');
+        $this->assertStringContainsString('<form id="manual-form"', $advanced);
+        $this->assertStringContainsString('<option value="custom" selected>Other</option>', $advanced);
+        $this->file('brands/acme.txt', "name: Acme <Bricks>\n");
+        $this->file('sets/acme/X1/set.txt', "name: B\n");
+        $html = $this->render();
+        $this->assertStringContainsString('<option value="acme">Acme &lt;Bricks&gt;</option>', $html);
+        $this->assertStringContainsString('<span class="brand-badge">Acme &lt;Bricks&gt;</span>', $html);
+        $this->assertStringContainsString('data-brand="acme"', $html);
+        $this->assertStringContainsString('id="brand-filter"', $html);
+        $this->assertStringNotContainsString('manual-form', $this->render([Mode::COOKIE => 'simple']));
     }
 
     public function testBrandLabels(): void

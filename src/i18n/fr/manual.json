@@ -1,0 +1,22 @@
+{
+  "manual.open": "Ajouter à la main : autres marques, tes propres livrets",
+  "manual.title": "Ajouter un set à la main",
+  "manual.brand": "Marque",
+  "manual.new_brand": "Nouvelle marque…",
+  "manual.brand_name": "Nom de la nouvelle marque",
+  "manual.name": "Nom du set",
+  "manual.number": "Numéro du set (facultatif)",
+  "manual.number_hint": "Laisse-le vide et Studstash en crée un à partir du nom.",
+  "manual.files": "Instructions",
+  "manual.files_hint": "Des PDF, ou des photos des pages du livret (JPEG) dans l'ordre.",
+  "manual.cover": "Photo de la boîte (facultatif)",
+  "manual.submit": "Ajouter le set",
+  "manual.back": "Retour",
+  "manual.saving": "Enregistrement de %s…",
+  "manual.error.name": "Donne un nom au set.",
+  "manual.error.brand_name": "Donne un nom à la nouvelle marque.",
+  "manual.error.exists": "Un set avec ce numéro est déjà dans ta collection.",
+  "manual.error.failed": "Le set n'a pas pu être ajouté : %s",
+  "brands.label": "Marque",
+  "brands.all": "Toutes les marques"
+}

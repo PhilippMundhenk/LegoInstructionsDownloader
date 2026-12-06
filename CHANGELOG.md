@@ -147,6 +147,9 @@ All notable changes to this project are documented here. The format follows
   axe accessibility checks in light and dark; documentation screenshots built in CI
   (`tools/screenshots.mjs`, `docs/screenshots.md`) with synthetic pictures from the simulator (#13)
 - One global `[hidden] { display: none !important; }` rule; the per-component workarounds are gone
+- Adding sets by hand in the add dialog (#61, advanced mode): brand (with a new brand), name, optional
+  number, PDFs or booklet photos and a cover through `api.php?action=add`; cards show the brand's
+  own name, and a brand filter appears once the collection has more than one brand
 - Sources in the page (#52): advanced mode chooses the source in the add dialog (automatic or one
   enabled source); a set kept without instructions shows "No instructions found" and, in advanced
   mode, where to look; a set number already owned offers "Add another copy" (`api.php?action=add_copy`,

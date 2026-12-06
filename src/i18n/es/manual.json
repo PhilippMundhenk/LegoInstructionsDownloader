@@ -1,0 +1,22 @@
+{
+  "manual.open": "Añadir a mano: otras marcas, tus propios folletos",
+  "manual.title": "Añadir un set a mano",
+  "manual.brand": "Marca",
+  "manual.new_brand": "Marca nueva…",
+  "manual.brand_name": "Nombre de la marca nueva",
+  "manual.name": "Nombre del set",
+  "manual.number": "Número del set (opcional)",
+  "manual.number_hint": "Déjalo vacío y Studstash crea uno a partir del nombre.",
+  "manual.files": "Instrucciones",
+  "manual.files_hint": "PDF, o fotos de las páginas del folleto (JPEG) en orden.",
+  "manual.cover": "Foto de la caja (opcional)",
+  "manual.submit": "Añadir set",
+  "manual.back": "Atrás",
+  "manual.saving": "Guardando %s…",
+  "manual.error.name": "Ponle un nombre al set.",
+  "manual.error.brand_name": "Ponle un nombre a la marca nueva.",
+  "manual.error.exists": "Ya tienes un set con este número en tu colección.",
+  "manual.error.failed": "No se pudo añadir el set: %s",
+  "brands.label": "Marca",
+  "brands.all": "Todas las marcas"
+}
