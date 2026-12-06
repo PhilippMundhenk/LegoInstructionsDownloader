@@ -38,7 +38,7 @@ start_app() {
   data=$(mktemp -d)
   mkdir -p "$data/31099"
   printf '%%PDF-1.4\n' > "$data/31099/6308552.pdf"
-  docker run --rm -v "$data:/d" alpine chown -R "$uid:$gid" /d
+  docker run --rm -v "$data:/d" alpine sh -c "chown -R $uid:$gid /d && chmod 755 /d /d/31099"
   docker run -d --name studstash-smoke-app --network "$net" -p 127.0.0.1:8090:80 \
     -e STUDSTASH_LEGO_BASE_URL=http://studstash-smoke-sim:8080 \
     -e STUDSTASH_SOURCES_ARCHIVE_ORG_BASE_URL=http://studstash-smoke-sim:8080 -e STUDSTASH_HTTP_DELAY_MS=0 \
