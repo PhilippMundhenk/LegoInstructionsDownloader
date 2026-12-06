@@ -150,7 +150,7 @@ final class MinifiguresTest extends TestCase
         $this->assertStringContainsString('aria-pressed="true" data-action="fig_lost" data-fig="pilot">Verloren</button>', $html);
         $this->assertStringContainsString('max="4" step="1" value="1" data-action="missing"', $html);
         $this->assertStringContainsString('Aus Set <a href="set.php?id=lego%2F6080">6080 Set 6080</a>', $html);
-        $this->assertStringContainsString('<a class="fig-badge" href="#fig-sample-knight">Einzeln</a> Gift · 2026-08-14', $html);
+        $this->assertStringContainsString('<a class="fig-badge" href="#fig-pilot">Einzeln</a> Gift · 2026-08-14', $html);
         $this->assertStringContainsString('data-search="sample knight fig-000001 6080 set 6080  "', $html);
         $this->assertStringContainsString('data-source="loose" data-lost="1"', $html);
         $this->assertStringContainsString('<script src="js/minifigs.js?v=5"></script>', $html);
