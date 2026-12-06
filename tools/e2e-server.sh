@@ -35,4 +35,7 @@ fastcgi.server = ( ".php" => ((
   ),
 )) )
 CONF
-exec lighttpd -D -f "$run/lighttpd.conf"
+# lighttpd starts php-cgi in its own session, so the workers outlive a kill of this process
+# group. With Playwright's pipes as their stdout/stderr they keep the pipes open and Playwright's
+# webServer teardown waits forever; give them a file instead (the log is in the CI artifacts).
+exec lighttpd -D -f "$run/lighttpd.conf" >>"$run/lighttpd.out" 2>&1 </dev/null
