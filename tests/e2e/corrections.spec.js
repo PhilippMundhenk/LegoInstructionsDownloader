@@ -5,8 +5,6 @@ import { resolve } from 'node:path';
 import { test, expect, readData, exists, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
 
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-
 async function withCatalog(page) {
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
