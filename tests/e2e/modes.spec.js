@@ -2,7 +2,7 @@
 // server refuses every change that deletes or changes data in it, whatever the page shows.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test, expect, exists, readData, log, DATA, API_HEADERS, axe } from './fixtures.js';
+import { test, expect, exists, readData, log, DATA, API_HEADERS, axe, reloadedBy } from './fixtures.js';
 
 test.use({ mode: 'simple' });
 
@@ -65,9 +65,7 @@ test('the server refuses changes in simple mode', async ({ page }) => {
 test('without a PIN the menu switches to advanced mode and back', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('input[name="mode"][value="simple"]')).toBeChecked();
-  const reloaded = page.waitForEvent('load');
-  await pickMode(page, 'Advanced');
-  await reloaded;
+  await reloadedBy(page, () => pickMode(page, 'Advanced'));
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'advanced');
   await expect(page.locator('.card-menu').first()).toBeAttached();
   await expect(page.locator('#show-sold')).toBeVisible();
@@ -76,9 +74,7 @@ test('without a PIN the menu switches to advanced mode and back', async ({ page 
   expect(log()).toContain('[api] switched to advanced mode');
   // the change endpoints work now
   expect((await page.request.post('/api.php?action=sold', form({ set_id: '30640', sold: '1' }))).status()).toBe(200);
-  const back = page.waitForEvent('load');
-  await pickMode(page, 'Simple');
-  await back;
+  await reloadedBy(page, () => pickMode(page, 'Simple'));
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'simple');
   await expect(page.locator('.card-menu')).toHaveCount(0);
 });
@@ -107,9 +103,7 @@ test('with a PIN, advanced mode needs it; a wrong PIN or Cancel keeps simple mod
   // the click on Cancel closed the menu too
   await pickMode(page, 'Advanced');
   await page.locator('#pin-input').fill('2468');
-  const reloaded = page.waitForEvent('load');
-  await page.locator('#pin-input').press('Enter');
-  await reloaded;
+  await reloadedBy(page, () => page.locator('#pin-input').press('Enter'));
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'advanced');
   expect((await modeCookie(page)).value).toMatch(/^advanced\.[0-9a-f]{64}$/);
   expect((await page.request.post('/api.php?action=rename', form({ set_id: '30640', name: 'Pug' }))).status()).toBe(200);

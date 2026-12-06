@@ -88,6 +88,30 @@ export async function axe(page, what) {
   expect(found, what).toEqual([]);
 }
 
+/**
+ * Runs an action that makes the page reload itself (window.location.reload) and waits for the new
+ * page. The reload request is held until the coverage of the old page is saved, so the code that
+ * ran just before the reload counts.
+ */
+export async function reloadedBy(page, action) {
+  let release;
+  const held = new Promise((r) => { release = r; });
+  const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('/api.php'));
+  let seen;
+  const requested = new Promise((r) => { seen = r; });
+  await page.route(isPage, async (route) => {
+    seen();
+    await held;
+    await route.continue();
+  }, { times: 1 });
+  const loaded = page.waitForEvent('load');
+  await action();
+  await requested;
+  await page.coverageSnapshot();
+  release();
+  await loaded;
+}
+
 export const test = base.extend({
   // Most tests use advanced mode (card menus, delete, rename, sold); test.use({ mode: 'simple' })
   // starts in the default simple mode (#14). Without an admin PIN the cookie is just "advanced".
@@ -113,6 +137,7 @@ export const test = base.extend({
         return original(...args);
       };
     }
+    page.coverageSnapshot = snapshot;
     await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await use(page);
     expect(errors, 'no script errors on the page').toEqual([]);
