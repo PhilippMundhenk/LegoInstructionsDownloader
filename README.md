@@ -66,7 +66,7 @@ services:
       - GID=1000            # group id that owns the folder below
       # - LEGO_LOCALE=de-de # region used for lego.com downloads
     volumes:
-      - ./sets:/downloads   # your sets live here, as plain folders
+      - ./sets:/data        # your sets live here, as plain folders (an old /downloads mount keeps working)
     restart: unless-stopped
 ```
 
@@ -84,10 +84,11 @@ Do not expose the page to the internet: it has no login. Use your home network o
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `STUDSTASH_DATA_DIR` | `/downloads` | Where sets are stored inside the container (old name: `DOWNLOADS_DIR`) |
-| `STUDSTASH_LOG_FILE` | `/var/log/lego.log` | The log shown by *View log* (old name: `LEGO_LOG_FILE`) |
+| `STUDSTASH_DATA_DIR` | `/data` | Where sets are stored inside the container (old name: `DOWNLOADS_DIR`). A volume mounted at the old `/downloads` is used when this is not set |
+| `STUDSTASH_LOG_FILE` | `/var/log/studstash/studstash.log` | The log shown by *View log* (old name: `LEGO_LOG_FILE`) |
 | `STUDSTASH_LEGO_LOCALE` | `de-de` | Region for lego.com (old name: `LEGO_LOCALE`) |
-| `UID` / `GID` | `1000` | User the web process runs as; it must own the mounted folder |
+| `UID` / `GID` | `1000` | User the web process runs as; it should own the mounted folder. The web server never runs as root; `docker run --user N:N` works too |
+| `STUDSTASH_PORT` | `80` | Port inside the container (only needed when `--user` is used on a host that blocks low ports) |
 
 The old names still work when the new one is not set. Every other setting lives in `config.json`
 in the data folder, written with all keys and defaults on the first start; an environment

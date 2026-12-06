@@ -1,50 +1,62 @@
-#!/bin/bash
-set -euo pipefail
+#!/bin/sh
+# Container entry point. Started as root it matches the data folder's owner (UID and GID from the
+# environment, default 1000:1000) and runs the rest as that user; started as a normal user
+# (docker run --user N:N) it runs as that user right away. lighttpd and php-cgi never run as root.
+set -eu
 
-# UID is a readonly bash builtin (always the process UID, i.e. 0 in-container),
-# so we have to fish the docker-passed value out of the raw environ.
-USER_UID="$(printenv UID 2>/dev/null || true)"
-USER_GID="$(printenv GID 2>/dev/null || true)"
-USER_UID="${USER_UID:-1000}"
-USER_GID="${USER_GID:-1000}"
+# resolved once, the web server and the PHP scripts read the same values
+if [ -n "${STUDSTASH_DATA_DIR:-}" ]; then
+    DATA_DIR=$STUDSTASH_DATA_DIR
+elif [ -n "${DOWNLOADS_DIR:-}" ]; then
+    DATA_DIR=$DOWNLOADS_DIR
+elif grep -q ' /downloads ' /proc/mounts 2>/dev/null || [ -n "$(ls -A /downloads 2>/dev/null || true)" ]; then
+    DATA_DIR=/downloads   # a volume of an earlier version
+else
+    DATA_DIR=/data
+fi
+DATA_DIR=${DATA_DIR%/}
+LOG_FILE=${STUDSTASH_LOG_FILE:-${LEGO_LOG_FILE:-/var/log/studstash/studstash.log}}
+export STUDSTASH_DATA_DIR=$DATA_DIR STUDSTASH_LOG_FILE=$LOG_FILE
 
-usermod  -o -u "${USER_UID}" www-data >/dev/null 2>&1 || true
-groupmod -o -g "${USER_GID}" www-data >/dev/null 2>&1 || true
+if [ "$(id -u)" = 0 ] && [ "${1:-}" != "--as-user" ]; then
+    USER_UID="$(printenv UID 2>/dev/null || true)"
+    USER_GID="$(printenv GID 2>/dev/null || true)"
+    USER_UID="${USER_UID:-1000}"
+    USER_GID="${USER_GID:-1000}"
+    if [ "$USER_UID" = 0 ] || [ "$USER_GID" = 0 ]; then
+        echo "[start] WARNING: UID/GID 0 (root) is not allowed, using 1000:1000"
+        USER_UID=1000
+        USER_GID=1000
+    fi
+    mkdir -p "$DATA_DIR"
+    # the top folder only (a recursive chown of a big collection would take minutes); when it is
+    # not writable for the user, open it as the old image did
+    if ! su-exec "$USER_UID:$USER_GID" test -w "$DATA_DIR"; then
+        chmod 777 "$DATA_DIR" 2>/dev/null || echo "[start] WARNING: cannot change the permissions of $DATA_DIR"
+    fi
+    mkdir -p /var/log/studstash
+    chown -R "$USER_UID:$USER_GID" /var/log/studstash
+    echo "[start] running as uid=${USER_UID} gid=${USER_GID}"
+    exec su-exec "$USER_UID:$USER_GID" "$0" --as-user
+fi
 
-mkdir -p /downloads
-chmod 777 /downloads
-mkdir -p /var/log/lighttpd
-chown -R "${USER_UID}:${USER_GID}" /var/log/lighttpd
-mkdir -p /var/run/lighttpd
-chown -R "${USER_UID}:${USER_GID}" /var/run/lighttpd
-# lighttpd writes upload temp files here. The package-installed dir is owned by
-# uid 33 (its default www-data); we just changed www-data to UID, so chown it.
-mkdir -p /var/cache/lighttpd/uploads
-chown -R "${USER_UID}:${USER_GID}" /var/cache/lighttpd
-mkdir -p /var/www
-chown -R "${USER_UID}:${USER_GID}" /var/www/
+mkdir -p "$DATA_DIR" "$(dirname "$LOG_FILE")" 2>/dev/null || true
+touch "$LOG_FILE" /var/log/studstash/error.log /var/log/studstash/access.log 2>/dev/null \
+    || echo "[start] WARNING: cannot write the log files (is $(dirname "$LOG_FILE") writable for uid $(id -u)?)"
 
-LEGO_LOG="${STUDSTASH_LOG_FILE:-${LEGO_LOG_FILE:-/var/log/studstash.log}}"
-touch "$LEGO_LOG" /var/log/lighttpd/error.log /var/log/lighttpd/access.log
-chown "${USER_UID}:${USER_GID}" "$LEGO_LOG" /var/log/lighttpd/error.log /var/log/lighttpd/access.log
-
-echo "[start] running as www-data uid=${USER_UID} gid=${USER_GID}"
-
-# Mount diagnostics — invaluable for SMB/NFS mounts where uid/perms surprise you.
-DL_DIR="${STUDSTASH_DATA_DIR:-${DOWNLOADS_DIR:-/downloads}}"
-if [[ -d "$DL_DIR" ]]; then
-    echo "[start] $DL_DIR exists: $(stat -c '%A %u:%g' "$DL_DIR" 2>/dev/null || echo '?')"
-    echo "[start] $DL_DIR contains $(find "$DL_DIR" -mindepth 1 -maxdepth 1 -not -name '@eaDir' 2>/dev/null | wc -l) entries"
+# Mount diagnostics: invaluable for SMB/NFS mounts where uid/perms surprise you.
+if [ -d "$DATA_DIR" ]; then
+    echo "[start] $DATA_DIR exists: $(stat -c '%A %u:%g' "$DATA_DIR" 2>/dev/null || echo '?')"
+    echo "[start] $DATA_DIR contains $(find "$DATA_DIR" -mindepth 1 -maxdepth 1 -not -name '@eaDir' 2>/dev/null | wc -l) entries"
     # Probe a few children so the log shows what the folder holds.
-    find "$DL_DIR" -mindepth 1 -maxdepth 1 -type d -not -name '@eaDir' 2>/dev/null | head -3 | while read -r child; do
+    find "$DATA_DIR" -mindepth 1 -maxdepth 1 -type d -not -name '@eaDir' 2>/dev/null | head -3 | while read -r child; do
         echo "[start]   $(basename "$child"): $(ls "$child" 2>/dev/null | tr '\n' ' ' | head -c 200)"
     done
-    # Confirm www-data can actually read it (the whole point of UID/GID env).
-    if ! su -s /bin/sh www-data -c "test -r '$DL_DIR' && ls '$DL_DIR' >/dev/null 2>&1"; then
-        echo "[start] WARNING: www-data (uid=${USER_UID}) cannot read $DL_DIR — list will appear empty"
+    if ! { test -r "$DATA_DIR" && test -w "$DATA_DIR"; }; then
+        echo "[start] WARNING: uid=$(id -u) cannot read and write $DATA_DIR: list and downloads will fail"
     fi
 else
-    echo "[start] WARNING: $DL_DIR does not exist — volume not mounted?"
+    echo "[start] WARNING: $DATA_DIR does not exist: volume not mounted?"
 fi
 
 # Move set folders of earlier versions to sets/lego/<number>/ with a set.txt (bin/migrate.php,
@@ -52,34 +64,26 @@ fi
 # to stdout so the [migrate] lines land directly in `docker logs`: the tail below starts with -n 0
 # and would skip them.
 echo "[start] running migration"
-{ su -s /bin/bash www-data -c "php /var/www/bin/migrate.php '$DL_DIR'" 2>&1 || true; } \
-    | tee -a "$LEGO_LOG"
+{ php /var/www/bin/migrate.php "$DATA_DIR" 2>&1 || true; } | tee -a "$LOG_FILE"
 
 # Forward log files to docker stdout so `docker logs` shows fetch progress + errors.
-tail -n 0 -F "$LEGO_LOG" /var/log/lighttpd/error.log /var/log/lighttpd/access.log &
-TAIL_PID=$!
+tail -n 0 -F "$LOG_FILE" /var/log/studstash/error.log /var/log/studstash/access.log &
+
+# Fill in what sets of earlier versions are missing (src/Backfill.php): details, pictures,
+# instructions. In the background, slow on purpose and resumable; backfill.enabled in config.json
+# switches it off. Its lines go to the log file above.
+echo "[start] starting the backfill in the background"
+php /var/www/bin/backfill.php --auto "$DATA_DIR" >/dev/null 2>&1 &
 
 # Local catalog (#18, bin/catalog.php): fill sets from the catalog once after start, and every
 # hour refresh it when catalog.refresh_days in config.json says so and fill new sets. Its lines
 # go to the log, which the tail above forwards.
 (
     while true; do
-        su -s /bin/bash www-data -c "STUDSTASH_DATA_DIR='$DL_DIR' php /var/www/bin/catalog.php scheduled" >>"$LEGO_LOG" 2>&1 || true
+        php /var/www/bin/catalog.php scheduled >>"$LOG_FILE" 2>&1 || true
         sleep 3600
     done
 ) &
-CATALOG_PID=$!
-
-cleanup() {
-    kill "$TAIL_PID" "$CATALOG_PID" 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM
-
-# Fill in what sets of earlier versions are missing (src/Backfill.php): details, pictures,
-# instructions. In the background, slow on purpose and resumable; backfill.enabled in config.json
-# switches it off. Its lines go to the log file above.
-echo "[start] starting the backfill in the background"
-su -s /bin/bash www-data -c "php /var/www/bin/backfill.php --auto '$DL_DIR' >/dev/null 2>&1" &
 
 echo "[start] launching lighttpd; logs follow"
-exec /usr/sbin/lighttpd -D -f /etc/lighttpd/lighttpd.conf
+exec lighttpd -D -f /etc/lighttpd/lighttpd.conf

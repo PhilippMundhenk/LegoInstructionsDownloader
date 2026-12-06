@@ -15,6 +15,7 @@
 | `tools/dev/` | development image: PHP with pcov, php-cgi, lighttpd, Composer, Node, Chromium |
 | `tools/e2e-server.sh` | the app on lighttpd + php-cgi for the browser tests |
 | `tools/screenshots.mjs` | documentation screenshots, see [screenshots.md](screenshots.md) |
+| `Dockerfile`, `start.sh`, `docker/` | the image (Alpine, lighttpd, php-cgi; `docker/lighttpd.conf`, `docker/studstash.ini`) and its entry point, which drops root to `UID:GID` |
 | `tools/container-smoke.sh` | smoke test of the built image against the simulator |
 | `tests/php/` | PHPUnit tests |
 | `tests/e2e/` | Playwright tests |
@@ -49,6 +50,16 @@ CI (`.github/workflows/ci.yml`) runs the same steps: lint (php -l, shellcheck, s
 PHPUnit and Playwright with both coverage gates in the development image, and the container build
 with the smoke test. Reports are uploaded as the `test-reports` artifact, the screenshots as
 `screenshots`.
+
+## Releases
+
+`.github/workflows/release.yml` publishes the image (name: `ghcr.io/<repository>`, set once as `IMAGE`):
+a push to main runs the tests and publishes `edge`; a tag `vX.Y.Z` runs the tests, publishes `X.Y.Z`,
+`X.Y`, `X` and `latest` for amd64, arm64 and arm/v7 and creates the GitHub release from the
+`## [X.Y.Z]` section of `CHANGELOG.md` (the run fails when the section is missing or empty). Pull
+requests only build the image. Dependabot (`.github/dependabot.yml`) and the secret scan
+(`secret-scan.yml`) run weekly; actions are pinned by commit SHA. Tags are only cut on the
+maintainer's go.
 
 ## Rules for changes
 

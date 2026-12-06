@@ -1,19 +1,7 @@
 #!/bin/bash
-# Static invariants for start.sh.
-#
-# These two bugs slipped past us in production:
-#
-#   1. lighttpd's upload temp dir (/var/cache/lighttpd/uploads) was owned by
-#      the package's default www-data uid (33), but we renumber www-data to
-#      whatever UID env passes — so the new www-data couldn't write its own
-#      uploads, and every POST got "opening temp-file failed: Permission
-#      denied" in error.log.
-#
-#   2. The tail -F that forwards lego.log to docker stdout started AFTER
-#      migrate.php ran AND used -n 0 — so every [migrate] line was silently
-#      dropped. From outside, the migration looked like it never ran.
-#
-# Both are checkable from the script alone. This guards them.
+# Static invariants for start.sh (the container entry point). The behaviour itself is tested by
+# tools/container-smoke.sh against the built image; these guard the mistakes that are visible in
+# the script alone.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 START="$ROOT/start.sh"
@@ -21,66 +9,32 @@ START="$ROOT/start.sh"
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf '  \033[32mok\033[0m   %s\n' "$*"; }
 bad()  { FAIL=$((FAIL+1)); printf '  \033[31mFAIL\033[0m %s\n' "$*"; }
+check() { if grep -qE -- "$2" "$START"; then ok "$1"; else bad "$1"; fi; }
 
 echo "static checks on $START"
 
-# Invariant 1: every dir lighttpd writes to as the renumbered www-data must
-# be chowned in start.sh. /var/cache/lighttpd is the one we missed.
-for dir in /var/log/lighttpd /var/run/lighttpd /var/cache/lighttpd /var/www; do
-    if grep -qF "chown" "$START" && grep -qF "$dir" "$START" \
-       && grep -q "chown" < <(grep -B1 -A1 -F "$dir" "$START"); then
-        ok "chown covers $dir"
-    else
-        bad "chown does NOT cover $dir — www-data won't be able to write there after usermod"
-    fi
-done
+# 1. UID and GID come from the container environment and the process drops root before it serves.
+check "UID env is read with printenv" '^\s*USER_UID="\$\(printenv UID'
+check "GID env is read with printenv" '^\s*USER_GID="\$\(printenv GID'
+check "root is dropped with su-exec before lighttpd starts" 'exec su-exec "\$USER_UID:\$USER_GID"'
+check "UID 0 is refused" 'USER_UID" = 0'
 
-# Invariant 2: migrate.php output must reach docker stdout. Either (a) it tees
-# to stdout (within ~3 lines of the migrate.php invocation, to allow line
-# continuations / multi-line blocks), or (b) the tail -F that forwards
-# lego.log starts BEFORE migrate.php runs.
+# 2. The data folder: new name, old name, the old /downloads mount, then /data.
+check "STUDSTASH_DATA_DIR wins" 'STUDSTASH_DATA_DIR:-'
+check "DOWNLOADS_DIR is still accepted" 'DOWNLOADS_DIR:-'
+check "a volume at /downloads is still used" '/downloads'
+check "the resolved folder is exported for lighttpd and PHP" 'export STUDSTASH_DATA_DIR='
+check "LEGO_LOG_FILE is still accepted" 'LEGO_LOG_FILE'
+
+# 3. migrate.php output must reach docker stdout: either tee near the call, or tail starts first.
 migrate_line=$(grep -nE 'migrate\.php' "$START" | grep -v '^[0-9]*:#' | head -1 | cut -d: -f1)
-tail_line=$(grep -nE '^[^#]*tail .*-F' "$START" | head -1 | cut -d: -f1)
-# Look for `tee` in the few lines around the migrate.php invocation. awk gives
-# us a multi-line context window, which catches `{ ... migrate.php ...; } | tee`
-# split across lines.
-tee_near_migrate=0
-if [[ -n "$migrate_line" ]]; then
-    window_start=$((migrate_line > 2 ? migrate_line - 2 : 1))
-    window_end=$((migrate_line + 3))
-    if grep -q '\btee\b' < <(awk -v s="$window_start" -v e="$window_end" 'NR>=s && NR<=e' "$START"); then
-        tee_near_migrate=1
-    fi
-fi
-
-if [[ -z "$migrate_line" ]]; then
-    bad "couldn't locate migrate.php invocation in start.sh"
-elif [[ "$tee_near_migrate" -eq 1 ]]; then
+if [[ -n "$migrate_line" ]] && awk -v s=$((migrate_line - 2)) -v e=$((migrate_line + 3)) 'NR>=s && NR<=e' "$START" | grep -q '\btee\b'; then
     ok "migrate.php output tees to stdout (visible in docker logs)"
-elif [[ -n "$tail_line" && "$tail_line" -lt "$migrate_line" ]]; then
-    ok "tail -F starts before migrate.php runs (line $tail_line < $migrate_line)"
 else
-    bad "migrate.php output won't reach docker logs: no tee near migrate (line $migrate_line), and tail (line ${tail_line:-?}) doesn't precede it"
+    bad "migrate.php output does not reach docker logs"
 fi
-
-# Invariant 3: tail must NOT use -n 0 if anything is written to those logs
-# before tail starts. With current ordering this is fine, but if someone
-# reorders, this catches it.
-if grep -qE 'tail -n 0 -F' "$START"; then
-    if [[ "$tee_near_migrate" -eq 1 ]] || { [[ -n "$tail_line" ]] && [[ -n "$migrate_line" ]] && [[ "$tail_line" -lt "$migrate_line" ]]; }; then
-        ok "tail -n 0 is safe (no prior writes to its files are lost)"
-    else
-        bad "tail -n 0 will swallow migrate.php output"
-    fi
-fi
-
-# Invariant 4: UID/GID handling cannot use bash's readonly \${UID} builtin —
-# must read via printenv (this bit us during the rewrite). Catch regressions.
-if grep -qE '^\s*USER_UID=.*printenv UID' "$START"; then
-    ok "UID env read via printenv (bash's \$UID is readonly to the process uid)"
-else
-    bad "UID env not read via printenv — \${UID} would resolve to the process uid (0), not the docker env"
-fi
+check "the logs are forwarded to docker logs" 'tail -n 0 -F'
+check "lighttpd runs in the foreground as the last command" '^exec lighttpd -D'
 
 echo
 echo "$PASS passed, $FAIL failed"

@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Container and release (#11, closes #4): the image is built in two stages on Alpine 3.22 (lighttpd,
+  php-cgi 8.3, tini) instead of `python:3-bookworm`; image size 416 MB before (1.59 GB
+  disk usage in `docker image ls`), 13.4 MB after (53.3 MB disk usage), measured in CI. lighttpd and php-cgi run as the user `UID`/`GID` (default 1000:1000), never as
+  root, and `docker run --user N:N` works too; the data folder is `/data`, a volume at the old
+  `/downloads` is still used; the log is `/var/log/studstash/studstash.log` (`STUDSTASH_LOG_FILE`
+  or the old `LEGO_LOG_FILE` set it). Unchanged: the 100 MB upload limit, `config.json` and
+  `locks/` not served, php-cgi gets the whole environment, the health check on
+  `api.php?action=health`
+- `release.yml` replaces `publishBranchesPRs.yml`, `publishMain.yml` and `publishTags.yml`: a `v*` tag
+  publishes `1.2.3`, `1.2`, `1` and `latest` (amd64, arm64, arm/v7) and a GitHub release with the
+  CHANGELOG section; a push to main publishes `edge`; pull requests only build the image
+- The container smoke test runs against the built image (and against the published digest): old
+  folder migration, download, list, delete, non-root, a volume of another owner (`UID=4242`) and
+  `--user 5151:5151`
+- Dependabot for GitHub Actions, npm, Composer and Docker; secret scan (gitleaks) on pull requests
+  and weekly; every action is pinned by commit
+
 ### Fixed
 
 - A download into a folder whose set.txt lists no instructions no longer hides the PDFs already there (#49)

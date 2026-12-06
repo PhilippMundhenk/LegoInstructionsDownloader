@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+vendor
+coverage
+test-results
+playwright-report
+tests
+docs
+tools
+*.md
+!CHANGELOG.md
