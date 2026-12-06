@@ -1,0 +1,27 @@
+/* The loose parts page (#47). Colours and components from docs/BRANDING.md (tokens in main.css). */
+.loose-page { max-width: 1100px; }
+.loose-heading { margin: 0 0 8px; font-size: 22px; }
+.loose-intro, .loose-meta { color: var(--muted); }
+.loose-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+
+.loose-card {
+  margin: 12px 0;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.loose-card h4 { margin: 0; flex-basis: 100%; }
+.loose-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.loose-card-head .loose-meta { flex: 1; }
+.loose-photo { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.loose-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  vertical-align: middle;
+}

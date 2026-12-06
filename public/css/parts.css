@@ -90,3 +90,5 @@
 @media (max-width: 480px) {
   .parts-list { grid-template-columns: 1fr; }
 }
+
+.part-qty .corrected { color: var(--warn); font-size: 12px; }

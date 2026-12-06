@@ -35,6 +35,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Manual part corrections (#47): per set, spares on or off (`spares: no`) and signed changes in
+  `parts-adjust.tsv` with note and date; loose parts lots in `loose-parts/<lot>.tsv`, created by
+  hand or imported from BrickLink XML / Rebrickable CSV; loose minifigures in
+  `loose-minifigs/<slug>/` from the catalog or custom with a photo and parts; all summed in the
+  parts library, corrected rows marked; part search from the catalog; `parts-api.php`
 - Copies of a set (#29): `quantity` in `set.txt` is edited on the new set page (`set.php?id=…`,
   linked from the parts library) through `api.php?action=quantity`, and the parts library
   multiplies the set's parts by it; the set page also lists the set's parts

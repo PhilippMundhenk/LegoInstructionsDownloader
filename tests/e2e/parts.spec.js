@@ -19,7 +19,7 @@ test('lists the parts of the owned sets and filters them', async ({ page }) => {
   // the backfill wrote a parts list for every set the catalog knows, from the latest inventory
   expect(readData('sets/lego/31099/parts.tsv')).toContain('# version: 2\n');
   await page.goto('/');
-  await page.getByRole('link', { name: 'Parts' }).click();
+  await page.getByRole('link', { name: 'Parts', exact: true }).click();
   await expect(page).toHaveTitle('Parts · Studstash');
   await expect(summary(page)).toHaveText('6 different parts, 17 pieces');
   await expect(rows(page)).toHaveCount(6);

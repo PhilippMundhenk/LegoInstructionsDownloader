@@ -59,6 +59,15 @@ One set: its picture and details, the copies owned and its parts list.
 | --- | --- |
 | ![A set's page, light](screenshots/set-light.png) | ![A set's page, dark](screenshots/set-dark.png) |
 
+## Loose parts
+
+Parts and minifigures that belong to no set: lots from Pick a Brick or BrickLink orders (added by
+hand or imported), minifigures from the catalog or your own with a photo.
+
+| Light | Dark |
+| --- | --- |
+| ![Loose parts, light](screenshots/loose-light.png) | ![Loose parts, dark](screenshots/loose-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
