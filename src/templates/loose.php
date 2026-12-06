@@ -12,15 +12,17 @@
  * @var string $assetVersion
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
+ * @var bool $advanced forms and remove buttons only in advanced mode (#14, #81)
  */
-$lines = function (array $rows, string $action, string $key, string $slug) use ($e, $t, $names, $colors): string {
+$lines = function (array $rows, string $action, string $key, string $slug) use ($e, $t, $names, $colors, $advanced): string {
     $out = '<ul class="corrections-list">';
     foreach ($rows as $i => $row) {
         $out .= '<li class="correction"><span class="correction-qty">' . (int) $row['quantity'] . '</span>'
             . '<span class="part-num">' . $e($row['part']) . '</span><span>' . $e($names[$row['part']] ?? '') . '</span>'
             . '<span class="part-color">' . $e($colors[$row['color']]['name'] ?? $row['color']) . '</span>'
             . '<span class="correction-note">' . $e($row['note']) . '</span>'
-            . '<button class="btn btn-small" type="button" data-action="' . $e($action) . '" data-' . $e($key) . '="' . $e($slug) . '" data-index="' . (int) $i . '">' . $t('corrections.remove') . '</button></li>';
+            // changing loose parts is an advanced-mode change (#14, #81)
+            . ($advanced ? '<button class="btn btn-small" type="button" data-action="' . $e($action) . '" data-' . $e($key) . '="' . $e($slug) . '" data-index="' . (int) $i . '">' . $t('corrections.remove') . '</button>' : '') . '</li>';
     }
     return $out . '</ul>';
 };
@@ -34,6 +36,7 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
     <section aria-labelledby="lots-title">
         <h3 id="lots-title"><?= $t('loose.lots') ?></h3>
         <div class="loose-forms">
+            <?php if ($advanced): ?>
             <form class="corrections-form loose-card" data-action="lot_create">
                 <h4><?= $t('loose.new_lot') ?></h4>
                 <label class="field"><span class="section-title"><?= $t('loose.name') ?></span><input name="name" required maxlength="100" placeholder="<?= $t('loose.name_example') ?>"></label>
@@ -42,6 +45,8 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
                 <button class="btn btn-primary" type="submit"><?= $t('loose.create') ?></button>
                 <p class="form-status" role="status" aria-live="polite"></p>
             </form>
+            <?php endif; ?>
+            <?php if ($advanced): ?>
             <form class="corrections-form loose-card" data-action="lot_import">
                 <h4><?= $t('loose.import') ?></h4>
                 <label class="field"><span class="section-title"><?= $t('loose.file') ?></span><input name="file" type="file" accept=".xml,.csv,text/xml,text/csv" required></label>
@@ -50,6 +55,7 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
                 <button class="btn btn-primary" type="submit"><?= $t('loose.import_button') ?></button>
                 <p class="form-status" role="status" aria-live="polite"></p>
             </form>
+            <?php endif; ?>
         </div>
     <?php if ($lots === []): ?>
         <p class="empty"><?= $t('loose.no_lots') ?></p>
@@ -59,21 +65,24 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
             <header class="loose-card-head">
                 <h4><?= $e($lot['name']) ?></h4>
                 <span class="loose-meta"><?= $e(implode(' · ', array_filter([$lot['source'], $lot['date'], $t('loose.pieces', [array_sum(array_column($lot['rows'], 'quantity'))])]))) ?></span>
-                <button class="btn btn-small btn-danger" type="button" data-action="lot_delete" data-lot="<?= $e($lot['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$lot['name']]) ?>"><?= $t('loose.delete') ?></button>
+                <?php if ($advanced): ?><button class="btn btn-small btn-danger" type="button" data-action="lot_delete" data-lot="<?= $e($lot['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$lot['name']]) ?>"><?= $t('loose.delete') ?></button><?php endif; ?>
             </header>
             <?= $lines($lot['rows'], 'lot_remove', 'lot', $lot['slug']) ?>
+            <?php if ($advanced): ?>
             <form class="corrections-form" data-action="lot_add">
                 <input type="hidden" name="lot" value="<?= $e($lot['slug']) ?>">
                 <?php $signed = false; $prefix = 'lot'; include __DIR__ . '/part-fields.php'; ?>
                 <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
                 <p class="form-status" role="status" aria-live="polite"></p>
             </form>
+            <?php endif; ?>
         </article>
     <?php endforeach; ?>
     </section>
 
     <section aria-labelledby="figs-title">
         <h3 id="figs-title"><?= $t('loose.figs') ?></h3>
+        <?php if ($advanced): ?>
         <form class="corrections-form loose-card" data-action="fig_add">
             <h4><?= $t('loose.new_fig') ?></h4>
             <p class="loose-meta"><?= $t('loose.fig_hint') ?></p>
@@ -87,6 +96,7 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
             <button class="btn btn-primary" type="submit"><?= $t('loose.add_fig') ?></button>
             <p class="form-status" role="status" aria-live="polite"></p>
         </form>
+        <?php endif; ?>
     <?php if ($figs === []): ?>
         <p class="empty"><?= $t('loose.no_figs') ?></p>
     <?php endif; ?>
@@ -98,18 +108,20 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
                 <?php endif; ?>
                 <h4><?= $e($fig['name']) ?> <span class="loose-badge"><?= $fig['catalog'] !== '' ? $e($fig['catalog']) : $t('loose.custom') ?></span></h4>
                 <span class="loose-meta"><?= $e(implode(' · ', array_filter(['×' . $fig['quantity'], $fig['source'], $fig['date'], $fig['note']]))) ?></span>
-                <button class="btn btn-small btn-danger" type="button" data-action="fig_delete" data-fig="<?= $e($fig['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$fig['name']]) ?>"><?= $t('loose.delete') ?></button>
+                <?php if ($advanced): ?><button class="btn btn-small btn-danger" type="button" data-action="fig_delete" data-fig="<?= $e($fig['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$fig['name']]) ?>"><?= $t('loose.delete') ?></button><?php endif; ?>
             </header>
             <?php if ($fig['rows'] === [] && $fig['catalog'] !== ''): ?>
                 <p class="loose-meta"><?= $t('loose.catalog_parts') ?></p>
             <?php endif; ?>
             <?= $lines($fig['rows'], 'fig_part_remove', 'fig', $fig['slug']) ?>
+            <?php if ($advanced): ?>
             <form class="corrections-form" data-action="fig_part_add">
                 <input type="hidden" name="fig" value="<?= $e($fig['slug']) ?>">
                 <?php $signed = false; $prefix = 'fig'; include __DIR__ . '/part-fields.php'; ?>
                 <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
                 <p class="form-status" role="status" aria-live="polite"></p>
             </form>
+            <?php endif; ?>
         </article>
     <?php endforeach; ?>
     </section>

@@ -130,6 +130,19 @@ The menu in the top bar switches the theme (light, dark, or the system's setting
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
 `lang` and `show_sold` (*Show sold sets*).
 
+### Simple and advanced mode
+
+The page starts in **simple mode**, made for children: add a set with the **+** button, browse,
+search and open the instructions. Nothing in simple mode deletes or changes a set, and the server
+refuses such requests too. **Advanced mode** (*Menu, Mode, Advanced*) adds the menu on each card
+(rename, mark as sold, delete, links to catalog sites) and *Show sold sets*. The choice is kept
+per browser.
+
+To keep children out of advanced mode, set an admin PIN in `config.json` in the data folder
+(`"admin": { "pin": "2468" }`) or with `STUDSTASH_ADMIN_PIN`. Switching to advanced mode then asks
+for it; changing the PIN sends every browser back to simple mode. The PIN only guards the page in
+your home network; it is no replacement for keeping Studstash off the internet.
+
 ## Screenshots
 
 | Light | Dark |

@@ -27,6 +27,6 @@ final class CatalogPage
             'strings' => $strings,
             'assetVersion' => $assetVersion,
             'n' => static fn (int $v): string => number_format($v, 0, '', "\u{202F}"),
-        ], $i18n, $cookie, $assetVersion, 'catalog', ['js/catalog.js'], $i18n->t('catalog.title'));
+        ], $i18n, $cookie, $assetVersion, 'catalog', ['js/catalog.js'], $i18n->t('catalog.title'), Mode::fromConfig($config));
     }
 }

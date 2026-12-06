@@ -1,6 +1,12 @@
 // One set's page: saves the number of copies owned. Strings come from <script id="set-i18n">.
 (function () {
     'use strict';
+    // colours come from data attributes: the page's CSP allows no inline styles
+    for (const swatch of document.querySelectorAll('.swatch[data-rgb]')) {
+        if (/^[0-9A-Fa-f]{6}$/.test(swatch.dataset.rgb)) swatch.style.backgroundColor = '#' + swatch.dataset.rgb;
+    }
+
+    // the copies form exists in advanced mode only (#14)
     const form = document.getElementById('quantity-form');
     if (!form) return;
     const I18N = JSON.parse(document.getElementById('set-i18n').textContent);
@@ -13,10 +19,6 @@
         return I18N[key].replace(/%[sd]/g, () => String(args[i++]));
     }
 
-    // colours come from data attributes: the page's CSP allows no inline styles
-    for (const swatch of document.querySelectorAll('.swatch[data-rgb]')) {
-        if (/^[0-9A-Fa-f]{6}$/.test(swatch.dataset.rgb)) swatch.style.backgroundColor = '#' + swatch.dataset.rgb;
-    }
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();

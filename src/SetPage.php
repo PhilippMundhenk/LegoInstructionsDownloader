@@ -14,7 +14,7 @@ final class SetPage
      * @param array<string, string> $cookie
      * @return array{0: int, 1: string} HTTP status and the page
      */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId): array
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId, ?Mode $mode = null): array
     {
         $id = SetId::parse($rawId);
         $dir = $id === null ? null : $library->dirOf($id);
@@ -48,7 +48,7 @@ final class SetPage
             $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js', 'js/corrections.js', 'js/missing.js'], $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
         return [$info === null ? 404 : 200, $html];
     }
 

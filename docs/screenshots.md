@@ -25,7 +25,8 @@ Two cards per row and large touch targets.
 
 ## Menu
 
-The menu in the top bar switches the theme (system, light, dark) and the language.
+The menu in the top bar switches between simple and advanced mode, the theme (system, light,
+dark) and the language. The other pictures show simple mode, the default.
 
 | Light | Dark |
 | --- | --- |
@@ -103,3 +104,11 @@ automatic update and the button to update it now.
 | Light | Dark |
 | --- | --- |
 | ![The catalog page, light](screenshots/catalog-light.png) | ![The catalog page, dark](screenshots/catalog-dark.png) |
+
+## Advanced mode
+
+Advanced mode adds a menu to every card: rename, catalog links, mark as sold, delete.
+
+| Light | Dark |
+| --- | --- |
+| ![The card menu, light](screenshots/card-menu-light.png) | ![The card menu, dark](screenshots/card-menu-dark.png) |

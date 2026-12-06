@@ -34,6 +34,7 @@
             <h2 class="set-title"><?= $e($set['title']) ?></h2>
             <p id="set-incomplete" class="set-incomplete"<?= $missingTotal === 0 ? ' hidden' : '' ?>><a href="missing.php"><?= $t('missing.incomplete', [$missingTotal]) ?></a></p>
             <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>
+            <?php if ($advanced): /* changing the copies is an advanced-mode change (#14) */ ?>
             <form id="quantity-form" class="set-quantity" data-id="<?= $e($set['id']) ?>">
                 <label class="section-title" for="quantity"><?= $t('setpage.quantity_label') ?></label>
                 <div class="set-quantity-row">
@@ -42,6 +43,9 @@
                 </div>
                 <p id="quantity-status" class="set-status" role="status" aria-live="polite"></p>
             </form>
+            <?php else: ?>
+            <p class="set-quantity"><span class="section-title"><?= $t('setpage.quantity_label') ?></span> <strong id="quantity-shown"><?= (int) $set['quantity'] ?></strong></p>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -92,8 +96,10 @@
                 <?php if ($row['spare']): ?><span class="spare"><?= $t('setpage.spare') ?></span><?php endif; ?>
             </div>
             <div class="part-missing">
+                <?php if ($advanced): /* marking parts as missing changes data (#14, #81) */ ?>
                 <button class="btn btn-small missing-toggle" type="button" aria-pressed="<?= $lost > 0 ? 'true' : 'false' ?>"<?= $data ?>><?= $t('missing.mark') ?></button>
-                <?php if ($lost > 0 && $max > 1): ?>
+                <?php endif; ?>
+                <?php if ($lost > 0 && $max > 1 && $advanced): ?>
                     <label class="missing-count"><input type="number" min="0" max="<?= (int) $max ?>" step="1" value="<?= (int) $lost ?>"<?= $data ?>> <?= $t('missing.of', [$max]) ?></label>
                 <?php elseif ($lost > 0): ?>
                     <span class="missing-count"><?= $t('missing.n', [$lost]) ?></span>
@@ -109,7 +115,7 @@
         <h3 id="corrections-title" class="set-parts-title"><?= $t('corrections.title') ?></h3>
         <p class="set-parts-note"><?= $t('corrections.intro') ?></p>
         <label class="corrections-spares">
-            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?>>
+            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?><?= $advanced ? '' : ' disabled' ?>>
             <?= $t('corrections.count_spares') ?>
         </label>
         <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
@@ -122,11 +128,12 @@
                 <span><?= $e($names[$row['part']] ?? '') ?></span>
                 <span class="part-color"><?= $e($colors[$row['color']]['name'] ?? $row['color']) ?><?= $row['spare'] ? ' · ' . $t('setpage.spare') : '' ?></span>
                 <span class="correction-note"><?= $e($row['note']) ?><?= $row['date'] !== '' ? ' · ' . $e($row['date']) : '' ?></span>
-                <button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button>
+                <?php if ($advanced): ?><button class="btn btn-small" type="button" data-action="adjust_remove" data-set-id="<?= $e($set['id']) ?>" data-index="<?= (int) $i ?>"><?= $t('corrections.remove') ?></button><?php endif; ?>
             </li>
         <?php endforeach; ?>
         </ul>
         <?php endif; ?>
+        <?php if ($advanced): ?>
         <form class="corrections-form" data-action="adjust_add">
             <input type="hidden" name="set_id" value="<?= $e($set['id']) ?>">
             <?php $signed = true; $prefix = 'adjust'; include __DIR__ . '/part-fields.php'; ?>
@@ -134,6 +141,7 @@
             <button class="btn btn-primary" type="submit"><?= $t('corrections.add') ?></button>
             <p class="form-status" role="status" aria-live="polite"></p>
         </form>
+        <?php endif; ?>
         <datalist id="part-suggestions"></datalist>
     </section>
 <?php endif; ?>

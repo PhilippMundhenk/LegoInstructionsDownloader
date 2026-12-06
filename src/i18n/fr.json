@@ -226,5 +226,15 @@
   "missing.mark": "Manquante",
   "missing.of": "sur %d manquantes",
   "missing.failed": "Impossible d'enregistrer : %s",
-  "parts.lost": "%d manquantes"
+  "parts.lost": "%d manquantes",
+  "mode.label": "Mode",
+  "mode.simple": "Simple",
+  "mode.advanced": "Avancé",
+  "mode.failed": "Le mode n'a pas pu être changé. Réessaie.",
+  "pin.title": "Mode avancé",
+  "pin.label": "Code PIN administrateur",
+  "pin.ok": "Déverrouiller",
+  "pin.cancel": "Annuler",
+  "pin.wrong": "Ce code PIN n'est pas le bon.",
+  "catalog.advanced_only": "Passe en mode avancé dans le menu pour télécharger ou mettre à jour le catalogue."
 }

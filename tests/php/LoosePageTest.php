@@ -9,6 +9,7 @@ use Studstash\I18n;
 use Studstash\LooseMinifigs;
 use Studstash\LooseParts;
 use Studstash\LoosePage;
+use Studstash\Mode;
 use Studstash\SourceSim\Simulator;
 
 final class LoosePageTest extends TestCase
@@ -17,7 +18,16 @@ final class LoosePageTest extends TestCase
 
     private function render(string $locale = 'en'): string
     {
-        return LoosePage::render($this->dir, '/downloads', new Catalog($this->dir), new I18n($locale), [], '3');
+        // advanced mode (#14) unless a test says otherwise
+        return LoosePage::render($this->dir, '/downloads', new Catalog($this->dir), new I18n($locale), [Mode::COOKIE => 'advanced'], '3');
+    }
+
+    public function testSimpleModeShowsNoForms(): void
+    {
+        $html = LoosePage::render($this->dir, '/downloads', new Catalog($this->dir), new I18n('en'), [], '3');
+        $this->assertStringContainsString('data-mode="simple"', $html);
+        $this->assertStringNotContainsString('<form class="corrections-form', $html);
+        $this->assertStringNotContainsString('data-action="lot_delete"', $html);
     }
 
     public function testEmpty(): void

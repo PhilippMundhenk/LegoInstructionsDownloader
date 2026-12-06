@@ -14,13 +14,15 @@
  * @var string $assetVersion
  * @var ?string $title page title before the product name, null for the product name alone
  * @var bool $bare no brand bar, menu and footer: the page fills the screen (the viewer)
+ * @var bool $advanced advanced mode (#14), rendered as data-mode
+ * @var bool $hasPin advanced mode needs the admin PIN
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
 // --primary in light, the dark bar colour in dark (docs/BRANDING.md, "Colours")
 $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 ?><!doctype html>
-<html lang="<?= $e($i18n->locale) ?>" data-theme="<?= $e($theme) ?>">
+<html lang="<?= $e($i18n->locale) ?>" data-theme="<?= $e($theme) ?>" data-mode="<?= $advanced ? 'advanced' : 'simple' ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -57,6 +59,17 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
         </summary>
         <div class="app-menu-panel">
+            <fieldset class="mode-switch"<?= $hasPin ? ' data-pin="1"' : '' ?>>
+                <legend class="section-title"><?= $t('mode.label') ?></legend>
+                <div class="segmented">
+                <?php foreach (['simple' => false, 'advanced' => true] as $choice => $isAdvanced): ?>
+                    <label class="segment">
+                        <input type="radio" name="mode" value="<?= $choice ?>"<?= $isAdvanced === $advanced ? ' checked' : '' ?>>
+                        <span><?= $t("mode.$choice") ?></span>
+                    </label>
+                <?php endforeach; ?>
+                </div>
+            </fieldset>
             <fieldset class="theme-switch">
                 <legend class="section-title"><?= $t('theme.label') ?></legend>
                 <div class="segmented">
@@ -87,6 +100,19 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 <div id="status" class="toast" role="status" aria-live="polite"></div>
 
 <?php if (!$bare): ?>
+<dialog id="pin-dialog" class="dialog" aria-labelledby="pin-title">
+    <form id="pin-form" method="dialog" autocomplete="off" novalidate>
+        <h2 id="pin-title" class="dialog-title"><?= $t('pin.title') ?></h2>
+        <label class="field-label" for="pin-input"><?= $t('pin.label') ?></label>
+        <input id="pin-input" class="big-input" type="password" inputmode="numeric" autocomplete="off" aria-describedby="pin-error">
+        <div id="pin-error" class="add-error" role="alert"></div>
+        <div class="dialog-actions">
+            <button id="pin-cancel" class="btn btn-big" type="button"><?= $t('pin.cancel') ?></button>
+            <button id="pin-ok" class="btn btn-primary btn-big" type="submit"><?= $t('pin.ok') ?></button>
+        </div>
+    </form>
+</dialog>
+
 <footer class="footer">
     <p class="footer-links">
         <a href="api.php?action=log"><?= $t('footer.view_log') ?></a>

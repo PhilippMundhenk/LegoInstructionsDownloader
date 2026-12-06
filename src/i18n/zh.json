@@ -226,5 +226,15 @@
   "missing.mark": "缺失",
   "missing.of": "（共 %d 个）缺失",
   "missing.failed": "无法保存：%s",
-  "parts.lost": "缺 %d 个"
+  "parts.lost": "缺 %d 个",
+  "mode.label": "模式",
+  "mode.simple": "简单",
+  "mode.advanced": "高级",
+  "mode.failed": "无法切换模式。请重试。",
+  "pin.title": "高级模式",
+  "pin.label": "管理员 PIN",
+  "pin.ok": "解锁",
+  "pin.cancel": "取消",
+  "pin.wrong": "PIN 不正确。",
+  "catalog.advanced_only": "请在菜单中切换到高级模式以下载或更新目录。"
 }

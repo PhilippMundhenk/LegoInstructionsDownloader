@@ -38,12 +38,14 @@ final class Page
     ];
 
     /** @param array<string, string> $cookie */
-    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion): string
+    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null): string
     {
+        $mode ??= new Mode('');
+        $advanced = $mode->advanced($cookie);
         $sets = $library->list();
-        // sold sets are hidden unless the show_sold cookie says otherwise; rendering that here
-        // avoids a flash of sold cards before the script runs
-        $showSold = ($cookie['show_sold'] ?? '') === '1';
+        // sold sets are hidden unless the show_sold cookie says otherwise (advanced mode only);
+        // rendering that here avoids a flash of sold cards before the script runs
+        $showSold = $advanced && ($cookie['show_sold'] ?? '') === '1';
         $nSold = count(array_filter($sets, fn (array $s): bool => $s['sold']));
         return self::render('index', [
             'sets' => $sets,
@@ -51,7 +53,7 @@ final class Page
             'showSold' => $showSold,
             'nSold' => $nSold,
             'nVisible' => $showSold ? count($sets) : count($sets) - $nSold,
-        ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js']);
+        ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js'], null, $mode);
     }
 
     /**
@@ -60,13 +62,16 @@ final class Page
      * @param array<string, mixed> $vars variables for the page template
      * @param array<string, string> $cookie
      * @param list<string> $scripts page scripts after js/chrome.js, relative to public/
+     * @param ?Mode $mode simple/advanced mode (#14); the page template gets $advanced
      * @param bool $bare a page without the brand bar, menu and footer (and without chrome.js), for the full-screen viewer
      */
-    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null, bool $bare = false): string
+    public static function render(string $template, array $vars, I18n $i18n, array $cookie, string $assetVersion, string $active, array $scripts = [], ?string $title = null, ?Mode $mode = null, bool $bare = false): string
     {
+        $mode ??= new Mode('');
+        $advanced = $mode->advanced($cookie);
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));
-        $content = self::include(__DIR__ . "/templates/$template.php", $vars + ['i18n' => $i18n, 'e' => $e, 't' => $t]);
+        $content = self::include(__DIR__ . "/templates/$template.php", $vars + ['i18n' => $i18n, 'e' => $e, 't' => $t, 'advanced' => $advanced]);
         return self::include(__DIR__ . '/templates/layout.php', [
             'content' => $content,
             'i18n' => $i18n,
@@ -79,6 +84,8 @@ final class Page
             'bare' => $bare,
             'assetVersion' => $assetVersion,
             'title' => $title,
+            'advanced' => $advanced,
+            'hasPin' => $mode->hasPin(),
         ]);
     }
 
