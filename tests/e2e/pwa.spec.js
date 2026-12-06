@@ -20,7 +20,8 @@ async function controlled(page) {
 }
 
 const cacheKeys = (page, name) => page.evaluate(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname + new URL(r.url).search), name);
-const cacheNames = (page) => page.evaluate(async () => (await caches.keys()).sort());
+// the shell caches (one per version); the caches of pictures and PDFs are kept across versions
+const cacheNames = (page) => page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith('studstash-shell-')).sort());
 
 test('the manifest makes it installable and the worker is registered with the version of the app', async ({ page }) => {
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
