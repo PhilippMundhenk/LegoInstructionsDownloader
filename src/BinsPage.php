@@ -52,7 +52,7 @@ final class BinsPage
         natcasesort($categories);
         return Page::render('bins', [
             'available' => $available,
-            'tagOptions' => $library->tags()->options(),
+            'tagOptions' => $library->tagOptions(),
             'tag' => $tag,
             'rows' => $rows,
             'bins' => $bins,

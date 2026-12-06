@@ -15,11 +15,38 @@ namespace Studstash;
  */
 final class PartsLibrary
 {
+    /** Changes when the shape of the cached totals changes. */
+    public const CACHE_VERSION = '1';
+
+    /** @var array<string, string> fingerprints by tag, and the file list under "\0" */
+    private array $fingerprints = [];
+
     /** @var array<string, ?array<string, mixed>> minifigure inventories already looked up */
     private array $figs = [];
 
     public function __construct(private readonly Library $library, private readonly Catalog $catalog)
     {
+    }
+
+    /**
+     * The tag filter's choices (Tags::options(), which reads every set), kept in cache/ like the
+     * totals while nothing changed (#121).
+     *
+     * @return array<string, string>
+     */
+    public function tagOptions(): array
+    {
+        $fingerprint = $this->fingerprint();
+        $cache = $this->library->dataDir . '/cache/tag-options.json';
+        $cached = json_decode((string) @file_get_contents($cache), true);
+        if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint && is_array($cached['options'] ?? null)) {
+            return $cached['options'];
+        }
+        $options = $this->tags()->options();
+        if (is_dir(dirname($cache)) || @mkdir(dirname($cache), 0777, true)) {
+            AtomicFile::write($cache, (string) json_encode(['fingerprint' => $fingerprint, 'options' => $options], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
+        return $options;
     }
 
     /** The tags of the sets, for the filter of the parts pages (#100). */
@@ -37,6 +64,70 @@ final class PartsLibrary
      * } rows sorted by part and colour; sets that count (id => title); counted sets without parts.tsv
      */
     public function totals(string $tag = ''): array
+    {
+        // #121: summing every parts list and looking up thousands of parts takes seconds on a real
+        // collection; the result is kept in cache/ and used while nothing it depends on changed
+        $fingerprint = $this->fingerprint($tag);
+        $cache = $this->library->dataDir . '/cache/parts-totals-' . md5($tag) . '.json';
+        $cached = json_decode((string) @file_get_contents($cache), true);
+        if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint && is_array($cached['totals'] ?? null)) {
+            return $cached['totals'];
+        }
+        $totals = $this->compute($tag);
+        if (is_dir(dirname($cache)) || @mkdir(dirname($cache), 0777, true)) {
+            AtomicFile::write($cache, (string) json_encode(['fingerprint' => $fingerprint, 'totals' => $totals], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        }
+        return $totals;
+    }
+
+    /**
+     * What the totals depend on, as one string: size, inode and change time of every text file of
+     * the sets (set.txt, parts.tsv, corrections, missing parts, the files of earlier versions), of the
+     * loose parts and figures, the tag groups and the catalog's meta.txt. Every change the app makes
+     * writes a new file (AtomicFile), so it shows here; a stat per file is far cheaper than reading.
+     */
+    public function fingerprint(string $tag = ''): string
+    {
+        // one request asks for it more than once (totals, tag options): the files are read once
+        return $this->fingerprints[$tag] ??= md5($tag . "\t" . ($this->fingerprints["\0"] ??= $this->stats()));
+    }
+
+    /** The size, inode and change time of every file the totals depend on, one line each. */
+    private function stats(): string
+    {
+        $data = $this->library->dataDir;
+        $dirs = [];
+        foreach (glob("$data/sets/*/*", GLOB_ONLYDIR) ?: [] as $dir) {
+            $dirs[] = $dir;
+        }
+        foreach (glob("$data/*", GLOB_ONLYDIR) ?: [] as $dir) {
+            if (preg_match('/^[0-9]{1,8}$/', basename($dir))) {
+                $dirs[] = $dir;
+            }
+        }
+        foreach (['loose-parts', 'loose-minifigs', 'tags'] as $extra) {
+            $dirs[] = "$data/$extra";
+            foreach (glob("$data/$extra/*", GLOB_ONLYDIR) ?: [] as $dir) {
+                $dirs[] = $dir;
+            }
+        }
+        $out = self::CACHE_VERSION . "\n";
+        clearstatcache();
+        foreach ([...$dirs, $data . '/' . Catalog::DIR] as $dir) {
+            foreach (@scandir($dir) ?: [] as $file) {
+                if (preg_match('/\.(txt|tsv|json)$/', $file) || preg_match('/^[0-9]{1,8}$/', $file)) {
+                    $st = @stat("$dir/$file");
+                    if ($st !== false) {
+                        $out .= "$dir/$file\t{$st['size']}\t{$st['ino']}\t{$st['mtime']}\n";
+                    }
+                }
+            }
+        }
+        return $out;
+    }
+
+    /** @return array{rows: list<array<string, mixed>>, sets: array<string, string>, missing: list<string>} */
+    private function compute(string $tag): array
     {
         $sum = [];
         $sets = [];
