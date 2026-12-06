@@ -17,6 +17,10 @@
         else img.addEventListener('error', () => emptyTile(img));
     }
 
+    // the tag filter (#100) is a GET form on every page of the parts area: choosing a tag loads the page again
+    const tagFilter = document.getElementById('tag-filter');
+    if (tagFilter) tagFilter.addEventListener('change', () => tagFilter.form.submit());
+
     // the filters of the library (the other pages of the parts area have none)
     const list = document.getElementById('parts-list');
     if (!list) return;

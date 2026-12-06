@@ -58,13 +58,13 @@ final class PartsExport
      * The download: format rebrickable (CSV) or bricklink (XML), of the parts library or, with
      * $missing, the wanted list of the parts missing from all incomplete sets (#26).
      */
-    public static function respond(PartsLibrary $library, Catalog $catalog, string $format, ?MissingParts $missing = null, ?array $rows = null): Response
+    public static function respond(PartsLibrary $library, Catalog $catalog, string $format, ?MissingParts $missing = null, ?array $rows = null, string $tag = ''): Response
     {
         if (!in_array($format, ['rebrickable', 'bricklink'], true)) {
             return new Response(400, 'format must be rebrickable or bricklink', 'text/plain');
         }
         // $rows: a list given by the caller, the parts a set or MOC misses (#22)
-        $rows ??= $missing !== null ? $missing->wanted($catalog) : $library->totals()['rows'];
+        $rows ??= $missing !== null ? $missing->wanted($catalog, $tag) : $library->totals($tag)['rows'];
         return $format === 'rebrickable'
             ? new Response(200, self::rebrickableCsv($rows), 'text/csv; charset=utf-8')
             : new Response(200, self::bricklinkXml($rows, $catalog->colors()), 'application/xml; charset=utf-8');

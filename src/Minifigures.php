@@ -20,13 +20,14 @@ final class Minifigures
      *   fig: string, name: string, quantity: int, lost: int, image: bool, loose: bool,
      *   set_id: string, set_number: string, set_title: string, slug: string, photo: ?string, origin: string, spare: bool
      * }> sorted by name; an entry per figure and where it came from
+     * @param string $tag only the figures of sets with this tag ("group=value", #100)
      */
-    public function all(): array
+    public function all(string $tag = ''): array
     {
         $out = [];
         foreach ($this->library->list() as $set) {
             $id = SetId::parse($set['id']);
-            $dir = $id === null || $set['sold'] ? null : $this->library->dirOf($id);
+            $dir = $id === null || $set['sold'] || !Tags::matches($set, $tag) ? null : $this->library->dirOf($id);
             if ($dir === null) {
                 continue;
             }
@@ -46,7 +47,8 @@ final class Minifigures
                 ];
             }
         }
-        foreach ((new LooseMinifigs($this->library->dataDir, $this->catalog))->all() as $fig) {
+        // loose figures carry no tags: a tag filter leaves them out (#100)
+        foreach ($tag !== '' ? [] : (new LooseMinifigs($this->library->dataDir, $this->catalog))->all() as $fig) {
             $out[] = $this->entry($fig['catalog'], $fig['name']) + [
                 'quantity' => $fig['quantity'], 'lost' => $fig['lost'], 'loose' => true,
                 'set_id' => '', 'set_number' => '', 'set_title' => '',

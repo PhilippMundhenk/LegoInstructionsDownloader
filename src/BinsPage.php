@@ -8,10 +8,12 @@ namespace Studstash;
 final class BinsPage
 {
     /** @param array<string, string> $cookie */
-    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $dataDir, ?Mode $mode = null): string
+    public static function render(PartsLibrary $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $dataDir, ?Mode $mode = null, string $tag = ''): string
     {
         $available = $catalog->available();
-        $rows = $available ? $library->totals()['rows'] : [];
+        $all = $available ? $library->totals()['rows'] : [];
+        // with a tag (#100) the finder and the pieces per bin count that tag's sets; the suggested scheme stays about the whole house
+        $rows = $tag === '' || !$available ? $all : $library->totals($tag)['rows'];
         $colors = $catalog->colors();
         $categories = $catalog->categories();
         $store = new Bins($dataDir);
@@ -25,7 +27,7 @@ final class BinsPage
             }
         }
         unset($r);
-        $suggestion = $rows === [] ? null : SortingSuggestion::suggest($rows, $categories, $colors, $i18n->t('bins.other'));
+        $suggestion = $all === [] ? null : SortingSuggestion::suggest($all, $categories, $colors, $i18n->t('bins.other'));
         $ruleParts = [];
         foreach ([...$bins, ...($suggestion['bins'] ?? [])] as $bin) {
             foreach ($bin['rules'] as $rule) {
@@ -50,6 +52,8 @@ final class BinsPage
         natcasesort($categories);
         return Page::render('bins', [
             'available' => $available,
+            'tagOptions' => $library->tags()->options(),
+            'tag' => $tag,
             'rows' => $rows,
             'bins' => $bins,
             'pieces' => $pieces,

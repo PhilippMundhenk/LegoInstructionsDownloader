@@ -8,6 +8,8 @@
  * @var int $lost
  * @var string $photoBase
  * @var array<string, string> $strings
+ * @var array<string, string> $tagOptions tags for the filter (#100)
+ * @var string $tag
  * @var string $assetVersion
  * @var bool $advanced simple mode shows the lost ones but cannot mark them (#14)
  * @var \Closure(string): string $e
@@ -18,6 +20,7 @@
 <main id="main" class="page parts-page minifigs-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
     <?php $tab = 'minifigs'; include __DIR__ . '/parts-tabs.php'; ?>
+    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
     <p class="parts-intro"><?= $t('minifigs.intro') ?></p>
 <?php if ($figs === []): ?>
     <p class="empty"><?= $t('minifigs.empty') ?></p>

@@ -92,6 +92,15 @@ const SCREENS = [
     await page.goto(BASE + '/parts.php');
     await page.waitForLoadState('networkidle');
   }],
+  // the parts of the sets with one tag (#100)
+  ['parts-tag', 'desktop', async (page) => {
+    await page.goto(BASE + '/parts.php?tag=location%3DKids+room');
+    await page.waitForLoadState('networkidle');
+  }],
+  ['parts-tag-phone', 'phone', async (page) => {
+    await page.goto(BASE + '/parts.php?tag=location%3DKids+room');
+    await page.waitForLoadState('networkidle');
+  }],
   ['set', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/set.php?id=lego/6080');

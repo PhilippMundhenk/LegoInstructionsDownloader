@@ -107,6 +107,22 @@ export async function reloadedBy(page, action) {
   await page.goto(page.url());
 }
 
+/**
+ * Like reloadedBy(), for an action that goes to another page of the app (a GET form, a link): the
+ * navigation is held back, then the page it asked for is opened with goto() (#100).
+ */
+export async function navigatedBy(page, action) {
+  const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('api.php'));
+  let seen;
+  const requested = new Promise((r) => { seen = r; });
+  await page.route(isPage, (route) => {
+    seen(route.request().url());
+    return route.abort('aborted');
+  }, { times: 1 });
+  await action();
+  await page.goto(await requested);
+}
+
 export const test = base.extend({
   // Most tests use advanced mode (card menus, delete, rename, sold); test.use({ mode: 'simple' })
   // starts in the default simple mode (#14). Without an admin PIN the cookie is just "advanced".

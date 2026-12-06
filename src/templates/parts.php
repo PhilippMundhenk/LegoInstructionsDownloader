@@ -11,6 +11,8 @@
  * @var int $pieces
  * @var string $selected
  * @var array<string, string> $strings
+ * @var array<string, string> $tagOptions tags for the filter (#100)
+ * @var string $tag
  * @var string $assetVersion
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -19,6 +21,7 @@
 <main id="main" class="page parts-page">
     <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
     <?php $tab = 'library'; include __DIR__ . '/parts-tabs.php'; ?>
+    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>
 <?php elseif ($totals['rows'] === []): ?>
@@ -62,8 +65,8 @@
         <span id="parts-summary" class="count"><?= $t('parts.summary', [count($totals['rows']), $pieces]) ?></span>
         <span class="parts-export">
             <span class="section-title"><?= $t('parts.export') ?></span>
-            <a class="btn" href="parts-export.php?format=rebrickable" download><?= $t('parts.export_rebrickable') ?></a>
-            <a class="btn" href="parts-export.php?format=bricklink" download><?= $t('parts.export_bricklink') ?></a>
+            <a class="btn" href="parts-export.php?format=rebrickable<?= $tag !== '' ? '&amp;tag=' . $e(rawurlencode($tag)) : '' ?>" download><?= $t('parts.export_rebrickable') ?></a>
+            <a class="btn" href="parts-export.php?format=bricklink<?= $tag !== '' ? '&amp;tag=' . $e(rawurlencode($tag)) : '' ?>" download><?= $t('parts.export_bricklink') ?></a>
         </span>
     </div>
     <?php if ($totals['missing'] !== []): ?>

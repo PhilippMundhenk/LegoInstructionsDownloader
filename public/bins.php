@@ -31,4 +31,4 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; objec
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'js/corrections.js', 'js/bins.js', 'css/main.css', 'css/parts.css', 'css/corrections.css', 'css/loose.css', 'css/bins.css']));
 $catalog = new Catalog($config->dataDir);
 $library = new PartsLibrary(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog);
-echo BinsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, $config->dataDir, Mode::fromConfig($config));
+echo BinsPage::render($library, $catalog, new I18n($locale), $_COOKIE, $version, $config->dataDir, Mode::fromConfig($config), $library->tags()->filter($_GET['tag'] ?? ''));

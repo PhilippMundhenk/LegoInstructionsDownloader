@@ -88,7 +88,7 @@ more) are planned, see below.
 - **Add a set by name.** Do not know the number? Type the name, for example *castle*, and tap
   your set among the pictures (needs the local catalog).
 - **Tags.** Sort your sets with your own tag groups, for example *Location* (living room, kids
-  room) or *Status* (built, in the box), and filter the grid by them. A group can be required for
+  room) or *Status* (built, in the box), and filter the grid and the parts pages by them (for example only the parts in the kids room). A group can be required for
   new sets; the add dialog then asks for it with big buttons.
 - **Other brands and your own booklets.** In advanced mode, *Add by hand* takes a set of any
   brand with its name, PDFs or photos of the booklet pages and a picture of the box. A brand

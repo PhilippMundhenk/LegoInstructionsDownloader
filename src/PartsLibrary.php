@@ -22,20 +22,27 @@ final class PartsLibrary
     {
     }
 
+    /** The tags of the sets, for the filter of the parts pages (#100). */
+    public function tags(): Tags
+    {
+        return new Tags($this->library);
+    }
+
     /**
+     * @param string $tag only the sets with this tag ("group=value", #100); loose parts and figures are left out
      * @return array{
      *   rows: list<array{part: string, color: string, quantity: int, spare: int, sets: array<string, int>, corrected: bool, missing: int, name: string, cat_id: string, image: bool}>,
      *   sets: array<string, string>,
      *   missing: list<string>
      * } rows sorted by part and colour; sets that count (id => title); counted sets without parts.tsv
      */
-    public function totals(): array
+    public function totals(string $tag = ''): array
     {
         $sum = [];
         $sets = [];
         $missing = [];
         foreach ($this->library->list() as $set) {
-            if ($set['sold']) {
+            if ($set['sold'] || !Tags::matches($set, $tag)) {
                 continue;
             }
             $id = SetId::parse($set['id']);
@@ -57,11 +64,12 @@ final class PartsLibrary
             $lost = array_map(fn (array $r): array => ['quantity' => -$r['quantity']] + $r, $dir === null ? [] : MissingParts::read($dir));
             $this->addList($sum, $lost, 1, $set['id'], $spares, false, true);
         }
-        foreach ((new LooseParts($this->library->dataDir))->all() as $lot) {
+        // loose parts lots and minifigures carry no tags: a tag filter leaves them out (#100)
+        foreach ($tag !== '' ? [] : (new LooseParts($this->library->dataDir))->all() as $lot) {
             $sets["@lot/{$lot['slug']}"] = $lot['name'];
             $this->addList($sum, $lot['rows'], 1, "@lot/{$lot['slug']}", true);
         }
-        foreach ((new LooseMinifigs($this->library->dataDir, $this->catalog))->all() as $fig) {
+        foreach ($tag !== '' ? [] : (new LooseMinifigs($this->library->dataDir, $this->catalog))->all() as $fig) {
             $key = "@fig/{$fig['slug']}";
             $sets[$key] = $fig['name'];
             $rows = $fig['rows'];
