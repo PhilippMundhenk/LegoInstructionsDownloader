@@ -90,6 +90,9 @@
                 <?php if ($set['quantity'] > 1): ?>
                     <span class="copies-badge"><span aria-hidden="true">&times;<?= (int) $set['quantity'] ?></span><span class="visually-hidden"><?= $t('card.copies', [$set['quantity']]) ?></span></span>
                 <?php endif; ?>
+                <?php if ($set['missing'] > 0): ?>
+                    <a class="incomplete-badge" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('card.incomplete', [$set['missing']]) ?></a>
+                <?php endif; ?>
                 <?php if ($set['sold']): ?>
                     <span class="sold-badge"><?= $t('card.sold_badge') ?></span>
                 <?php endif; ?>

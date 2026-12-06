@@ -37,5 +37,6 @@
   "card.copies": "%d प्रतियाँ",
   "menu.set_page": "पुर्ज़े और प्रतियाँ",
   "card.no_instructions_found": "कोई निर्देश नहीं मिले",
-  "card.where_to_look": "यहाँ खोजें:"
+  "card.where_to_look": "यहाँ खोजें:",
+  "card.incomplete": "अधूरा: %d गायब"
 }
