@@ -222,5 +222,7 @@
   "missing.mark": "Falta",
   "missing.of": "de %d faltan",
   "missing.failed": "No se pudo guardar: %s",
-  "parts.lost": "faltan %d"
+  "parts.lost": "faltan %d",
+  "pwa.offline": "Sin conexión. Las páginas e instrucciones que ya abriste siguen funcionando.",
+  "pwa.updated": "Studstash se actualizó. Recarga la página para usar la nueva versión."
 }

@@ -22,6 +22,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     viewport: { width: 1280, height: 900 },
     trace: 'retain-on-failure',
+    // the service worker (#33) would take requests away from page.route(); pwa.spec.js allows it
+    serviceWorkers: 'block',
   },
   webServer: [{
     command: `php -S 127.0.0.1:${SIM_PORT} tools/source-sim/router.php`,

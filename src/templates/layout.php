@@ -13,6 +13,7 @@
  * @var list<string> $scripts
  * @var string $assetVersion
  * @var ?string $title page title before the product name, null for the product name alone
+ * @var string $appVersion version of the app for the service worker (Page::appVersion())
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -34,6 +35,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="app-version" content="<?= $e($appVersion) ?>">
 <title><?= $title === null ? $t('app.title') : $e($title) . ' · ' . $t('app.title') ?></title>
 </head>
 <body>

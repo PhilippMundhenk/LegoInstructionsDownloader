@@ -222,5 +222,7 @@
   "missing.mark": "Missing",
   "missing.of": "of %d missing",
   "missing.failed": "Could not save: %s",
-  "parts.lost": "%d missing"
+  "parts.lost": "%d missing",
+  "pwa.offline": "You are offline. Pages and instructions you opened before still work.",
+  "pwa.updated": "Studstash was updated. Reload the page to use the new version."
 }

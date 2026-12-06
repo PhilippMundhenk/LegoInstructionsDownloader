@@ -222,5 +222,7 @@
   "missing.mark": "Manquante",
   "missing.of": "sur %d manquantes",
   "missing.failed": "Impossible d'enregistrer : %s",
-  "parts.lost": "%d manquantes"
+  "parts.lost": "%d manquantes",
+  "pwa.offline": "Hors ligne. Les pages et notices déjà ouvertes continuent de fonctionner.",
+  "pwa.updated": "Studstash a été mis à jour. Rechargez la page pour utiliser la nouvelle version."
 }
