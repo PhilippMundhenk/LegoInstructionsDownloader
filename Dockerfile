@@ -2,7 +2,7 @@
 
 # Stage 1 runs on the builder's own architecture: it syntax-checks the PHP files (a broken file
 # fails the build, not the first request) and assembles the tree the runtime stage copies.
-FROM --platform=$BUILDPLATFORM alpine:3.22 AS build
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS build
 RUN apk add --no-cache php83-cli
 WORKDIR /src
 COPY public/ public/
@@ -14,7 +14,7 @@ RUN find public src bin -name '*.php' -print0 | xargs -0 -n1 php83 -l >/dev/null
 
 # Stage 2: Alpine, lighttpd and php-cgi. Every PHP extension the app uses is installed:
 # curl (sources), mbstring (search text), ctype, zlib (catalog dumps); json is built into PHP.
-FROM alpine:3.22
+FROM alpine:3.24
 RUN apk add --no-cache \
         lighttpd \
         php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-openssl \
