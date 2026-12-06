@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash\Tests;
+
+use Studstash\HttpClient;
+
+final class HttpClientTest extends TestCase
+{
+    public function testGet(): void
+    {
+        $http = new HttpClient(5, 1);
+        $ok = $http->get(SimServer::url() . '/de-de/service/building-instructions/10001');
+        $this->assertSame(200, $ok['status']);
+        $this->assertStringContainsString('Sample Propeller Plane', $ok['body']);
+        $this->assertSame('', $ok['error']);
+        $this->assertSame(404, $http->get(SimServer::url() . '/nothing')['status']);
+        // 500 is retried, then reported
+        $this->assertSame(500, $http->get(SimServer::url() . '/de-de/service/building-instructions/10005')['status']);
+    }
+
+    public function testGetWithoutAServer(): void
+    {
+        $r = (new HttpClient(1, 0))->get('http://127.0.0.1:9/');
+        $this->assertSame(0, $r['status']);
+        $this->assertNotSame('', $r['error']);
+    }
+
+    public function testOnlyHttpAndHttps(): void
+    {
+        $r = (new HttpClient(1, 0))->get('file:///etc/passwd');
+        $this->assertSame(0, $r['status']);
+        $this->assertSame('', $r['body']);
+    }
+
+    public function testDownloadAllInParallelWithFailures(): void
+    {
+        $base = SimServer::url() . '/cdn/product-assets/';
+        $targets = [];
+        foreach (['6000001.pdf', '6000002.pdf', '6000003.pdf', '6000001.png', '6000002.png'] as $f) {
+            $targets[$base . 'product.bi.core.' . substr($f, -3) . '/' . $f] = "{$this->dir}/$f";
+        }
+        $targets[$base . 'product.bi.core.pdf/6000022.pdf'] = "{$this->dir}/6000022.pdf";
+        $targets[$base . 'product.bi.core.pdf/6000023.pdf'] = "{$this->dir}/missing/6000023.pdf";
+        $results = (new HttpClient(5, 1, 2))->downloadAll($targets);
+        $this->assertSame([null, null, null, null, null, 'HTTP 404', 'cannot write ' . "{$this->dir}/missing/6000023.pdf.part"], array_values($results));
+        $this->assertStringStartsWith('%PDF', (string) file_get_contents("{$this->dir}/6000001.pdf"));
+        $this->assertSame(['6000001.pdf', '6000001.png', '6000002.pdf', '6000002.png', '6000003.pdf'], array_values(array_diff(scandir($this->dir), ['.', '..'])));
+    }
+
+    public function testDownloadErrorWithoutAResponse(): void
+    {
+        $results = (new HttpClient(1, 0))->downloadAll(['http://127.0.0.1:9/a.pdf' => "{$this->dir}/a.pdf"]);
+        $this->assertNotNull($results['http://127.0.0.1:9/a.pdf']);
+        $this->assertFileDoesNotExist("{$this->dir}/a.pdf.part");
+    }
+}

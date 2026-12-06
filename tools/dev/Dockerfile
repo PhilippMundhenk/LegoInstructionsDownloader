@@ -1,0 +1,11 @@
+# Development and test image: PHP with pcov, php-cgi and lighttpd (as in the container), Composer,
+# Node and Playwright's Chromium. Run everything with tools/dev.sh.
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      php8.3-cli php8.3-cgi php8.3-curl php8.3-mbstring php8.3-xml php8.3-pcov \
+      lighttpd unzip shellcheck \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+WORKDIR /work

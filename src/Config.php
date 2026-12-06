@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/**
+ * The configuration in <data>/config.json (docs/adr/0001-storage.md, "Configuration"). The first
+ * start writes every key with its default; STUDSTASH_<SECTION>_<KEY> overrides a single key
+ * without being written; the variable names of earlier versions are fallbacks.
+ */
+final class Config
+{
+    /** Where the project lives; the one place that names the repository. */
+    public const PROJECT_URL = 'https://github.com/PhilippMundhenk/LegoInstructionsDownloader';
+
+    /** Sections, keys and their defaults. The type of a default is the type of the key. */
+    public const DEFAULTS = [
+        'lego' => ['locale' => 'de-de', 'base_url' => 'https://www.lego.com'],
+        'http' => ['timeout' => 30],
+        'log' => ['file' => '/var/log/studstash.log'],
+        'web' => ['public_prefix' => '/downloads'],
+    ];
+
+    /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
+    public const LEGACY_ENV = [
+        'lego.locale' => 'LEGO_LOCALE',
+        'log.file' => 'LEGO_LOG_FILE',
+    ];
+
+    /**
+     * @param array<string, mixed> $file the content of config.json, unknown keys included
+     * @param array<string, array<string, mixed>> $overrides values from the environment
+     */
+    private function __construct(
+        public readonly string $dataDir,
+        private array $file,
+        private readonly array $overrides,
+        public readonly ?string $error,
+    ) {
+    }
+
+    /** The data folder: STUDSTASH_DATA_DIR, then DOWNLOADS_DIR, then /downloads. */
+    public static function dataDir(array $env): string
+    {
+        foreach (['STUDSTASH_DATA_DIR', 'DOWNLOADS_DIR'] as $name) {
+            $value = trim((string) ($env[$name] ?? ''));
+            if ($value !== '') {
+                return rtrim($value, '/');
+            }
+        }
+        return '/downloads';
+    }
+
+    /** @param array<string, string>|null $env defaults to the process environment */
+    public static function load(?array $env = null): self
+    {
+        $env ??= getenv();
+        $dataDir = self::dataDir($env);
+        $path = "$dataDir/config.json";
+        $error = null;
+        $file = [];
+        if (is_file($path)) {
+            $decoded = json_decode((string) @file_get_contents($path), true);
+            if (is_array($decoded)) {
+                $file = $decoded;
+            } else {
+                $error = "$path does not parse, using the defaults";
+            }
+        }
+        $overrides = [];
+        foreach (self::DEFAULTS as $section => $keys) {
+            foreach ($keys as $key => $default) {
+                $name = 'STUDSTASH_' . strtoupper("{$section}_$key");
+                $value = trim((string) ($env[$name] ?? $env[self::LEGACY_ENV["$section.$key"] ?? ''] ?? ''));
+                if ($value !== '') {
+                    $overrides[$section][$key] = self::cast($value, $default);
+                }
+            }
+        }
+        $config = new self($dataDir, $file, $overrides, $error);
+        if ($error === null && is_dir($dataDir) && $config->complete()) {
+            $config->save();
+        }
+        return $config;
+    }
+
+    /** The effective value: environment, else config.json (when of the right type), else the default. */
+    public function get(string $section, string $key): mixed
+    {
+        if (!isset(self::DEFAULTS[$section]) || !array_key_exists($key, self::DEFAULTS[$section])) {
+            throw new \InvalidArgumentException("unknown setting $section.$key");
+        }
+        if (isset($this->overrides[$section][$key])) {
+            return $this->overrides[$section][$key];
+        }
+        $default = self::DEFAULTS[$section][$key];
+        $value = $this->file[$section][$key] ?? null;
+        return $value !== null && get_debug_type($value) === get_debug_type($default) ? $value : $default;
+    }
+
+    /** True when the environment sets the key; the UI shows it read-only. */
+    public function overridden(string $section, string $key): bool
+    {
+        return isset($this->overrides[$section][$key]);
+    }
+
+    /** Changes a key in config.json; refused for keys the environment overrides. */
+    public function set(string $section, string $key, mixed $value): bool
+    {
+        $default = self::DEFAULTS[$section][$key] ?? null;
+        if ($default === null || $this->overridden($section, $key) || get_debug_type($value) !== get_debug_type($default)) {
+            return false;
+        }
+        $this->file[$section][$key] = $value;
+        return $this->save();
+    }
+
+    /** Writes config.json atomically. */
+    public function save(): bool
+    {
+        $json = json_encode($this->file, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return AtomicFile::write("{$this->dataDir}/config.json", $json . "\n");
+    }
+
+    public function legoLocale(): string
+    {
+        $locale = strtolower((string) $this->get('lego', 'locale'));
+        return preg_match('/^[a-z]{2}-[a-z]{2}$/', $locale) ? $locale : self::DEFAULTS['lego']['locale'];
+    }
+
+    public function legoBaseUrl(): string
+    {
+        $url = rtrim((string) $this->get('lego', 'base_url'), '/');
+        return preg_match('#^https?://[^/\s]+$#', $url) ? $url : self::DEFAULTS['lego']['base_url'];
+    }
+
+    public function httpTimeout(): int
+    {
+        $timeout = (int) $this->get('http', 'timeout');
+        return $timeout > 0 ? $timeout : self::DEFAULTS['http']['timeout'];
+    }
+
+    public function logFile(): string
+    {
+        return (string) $this->get('log', 'file');
+    }
+
+    public function publicPrefix(): string
+    {
+        return rtrim((string) $this->get('web', 'public_prefix'), '/');
+    }
+
+    /** Adds missing keys with their defaults; true when something was added. */
+    private function complete(): bool
+    {
+        $added = false;
+        foreach (self::DEFAULTS as $section => $keys) {
+            if (!is_array($this->file[$section] ?? null)) {
+                $this->file[$section] = [];
+            }
+            foreach ($keys as $key => $default) {
+                if (!array_key_exists($key, $this->file[$section])) {
+                    $this->file[$section][$key] = $default;
+                    $added = true;
+                }
+            }
+        }
+        return $added;
+    }
+
+    /** An environment string as the type of the default. */
+    private static function cast(string $value, mixed $default): mixed
+    {
+        return match (true) {
+            is_int($default) => (int) $value,
+            is_bool($default) => in_array(strtolower($value), ['1', 'true', 'yes', 'on'], true),
+            default => $value,
+        };
+    }
+}

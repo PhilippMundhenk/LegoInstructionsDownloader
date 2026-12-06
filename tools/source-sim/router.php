@@ -1,0 +1,18 @@
+<?php
+
+// The source simulator for PHP's built-in server:
+//   php -S 127.0.0.1:8865 tools/source-sim/router.php
+// Simulator.php holds the logic and is covered by tests/php/SimulatorTest.php.
+
+declare(strict_types=1);
+
+require __DIR__ . '/Simulator.php';
+
+[$status, $type, $body] = (new Studstash\SourceSim\Simulator(__DIR__ . '/sets.json'))->handle(
+    (string) $_SERVER['REQUEST_METHOD'],
+    (string) $_SERVER['REQUEST_URI'],
+    'http://' . $_SERVER['HTTP_HOST'],
+);
+http_response_code($status);
+header('Content-Type: ' . $type);
+echo $body;
