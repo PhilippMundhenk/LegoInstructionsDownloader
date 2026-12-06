@@ -33,12 +33,13 @@ final class BackupPage
         if ($bytes < 1024) {
             return $bytes . ' B';
         }
-        foreach (['KB', 'MB', 'GB'] as $i => $unit) {
-            $value = $bytes / (1024 ** ($i + 1));
-            if ($value < 1024 || $unit === 'GB') {
-                return ($value < 10 ? number_format($value, 1, '.', '') : (string) round($value)) . ' ' . $unit;
-            }
+        $units = ['KB', 'MB', 'GB'];
+        $value = $bytes / 1024;
+        $i = 0;
+        while ($value >= 1024 && $i < 2) {
+            $value /= 1024;
+            $i++;
         }
-        return $bytes . ' B';
+        return ($value < 10 ? number_format($value, 1, '.', '') : (string) round($value)) . ' ' . $units[$i];
     }
 }
