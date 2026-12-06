@@ -171,6 +171,23 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('missing-badge', $simple);
     }
 
+    public function testBrandFilterAndAddingByHand(): void
+    {
+        $this->file('sets/lego/1/set.txt', "name: A\n");
+        $advanced = $this->render();
+        $this->assertStringNotContainsString('id="brand-filter"', $advanced, 'one brand: nothing to filter');
+        $this->assertStringContainsString('<form id="manual-form"', $advanced);
+        $this->assertStringContainsString('<option value="custom" selected>Other</option>', $advanced);
+        $this->file('brands/acme.txt', "name: Acme <Bricks>\n");
+        $this->file('sets/acme/X1/set.txt', "name: B\n");
+        $html = $this->render();
+        $this->assertStringContainsString('<option value="acme">Acme &lt;Bricks&gt;</option>', $html);
+        $this->assertStringContainsString('<span class="brand-badge">Acme &lt;Bricks&gt;</span>', $html);
+        $this->assertStringContainsString('data-brand="acme"', $html);
+        $this->assertStringContainsString('id="brand-filter"', $html);
+        $this->assertStringNotContainsString('manual-form', $this->render([Mode::COOKIE => 'simple']));
+    }
+
     public function testBrandLabels(): void
     {
         $this->assertSame('LEGO', Page::brandLabel('lego'));

@@ -1,0 +1,22 @@
+{
+  "manual.open": "Von Hand hinzufügen: andere Marken, eigene Anleitungen",
+  "manual.title": "Set von Hand hinzufügen",
+  "manual.brand": "Marke",
+  "manual.new_brand": "Neue Marke…",
+  "manual.brand_name": "Name der neuen Marke",
+  "manual.name": "Name des Sets",
+  "manual.number": "Set-Nummer (optional)",
+  "manual.number_hint": "Leer lassen, dann bildet Studstash eine aus dem Namen.",
+  "manual.files": "Anleitungen",
+  "manual.files_hint": "PDFs oder Fotos der Heftseiten (JPEG) in Seitenreihenfolge.",
+  "manual.cover": "Bild der Schachtel (optional)",
+  "manual.submit": "Set hinzufügen",
+  "manual.back": "Zurück",
+  "manual.saving": "%s wird gespeichert…",
+  "manual.error.name": "Gib dem Set einen Namen.",
+  "manual.error.brand_name": "Gib der neuen Marke einen Namen.",
+  "manual.error.exists": "Ein Set mit dieser Nummer ist schon in deiner Sammlung.",
+  "manual.error.failed": "Das Set konnte nicht hinzugefügt werden: %s",
+  "brands.label": "Marke",
+  "brands.all": "Alle Marken"
+}

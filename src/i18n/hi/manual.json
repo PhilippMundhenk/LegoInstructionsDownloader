@@ -1,0 +1,22 @@
+{
+  "manual.open": "हाथ से जोड़ें: अन्य ब्रांड, अपनी पुस्तिकाएँ",
+  "manual.title": "हाथ से सेट जोड़ें",
+  "manual.brand": "ब्रांड",
+  "manual.new_brand": "नया ब्रांड…",
+  "manual.brand_name": "नए ब्रांड का नाम",
+  "manual.name": "सेट का नाम",
+  "manual.number": "सेट नंबर (वैकल्पिक)",
+  "manual.number_hint": "खाली छोड़ दें, Studstash नाम से एक बना देगा।",
+  "manual.files": "निर्देश",
+  "manual.files_hint": "PDF, या पुस्तिका के पन्नों की तस्वीरें (JPEG) क्रम से।",
+  "manual.cover": "डिब्बे की तस्वीर (वैकल्पिक)",
+  "manual.submit": "सेट जोड़ें",
+  "manual.back": "वापस",
+  "manual.saving": "%s सहेजा जा रहा है…",
+  "manual.error.name": "सेट को एक नाम दें।",
+  "manual.error.brand_name": "नए ब्रांड को एक नाम दें।",
+  "manual.error.exists": "इस नंबर का सेट पहले से आपके संग्रह में है।",
+  "manual.error.failed": "सेट नहीं जोड़ा जा सका: %s",
+  "brands.label": "ब्रांड",
+  "brands.all": "सभी ब्रांड"
+}

@@ -47,6 +47,15 @@ const SCREENS = [
     await page.locator('#add-open').click();
     await page.locator('#add-number').fill('10014');
   }],
+  // adding a set by hand (#61, advanced mode)
+  ['add-manual', 'desktop', async (page) => {
+    await advanced(page);
+    await page.reload();
+    await page.locator('#add-open').click();
+    await page.locator('#manual-open').click();
+    await page.locator('#manual-brand').selectOption('nanoblock');
+    await page.locator('#manual-name').fill('Sample Bird');
+  }],
   // locked while the download runs: the request is held, so the picture shows the progress
   ['add-busy', 'desktop', async (page) => {
     await page.route('**/api.php?action=download', () => {});

@@ -107,6 +107,7 @@
         addCancel.textContent = tr('add.cancel');
         showErrors([]);
         showChoices(null);
+        showManual(false);
         dialog.showModal();
         addInput.focus();
         addInput.select();
@@ -239,6 +240,92 @@
         }));
     }
 
+    // ---- adding a set by hand (#61, advanced mode): brand, name, number, PDFs or booklet photos, cover ----
+    const manualForm = document.getElementById('manual-form');
+
+    function showManual(on) {
+        if (!manualForm) return;
+        addForm.hidden = on;
+        manualForm.hidden = !on;
+        (on ? document.getElementById('manual-name') : addInput).focus();
+    }
+
+    if (manualForm) {
+        const fields = document.getElementById('manual-fields');
+        const brand = document.getElementById('manual-brand');
+        const newBrand = document.getElementById('manual-new-brand');
+        const brandName = document.getElementById('manual-brand-name');
+        const name = document.getElementById('manual-name');
+        const number = document.getElementById('manual-number');
+        const files = document.getElementById('manual-files');
+        const cover = document.getElementById('manual-cover');
+        const manualError = document.getElementById('manual-error');
+        const manualProgress = document.getElementById('manual-progress');
+        const manualSubmit = document.getElementById('manual-submit');
+        const manualBack = document.getElementById('manual-back');
+
+        const manualLock = (on) => {
+            busy = on;
+            dialog.setAttribute('aria-busy', on ? 'true' : 'false');
+            dialog.classList.toggle('is-busy', on);
+            fields.disabled = on;
+            manualSubmit.disabled = on;
+            manualBack.disabled = on;
+            manualProgress.hidden = !on;
+        };
+        const fail = (message, field) => {
+            manualError.textContent = message;
+            if (field) field.focus();
+        };
+        // the request with the files; multipart, so no Content-Type of our own
+        const send = async (action, body) => {
+            const res = await fetch('api.php?action=' + action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Studstash': '1' }, body: body });
+            return { status: res.status, data: await res.json() };
+        };
+
+        document.getElementById('manual-open').addEventListener('click', () => showManual(true));
+        manualBack.addEventListener('click', () => showManual(false));
+        brand.addEventListener('change', () => {
+            newBrand.hidden = brand.value !== '__new';
+            if (!newBrand.hidden) brandName.focus();
+        });
+
+        manualForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            manualError.textContent = '';
+            if (name.value.trim() === '') return fail(tr('manual.error.name'), name);
+            if (brand.value === '__new' && brandName.value.trim() === '') return fail(tr('manual.error.brand_name'), brandName);
+            manualLock(true);
+            document.getElementById('manual-progress-text').textContent = tr('manual.saving', name.value.trim());
+            let message;
+            try {
+                let slug = brand.value;
+                if (slug === '__new') {
+                    const made = await send('brand', new URLSearchParams({ name: brandName.value.trim() }));
+                    if (!made.data.ok) throw new Error(made.data.error);
+                    slug = made.data.id;
+                }
+                const body = new FormData();
+                body.append('brand', slug);
+                body.append('name', name.value.trim());
+                body.append('number', number.value.trim());
+                for (const f of files.files) body.append('instructions[]', f);
+                if (cover.files.length > 0) body.append('cover', cover.files[0]);
+                const r = await send('add', body);
+                if (r.data.ok) {
+                    added.push({ id: r.data.id, number: r.data.id.split('/')[1], missing: false });
+                    dialog.close();
+                    return;
+                }
+                message = r.status === 409 ? tr('manual.error.exists') : tr('manual.error.failed', r.data.error);
+            } catch (err) {
+                message = err instanceof TypeError || err instanceof SyntaxError ? tr('add.error.network') : tr('manual.error.failed', err.message);
+            }
+            manualLock(false);
+            fail(message, name);
+        });
+    }
+
     if (!cards) return;
     let items = Array.from(cards.children);
 
@@ -266,13 +353,19 @@
         emptyFiltered.hidden = visible > 0 || items.length === 0;
     }
 
-    search.addEventListener('input', () => {
+    // search and brand filter (#61) together
+    const brandFilter = document.getElementById('brand-filter');
+    function applyFilters() {
         const q = search.value.trim().toLowerCase();
+        const b = brandFilter ? brandFilter.value : '';
         for (const it of items) {
-            it.hidden = !!q && !it.dataset.number.toLowerCase().includes(q) && !it.dataset.title.includes(q);
+            const text = !q || it.dataset.number.toLowerCase().includes(q) || it.dataset.title.includes(q);
+            it.hidden = !text || (b !== '' && it.dataset.brand !== b);
         }
         refreshCount();
-    });
+    }
+    search.addEventListener('input', applyFilters);
+    if (brandFilter) brandFilter.addEventListener('change', applyFilters);
 
     // "Show sold sets": kept in a cookie so the server renders the same state next time
     if (showSoldBox) showSoldBox.addEventListener('change', () => {

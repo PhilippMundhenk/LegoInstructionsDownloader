@@ -9,6 +9,8 @@
  * @var int $nSold
  * @var int $nVisible
  * @var list<string> $sources the enabled sources, offered in advanced mode (#52)
+ * @var array<string, string> $brands slug => name, every brand (adding by hand, #61)
+ * @var array<string, string> $setBrands slug => name, the brands of the sets (the filter, #61)
  * @var bool $advanced advanced mode (#14): card menus and the sold filter
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
@@ -18,6 +20,15 @@
     <div class="search-row">
         <label class="visually-hidden" for="search"><?= $t('search.label') ?></label>
         <input id="search" type="search" placeholder="<?= $t('search.placeholder') ?>" autocomplete="off">
+        <?php if (count($setBrands) > 1): ?>
+        <label class="visually-hidden" for="brand-filter"><?= $t('brands.label') ?></label>
+        <select id="brand-filter">
+            <option value=""><?= $t('brands.all') ?></option>
+            <?php foreach ($setBrands as $slug => $name): ?>
+            <option value="<?= $e($slug) ?>"><?= $e($name) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
         <?php if ($advanced): ?>
         <label class="filter-sold" for="show-sold">
             <input id="show-sold" type="checkbox"<?= $showSold ? ' checked' : '' ?>>
@@ -43,14 +54,14 @@
     <p class="empty" id="empty-filtered"<?= $nVisible > 0 ? ' hidden' : '' ?>><?= $t('empty.filtered') ?></p>
     <ul class="cards<?= $showSold ? ' show-sold' : '' ?>" id="cards">
     <?php foreach ($sets as $set): ?>
-        <li class="card<?= $set['sold'] ? ' is-sold' : '' ?>" data-id="<?= $e($set['id']) ?>" data-number="<?= $e($set['number']) ?>" data-title="<?= $e(mb_strtolower($set['title'])) ?>">
+        <li class="card<?= $set['sold'] ? ' is-sold' : '' ?>" data-id="<?= $e($set['id']) ?>" data-number="<?= $e($set['number']) ?>" data-brand="<?= $e($set['brand']) ?>" data-title="<?= $e(mb_strtolower($set['title'])) ?>">
             <div class="card-image">
                 <?php if ($set['image'] !== null): ?>
                     <img loading="lazy" src="<?= $e($set['image']) ?>" alt="">
                 <?php else: ?>
                     <div class="no-image"><?= $t('card.no_image') ?></div>
                 <?php endif; ?>
-                <span class="brand-badge"><?= $e(\Studstash\Page::brandLabel($set['brand'])) ?></span>
+                <span class="brand-badge"><?= $e($set['brand_name'] !== $set['brand'] ? $set['brand_name'] : \Studstash\Page::brandLabel($set['brand'])) ?></span>
                 <?php if ($set['quantity'] > 1): ?>
                     <span class="copies-badge"><span aria-hidden="true">&times;<?= (int) $set['quantity'] ?></span><span class="visually-hidden"><?= $t('card.copies', [$set['quantity']]) ?></span></span>
                 <?php endif; ?>
@@ -128,6 +139,9 @@
         <label class="field-label" for="add-number"><?= $t('add.label') ?></label>
         <input id="add-number" class="big-input" name="set_id" type="text" inputmode="numeric" enterkeyhint="go" spellcheck="false" aria-describedby="add-hint add-error">
         <p id="add-hint" class="hint"><?= $t('add.hint') ?></p>
+        <?php if ($advanced): ?>
+        <button id="manual-open" class="btn btn-link" type="button"><?= $t('manual.open') ?></button>
+        <?php endif; ?>
         <?php if ($advanced && count($sources) > 1): ?>
         <label class="field-label add-source-label" for="add-source"><?= $t('add.source') ?></label>
         <select id="add-source" name="source">
@@ -149,5 +163,42 @@
             <button id="add-submit" class="btn btn-primary btn-big" type="submit"><?= $t('add.submit') ?></button>
         </div>
     </form>
+    <?php if ($advanced): ?>
+    <form id="manual-form" class="add-form" autocomplete="off" novalidate hidden>
+        <h2 class="dialog-title"><?= $t('manual.title') ?></h2>
+        <fieldset id="manual-fields" class="manual-fields">
+            <label class="field-label" for="manual-brand"><?= $t('manual.brand') ?></label>
+            <select id="manual-brand" name="brand">
+            <?php foreach ($brands as $slug => $name): ?>
+                <option value="<?= $e($slug) ?>"<?= $slug === 'custom' ? ' selected' : '' ?>><?= $e($name) ?></option>
+            <?php endforeach; ?>
+                <option value="__new"><?= $t('manual.new_brand') ?></option>
+            </select>
+            <div id="manual-new-brand" hidden>
+                <label class="field-label" for="manual-brand-name"><?= $t('manual.brand_name') ?></label>
+                <input id="manual-brand-name" type="text" maxlength="60">
+            </div>
+            <label class="field-label" for="manual-name"><?= $t('manual.name') ?></label>
+            <input id="manual-name" name="name" type="text" maxlength="200">
+            <label class="field-label" for="manual-number"><?= $t('manual.number') ?></label>
+            <input id="manual-number" name="number" type="text" maxlength="64" spellcheck="false" aria-describedby="manual-number-hint">
+            <p id="manual-number-hint" class="hint"><?= $t('manual.number_hint') ?></p>
+            <label class="field-label" for="manual-files"><?= $t('manual.files') ?></label>
+            <input id="manual-files" name="instructions[]" type="file" multiple accept=".pdf,application/pdf,.jpg,.jpeg,image/jpeg" aria-describedby="manual-files-hint">
+            <p id="manual-files-hint" class="hint"><?= $t('manual.files_hint') ?></p>
+            <label class="field-label" for="manual-cover"><?= $t('manual.cover') ?></label>
+            <input id="manual-cover" name="cover" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        </fieldset>
+        <div id="manual-progress" class="add-progress" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="manual-progress-text"></span>
+        </div>
+        <div id="manual-error" class="add-error" role="alert"></div>
+        <div class="dialog-actions">
+            <button id="manual-back" class="btn btn-big" type="button"><?= $t('manual.back') ?></button>
+            <button id="manual-submit" class="btn btn-primary btn-big" type="submit"><?= $t('manual.submit') ?></button>
+        </div>
+    </form>
+    <?php endif; ?>
 </dialog>
 </main>

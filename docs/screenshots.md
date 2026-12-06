@@ -135,6 +135,15 @@ automatic update and the button to update it now.
 | --- | --- |
 | ![The catalog page, light](screenshots/catalog-light.png) | ![The catalog page, dark](screenshots/catalog-dark.png) |
 
+## Adding a set by hand
+
+In advanced mode the add dialog also takes sets of other brands and your own booklets: brand,
+name, an optional number, PDFs or photos of the pages, and a picture of the box.
+
+| Light | Dark |
+| --- | --- |
+| ![Adding by hand, light](screenshots/add-manual-light.png) | ![Adding by hand, dark](screenshots/add-manual-dark.png) |
+
 ## Advanced mode
 
 Advanced mode adds a menu to every card: rename, catalog links, mark as sold, delete.

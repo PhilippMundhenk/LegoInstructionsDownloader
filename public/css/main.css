@@ -762,6 +762,48 @@ input.big-input {
 
 .add-copy-note { margin: 0; font-weight: 600; }
 
+/* adding by hand (#61) */
+.btn-link {
+  display: inline-flex;
+  min-height: var(--target);
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.manual-fields {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.manual-fields .field-label { margin: 10px 0 0; }
+.manual-fields .hint { margin: 0; }
+.manual-fields select,
+.manual-fields input[type="text"] { width: 100%; }
+
+.manual-fields input[type="file"] {
+  min-height: var(--target);
+  padding: 8px;
+  border: 1px dashed var(--muted);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+
+.manual-fields:disabled { opacity: 0.45; }
+
+#brand-filter { flex: 0 1 200px; }
+
 .add-source-label { margin-top: 16px; }
 #add-source { width: 100%; }
 

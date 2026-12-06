@@ -1,0 +1,22 @@
+{
+  "manual.open": "Add by hand: other brands, your own booklets",
+  "manual.title": "Add a set by hand",
+  "manual.brand": "Brand",
+  "manual.new_brand": "New brand…",
+  "manual.brand_name": "Name of the new brand",
+  "manual.name": "Name of the set",
+  "manual.number": "Set number (optional)",
+  "manual.number_hint": "Leave it empty and Studstash makes one from the name.",
+  "manual.files": "Instructions",
+  "manual.files_hint": "PDFs, or photos of the booklet pages (JPEG) in page order.",
+  "manual.cover": "Picture of the box (optional)",
+  "manual.submit": "Add set",
+  "manual.back": "Back",
+  "manual.saving": "Saving %s…",
+  "manual.error.name": "Give the set a name.",
+  "manual.error.brand_name": "Give the new brand a name.",
+  "manual.error.exists": "A set with this number is already in your collection.",
+  "manual.error.failed": "The set could not be added: %s",
+  "brands.label": "Brand",
+  "brands.all": "All brands"
+}

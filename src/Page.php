@@ -71,6 +71,9 @@ final class Page
             'nSold' => $nSold,
             'nVisible' => $showSold ? count($sets) : count($sets) - $nSold,
             'sources' => array_keys(array_filter($sources)),
+            // every brand for adding by hand, and the brands of the sets for the filter (#61)
+            'brands' => (new Brands($library->dataDir))->all(),
+            'setBrands' => array_unique(array_column($sets, 'brand_name', 'brand')),
         ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js'], null, $mode);
     }
 

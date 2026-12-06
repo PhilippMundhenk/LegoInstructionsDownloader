@@ -1,0 +1,22 @@
+{
+  "manual.open": "手动添加：其他品牌、自己的说明书",
+  "manual.title": "手动添加套装",
+  "manual.brand": "品牌",
+  "manual.new_brand": "新品牌…",
+  "manual.brand_name": "新品牌名称",
+  "manual.name": "套装名称",
+  "manual.number": "套装编号（可选）",
+  "manual.number_hint": "留空时 Studstash 会根据名称生成一个。",
+  "manual.files": "说明书",
+  "manual.files_hint": "PDF，或按页码顺序排列的说明书照片（JPEG）。",
+  "manual.cover": "盒子图片（可选）",
+  "manual.submit": "添加套装",
+  "manual.back": "返回",
+  "manual.saving": "正在保存 %s…",
+  "manual.error.name": "请为套装填写名称。",
+  "manual.error.brand_name": "请为新品牌填写名称。",
+  "manual.error.exists": "你的收藏中已有该编号的套装。",
+  "manual.error.failed": "无法添加套装：%s",
+  "brands.label": "品牌",
+  "brands.all": "所有品牌"
+}
