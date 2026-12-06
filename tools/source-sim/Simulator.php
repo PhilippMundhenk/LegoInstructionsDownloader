@@ -227,11 +227,13 @@ final class Simulator
      */
     public static function picture(string $file, bool $thumbnail, string $style = ''): string
     {
+        // product pictures have a pure white background like the real ones (#127)
         // $style (#126): "portrait" (taller than wide), "transparent" (no background), "dark"
         // (a dark backdrop); several separated by spaces
         $styles = explode(' ', $style);
         $alpha = in_array('transparent', $styles, true);
-        [$w, $h, $bg] = $thumbnail ? [96, 128, [0xFF, 0xFF, 0xFF]] : [320, 240, [0xF1, 0xEE, 0xE8]];
+        [$w, $h] = $thumbnail ? [96, 128] : [320, 240];
+        $bg = [0xFF, 0xFF, 0xFF];
         if (!$thumbnail && in_array('portrait', $styles, true)) {
             [$w, $h] = [240, 320];
         }

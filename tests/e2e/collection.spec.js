@@ -22,7 +22,7 @@ test('shows sets of every earlier format after the migration', async ({ page }) 
   await expect(v1.locator('a.card-menu-item[download]')).toHaveText(['Download PDF 1', 'Download PDF 2']);
   const pdf = await page.request.get('/downloads/sets/lego/31099/1100001.pdf');
   expect(pdf.status()).toBe(200);
-  expect(await v1.locator('.card-image img').evaluate((img) => img.naturalWidth)).toBe(1);
+  expect(await v1.locator('.card-image-link img').evaluate((img) => img.naturalWidth)).toBe(1);
   await expect(page.locator('.card[data-id="lego/7696"] .pdf-badge')).toHaveCount(1);
   await expect(page.locator('.card[data-id="lego/7696"] .no-image')).toHaveText('No image');
 });

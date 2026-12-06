@@ -6,7 +6,6 @@
   "empty.no_sets_diag": "No se encontraron directorios de sets — pero %s. Es posible que falten los marcadores data.json o name.txt, o que los nombres no parezcan números de sets.",
   "empty.check_mount": "Comprueba el volumen montado.",
   "card.no_image": "Sin imagen",
-  "card.no_instructions": "No se encontraron instrucciones.",
   "card.more_actions": "Más acciones",
   "card.menu_for": "Menú del set %s",
   "menu.rename": "Renombrar",

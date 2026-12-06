@@ -16,6 +16,7 @@
   padding: 10px;
   object-fit: contain;
   background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 10px;
   /* the same plate as on the cards (#127), dimmed a little in dark mode */
   filter: var(--plate-filter);

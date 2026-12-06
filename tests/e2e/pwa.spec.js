@@ -44,7 +44,7 @@ test('pages, pictures and the PDFs that were opened work without a network', asy
   await addSet(page, '10001');
   await controlled(page);
   await expect(page.locator('.card[data-id="lego/10001"] .card-title')).toHaveText('Sample Propeller Plane');
-  await expect(page.locator('.card[data-id="lego/10001"] .card-image img')).toHaveJSProperty('complete', true);
+  await expect(page.locator('.card[data-id="lego/10001"] .card-image-link img')).toHaveJSProperty('complete', true);
   // read the booklet: the viewer asks the worker to keep the PDF
   await page.goto(`${VIEWER}&page=2`);
   await expect(page.locator('#viewer-status')).toHaveText('Page 2 of 4');
@@ -64,7 +64,7 @@ test('pages, pictures and the PDFs that were opened work without a network', asy
   await page.goto('/');
   await expect(page.locator('.card[data-id="lego/10001"] .card-title')).toHaveText('Sample Propeller Plane');
   await expect(page.locator('#status')).toContainText('You are offline');
-  expect(await page.locator('.card[data-id="lego/10001"] .card-image img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.locator('.card[data-id="lego/10001"] .card-image-link img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
   // the booklet opens on another page than the one that was saved, and draws from the saved PDF
   await page.goto(`${VIEWER}&page=3`);
   await expect(page.locator('#viewer-status')).toHaveText('Page 3 of 4');

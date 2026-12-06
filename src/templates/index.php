@@ -106,6 +106,9 @@
                         <a class="booklet-more" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><span aria-hidden="true">+<?= count($set['instructions']) - 3 ?></span><span class="visually-hidden"><?= $t('card.more_booklets', [count($set['instructions']) - 3]) ?></span></a>
                     <?php endif; ?>
                     </div>
+                <?php else: ?>
+                    <?php /* no booklets: a small badge in the same place (#127); warning-coloured once the sources were searched */ ?>
+                    <span class="instructions-empty<?= $set['no_instructions'] ? ' missing-badge' : '' ?>"><?= $t('card.no_instructions_found') ?></span>
                 <?php endif; ?>
                 <span class="brand-badge"><?= $e($set['brand_name'] !== $set['brand'] ? $set['brand_name'] : \Studstash\Page::brandLabel($set['brand'])) ?></span>
                 <?php if ($set['quantity'] > 1): ?>
@@ -155,19 +158,10 @@
                     <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
-                <?php if ($set['instructions'] === []): ?>
-                    <div class="instructions-empty">
-                        <?php if ($set['no_instructions']): ?>
-                            <span class="missing-badge"><?= $t('card.no_instructions_found') ?></span>
-                            <?php if ($advanced && $set['where_to_look'] !== []): ?>
-                            <span class="where-to-look"><?= $t('card.where_to_look') ?>
-                                <?php foreach ($set['where_to_look'] as $i => $link): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a><?php endforeach; ?>
-                            </span>
-                            <?php endif; ?>
-                        <?php else: ?>
-                            <?= $t('card.no_instructions') ?>
-                        <?php endif; ?>
-                    </div>
+                <?php if ($set['instructions'] === [] && $set['no_instructions'] && $advanced && $set['where_to_look'] !== []): ?>
+                    <p class="where-to-look"><?= $t('card.where_to_look') ?>
+                        <?php foreach ($set['where_to_look'] as $i => $link): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a><?php endforeach; ?>
+                    </p>
                 <?php endif; ?>
             </div>
         </li>
