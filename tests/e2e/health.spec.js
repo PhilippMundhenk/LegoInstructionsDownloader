@@ -13,7 +13,7 @@ function put(relative, content = '') {
 /** Opens the status page with disk use and problems measured already (#123: else they are measured in the background first). */
 async function openStatus(page) {
   expect((await page.request.get('/api.php?action=status')).status()).toBe(200);
-  await openStatus(page);
+  await page.goto('/status.php');
 }
 
 const row = (page, id, kind) => page.locator(`.health-problem[data-id="${id}"][data-kind="${kind}"]`);
