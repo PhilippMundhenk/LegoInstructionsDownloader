@@ -27,6 +27,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- README: the icon sits centred above the title, so the line under the title no longer runs through it (#70)
 - A download into a folder whose set.txt lists no instructions no longer hides the PDFs already there (#49)
 - brickinstructions.com: page scans of short set numbers (0375 for 375) are found; the first run of the weekly source check caught it (#17)
 
