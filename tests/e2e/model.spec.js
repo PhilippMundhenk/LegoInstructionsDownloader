@@ -2,10 +2,28 @@
 // (tiny synthetic LDraw files); the real page draws them with the bundled three.js. Working paths
 // (OMR model with building steps, an uploaded model, the parts library) and failing ones (no WebGL,
 // a model that cannot be loaded, OMR errors, a file that is not LDraw, simple mode).
-import { test, expect, API_HEADERS, axe, exists, reloadedBy } from './fixtures.js';
+import { test, expect, API_HEADERS, axe, exists } from './fixtures.js';
 
 // headless Chromium draws WebGL only with the software renderer
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+
+/**
+ * reloadedBy() of fixtures.js for these pages: the page's own reload (or move to the set page) is
+ * cancelled and the page loaded again, so the coverage of the code before it is kept; requests to
+ * model-api.php go through.
+ */
+async function reloadedBy(page, action) {
+  const isPage = (url) => url.pathname.endsWith('.php') && !url.pathname.endsWith('api.php');
+  let seen;
+  const requested = new Promise((r) => { seen = r; });
+  await page.route(isPage, (route) => {
+    seen();
+    return route.abort('aborted');
+  }, { times: 1 });
+  await action();
+  await requested;
+  await page.goto(page.url());
+}
 
 const MODEL = '0 Two bricks\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n1 1 0 -24 0 1 0 0 0 1 0 0 0 1 3003.dat\n';
 
