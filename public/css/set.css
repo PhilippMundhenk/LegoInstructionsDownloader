@@ -46,18 +46,3 @@
 .set-incomplete { margin: 0 0 4px; }
 .set-incomplete a { color: var(--bad); font-weight: 600; }
 .set-incomplete[hidden] { display: none; }
-.part-missing { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.missing-toggle[aria-pressed="true"] { border-color: var(--bad); background: var(--bad); color: var(--card); }
-.part-row--missing { border-color: var(--bad); }
-.missing-count { color: var(--bad); font-size: 14px; }
-.missing-count input {
-  width: 80px;
-  min-height: 36px;
-  padding: 0 8px;
-  border: 1px solid var(--muted);
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--fg);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}

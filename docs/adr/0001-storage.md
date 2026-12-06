@@ -187,6 +187,9 @@ Corrections a person makes live in files that no import touches, with the same c
   date: 2026-08-14
   ```
 
+  `lost: <n>` (#31) says how many of them are lost; they no longer count. A figure from a set is
+  marked lost through the set's `missing.tsv` (a `minifig` line).
+
 ### Missing and lost parts (#26)
 
 `sets/<brand>/<number>/missing.tsv` lists the parts of a set that are missing or lost, in the

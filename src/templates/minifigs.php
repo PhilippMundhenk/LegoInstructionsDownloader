@@ -1,0 +1,82 @@
+<?php
+/**
+ * Every minifigure in the house (#31) inside the layout. Variables come from MinifigsPage::render();
+ * every value is escaped with $e or $t.
+ *
+ * @var list<array<string, mixed>> $figs Minifigures::all()
+ * @var int $total
+ * @var int $lost
+ * @var string $photoBase
+ * @var array<string, string> $strings
+ * @var string $assetVersion
+ * @var bool $advanced simple mode shows the lost ones but cannot mark them (#14)
+ * @var \Closure(string): string $e
+ * @var \Closure(string, array): string $t
+ */
+?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
+<link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
+<main id="main" class="page parts-page minifigs-page">
+    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <?php $tab = 'minifigs'; include __DIR__ . '/parts-tabs.php'; ?>
+    <p class="parts-intro"><?= $t('minifigs.intro') ?></p>
+<?php if ($figs === []): ?>
+    <p class="empty"><?= $t('minifigs.empty') ?></p>
+<?php else: ?>
+    <div class="parts-toolbar">
+        <label class="parts-field">
+            <span class="section-title"><?= $t('parts.search_label') ?></span>
+            <input id="minifigs-search" type="search" placeholder="<?= $t('minifigs.search_placeholder') ?>" autocomplete="off">
+        </label>
+        <label class="parts-field">
+            <span class="section-title"><?= $t('minifigs.source_label') ?></span>
+            <select id="minifigs-source">
+                <?php foreach (['' => 'minifigs.source_all', 'set' => 'minifigs.source_set', 'loose' => 'minifigs.source_loose', 'lost' => 'minifigs.source_lost'] as $value => $key): ?>
+                    <option value="<?= $e($value) ?>"><?= $t($key) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+    </div>
+    <p id="minifigs-status" class="form-status" role="status" aria-live="polite"></p>
+    <div id="minifigs-region">
+    <p class="count"><?= $t('minifigs.summary', [$total, $lost]) ?></p>
+    <p class="empty" id="minifigs-none" hidden><?= $t('minifigs.none') ?></p>
+    <ul class="parts-list" id="minifigs-list">
+    <?php foreach ($figs as $fig):
+        $data = $fig['loose']
+            ? ' data-action="fig_lost" data-fig="' . $e($fig['slug']) . '"'
+            : ' data-action="missing" data-set-id="' . $e($fig['set_id']) . '" data-part="' . $e($fig['fig']) . '" data-color="-" data-spare="' . ($fig['spare'] ? '1' : '0') . '" data-kind="minifig"';
+        $search = mb_strtolower(implode(' ', [$fig['name'], $fig['fig'], $fig['set_number'], $fig['set_title'], $fig['origin']])); ?>
+        <li class="part-row fig-row<?= $fig['lost'] > 0 ? ' part-row--missing' : '' ?>" data-search="<?= $e($search) ?>" data-source="<?= $fig['loose'] ? 'loose' : 'set' ?>" data-lost="<?= $fig['lost'] > 0 ? '1' : '0' ?>">
+            <?php if ($fig['photo'] !== null): ?>
+                <img class="part-img" loading="lazy" src="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>" alt="" width="64" height="64">
+            <?php elseif ($fig['image']): ?>
+                <img class="part-img" loading="lazy" src="part-image.php?fig=<?= $e(rawurlencode($fig['fig'])) ?>" alt="" width="64" height="64">
+            <?php else: ?>
+                <span class="part-img part-img--none" aria-hidden="true"></span>
+            <?php endif; ?>
+            <div class="part-info">
+                <div><span class="part-name fig-name"><?= $e($fig['name']) ?></span><?php if ($fig['fig'] !== ''): ?> <span class="part-num"><?= $e($fig['fig']) ?></span><?php endif; ?></div>
+                <?php if ($fig['loose']): ?>
+                    <div class="part-sets"><a class="fig-badge" href="loose.php"><?= $t('minifigs.loose') ?></a><?= $fig['origin'] !== '' ? ' ' . $e($fig['origin']) : '' ?></div>
+                <?php else: ?>
+                    <div class="part-sets"><?= $t('minifigs.from_set') ?> <a href="set.php?id=<?= $e(rawurlencode($fig['set_id'])) ?>"><?= $e($fig['set_number'] . ' ' . $fig['set_title']) ?></a><?= $fig['spare'] ? ' · ' . $t('setpage.spare') : '' ?></div>
+                <?php endif; ?>
+            </div>
+            <div class="part-qty"><strong class="qty"><?= (int) $fig['quantity'] ?></strong></div>
+            <div class="part-missing">
+                <?php if ($advanced): /* marking a figure as lost changes data (#14, #81) */ ?>
+                <button class="btn btn-small missing-toggle" type="button" aria-pressed="<?= $fig['lost'] > 0 ? 'true' : 'false' ?>"<?= $data ?>><?= $t('minifigs.lost') ?></button>
+                <?php endif; ?>
+                <?php if ($fig['lost'] > 0 && $fig['quantity'] > 1 && $advanced): ?>
+                    <label class="missing-count"><input type="number" min="0" max="<?= (int) $fig['quantity'] ?>" step="1" value="<?= (int) $fig['lost'] ?>"<?= $data ?>> <?= $t('minifigs.of', [$fig['quantity']]) ?></label>
+                <?php elseif ($fig['lost'] > 0): ?>
+                    <span class="missing-count"><?= $t('minifigs.lost_n', [$fig['lost']]) ?></span>
+                <?php endif; ?>
+            </div>
+        </li>
+    <?php endforeach; ?>
+    </ul>
+    </div>
+<?php endif; ?>
+</main>
+<script id="minifigs-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

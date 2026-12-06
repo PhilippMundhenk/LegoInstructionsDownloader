@@ -68,7 +68,8 @@ final class PartsLibrary
             if ($rows === [] && $fig['catalog'] !== '') {
                 $rows = [['part' => $fig['catalog'], 'color' => '-', 'quantity' => 1, 'spare' => false, 'kind' => 'minifig']];
             }
-            $this->addList($sum, $rows, $fig['quantity'], $key, true);
+            // lost figures (#31) no longer count
+            $this->addList($sum, $rows, $fig['quantity'] - $fig['lost'], $key, true);
         }
         $rows = array_values(array_filter($sum, fn (array $r): bool => $r['quantity'] > 0));
         usort($rows, fn (array $a, array $b): int => strnatcmp($a['part'], $b['part']) ?: strnatcmp($a['color'], $b['color']));

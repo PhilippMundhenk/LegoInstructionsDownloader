@@ -80,6 +80,10 @@ const SCREENS = [
   ['viewer-tablet', 'tablet', async (page) => viewer(page, 2)],
   // two pages side by side, like the booklet
   ['viewer-tablet-landscape', 'tablet-landscape', async (page) => viewer(page, 1, true)],
+  ['minifigs', 'desktop', async (page) => {
+    await page.goto(BASE + '/minifigs.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['missing', 'desktop', async (page) => {
     await page.goto(BASE + '/missing.php');
     await page.waitForLoadState('networkidle');
@@ -167,6 +171,9 @@ async function seed() {
   // a lost brick and a lost spare, for the set page and the missing parts screen
   await parts('missing', { set_id: 'lego/6080', part: '3001', color: '4', spare: '0', kind: 'part', quantity: '2' });
   await parts('missing', { set_id: 'lego/6080', part: '4073', color: '14', spare: '1', kind: 'part', quantity: '1' });
+  // a custom figure and a lost knight for the minifigures screen
+  await parts('fig_add', { name: 'Astronaut', source: 'LEGOLAND Minifigure Factory', date: '2026-07-02' });
+  await parts('missing', { set_id: 'lego/6080', part: 'fig-000001', color: '-', spare: '0', kind: 'minifig', quantity: '1' });
 }
 
 async function shoot(browser, name, device, theme, before) {
