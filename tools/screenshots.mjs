@@ -93,6 +93,22 @@ const SCREENS = [
     await page.goto(BASE + '/loose.php');
     await page.waitForLoadState('networkidle');
   }],
+  // backup and restore (#34): the export, and the restore form in advanced mode with a checked backup
+  ['backup', 'desktop', async (page) => {
+    await advanced(page);
+    await page.goto(BASE + '/backup.php');
+    await page.locator('#backup-file').setInputFiles({
+      name: 'studstash-backup.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from(await (await fetch(`${BASE}/backup-download.php`)).arrayBuffer()),
+    });
+    await page.locator('#backup-check').click();
+    await page.locator('#backup-result:not(:empty)').waitFor();
+  }],
+  ['backup-phone', 'phone', async (page) => {
+    await page.goto(BASE + '/backup.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');

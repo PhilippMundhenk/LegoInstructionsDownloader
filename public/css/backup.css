@@ -1,0 +1,16 @@
+/* Backup and restore page (#34). Colours and components from docs/BRANDING.md (tokens in main.css). */
+.backup-page { max-width: 760px; }
+.backup-title { margin: 0 0 16px; font-size: 22px; }
+.backup-section { margin-bottom: 32px; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.backup-actions .btn { text-decoration: none; }
+/* .btn sets display, which would win over the hidden attribute */
+.backup-actions [hidden] { display: none; }
+.backup-size, .backup-note { color: var(--muted); }
+.backup-form { display: grid; gap: 8px; }
+.backup-file { padding: 10px; border: 1px solid var(--muted); border-radius: 10px; background: var(--field); color: var(--fg); font: inherit; }
+.backup-result { min-height: 1.5em; margin: 8px 0; font-weight: 600; }
+.backup-result.ok { color: var(--ok); }
+.backup-result.err { color: var(--bad); }
+.backup-changed { margin: 0 0 8px; padding-left: 20px; color: var(--muted); font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.backup-changed[hidden] { display: none; }

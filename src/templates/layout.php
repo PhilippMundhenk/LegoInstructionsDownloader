@@ -119,6 +119,8 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
     <p class="footer-links">
         <a href="api.php?action=log"><?= $t('footer.view_log') ?></a>
         <span aria-hidden="true">·</span>
+        <a href="backup.php"><?= $t('footer.backup') ?></a>
+        <span aria-hidden="true">·</span>
         <a href="<?= $e(\Studstash\Config::PROJECT_URL) ?>" rel="noopener noreferrer"><?= $t('footer.source') ?></a>
     </p>
     <p class="credit"><?= $t('footer.credit') ?> <a href="https://rebrickable.com/" rel="noopener noreferrer">Rebrickable</a></p>

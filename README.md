@@ -34,6 +34,12 @@ more) are planned, see below.
   each set and in each browser, and offers to start over. It works offline (the viewer is part of
   the image, nothing is loaded from the internet), also for booklets made from page scans. *Download
   PDF* is in the viewer and in the card menu.
+- **Backup and restore** (footer link *Backup*): one click downloads all your data as a zip: sets,
+  parts lists and corrections, loose parts and minifigures, tags and the settings (never the admin
+  PIN); PDFs and pictures only when you ask for them. In advanced mode the same page restores such a
+  zip: it is checked first, nothing is written before you confirm, and files that differ from yours
+  are only replaced when you say so. The data folder is plain files, so copying it with a file manager
+  works too.
 - **Install it on a phone or tablet** (a web app, no store): add Studstash to the home screen and
   the pages and instructions you opened before keep working without a network at home. Installing
   needs HTTPS, so put a reverse proxy in front for phones; see [docs/pwa.md](docs/pwa.md).
