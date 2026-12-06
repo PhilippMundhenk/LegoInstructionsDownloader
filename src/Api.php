@@ -89,7 +89,7 @@ final class Api
         if ($action === 'catalog' && $this->catalog !== null) {
             return Response::json(200, ['ok' => true] + $this->catalog->status());
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -126,6 +126,7 @@ final class Api
             'download' => $this->download($id, trim((string) ($post['source'] ?? '')), ($post['only_new'] ?? '') === '1'),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
+            'quantity' => $this->quantity($id, (string) ($post['quantity'] ?? '')),
             default => $this->sold($id, trim((string) ($post['sold'] ?? ''))),
         };
     }
@@ -350,6 +351,16 @@ final class Api
         }
         $this->log->line('api', "renamed set $id to '{$r['name']}'");
         return Response::json(200, ['ok' => true, 'name' => $r['name']]);
+    }
+
+    private function quantity(string $id, string $quantity): Response
+    {
+        $r = $this->library->setQuantity($id, $quantity);
+        if (!$r['ok']) {
+            return Response::json(400, ['ok' => false, 'error' => $r['error']]);
+        }
+        $this->log->line('api', "set $id: {$r['quantity']} copies");
+        return Response::json(200, ['ok' => true, 'quantity' => $r['quantity']]);
     }
 
     private function sold(string $id, string $sold): Response

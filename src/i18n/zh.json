@@ -125,5 +125,21 @@
   "parts.export": "导出",
   "parts.export_rebrickable": "Rebrickable CSV",
   "parts.export_bricklink": "BrickLink XML",
-  "parts.filtered_empty": "没有匹配的零件。"
+  "parts.filtered_empty": "没有匹配的零件。",
+  "setpage.back": "← 零件",
+  "setpage.not_found": "该套装不存在。",
+  "setpage.year": "%s",
+  "setpage.theme": "%s",
+  "setpage.pieces": "%s 个零件",
+  "setpage.quantity_label": "拥有份数",
+  "setpage.save": "保存",
+  "setpage.saved": "已保存：%d 份。",
+  "setpage.failed": "无法保存：%s",
+  "setpage.parts": "该套装的零件",
+  "setpage.no_parts": "还没有零件清单。目录认识该套装时会从目录补全。",
+  "setpage.counted": "每份数量；零件库按 %d 份计算。",
+  "setpage.version": "清单版本 %s（共 %s）。",
+  "setpage.in_library": "在零件库中显示",
+  "setpage.minifig": "人仔",
+  "setpage.spare": "备用"
 }

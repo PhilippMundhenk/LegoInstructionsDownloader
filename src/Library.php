@@ -123,6 +123,25 @@ final class Library
         return ['ok' => $error === null, 'error' => $error, 'name' => $error === null ? $clean : null];
     }
 
+    /** The most copies of one set that can be recorded. */
+    public const MAX_QUANTITY = 999;
+
+    /**
+     * How many copies of a set are owned (#29); 1 removes the key, as 1 is what a missing key means.
+     *
+     * @return array{ok: bool, error: ?string, quantity: ?int}
+     */
+    public function setQuantity(string $rawId, string $quantity): array
+    {
+        $quantity = trim($quantity);
+        if (!preg_match('/^[0-9]{1,3}$/', $quantity) || (int) $quantity < 1) {
+            return ['ok' => false, 'error' => 'Quantity must be a whole number from 1 to ' . self::MAX_QUANTITY, 'quantity' => null];
+        }
+        $n = (int) $quantity;
+        $error = $this->change($rawId, fn (Meta $meta) => $meta->set('quantity', $n === 1 ? null : (string) $n));
+        return ['ok' => $error === null, 'error' => $error, 'quantity' => $error === null ? $n : null];
+    }
+
     /**
      * Marks a set as sold on today's date, or not sold. Marking again keeps the first date.
      *

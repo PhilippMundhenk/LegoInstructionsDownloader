@@ -125,5 +125,21 @@
   "parts.export": "Exportar",
   "parts.export_rebrickable": "Rebrickable CSV",
   "parts.export_bricklink": "BrickLink XML",
-  "parts.filtered_empty": "Ninguna pieza coincide."
+  "parts.filtered_empty": "Ninguna pieza coincide.",
+  "setpage.back": "← Piezas",
+  "setpage.not_found": "Este set no existe.",
+  "setpage.year": "%s",
+  "setpage.theme": "%s",
+  "setpage.pieces": "%s piezas",
+  "setpage.quantity_label": "Copias que tienes",
+  "setpage.save": "Guardar",
+  "setpage.saved": "Guardado: %d copias.",
+  "setpage.failed": "No se pudo guardar: %s",
+  "setpage.parts": "Piezas de este set",
+  "setpage.no_parts": "Aún no hay lista de piezas. Se completa desde el catálogo cuando el catálogo conoce el set.",
+  "setpage.counted": "Por copia; la biblioteca de piezas las cuenta %d veces.",
+  "setpage.version": "Versión de inventario %s de %s.",
+  "setpage.in_library": "Ver en la biblioteca de piezas",
+  "setpage.minifig": "Minifigura",
+  "setpage.spare": "repuesto"
 }

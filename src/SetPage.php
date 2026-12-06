@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/** Renders one set's page (src/templates/set.php): its copies (#29) and its parts list (#19). */
+final class SetPage
+{
+    /** Keys public/js/set.js uses; they go into the page's own JSON (#set-i18n). */
+    public const JS_KEYS = ['setpage.saved', 'setpage.failed', 'setpage.counted', 'status.network_error'];
+
+    /**
+     * @param array<string, string> $cookie
+     * @return array{0: int, 1: string} HTTP status and the page
+     */
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId): array
+    {
+        $id = SetId::parse($rawId);
+        $dir = $id === null ? null : $library->dirOf($id);
+        $info = $dir === null ? null : $library->info($dir, $id);
+        $strings = [];
+        foreach (self::JS_KEYS as $key) {
+            $strings[$key] = $i18n->t($key);
+        }
+        $vars = ['set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null, 'colors' => [], 'names' => [], 'images' => []];
+        if ($info !== null) {
+            $vars['meta'] = $library->meta((string) $dir, $id);
+            $vars['parts'] = PartsInventory::read("$dir/parts.tsv");
+            $rows = $vars['parts']['rows'] ?? [];
+            $vars['colors'] = $catalog->colors();
+            $vars['names'] = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
+            foreach ($rows as $r) {
+                if ($r['kind'] === 'minifig') {
+                    $vars['names'][$r['part']] = $catalog->minifig($r['part'])['name'] ?? '';
+                }
+            }
+            $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
+        }
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/set.js'], $info['title'] ?? $i18n->t('setpage.not_found'));
+        return [$info === null ? 404 : 200, $html];
+    }
+}

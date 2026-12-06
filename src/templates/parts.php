@@ -80,7 +80,7 @@
             <div class="part-info">
                 <div><span class="part-num"><?= $e($row['part']) ?></span> <span class="part-name"><?= $e($row['name']) ?></span></div>
                 <div class="part-color"><span class="swatch" data-rgb="<?= $e($color['rgb'] ?? '') ?>"></span><?= $e($color['name'] ?? $row['color']) ?></div>
-                <div class="part-sets"><span class="visually-hidden"><?= $t('parts.in_sets') ?></span><?= $e(implode(', ', array_map(fn (string $id, int $q): string => explode('/', $id, 2)[1] . " ×$q", array_keys($row['sets']), $row['sets']))) ?></div>
+                <div class="part-sets"><span class="visually-hidden"><?= $t('parts.in_sets') ?></span><?= implode(', ', array_map(fn (string $id, int $q): string => '<a href="set.php?id=' . $e(rawurlencode($id)) . '">' . $e(explode('/', $id, 2)[1]) . '</a> ×' . $q, array_keys($row['sets']), $row['sets'])) ?></div>
             </div>
             <div class="part-qty">
                 <strong class="qty"><?= (int) $row['quantity'] ?></strong>
