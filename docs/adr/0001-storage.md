@@ -101,7 +101,8 @@ migrated_from: data.json
 - `image` names the main picture; without it the picture is found by name (`<number>_Prod*`,
   `*Prod*`, `*WEB_PRI*`, `<number>_Box1*`).
 - `quantity` is the number of copies owned (#29), 1 when missing. Copies of one set share one
-  folder; their instructions are the same. Corrections in `parts-adjust.tsv` apply per copy.
+  folder; their instructions are the same. Corrections in `parts-adjust.tsv` count once, for all copies
+  together.
 - `sold` is present only for sold sets; its value is the date. It applies to all copies; selling
   one of several copies lowers `quantity` instead.
 - `source` records where the data came from (#15): `lego.com`, another source, or `manual` for
@@ -152,7 +153,7 @@ Corrections a person makes live in files that no import touches, with the same c
   `# key: value` header for `name`, `date`, `source` and `brand` (default `lego`).
 
 The house-wide parts library is the sum over all sets without `sold` of
-(`parts.tsv` + `parts-adjust.tsv`) × the set's `quantity`, plus all `loose-parts/*.tsv`;
+`parts.tsv` × the set's `quantity` + `parts-adjust.tsv`, plus all `loose-parts/*.tsv`;
 negative totals count as zero. A computed copy may be kept in `cache/`. Everything stays
 grep-able: `grep -P "^3001\t4\t" sets/*/*/parts*.tsv loose-parts/*.tsv`.
 
