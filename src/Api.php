@@ -34,7 +34,7 @@ final class Api
         $library = new Library($config->dataDir, $config->publicPrefix(), $log);
         $http = new HttpClient($config->httpTimeout(), delayMs: $config->httpDelayMs());
         $catalog = new RebrickableSets($config->dataDir . '/catalog/rebrickable/sets.csv');
-        $downloader = function (?string $only) use ($config, $http, $library, $log): ?Downloader {
+        $downloader = function (?string $only) use ($config, $http, $library, $log, $catalog): ?Downloader {
             $chain = SourceChain::fromConfig($config, $http, $log, $only);
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $catalog);
         };
