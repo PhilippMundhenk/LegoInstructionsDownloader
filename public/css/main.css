@@ -180,6 +180,8 @@ a { color: var(--link); }
 
 input[type="text"],
 input[type="search"],
+input[type="number"],
+input[type="password"],
 select {
   min-height: var(--target);
   padding: 0 14px;
@@ -192,6 +194,8 @@ select {
 
 input[type="text"]:focus-visible,
 input[type="search"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="password"]:focus-visible,
 select:focus-visible {
   outline-offset: 0;
   border-color: var(--primary);
