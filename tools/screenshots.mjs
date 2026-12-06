@@ -40,6 +40,11 @@ const SCREENS = [
     await page.waitForTimeout(300);
   }],
   ['tablet', 'tablet', async () => {}],
+  // pictures on the photo stage (#126): a portrait with a transparent background and a dark one
+  ['pictures', 'desktop', async (page) => {
+    await page.locator('.card[data-id="lego/10018"]').scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+  }],
   ['menu', 'desktop', async (page) => {
     await page.locator('#menu-open').click();
     await page.locator('#drawer').waitFor();

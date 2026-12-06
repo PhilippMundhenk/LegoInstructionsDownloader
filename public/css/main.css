@@ -116,8 +116,7 @@
 /* no picture: the plain field with its dashed edge, not the stage */
 .part-img--none { background: var(--field) !important; box-shadow: none; }
 
-/* a little room around the picture on the stage, so nothing touches the edge */
-.card-image img { padding: 6px; }
+/* a booklet thumbnail keeps a little room on its stage */
 .instruction img { padding: 2px; }
 
 /* The hidden attribute always wins: component classes that set display (flex, grid, inline-flex)
