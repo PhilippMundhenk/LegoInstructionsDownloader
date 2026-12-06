@@ -26,7 +26,8 @@
 <link rel="stylesheet" href="css/set.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page set-page">
-    <p><a href="parts.php"><?= $t('setpage.back') ?></a></p>
+    <?php /* back to where the set was opened from (set.js uses the referrer); the collection otherwise (#120) */ ?>
+    <p><a id="set-back" class="set-back" href="./"><?= $t('setpage.back') ?></a></p>
 <?php if ($set === null): ?>
     <p class="empty"><?= $t('setpage.not_found') ?></p>
 <?php else: ?>

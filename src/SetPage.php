@@ -64,7 +64,7 @@ final class SetPage
             $vars['missingTotal'] = array_sum($vars['missing']);
             $vars['names'] += array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($vars['adjust'], 'part')));
         }
-        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'parts', array_merge(['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], self::labelScripts($labels, $mode, $cookie)), $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
+        $html = Page::render('set', $vars, $i18n, $cookie, $assetVersion, 'sets', array_merge(['js/set.js', 'js/corrections.js', 'js/missing.js', 'js/ldraw.js'], self::labelScripts($labels, $mode, $cookie)), $info['title'] ?? $i18n->t('setpage.not_found'), $mode);
         return [$info === null ? 404 : 200, $html];
     }
 

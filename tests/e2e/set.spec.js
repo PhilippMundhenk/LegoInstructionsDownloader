@@ -63,3 +63,19 @@ for (const theme of ['light', 'dark']) {
     await axe(page, `set ${theme}`);
   });
 }
+
+test('the set page belongs to Sets and leads back to where it was opened (#120)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.card[data-id="lego/30640"] .card-link').click();
+  await expect(page.locator('.nav-link[aria-current="page"]')).toHaveText('Sets');
+  await expect(page.locator('#set-back')).toHaveAttribute('href', '/');
+  await page.goto('/tags.php');
+  await page.goto('/set.php?id=lego/30640', { referer: 'http://127.0.0.1:8864/parts.php?set=lego%2F30640' });
+  await expect(page.locator('#set-back')).toHaveAttribute('href', '/parts.php?set=lego%2F30640');
+  // opened directly: back to the collection
+  await page.goto('/set.php?id=lego/30640', { referer: '' });
+  await expect(page.locator('#set-back')).toHaveAttribute('href', './');
+  // from another site: back to the collection too
+  await page.goto('/set.php?id=lego/30640', { referer: 'https://elsewhere.example/' });
+  await expect(page.locator('#set-back')).toHaveAttribute('href', './');
+});

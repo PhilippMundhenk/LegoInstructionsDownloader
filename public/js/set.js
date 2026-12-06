@@ -6,6 +6,13 @@
         if (/^[0-9A-Fa-f]{6}$/.test(swatch.dataset.rgb)) swatch.style.backgroundColor = '#' + swatch.dataset.rgb;
     }
 
+    // back to the page the set was opened from, when it is one of ours (#120)
+    const back = document.getElementById('set-back');
+    if (back && document.referrer) {
+        const from = new URL(document.referrer);
+        if (from.origin === window.location.origin && from.pathname !== window.location.pathname) back.href = from.pathname + from.search;
+    }
+
     // the copies form exists in advanced mode only (#14)
     const form = document.getElementById('quantity-form');
     if (!form) return;
