@@ -121,6 +121,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Compact set cards (#127): smaller cards (more per row), the picture on a pure white plate so white product
+  photos blend in without seams (in dark mode inset, rounded, with a soft shadow and dimmed a little), and the
+  picture opens the set page. The booklets are a strip over the bottom of the picture, at most four, then `+N`
+  to the set page; without booklets a small "No instructions found" badge sits there. The copies count and
+  the incomplete badge moved to the top
 - UI strings are split into one file per feature area and language, `src/i18n/<lang>/<area>.json`,
   merged at load time; CI checks for missing and duplicate keys (#94)
 - Instructions viewer (#84): the page fills the screen and every control is a translucent overlay

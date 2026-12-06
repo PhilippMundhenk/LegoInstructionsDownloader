@@ -13,10 +13,13 @@
   width: 220px;
   max-width: 100%;
   aspect-ratio: 4 / 3;
+  padding: 10px;
   object-fit: contain;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 10px;
+  /* the same plate as on the cards (#127), dimmed a little in dark mode */
+  filter: var(--plate-filter);
 }
 
 .set-title { margin: 0 0 4px; font-size: 22px; }

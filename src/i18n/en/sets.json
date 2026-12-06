@@ -6,7 +6,6 @@
   "empty.no_sets_diag": "No set directories found — but %s. They may be missing data.json or name.txt markers, or their names don't look like set IDs.",
   "empty.check_mount": "Check your volume mount.",
   "card.no_image": "No image",
-  "card.no_instructions": "No instructions found.",
   "card.more_actions": "More actions",
   "card.menu_for": "Menu for set %s",
   "menu.rename": "Rename",
@@ -38,5 +37,6 @@
   "menu.set_page": "Parts and copies",
   "card.no_instructions_found": "No instructions found",
   "card.where_to_look": "Look for them on:",
-  "card.incomplete": "Incomplete: %d missing"
+  "card.incomplete": "Incomplete: %d missing",
+  "card.more_booklets": "%d more booklets"
 }

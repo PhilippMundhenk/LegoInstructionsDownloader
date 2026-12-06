@@ -6,7 +6,6 @@
   "empty.no_sets_diag": "Keine Set-Verzeichnisse gefunden — aber %s. Eventuell fehlen die Markierungen data.json oder name.txt, oder die Namen sehen nicht wie Set-Nummern aus.",
   "empty.check_mount": "Bitte das eingebundene Volume prüfen.",
   "card.no_image": "Kein Bild",
-  "card.no_instructions": "Keine Anleitungen gefunden.",
   "card.more_actions": "Weitere Aktionen",
   "card.menu_for": "Menü für Set %s",
   "menu.rename": "Umbenennen",
@@ -38,5 +37,6 @@
   "menu.set_page": "Teile und Exemplare",
   "card.no_instructions_found": "Keine Anleitung gefunden",
   "card.where_to_look": "Suchen auf:",
-  "card.incomplete": "Unvollständig: %d fehlen"
+  "card.incomplete": "Unvollständig: %d fehlen",
+  "card.more_booklets": "%d weitere Anleitungshefte"
 }

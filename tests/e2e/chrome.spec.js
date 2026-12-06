@@ -169,13 +169,20 @@ test('the hidden attribute wins over component classes', async ({ page }) => {
   for (const el of await page.locator('[data-probe]').all()) await expect(el).toBeHidden();
 });
 
-test('every picture sits uncropped on the light photo stage, also in dark mode (#126)', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('every picture sits uncropped on the white plate, inset and dimmed in dark mode (#126, #127)', async ({ page }) => {
+  const plate = (el) => {
+    const s = getComputedStyle(el.parentElement);
+    return { fit: getComputedStyle(el).objectFit, colour: s.backgroundColor, filter: s.filter, inset: getComputedStyle(el.closest('.card-image')).paddingLeft };
+  };
   await page.goto('/');
-  const img = page.locator('.card[data-id="lego/31099"] .card-image img');
-  const style = await img.evaluate((el) => ({ fit: getComputedStyle(el).objectFit, stage: getComputedStyle(el.parentElement).backgroundImage }));
+  const img = page.locator('.card[data-id="lego/31099"] .card-image-link img');
+  expect(await img.evaluate(plate)).toEqual({ fit: 'contain', colour: 'rgb(255, 255, 255)', filter: 'none', inset: '0px' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const style = await img.evaluate(plate);
   expect(style.fit).toBe('contain');
-  expect(style.stage).toContain('radial-gradient');
+  expect(style.colour).toBe('rgb(255, 255, 255)');
+  expect(style.filter).toBe('brightness(0.88)');
+  expect(style.inset).toBe('8px');
   const thumb = await page.locator('.card[data-id="lego/31099"] .instruction img').first().evaluate((el) => getComputedStyle(el).objectFit);
   expect(thumb).toBe('contain');
 });

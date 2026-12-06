@@ -81,10 +81,34 @@
     <?php foreach ($sets as $set): ?>
         <li class="card<?= $set['sold'] ? ' is-sold' : '' ?>" data-id="<?= $e($set['id']) ?>" data-number="<?= $e($set['number']) ?>" data-brand="<?= $e($set['brand']) ?>" data-tags="<?= $e(implode('|', array_map(fn ($g, $v) => "$g=$v", array_keys($set['tags']), $set['tags']))) ?>" data-title="<?= $e(mb_strtolower($set['title'])) ?>">
             <div class="card-image">
+                <?php /* the picture opens the set page; the title is the same link for keyboards and screen readers (#127) */ ?>
+                <a class="card-image-link" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>" tabindex="-1" aria-hidden="true">
                 <?php if ($set['image'] !== null): ?>
                     <img loading="lazy" src="<?= $e($set['image']) ?>" alt="">
                 <?php else: ?>
-                    <div class="no-image"><?= $t('card.no_image') ?></div>
+                    <span class="no-image"><?= $t('card.no_image') ?></span>
+                <?php endif; ?>
+                </a>
+                <?php if ($set['instructions'] !== []): ?>
+                    <?php /* the booklets as a strip over the bottom of the picture (#127): at most four, then +N */ ?>
+                    <div class="instructions">
+                    <?php foreach (array_slice($set['instructions'], 0, count($set['instructions']) > 4 ? 3 : 4) as $i => $instr): ?>
+                        <a class="instruction" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>">
+                            <?php if ($instr['thumb'] !== null): ?>
+                                <img loading="lazy" src="<?= $e($instr['thumb']) ?>" alt="">
+                            <?php else: ?>
+                                <span class="pdf-badge">PDF</span>
+                            <?php endif; ?>
+                            <span class="visually-hidden"><?= $t('card.instruction_n', [$i + 1, $set['number']]) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                    <?php if (count($set['instructions']) > 4): ?>
+                        <a class="booklet-more" href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><span aria-hidden="true">+<?= count($set['instructions']) - 3 ?></span><span class="visually-hidden"><?= $t('card.more_booklets', [count($set['instructions']) - 3]) ?></span></a>
+                    <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <?php /* no booklets: a small badge in the same place (#127); warning-coloured once the sources were searched */ ?>
+                    <span class="instructions-empty<?= $set['no_instructions'] ? ' missing-badge' : '' ?>"><?= $t('card.no_instructions_found') ?></span>
                 <?php endif; ?>
                 <span class="brand-badge"><?= $e($set['brand_name'] !== $set['brand'] ? $set['brand_name'] : \Studstash\Page::brandLabel($set['brand'])) ?></span>
                 <?php if ($set['quantity'] > 1): ?>
@@ -134,32 +158,10 @@
                     <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
-                <?php if ($set['instructions'] !== []): ?>
-                    <div class="instructions">
-                    <?php foreach ($set['instructions'] as $i => $instr): ?>
-                        <a class="instruction" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>">
-                            <?php if ($instr['thumb'] !== null): ?>
-                                <img loading="lazy" src="<?= $e($instr['thumb']) ?>" alt="">
-                            <?php else: ?>
-                                <span class="pdf-badge">PDF</span>
-                            <?php endif; ?>
-                            <span class="visually-hidden"><?= $t('card.instruction_n', [$i + 1, $set['number']]) ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="instructions-empty">
-                        <?php if ($set['no_instructions']): ?>
-                            <span class="missing-badge"><?= $t('card.no_instructions_found') ?></span>
-                            <?php if ($advanced && $set['where_to_look'] !== []): ?>
-                            <span class="where-to-look"><?= $t('card.where_to_look') ?>
-                                <?php foreach ($set['where_to_look'] as $i => $link): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a><?php endforeach; ?>
-                            </span>
-                            <?php endif; ?>
-                        <?php else: ?>
-                            <?= $t('card.no_instructions') ?>
-                        <?php endif; ?>
-                    </div>
+                <?php if ($set['instructions'] === [] && $set['no_instructions'] && $advanced && $set['where_to_look'] !== []): ?>
+                    <p class="where-to-look"><?= $t('card.where_to_look') ?>
+                        <?php foreach ($set['where_to_look'] as $i => $link): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a><?php endforeach; ?>
+                    </p>
                 <?php endif; ?>
             </div>
         </li>

@@ -6,7 +6,6 @@
   "empty.no_sets_diag": "कोई सेट फ़ोल्डर नहीं मिला — परंतु %s। शायद data.json या name.txt मार्कर गुम हैं, या नाम सेट आईडी जैसे नहीं हैं।",
   "empty.check_mount": "अपना वॉल्यूम माउंट जाँचें।",
   "card.no_image": "कोई छवि नहीं",
-  "card.no_instructions": "कोई निर्देश नहीं मिले।",
   "card.more_actions": "अधिक क्रियाएँ",
   "card.menu_for": "सेट %s का मेनू",
   "menu.rename": "नाम बदलें",
@@ -38,5 +37,6 @@
   "menu.set_page": "पुर्ज़े और प्रतियाँ",
   "card.no_instructions_found": "कोई निर्देश नहीं मिले",
   "card.where_to_look": "यहाँ खोजें:",
-  "card.incomplete": "अधूरा: %d गायब"
+  "card.incomplete": "अधूरा: %d गायब",
+  "card.more_booklets": "%d और पुस्तिकाएँ"
 }

@@ -53,7 +53,7 @@ test('adds a set and highlights it after the reload', async ({ page }) => {
   await expect(card).toBeInViewport();
   await expect(card.locator('.card-title')).toHaveText('Sample Propeller Plane');
   await expect(card.locator('a.instruction')).toHaveCount(3);
-  await expect(card.locator('.card-image img')).toHaveAttribute('src', '/downloads/sets/lego/10001/10001_Prod.jpg');
+  await expect(card.locator('.card-image-link img')).toHaveAttribute('src', '/downloads/sets/lego/10001/10001_Prod.jpg');
   await expect(page.locator('#status')).toHaveText('Added: 10001');
   expect(readData('sets/lego/10001/set.txt')).toContain('source: lego.com\n');
   expect(log()).toContain("[lego/10001] completed — 8 ok, 0 failed — 'Sample Propeller Plane'");

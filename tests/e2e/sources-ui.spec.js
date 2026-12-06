@@ -38,7 +38,7 @@ test('a set without instructions says so and where to look', async ({ page }) =>
   await expect(card.locator('.where-to-look a').last()).toHaveAttribute('href', 'https://lego.brickinstructions.com/lego_instructions/set/10004');
   // a set whose folder simply has no PDFs keeps the plain note
   await expect(page.locator('.card[data-id="lego/30699"] .missing-badge')).toHaveCount(0);
-  await expect(page.locator('.card[data-id="lego/30699"] .instructions-empty')).toHaveText('No instructions found.');
+  await expect(page.locator('.card[data-id="lego/30699"] .instructions-empty')).toHaveText('No instructions found');
   await axe(page, 'card without instructions');
 });
 
