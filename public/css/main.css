@@ -609,7 +609,8 @@ input[type="checkbox"] {
 
 .card.is-sold .card-image img { filter: grayscale(1); opacity: 0.7; }
 
-.no-image { color: var(--muted); font-size: 13px; }
+/* text on the white plate keeps light-theme colours in both themes, so it stays readable */
+.no-image { color: #6B6B6B; font-size: 13px; }
 
 .brand-badge,
 .sold-badge {
@@ -809,6 +810,8 @@ input[type="checkbox"] {
   font-weight: 700;
   color: var(--bad);
 }
+
+.instruction .pdf-badge { color: #B3261E; }
 
 /* no booklets: a small badge where the strip would be (#127) */
 .instructions-empty {
