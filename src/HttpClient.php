@@ -89,9 +89,10 @@ class HttpClient
      *
      * @param array<string, string> $targets URL => file
      * @param int $pauseMs one file at a time with this pause before each, for sites that ask for it
+     * @param ?\Closure(int, int): void $progress called after every batch with the files done and the files asked for (#57)
      * @return array<string, ?string> URL => null on success, else the error
      */
-    public function downloadAll(array $targets, int $pauseMs = 0): array
+    public function downloadAll(array $targets, int $pauseMs = 0, ?\Closure $progress = null): array
     {
         $results = [];
         $pending = $targets;
@@ -101,6 +102,9 @@ class HttpClient
                     usleep($pauseMs * 1000);
                 }
                 $results = array_merge($results, $this->batch($chunk));
+                if ($progress !== null) {
+                    $progress(count(array_filter($results, fn (?string $error): bool => $error === null)), count($targets));
+                }
             }
             $pending = array_filter($targets, fn (string $url): bool => $results[$url] !== null, ARRAY_FILTER_USE_KEY);
         }

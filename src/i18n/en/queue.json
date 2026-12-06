@@ -1,0 +1,20 @@
+{
+  "queue.title": "Download queue",
+  "queue.empty": "Nothing in the queue.",
+  "queue.summary": "%d waiting, %d running, %d failed",
+  "queue.state.queued": "waiting",
+  "queue.state.running": "downloading",
+  "queue.state.done": "done",
+  "queue.state.failed": "failed",
+  "queue.files": "%d of %d files",
+  "queue.phase.lookup": "looking up",
+  "queue.phase.files": "downloading files",
+  "queue.phase.storing": "saving",
+  "queue.attempt": "attempt %d",
+  "queue.next_try": "next try %s",
+  "queue.retry": "Try again",
+  "queue.remove": "Remove",
+  "queue.retry_all": "Try all failed again",
+  "queue.clear": "Clear finished",
+  "queue.simple_hint": "Sets are downloaded one after the other, with retries. Jobs survive a restart."
+}

@@ -26,6 +26,8 @@ final class Config
         ],
         'uploads' => ['max_mb' => 100],
         'backfill' => ['enabled' => true, 'delay_ms' => 2000, 'retry_days' => 30],
+        // download queue (#32): autostart off means no worker is started by the app (bin/queue.php runs it)
+        'queue' => ['autostart' => true],
         // optional admin PIN for advanced mode (#14); empty: no PIN
         'admin' => ['pin' => ''],
         'log' => ['file' => '/var/log/studstash.log'],

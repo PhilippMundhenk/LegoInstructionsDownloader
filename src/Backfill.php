@@ -22,6 +22,10 @@ final class Backfill
         private readonly Log $log,
         private readonly int $delayMs = 0,
         private readonly int $retryDays = 30,
+        /** the download queue (#32): the downloads of the backfill go through it instead of running here */
+        private readonly ?Queue $queue = null,
+        /** starts the queue worker after jobs were added */
+        private readonly ?\Closure $wake = null,
     ) {
     }
 
@@ -39,8 +43,12 @@ final class Backfill
             $log,
             max(0, (int) $config->get('backfill', 'delay_ms')),
             max(1, (int) $config->get('backfill', 'retry_days')),
+            new Queue($config->dataDir, $log),
+            $config->get('queue', 'autostart') === true ? fn (): bool => Queue::spawnWorker($config->dataDir) : null,
         );
     }
+
+    private int $queued = 0;
 
     private function state(): BackfillState
     {
@@ -68,6 +76,7 @@ final class Backfill
         }
         $state = $this->state();
         $rows = $state->read();
+        $this->queued = 0;
         $this->log->line('backfill', 'started');
         foreach ($this->library->list() as $set) {
             $id = SetId::parse($set['id']);
@@ -85,8 +94,13 @@ final class Backfill
             $row = $this->backfillSet($id, $rows[$id->id()] ?? null);
             $result['changed'] += $row['changed'] ? 1 : 0;
             unset($row['changed']);
+            // the queue worker writes rows too: add to what is on disk now
+            $rows = $state->read();
             $rows[$id->id()] = $row;
             $state->write($rows);
+        }
+        if ($this->queued > 0 && $this->wake !== null) {
+            ($this->wake)();
         }
         $this->log->line('backfill', "finished — {$result['checked']} checked, {$result['changed']} changed, {$result['skipped']} up to date");
         flock($handle, LOCK_UN);
@@ -123,6 +137,10 @@ final class Backfill
         if ($row === null || $row['status'] === 'error') {
             return true;
         }
+        if ($row['status'] === 'queued') {
+            // the worker writes the outcome; a day without one means the job was lost
+            return $this->daysSince($row['date']) >= 1;
+        }
         return $row['status'] === 'missing' && $this->daysSince($row['date']) >= $this->retryDays;
     }
 
@@ -156,8 +174,46 @@ final class Backfill
         if (!$noPdfs && $info['image'] !== null) {
             return $row('done', 'complete');
         }
+        if ($this->queue !== null) {
+            $job = $this->queue->enqueue($id->id(), 'backfill');
+            if ($job['ok']) {
+                $this->queued++;
+                $this->log->line($scope, 'backfill: ' . ($noPdfs ? 'no instructions' : 'no picture') . ', queued for the sources');
+                return ['status' => 'queued', 'date' => $today, 'attempts' => $prior['attempts'] ?? 0, 'note' => 'queued', 'changed' => $changed];
+            }
+        }
         $this->log->line($scope, 'backfill: ' . ($noPdfs ? 'no instructions' : 'no picture') . ', asking the sources');
         $r = $this->downloader->download($id);
+        return $this->outcome($id, $prior, $r, $noPdfs, $changed, $today);
+    }
+
+    /**
+     * What the queue worker found out for a set of the backfill: writes the row the backfill itself
+     * would have written after downloading.
+     *
+     * @param array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} $r
+     */
+    public function recordDownload(SetId $id, array $r): void
+    {
+        $state = $this->state();
+        $rows = $state->read();
+        $dir = $this->library->dirOf($id);
+        $noPdfs = $dir === null || Files::pdfs(Files::list($dir)) === [];
+        $row = $this->outcome($id, $rows[$id->id()] ?? null, $r, $noPdfs, false, gmdate('Y-m-d'));
+        unset($row['changed']);
+        $rows[$id->id()] = $row;
+        $state->write($rows);
+    }
+
+    /**
+     * @param ?array{status: string, date: string, attempts: int, note: string} $prior
+     * @param array{ok: bool, error: ?string, downloaded: int, failed: int, no_instructions: bool, source: ?string} $r
+     * @return array{status: string, date: string, attempts: int, note: string, changed: bool}
+     */
+    private function outcome(SetId $id, ?array $prior, array $r, bool $noPdfs, bool $changed, string $today): array
+    {
+        $scope = $id->id();
+        $row = fn (string $status, string $note, int $attempts = 0): array => ['status' => $status, 'date' => $today, 'attempts' => $attempts, 'note' => $note, 'changed' => $changed];
         if ($r['ok']) {
             $this->log->line($scope, 'backfill: ' . ($r['no_instructions'] ? 'still no instructions found' : "completed from {$r['source']}"));
             return ['status' => $r['no_instructions'] ? 'missing' : 'done', 'date' => $today, 'attempts' => 0, 'note' => (string) $r['source'], 'changed' => true];

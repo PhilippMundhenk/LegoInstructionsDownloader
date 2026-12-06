@@ -75,12 +75,19 @@ tail -n 0 -F "$LOG_FILE" /var/log/studstash/error.log /var/log/studstash/access.
 echo "[start] starting the backfill in the background"
 php /var/www/bin/backfill.php --auto "$DATA_DIR" >/dev/null 2>&1 &
 
+# Download queue (#32, bin/queue.php): jobs that were running when the container stopped are put
+# back in line and downloaded one at a time. The worker ends when nothing is waiting; the app starts
+# it again when a job is added.
+echo "[start] starting the download queue worker"
+php /var/www/bin/queue.php "$DATA_DIR" >/dev/null 2>&1 &
+
 # Local catalog (#18, bin/catalog.php): fill sets from the catalog once after start, and every
 # hour refresh it when catalog.refresh_days in config.json says so and fill new sets. Its lines
 # go to the log, which the tail above forwards.
 (
     while true; do
         php /var/www/bin/catalog.php scheduled >>"$LOG_FILE" 2>&1 || true
+        php /var/www/bin/queue.php "$DATA_DIR" >/dev/null 2>&1 || true
         sleep 3600
     done
 ) &

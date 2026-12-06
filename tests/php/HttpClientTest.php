@@ -49,6 +49,20 @@ final class HttpClientTest extends TestCase
         $this->assertSame(['6000001.pdf', '6000001.png', '6000002.pdf', '6000002.png', '6000003.pdf'], array_values(array_diff(scandir($this->dir), ['.', '..'])));
     }
 
+    public function testDownloadAllReportsProgressAfterEveryBatch(): void
+    {
+        $base = SimServer::url() . '/cdn/product-assets/';
+        $targets = [];
+        foreach (['6000001.pdf', '6000002.pdf', '6000003.pdf'] as $f) {
+            $targets[$base . 'product.bi.core.pdf/' . $f] = "{$this->dir}/$f";
+        }
+        $calls = [];
+        (new HttpClient(5, 0, 2))->downloadAll($targets, 0, function (int $done, int $total) use (&$calls): void {
+            $calls[] = [$done, $total];
+        });
+        $this->assertSame([[2, 3], [3, 3]], $calls);
+    }
+
     public function testDownloadErrorWithoutAResponse(): void
     {
         $results = (new HttpClient(1, 0))->downloadAll(['http://127.0.0.1:9/a.pdf' => "{$this->dir}/a.pdf"]);

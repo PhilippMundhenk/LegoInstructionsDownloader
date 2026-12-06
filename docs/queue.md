@@ -1,0 +1,55 @@
+# Download queue
+
+Downloads that take a while or come in numbers go through a persistent queue (#32): the sets of an
+import (#28), the backfill of existing sets (#49) and the add dialog when it sends several numbers
+with `queue=1`. A single number from the dialog is still downloaded by the request itself, so the
+child waits only for its own set.
+
+## Jobs
+
+One text file per job in `<data>/queue/<id>.txt` (`<id>` is `YYYYMMDDHHMMSS-<6 hex>`):
+
+    set: lego/10001
+    origin: add            add, backfill, import, wishlist or repair
+    source:                one source of the chain; empty: all of them
+    state: queued          queued, running, done or failed
+    attempts: 0
+    next_at: 1796500000    not before (epoch seconds); set after a failed attempt
+    phase: files           lookup, files or storing while running
+    done: 2                files done of `total`
+    total: 8
+    result: ok             ok or no_instructions when done
+    error: ...
+    created: 2026-12-06T10:00:00Z
+    updated: 2026-12-06T10:00:07Z
+
+A set has at most one waiting or running job; adding it again returns that job.
+
+## Worker
+
+`php bin/queue.php [data folder]` runs the jobs one at a time and ends when nothing is waiting. The
+app starts it after a job was added, `start.sh` at container start and every hour. Only one worker
+runs per data folder (`locks/queue.lock`). At its start a job that was `running` when the container
+stopped is put back in line, so a restart resumes where it was.
+
+A failed attempt is tried again after 30 s, 2 min, 10 min and 1 h; then the job is `failed`. "No
+source knows this set" fails at once unless the message names a server error or an unreachable
+source. Done jobs are deleted after an hour, failed ones after a week; advanced mode can retry or remove
+them on the status page (`api.php?action=queue_retry` / `queue_remove`, `job` is an id, `all` or
+`finished`). `queue.autostart` in `config.json` (`STUDSTASH_QUEUE_AUTOSTART`) switches off the
+start of the worker by the app (run `bin/queue.php` yourself then).
+
+The backfill puts `queued` in its state file `backfill.tsv` for a set it handed over; the worker writes
+the outcome (`done`, `missing` or `error`) there when the job ends.
+
+## API for the add dialog (#57)
+
+- `POST api.php?action=download` with `set_id=10001,10002` and `queue=1` answers at once:
+  `{ok, queued: true, jobs: {"lego/10001": "<job id>", …}, already_queued: [...]}`. Owned sets
+  (`only_new=1`) and numbers with several variants are refused with 409 as before, nothing is queued then.
+- `GET api.php?action=progress&set_id=lego/10001` while a download of that set runs (queued or
+  not): `{ok, id, active, phase, done, total}`; `phase` is `lookup`, `files` or `storing`, `done` and `total`
+  count files. `active` is false when nothing runs. Stored in `cache/progress/<brand>-<number>.txt`.
+- `GET api.php?action=queue`: `{ok, running, counts: {queued, running, done, failed}, jobs: [{id, set,
+  origin, state, attempts, next_at, phase, done, total, result, error, created, updated}]}`, waiting and
+  running jobs first. Allowed in simple mode (read only).

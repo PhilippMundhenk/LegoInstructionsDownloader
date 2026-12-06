@@ -32,6 +32,9 @@ final class Api
         private readonly ?Mode $mode = null,
         /** the health check and the status page (#36); null: health always answers ok, no status */
         private readonly ?Health $health = null,
+        /** the download queue (#32) and what starts its worker; null: no queue */
+        private readonly ?Queue $queue = null,
+        private readonly ?\Closure $wake = null,
     ) {
     }
 
@@ -50,8 +53,10 @@ final class Api
         };
         $backfill = Backfill::fromConfig($config, $log);
         $updater = CatalogUpdater::fromConfig($config, $log);
-        $health = new Health($library, $log, Version::current(), $backfill, $updater);
-        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, $backfill, self::spawnBackfill(...), $updater, $config->get('catalog', 'backfill') === true, Mode::fromConfig($config), $health);
+        $queue = new Queue($config->dataDir, $log);
+        $health = new Health($library, $log, Version::current(), $backfill, $updater, $queue);
+        $wake = $config->get('queue', 'autostart') === true ? fn (): bool => Queue::spawnWorker($config->dataDir) : null;
+        return new self($library, $log, $i18n, $downloader, SourceChain::enabled($config), new Variants($catalog, $library), new ManualSets($library, $log, $config->uploadMaxBytes()), null, $backfill, self::spawnBackfill(...), $updater, $config->get('catalog', 'backfill') === true, Mode::fromConfig($config), $health, $queue, $wake);
     }
 
     /** Starts bin/backfill.php in the background; nothing from the request goes into the command. */
@@ -68,7 +73,7 @@ final class Api
      * @param array<string, mixed> $files $_FILES
      */
     /** Changes that simple mode refuses on the server (#14): nothing in simple mode deletes or changes data. */
-    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair'];
+    public const ADVANCED_ONLY = ['delete', 'rename', 'sold', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'repair', 'queue_retry', 'queue_remove'];
 
     /** @param array<string, mixed> $cookie */
     public function handle(string $method, string $action, array $post, array $server, array $files = [], array $cookie = []): Response
@@ -76,6 +81,12 @@ final class Api
         if ($action === 'health') {
             $ping = $this->health?->ping() ?? ['ok' => true];
             return Response::json($ping['ok'] ? 200 : 503, $ping);
+        }
+        if ($action === 'queue' && $this->queue !== null) {
+            return Response::json(200, ['ok' => true] + $this->queue->status());
+        }
+        if ($action === 'progress') {
+            return $this->progress(trim((string) ($post['set_id'] ?? '')));
         }
         if ($action === 'status' && $this->health !== null) {
             // the log lines, paths and sizes are for the person who runs the server (#36)
@@ -111,7 +122,7 @@ final class Api
         if ($action === 'mode' && $method === 'GET') {
             return Response::json(200, ['ok' => true, 'advanced' => $this->advanced($cookie), 'pin' => $this->mode?->hasPin() ?? false]);
         }
-        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair'], true)) {
+        if (!in_array($action, ['download', 'delete', 'rename', 'sold', 'add', 'brand', 'backfill', 'catalog_refresh', 'quantity', 'add_copy', 'mode', 'repair', 'queue_retry', 'queue_remove'], true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
         if ($method !== 'POST') {
@@ -126,6 +137,9 @@ final class Api
         $advanced = $this->advanced($cookie);
         if (!$advanced && (in_array($action, self::ADVANCED_ONLY, true) || ($action === 'download' && trim((string) ($post['source'] ?? '')) !== ''))) {
             return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
+        }
+        if (($action === 'queue_retry' || $action === 'queue_remove') && $this->queue !== null) {
+            return $this->queueChange($action, trim((string) ($post['job'] ?? '')));
         }
         if ($action === 'catalog_refresh') {
             return $this->catalogRefresh(($post['force'] ?? '') === '1');
@@ -153,7 +167,7 @@ final class Api
         }
         return match ($action) {
             // simple mode never downloads an owned set again (that would change it)
-            'download' => $this->download($id, trim((string) ($post['source'] ?? '')), !$advanced || ($post['only_new'] ?? '') === '1'),
+            'download' => $this->download($id, trim((string) ($post['source'] ?? '')), !$advanced || ($post['only_new'] ?? '') === '1', ($post['queue'] ?? '') === '1'),
             'repair' => $this->repair($id),
             'delete' => $this->delete($id),
             'rename' => $this->rename($id, (string) ($post['name'] ?? '')),
@@ -206,8 +220,9 @@ final class Api
     /**
      * @param string $only the name of the one source to use (advanced mode), '' for all of them
      * @param bool $onlyNew the add dialog: sets already in the collection are named, not downloaded again
+     * @param bool $queue put the sets in the download queue (#32) and answer at once, for several numbers
      */
-    private function download(string $raw, string $only, bool $onlyNew = false): Response
+    private function download(string $raw, string $only, bool $onlyNew = false, bool $queue = false): Response
     {
         $ids = [];
         foreach (array_filter(array_map('trim', explode(',', $raw))) as $part) {
@@ -251,13 +266,19 @@ final class Api
         if ($downloader === null) {
             return Response::json(400, ['ok' => false, 'error' => "Unknown or disabled source: $only", 'kind' => 'source']);
         }
+        if ($queue && $this->queue !== null) {
+            return $this->enqueueAll(array_keys($ids), $only);
+        }
         $results = [];
         $errors = [];
         $noInstructions = [];
         $sources = [];
         $kinds = [];
         foreach ($ids as $key => $id) {
+            // the add dialog polls action=progress while this request runs (#57)
+            $downloader->setProgress(fn (string $phase, int $done, int $total) => Progress::write($this->library->dataDir, $id, $phase, $done, $total));
             $r = $downloader->download($id);
+            Progress::clear($this->library->dataDir, $id);
             $results[$key] = $r['ok'];
             if ($r['source'] !== null) {
                 $sources[$key] = $r['source'];
@@ -372,6 +393,62 @@ final class Api
             (bool) preg_match('/^\d+ of \d+ files failed/', $error) => 'partial',
             default => 'failed',
         };
+    }
+
+    /**
+     * Puts sets in the download queue: the answer comes at once, the worker downloads them one at
+     * a time with retries; action=queue shows the jobs and their progress per file.
+     *
+     * @param list<string> $ids
+     */
+    private function enqueueAll(array $ids, string $source): Response
+    {
+        $jobs = [];
+        $already = [];
+        foreach ($ids as $id) {
+            $r = $this->queue?->enqueue($id, 'add', $source) ?? ['ok' => false, 'id' => null, 'duplicate' => false, 'error' => 'No queue'];
+            if (!$r['ok']) {
+                return Response::json(500, ['ok' => false, 'error' => (string) $r['error'], 'kind' => 'failed']);
+            }
+            $jobs[$id] = $r['id'];
+            if ($r['duplicate']) {
+                $already[] = $id;
+            }
+        }
+        $this->wakeWorker();
+        return Response::json(200, ['ok' => true, 'queued' => true, 'jobs' => $jobs, 'already_queued' => $already]);
+    }
+
+    private function wakeWorker(): void
+    {
+        if ($this->wake !== null && !($this->wake)()) {
+            $this->log->line('api', 'the queue worker could not be started');
+        }
+    }
+
+    /** What a download of one set is doing: phase and files done of all (#57). */
+    private function progress(string $raw): Response
+    {
+        $id = SetId::parse($raw);
+        if ($id === null) {
+            return Response::json(400, ['ok' => false, 'error' => "Invalid set id: $raw"]);
+        }
+        $p = Progress::read($this->library->dataDir, $id);
+        return Response::json(200, ['ok' => true, 'id' => $id->id(), 'active' => $p !== null] + ($p ?? ['phase' => '', 'done' => 0, 'total' => 0]));
+    }
+
+    private function queueChange(string $action, string $job): Response
+    {
+        $special = $action === 'queue_retry' ? 'all' : 'finished';
+        if ($job !== $special && !Queue::validId($job)) {
+            return Response::json(400, ['ok' => false, 'error' => 'Invalid job: ' . $job]);
+        }
+        $n = $action === 'queue_retry' ? $this->queue?->retry($job) : $this->queue?->remove($job);
+        if ($action === 'queue_retry' && $n > 0) {
+            $this->wakeWorker();
+        }
+        $this->log->line('api', "$action $job: $n jobs");
+        return Response::json(200, ['ok' => true, 'changed' => (int) $n]);
     }
 
     /**

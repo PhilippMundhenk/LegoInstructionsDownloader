@@ -1,0 +1,20 @@
+{
+  "queue.title": "Download-Warteschlange",
+  "queue.empty": "Die Warteschlange ist leer.",
+  "queue.summary": "%d wartend, %d laufend, %d fehlgeschlagen",
+  "queue.state.queued": "wartet",
+  "queue.state.running": "lädt",
+  "queue.state.done": "fertig",
+  "queue.state.failed": "fehlgeschlagen",
+  "queue.files": "%d von %d Dateien",
+  "queue.phase.lookup": "sucht",
+  "queue.phase.files": "lädt Dateien",
+  "queue.phase.storing": "speichert",
+  "queue.attempt": "Versuch %d",
+  "queue.next_try": "nächster Versuch %s",
+  "queue.retry": "Erneut versuchen",
+  "queue.remove": "Entfernen",
+  "queue.retry_all": "Alle fehlgeschlagenen erneut versuchen",
+  "queue.clear": "Erledigte entfernen",
+  "queue.simple_hint": "Sets werden nacheinander geladen, mit Wiederholungen. Aufträge überstehen einen Neustart."
+}
