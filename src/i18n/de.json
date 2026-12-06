@@ -240,5 +240,22 @@
   "card.copies": "%d Exemplare",
   "menu.set_page": "Teile und Exemplare",
   "pwa.offline": "Keine Verbindung. Seiten und Anleitungen, die du schon geöffnet hast, funktionieren weiter.",
-  "pwa.updated": "Studstash wurde aktualisiert. Lade die Seite neu, um die neue Version zu nutzen."
+  "pwa.updated": "Studstash wurde aktualisiert. Lade die Seite neu, um die neue Version zu nutzen.",
+  "parttabs.minifigs": "Minifiguren",
+  "minifigs.title": "Minifiguren",
+  "minifigs.intro": "Alle Minifiguren im Haus: aus deinen Sets und einzelne. Markiere verlorene; sie zählen dann nicht mehr im Teilebestand.",
+  "minifigs.empty": "Noch keine Minifiguren. Sie kommen aus den Teilelisten deiner Sets und aus einzelnen Minifiguren.",
+  "minifigs.summary": "%d Minifiguren, %d verloren",
+  "minifigs.search_placeholder": "Name, Nummer oder Set",
+  "minifigs.source_label": "Herkunft",
+  "minifigs.source_all": "Alle",
+  "minifigs.source_set": "Aus Sets",
+  "minifigs.source_loose": "Einzeln",
+  "minifigs.source_lost": "Verloren",
+  "minifigs.from_set": "Aus Set",
+  "minifigs.loose": "Einzeln",
+  "minifigs.lost": "Verloren",
+  "minifigs.lost_n": "%d verloren",
+  "minifigs.of": "von %d verloren",
+  "minifigs.none": "Keine Minifiguren passen."
 }

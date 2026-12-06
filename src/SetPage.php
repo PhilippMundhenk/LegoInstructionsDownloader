@@ -26,7 +26,7 @@ final class SetPage
         $vars = [
             'set' => $info, 'strings' => $strings, 'assetVersion' => $assetVersion, 'meta' => null, 'parts' => null,
             'colors' => [], 'names' => [], 'images' => [], 'adjust' => [], 'corrections' => self::correctionStrings($i18n),
-            'missing' => [], 'missingTotal' => 0,
+            'missing' => [], 'missingTotal' => 0, 'figImages' => [],
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
@@ -36,7 +36,10 @@ final class SetPage
             $vars['names'] = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
             foreach ($rows as $r) {
                 if ($r['kind'] === 'minifig') {
-                    $vars['names'][$r['part']] = $catalog->minifig($r['part'])['name'] ?? '';
+                    $fig = $catalog->minifig($r['part']);
+                    $vars['names'][$r['part']] = $fig['name'] ?? '';
+                    // a minifigure's picture comes through part-image.php?fig= (#31)
+                    $vars['figImages'][$r['part']] = ($fig['img_url'] ?? '') !== '';
                 }
             }
             $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));

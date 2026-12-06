@@ -34,7 +34,7 @@ final class PartsApi
         if ($action === 'search') {
             return Response::json(200, ['ok' => true, 'parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))]);
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'missing'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'fig_add', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -64,6 +64,7 @@ final class PartsApi
             'fig_add' => $this->addFig($figs, $post, $files),
             'fig_delete' => $figs->delete($p('fig')),
             'fig_part_add' => $figs->addPart($p('fig'), $post),
+            'fig_lost' => $figs->setLost($p('fig'), $p('quantity')),
             'missing' => (new MissingParts($this->library))->set($p('set_id'), $post),
             default => $figs->removePart($p('fig'), $p('index')),
         };

@@ -24,7 +24,7 @@ final class LooseMinifigs
     }
 
     /**
-     * @return array<string, array{slug: string, name: string, catalog: string, quantity: int, photo: ?string, source: string, date: string, note: string, rows: list<array<string, mixed>>}>
+     * @return array<string, array{slug: string, name: string, catalog: string, quantity: int, lost: int, photo: ?string, source: string, date: string, note: string, rows: list<array<string, mixed>>}>
      */
     public function all(): array
     {
@@ -36,11 +36,13 @@ final class LooseMinifigs
                 continue;
             }
             $photo = $meta->get('photo');
+            $quantity = max(1, (int) ($meta->get('quantity') ?? '1'));
             $out[$slug] = [
                 'slug' => $slug,
                 'name' => ($meta->get('name') ?? '') !== '' ? (string) $meta->get('name') : $slug,
                 'catalog' => (string) $meta->get('catalog'),
-                'quantity' => max(1, (int) ($meta->get('quantity') ?? '1')),
+                'quantity' => $quantity,
+                'lost' => min($quantity, max(0, (int) ($meta->get('lost') ?? '0'))),
                 'photo' => $photo !== null && $photo !== '' && is_file(dirname($file) . '/' . basename($photo)) ? basename($photo) : null,
                 'source' => (string) $meta->get('source'),
                 'date' => (string) $meta->get('date'),
@@ -115,6 +117,31 @@ final class LooseMinifigs
         return AtomicFile::write("$folder/minifig.txt", $meta->toString())
             ? ['ok' => true, 'error' => null, 'slug' => $slug]
             : $fail('Could not write minifig.txt');
+    }
+
+    /**
+     * How many of a loose minifigure are lost (#31): `lost: <n>` in minifig.txt, at most its
+     * quantity; 0 removes the key.
+     *
+     * @return array{ok: bool, error: ?string}
+     */
+    public function setLost(string $slug, string $lost): array
+    {
+        $folder = $this->folder($slug);
+        if ($folder === null) {
+            return ['ok' => false, 'error' => 'No such minifigure'];
+        }
+        $lock = Lock::acquire($this->dataDir, "loose-minifigs/$slug");
+        $meta = Meta::read("$folder/minifig.txt") ?? Meta::parse('');
+        $quantity = max(1, (int) ($meta->get('quantity') ?? '1'));
+        $error = !preg_match('/^[0-9]{1,2}$/', $lost) ? 'Lost must be a whole number, 0 or more'
+            : ((int) $lost > $quantity ? "At most $quantity can be lost" : null);
+        if ($error === null) {
+            $meta->set('lost', (int) $lost > 0 ? (string) (int) $lost : null);
+            $error = AtomicFile::write("$folder/minifig.txt", $meta->toString()) ? null : 'Could not write minifig.txt';
+        }
+        $lock?->release();
+        return ['ok' => $error === null, 'error' => $error];
     }
 
     /** @return array{ok: bool, error: ?string} */
