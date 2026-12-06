@@ -78,6 +78,7 @@ final class Health
         return [
             'version' => $this->version,
             'measured' => $slow['measured'] ?? null,
+            'run' => $slow['run'] ?? null,
             'data' => [
                 'dir' => $dir,
                 'status' => $this->ping()['data'],
@@ -131,6 +132,8 @@ final class Health
             $out = [
                 'measured' => gmdate('Y-m-d\TH:i:s\Z'),
                 'fingerprint' => $this->fingerprint(),
+                // tells two measurements of the same second apart, for the page's script
+                'run' => bin2hex(random_bytes(6)),
                 'bytes' => is_dir($dir) ? self::treeSize($dir) : 0,
                 'sets_bytes' => array_sum($scan['sizes']),
                 'catalog_bytes' => self::treeSize("$dir/catalog"),

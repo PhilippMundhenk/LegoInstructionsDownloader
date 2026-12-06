@@ -138,7 +138,7 @@
       looks += 1;
       try {
         const data = await (await fetch('api.php?action=status&measured=1', { headers: { Accept: 'application/json' } })).json();
-        if (data.measured !== measured.dataset.measured && !data.measuring) {
+        if ((data.run || '') !== measured.dataset.run && !data.measuring) {
           window.location.reload();
         } else if (data.measuring || looks < 4) {
           setTimeout(poll, 1500);

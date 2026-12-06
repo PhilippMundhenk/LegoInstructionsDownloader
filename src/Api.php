@@ -102,7 +102,7 @@ final class Api
             }
             if (($post['measured'] ?? '') === '1') {
                 // the status page asks whether its background measurement is done (#123)
-                return Response::json(200, ['ok' => true, 'measured' => $this->health->measured()['measured'] ?? null, 'measuring' => $this->health->measuring()]);
+                return Response::json(200, ['ok' => true, 'measured' => $this->health->measured()['measured'] ?? null, 'run' => $this->health->measured()['run'] ?? null, 'measuring' => $this->health->measuring()]);
             }
             return Response::json(200, ['ok' => true] + $this->health->report());
         }

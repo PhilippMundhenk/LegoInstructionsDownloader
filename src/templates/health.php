@@ -25,7 +25,7 @@
     $check = $report['source_check'];
 ?>
     <p class="health-intro"><?= $t('health.intro') ?></p>
-    <p id="health-measured" class="health-note" role="status" data-measuring="<?= $measuring ? '1' : '0' ?>" data-measured="<?= $e((string) $report['measured']) ?>">
+    <p id="health-measured" class="health-note" role="status" data-measuring="<?= $measuring ? '1' : '0' ?>" data-run="<?= $e((string) ($report['run'] ?? '')) ?>">
         <?= $report['measured'] !== null ? $t('statusmeasure.measured', [(string) $report['measured']]) : $t('statusmeasure.none') ?>
         <?= $measuring ? $t('statusmeasure.measuring') : '' ?>
     </p>

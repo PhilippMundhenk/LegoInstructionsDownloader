@@ -338,7 +338,7 @@ final class HealthTest extends TestCase
         $this->assertStringContainsString('data-measuring="1"', $html);
         // the script's question
         $api = Api::fromConfig($config, new I18n('en'));
-        $this->assertSame(['ok' => true, 'measured' => $measured['measured'], 'measuring' => true], $api->handle('GET', 'status', ['measured' => '1'], [], [], self::ADMIN)->data());
+        $this->assertSame(['ok' => true, 'measured' => $measured['measured'], 'run' => $measured['run'], 'measuring' => true], $api->handle('GET', 'status', ['measured' => '1'], [], [], self::ADMIN)->data());
         $lock?->release();
         // a broken cache file counts as no measurement
         file_put_contents("{$this->dir}/cache/status.json", 'x');
