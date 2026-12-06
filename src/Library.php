@@ -73,6 +73,13 @@ final class Library
         return $id->brand === 'lego' ? Legacy::meta($dir, $id->number, Files::list($dir)) : null;
     }
 
+    /** The URL a set folder is served under (no trailing slash). */
+    public function publicUrl(string $dir): string
+    {
+        $relative = substr($dir, strlen($this->dataDir) + 1);
+        return $this->publicPrefix . '/' . implode('/', array_map('rawurlencode', explode('/', $relative)));
+    }
+
     /** @return array<string, mixed>|null what the page shows of one set */
     public function info(string $dir, SetId $id): ?array
     {
@@ -87,7 +94,7 @@ final class Library
         }
         $listed = array_values(array_filter($meta->all('instruction'), fn (string $f): bool => in_array($f, $files, true)));
         $relative = substr($dir, strlen($this->dataDir) + 1);
-        $base = $this->publicPrefix . '/' . implode('/', array_map('rawurlencode', explode('/', $relative)));
+        $base = $this->publicUrl($dir);
         $sold = $meta->get('sold');
         return [
             'id' => $id->id(),

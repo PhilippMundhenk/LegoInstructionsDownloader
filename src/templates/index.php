@@ -63,6 +63,9 @@
                         </button>
                         <div class="card-menu-popover" role="menu" hidden>
                             <button class="card-menu-item card-rename" role="menuitem" type="button"><?= $t('menu.rename') ?></button>
+                            <?php foreach ($set['instructions'] as $i => $instr): ?>
+                                <a class="card-menu-item" role="menuitem" href="<?= $e($instr['pdf']) ?>" download><?= count($set['instructions']) === 1 ? $t('card.download_pdf') : $t('card.download_pdf_n', [$i + 1]) ?></a>
+                            <?php endforeach; ?>
                             <?php foreach ($set['links'] as $link): ?>
                                 <a class="card-menu-item" role="menuitem" href="<?= $e($link['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $e($link['label']) ?></a>
                             <?php endforeach; ?>
@@ -74,7 +77,7 @@
                 <?php if ($set['instructions'] !== []): ?>
                     <div class="instructions">
                     <?php foreach ($set['instructions'] as $i => $instr): ?>
-                        <a class="instruction" href="<?= $e($instr['pdf']) ?>" target="_blank" rel="noopener">
+                        <a class="instruction" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>">
                             <?php if ($instr['thumb'] !== null): ?>
                                 <img loading="lazy" src="<?= $e($instr['thumb']) ?>" alt="">
                             <?php else: ?>

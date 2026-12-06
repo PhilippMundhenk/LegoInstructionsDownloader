@@ -8,6 +8,7 @@
 | `src/templates/` | page markup, rendered by `Page`: `layout.php` (shared chrome) and one template per page |
 | `src/i18n/` | UI strings in en, de, es, fr, hi, zh |
 | `public/` | document root: `index.php`, `api.php`, `js/chrome.js` (menu, theme, language on every page), `js/app.js` (collection), `css/main.css`, icons |
+| `public/viewer.php`, `public/js/viewer.js`, `public/css/viewer.css` | the instructions viewer (#25); `public/vendor/pdfjs/` is the bundled pdf.js ([ADR 0003](adr/0003-bundled-pdfjs.md)) |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
 | `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |
 | `tools/catalog-bench.php` | measures the catalog on the full Rebrickable dumps (workflow *Catalog benchmark*) |
@@ -89,3 +90,15 @@ the menu (theme, language), toasts in `#status`, and the footer with the disclai
    (`.btn`, `.btn-primary`, `.icon-btn`, `.section-title`, `.card`, `.empty`, `.toast`) are shared.
 5. A browser test with `axe()` from `tests/e2e/fixtures.js` in light and dark, and a screen in
    `tools/screenshots.mjs` plus `docs/screenshots.md`.
+
+## Updating pdf.js
+
+pdf.js is bundled in `public/vendor/pdfjs/` (see its `README.md` for the version and
+[ADR 0003](adr/0003-bundled-pdfjs.md) for why). To update it, in an empty folder:
+
+    npm pack pdfjs-dist && tar -xzf pdfjs-dist-*.tgz
+
+then copy `package/legacy/build/pdf.min.mjs` and `pdf.worker.min.mjs`, `package/LICENSE` and
+`package/wasm/{openjpeg,jbig2,qcms_bg}.wasm` with their `LICENSE_*` files over the bundled ones,
+change the version in the `README.md` there, and let CI run the viewer tests. The folder is not
+linted or covered (`eslint.config.js`, `.c8rc.json` only look at `public/js/`).

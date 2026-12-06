@@ -115,10 +115,47 @@ final class Simulator
             }
         }
         if (str_ends_with($file, '.pdf')) {
-            return [200, 'application/pdf', "%PDF-1.4\n% simulated instructions $file\n%%EOF\n"];
+            return [200, 'application/pdf', self::pdf("simulated instructions $file")];
         }
         // always a PNG, also behind .jpg names: browsers sniff the type
         return [200, str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg', self::picture($file, $thumbnail)];
+    }
+
+    /**
+     * A real, small PDF for the viewer: $pages pages ("Step N", a growing stack of coloured blocks
+     * and the label), plain content streams, so a text search over the bytes finds the label.
+     */
+    public static function pdf(string $label, int $pages = 4): string
+    {
+        $label = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $label);
+        $kids = [];
+        $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+        for ($p = 1; $p <= $pages; $p++) {
+            $page = 2 + 2 * $p;
+            $kids[] = "$page 0 R";
+            $stream = "0.95 0.93 0.91 rg 0 0 420 560 re f\n";
+            for ($i = 0; $i < $p; $i++) {
+                [$r, $g, $b] = self::COLOURS[($p + $i) % 7];
+                $stream .= sprintf("%.2f %.2f %.2f rg 110 %d 200 50 re f\n", $r / 255, $g / 255, $b / 255, 60 + 52 * $i);
+            }
+            $stream .= "0.1 g BT /F1 30 Tf 30 505 Td (Step $p) Tj ET\nBT /F1 11 Tf 30 24 Td ($label) Tj ET\n";
+            $objects[$page] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 560] /Resources << /Font << /F1 3 0 R >> >> /Contents ' . ($page + 1) . ' 0 R >>';
+            $objects[$page + 1] = '<< /Length ' . strlen($stream) . " >>\nstream\n$stream" . 'endstream';
+        }
+        $objects[2] = '<< /Type /Pages /Count ' . $pages . ' /Kids [' . implode(' ', $kids) . '] >>';
+        ksort($objects);
+        $out = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $n => $body) {
+            $offsets[$n] = strlen($out);
+            $out .= "$n 0 obj\n$body\nendobj\n";
+        }
+        $xref = strlen($out);
+        $out .= "xref\n0 " . (count($objects) + 1) . "\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $out .= sprintf("%010d 00000 n \n", $offset);
+        }
+        return $out . "trailer\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
     }
 
     /**
@@ -214,7 +251,7 @@ final class Simulator
             return [404, 'text/plain', 'not found'];
         }
         if (str_ends_with($file, '.pdf')) {
-            return [200, 'application/pdf', "%PDF-1.4\n% simulated archive item $identifier\n%%EOF\n"];
+            return [200, 'application/pdf', self::pdf("simulated archive item $identifier")];
         }
         return [200, 'image/jpeg', (string) base64_decode(self::JPEG)];
     }

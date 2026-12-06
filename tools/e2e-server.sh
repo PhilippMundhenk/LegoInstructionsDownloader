@@ -22,7 +22,8 @@ alias.url = ( "/downloads/" => "$run/data/" )
 \$HTTP["url"] =~ "^/downloads/(config\\.json|locks/)" { url.access-deny = ( "" ) }
 mimetype.assign = ( ".css" => "text/css", ".js" => "text/javascript", ".svg" => "image/svg+xml",
   ".png" => "image/png", ".jpg" => "image/jpeg", ".pdf" => "application/pdf", ".txt" => "text/plain",
-  ".json" => "application/json", ".webmanifest" => "application/manifest+json" )
+  ".json" => "application/json", ".webmanifest" => "application/manifest+json",
+  ".mjs" => "text/javascript", ".wasm" => "application/wasm" )
 fastcgi.server = ( ".php" => ((
   "bin-path" => "$phpcgi",
   "socket" => "$run/php.sock",

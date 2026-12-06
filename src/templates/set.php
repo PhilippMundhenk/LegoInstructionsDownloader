@@ -39,6 +39,14 @@
         </div>
     </div>
 
+    <?php if ($set['instructions'] !== []): ?>
+    <p class="set-instructions">
+        <?php foreach ($set['instructions'] as $i => $instr): ?>
+            <a class="btn" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>"><?= $t('viewer.open_n', [$i + 1]) ?></a>
+        <?php endforeach; ?>
+    </p>
+    <?php endif; ?>
+
     <h3 class="set-parts-title"><?= $t('setpage.parts') ?></h3>
 <?php if ($parts === null || $parts['rows'] === []): ?>
     <p class="empty"><?= $t('setpage.no_parts') ?></p>

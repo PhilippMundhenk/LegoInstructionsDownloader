@@ -54,6 +54,17 @@ const SCREENS = [
     await page.goto(BASE + '/set.php?id=lego/6080');
     await page.waitForLoadState('networkidle');
   }],
+  // the instructions viewer (#25) on a page of a real (simulated) PDF
+  ['viewer', 'desktop', async (page) => {
+    await page.goto(BASE + '/viewer.php?id=lego/10001&doc=1&page=2');
+    await page.locator('#viewer-canvas:visible').waitFor();
+    await page.waitForLoadState('networkidle');
+  }],
+  ['viewer-phone', 'phone', async (page) => {
+    await page.goto(BASE + '/viewer.php?id=lego/10001&doc=1&page=3');
+    await page.locator('#viewer-canvas:visible').waitFor();
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await page.goto(BASE + '/catalog.php');
     await page.waitForLoadState('networkidle');

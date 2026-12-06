@@ -29,6 +29,12 @@ Advanced mode can ask for one source: `POST api.php?action=download` with `sourc
 `GET api.php?action=sources` lists the sources and whether they are on. The choice in the page waits
 for the advanced UI (#14).
 
+## Reading page scans (#25)
+
+`scans.pdf` made from scans (and `booklet.pdf` from photos) is a normal PDF for the instructions
+viewer. A set that has `scan-NNN.jpg` or `page-NNN.jpg` files but no PDF (for example when the
+booklet could not be made) is shown by the viewer page by page from these pictures.
+
 ## Other brands and sets added by hand (#21)
 
 Nanoblock, Blocki and most other brands have no machine-readable catalog or manual download that

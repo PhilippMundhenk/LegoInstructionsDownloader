@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Instructions viewer (#25): a booklet opens in the page (`viewer.php`) with the bundled pdf.js
+  (no CDN, works offline), big previous/next buttons, swipe and arrow keys, zoom and a page box; the
+  last page is remembered per set and per browser (localStorage); booklets made from page scans
+  and sets with scans only open too; *Download PDF* moved to the viewer, the set page and the card
+  menu. The simulator now serves real four-page PDFs. Nothing is stored on the server, so there is
+  nothing to migrate or backfill (`data-tag` is the hook for a bookmark per tag value, #20)
+
 ### Changed
 
 - New icon: a 2 x 2 sorting box of bricks on an open instruction booklet, in the page, favicon, PWA icons and social preview (#70)

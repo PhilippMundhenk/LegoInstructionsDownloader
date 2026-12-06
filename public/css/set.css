@@ -38,3 +38,6 @@
 .set-status.ok { color: var(--ok); }
 .set-status.err { color: var(--bad); }
 .set-parts-title { margin: 0 0 4px; }
+
+.set-instructions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.set-instructions .btn { text-decoration: none; }

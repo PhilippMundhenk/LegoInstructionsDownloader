@@ -14,9 +14,11 @@ test('shows sets of every earlier format after the migration', async ({ page }) 
   await expect(page.locator('#sold-count')).toHaveText('(1)');
   const v1 = page.locator('.card[data-id="lego/31099"]');
   await expect(v1.locator('.card-id')).toHaveText('#31099');
-  // duplicate language copies stay hidden, the canonical PDFs open
+  // duplicate language copies stay hidden, the canonical PDFs open in the viewer and download from the menu
   await expect(v1.locator('a.instruction')).toHaveCount(2);
-  await expect(v1.locator('a.instruction').first()).toHaveAttribute('href', '/downloads/sets/lego/31099/1100001.pdf');
+  await expect(v1.locator('a.instruction').first()).toHaveAttribute('href', 'viewer.php?id=lego%2F31099&doc=1');
+  await expect(v1.locator('a.card-menu-item[download]').first()).toHaveAttribute('href', '/downloads/sets/lego/31099/1100001.pdf');
+  await expect(v1.locator('a.card-menu-item[download]')).toHaveText(['Download PDF 1', 'Download PDF 2']);
   const pdf = await page.request.get('/downloads/sets/lego/31099/1100001.pdf');
   expect(pdf.status()).toBe(200);
   expect(await v1.locator('.card-image img').evaluate((img) => img.naturalWidth)).toBe(1);
@@ -28,7 +30,8 @@ test('reads old folders in place when they were not migrated', async ({ page }) 
   resetData({ migrate: false });
   await page.goto('/');
   await expect(cards(page).locator('.card-title')).toHaveText(['Train Station', 'Cute Pug', 'Propellerflugzeug']);
-  await expect(page.locator('.card[data-id="lego/31099"] a.instruction').first()).toHaveAttribute('href', '/downloads/31099/1100001.pdf');
+  await expect(page.locator('.card[data-id="lego/31099"] a.instruction').first()).toHaveAttribute('href', 'viewer.php?id=lego%2F31099&doc=1');
+  await expect(page.locator('.card[data-id="lego/31099"] a[download]').first()).toHaveAttribute('href', '/downloads/31099/1100001.pdf');
   await expect(page.locator('.card[data-id="lego/31099"] a.instruction')).toHaveCount(2);
 });
 

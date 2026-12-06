@@ -59,6 +59,16 @@ One set: its picture and details, the copies owned and its parts list.
 | --- | --- |
 | ![A set's page, light](screenshots/set-light.png) | ![A set's page, dark](screenshots/set-dark.png) |
 
+## Instructions viewer
+
+A booklet in the built-in viewer: the page fits the screen, with big buttons to turn it on both
+sides, a box to jump to a page and zoom. On a phone a swipe turns the page.
+
+| Light | Dark |
+| --- | --- |
+| ![The viewer, light](screenshots/viewer-light.png) | ![The viewer, dark](screenshots/viewer-dark.png) |
+| ![The viewer on a phone, light](screenshots/viewer-phone-light.png) | ![The viewer on a phone, dark](screenshots/viewer-phone-dark.png) |
+
 ## Catalog
 
 The local catalog from Rebrickable's downloads: when it was fetched, how much it holds, the
