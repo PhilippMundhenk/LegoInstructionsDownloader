@@ -28,7 +28,7 @@ final class TagsTest extends TestCase
 
     public function testSlugsWithoutIconv(): void
     {
-        $this->assertSame('raeume', Tags::slug('Räume'));
+        $this->assertSame('raume', Tags::slug('Räume'));
         $this->assertSame('wohnzimmer-chateau-ssss-lodz', Tags::slug(' Wohnzimmer / Château ßß Łódź '));
         $this->assertSame('', Tags::slug('中文'));
         // a name without latin letters still gets a file
@@ -44,8 +44,8 @@ final class TagsTest extends TestCase
         $api = \Studstash\Api::fromConfig(\Studstash\Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_LOG_FILE' => "{$this->dir}/app.log"]), new \Studstash\I18n('en'));
         $r = $api->handle('POST', 'tag_group_add', ['name' => 'Räume', 'mandatory' => '1'], ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'x'], [], [\Studstash\Mode::COOKIE => 'advanced']);
         $this->assertSame(200, $r->status, $r->body);
-        $this->assertSame('raeume', $r->data()['slug']);
-        $this->assertSame("name: Räume\nmandatory: yes\n", file_get_contents("{$this->dir}/tags/raeume.txt"));
+        $this->assertSame('raume', $r->data()['slug']);
+        $this->assertSame("name: Räume\nmandatory: yes\n", file_get_contents("{$this->dir}/tags/raume.txt"));
     }
 
     public function testGroupsAndValues(): void

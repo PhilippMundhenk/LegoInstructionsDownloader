@@ -67,13 +67,14 @@ final class Tags
     }
 
     /**
-     * A file name for a group name: "Wohnzimmer Äpfel" gives "wohnzimmer-aepfel". Plain PHP: the
+     * A file name for a group name: "Wohnzimmer Äpfel" gives "wohnzimmer-apfel". Plain PHP: the
      * image has no iconv extension (#117: iconv() there was an undefined function, an empty HTTP 500).
      */
     public static function slug(string $name): string
     {
         $name = strtr(mb_strtolower($name), [
-            'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'æ' => 'ae', 'ø' => 'o', 'œ' => 'oe', 'å' => 'a', 'ł' => 'l', 'đ' => 'd', 'ð' => 'd', 'þ' => 'th',
+            // as iconv's transliteration did before (#117), so names of existing groups give the same file
+            'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss', 'æ' => 'ae', 'ø' => 'o', 'œ' => 'oe', 'å' => 'a', 'ł' => 'l', 'đ' => 'd', 'ð' => 'd', 'þ' => 'th',
             'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ā' => 'a', 'ą' => 'a', 'ç' => 'c', 'ć' => 'c', 'č' => 'c', 'ď' => 'd',
             'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ē' => 'e', 'ę' => 'e', 'ě' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
             'ñ' => 'n', 'ń' => 'n', 'ň' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ő' => 'o', 'ř' => 'r', 'ś' => 's', 'š' => 's',

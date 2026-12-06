@@ -19,20 +19,14 @@ final class ApiGuard
         try {
             return $handler();
         } catch (\Throwable $e) {
-            $log ??= self::log();
+            try {
+                $log ??= new Log(Config::load()->logFile());
+            } catch (\Throwable) {
+                // not even the configuration: the answer still goes out
+            }
             $where = basename($e->getFile()) . ':' . $e->getLine();
             $log?->line($scope, 'ERROR: ' . get_class($e) . ': ' . $e->getMessage() . " ($where)");
             return Response::json(500, ['ok' => false, 'error' => sprintf(self::MESSAGE, $e->getMessage()), 'kind' => 'server_error']);
-        }
-    }
-
-    /** The log of the configuration, when even that can be read. */
-    private static function log(): ?Log
-    {
-        try {
-            return new Log(Config::load()->logFile());
-        } catch (\Throwable) {
-            return null;
         }
     }
 
@@ -43,9 +37,7 @@ final class ApiGuard
      */
     public static function send(Response $response, ?\Closure $header = null): void
     {
-        $header ??= static function (string $line, bool $replace, int $code): void {
-            header($line, $replace, $code);
-        };
+        $header ??= header(...);
         $header('Content-Type: ' . $response->contentType, true, $response->status);
         $header('X-Content-Type-Options: nosniff', true, 0);
         $header('Cache-Control: no-store', true, 0);
