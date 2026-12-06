@@ -175,6 +175,19 @@ const SCREENS = [
     await page.goto(BASE + '/stats.php');
     await page.waitForLoadState('networkidle');
   }],
+  // wishlist (#27): wanted sets apart from owned ones, advanced mode shows "Got it" and "Remove"
+  ['wishlist', 'desktop', async (page) => {
+    await advanced(page);
+    const add = (set, name, note) => fetch(`${BASE}/wishlist-api.php?action=add`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN }, body: new URLSearchParams({ set_id: set, name, note }).toString() });
+    await add('10020', 'Sample Rescue Boat', 'for the birthday');
+    await add('10021', 'Sample Dragon', 'from Grandma');
+    await page.goto(BASE + '/wishlist.php');
+    await page.waitForLoadState('networkidle');
+  }],
+  ['wishlist-share', 'phone', async (page) => {
+    await page.goto(BASE + '/wishlist-share.php');
+    await page.waitForLoadState('networkidle');
+  }],
   ['catalog', 'desktop', async (page) => {
     await advanced(page); // the editing forms (#14)
     await page.goto(BASE + '/catalog.php');

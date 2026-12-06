@@ -42,6 +42,10 @@ final class QueueWorker
             return $chain === null ? null : new Downloader($library, $chain, $http, $log, $sets);
         };
         $after = function (SetId $id, array $job) use ($config, $library, $catalog, $log): void {
+            if ($job['origin'] === 'wishlist') {
+                // it arrived: it is owned now, not wanted
+                (new Wishlist($config->dataDir, $log))->remove($id->id());
+            }
             if ($job['quantity'] > 1) {
                 // the copies of an import; never replaces a number somebody set
                 $library->change($id->id(), function (Meta $meta) use ($job): void {

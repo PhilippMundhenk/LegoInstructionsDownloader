@@ -50,7 +50,7 @@ final class Backup
             }
         }
         $file = (string) array_pop($parts);
-        if ($parts === [] && ($file === 'config.json' || $file === self::MANIFEST)) {
+        if ($parts === [] && ($file === 'config.json' || $file === self::MANIFEST || $file === 'wishlist.tsv')) {
             return ['media' => false, 'group' => $file];
         }
         $legacy = count($parts) === 1 && preg_match('/^[0-9]{1,8}$/', $parts[0]) === 1;
@@ -91,6 +91,7 @@ final class Backup
             }
         };
         $add('config.json');
+        $add('wishlist.tsv');
         foreach ($this->list('') as $top) {
             if (is_link($this->dataDir . '/' . $top)) {
                 continue;
