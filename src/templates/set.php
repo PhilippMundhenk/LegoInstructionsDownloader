@@ -96,8 +96,10 @@
                 <?php if ($row['spare']): ?><span class="spare"><?= $t('setpage.spare') ?></span><?php endif; ?>
             </div>
             <div class="part-missing">
+                <?php if ($advanced): /* marking parts as missing changes data (#14, #81) */ ?>
                 <button class="btn btn-small missing-toggle" type="button" aria-pressed="<?= $lost > 0 ? 'true' : 'false' ?>"<?= $data ?>><?= $t('missing.mark') ?></button>
-                <?php if ($lost > 0 && $max > 1): ?>
+                <?php endif; ?>
+                <?php if ($lost > 0 && $max > 1 && $advanced): ?>
                     <label class="missing-count"><input type="number" min="0" max="<?= (int) $max ?>" step="1" value="<?= (int) $lost ?>"<?= $data ?>> <?= $t('missing.of', [$max]) ?></label>
                 <?php elseif ($lost > 0): ?>
                     <span class="missing-count"><?= $t('missing.n', [$lost]) ?></span>

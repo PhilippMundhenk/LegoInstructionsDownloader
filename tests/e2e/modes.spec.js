@@ -62,7 +62,7 @@ test('the server refuses changes in simple mode', async ({ page }) => {
   await expect(page.locator('#catalog-refresh')).toBeDisabled();
   // part corrections and loose parts (#47, #81): no forms, and the server refuses them
   await expect(page.locator('.corrections-form')).toHaveCount(0);
-  for (const [action, data] of [['lot_create', { name: 'Bulk lot' }], ['spares', { set_id: 'lego/30640', count: '0' }], ['fig_add', { name: 'A figure' }]]) {
+  for (const [action, data] of [['lot_create', { name: 'Bulk lot' }], ['spares', { set_id: 'lego/30640', count: '0' }], ['fig_add', { name: 'A figure' }], ['missing', { set_id: 'lego/30640', part: '3001', color: '4', count: '1' }]]) {
     const res = await page.request.post(`/parts-api.php?action=${action}`, form(data));
     expect(res.status(), action).toBe(403);
   }
@@ -71,6 +71,7 @@ test('the server refuses changes in simple mode', async ({ page }) => {
   await expect(page.locator('form.corrections-form')).toHaveCount(0);
   await page.goto('/set.php?id=lego/30640');
   await expect(page.locator('.corrections-form')).toHaveCount(0);
+  await expect(page.locator('.missing-toggle')).toHaveCount(0);
 });
 
 test('without a PIN the menu switches to advanced mode and back', async ({ page }) => {
