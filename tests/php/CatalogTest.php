@@ -139,8 +139,8 @@ final class CatalogTest extends TestCase
     {
         $this->installCatalog();
         $colors = $this->catalog->partColors('3001');
-        sort($colors);
-        $this->assertSame(['0', '1', '14', '4', '71'], $colors);
+        sort($colors, SORT_NUMERIC);
+        $this->assertSame(['0', '1', '4', '14', '71'], $colors);
         $this->assertSame(['14'], $this->catalog->partColors('3626c'));
         $this->assertSame([], $this->catalog->partColors('nope'));
         $this->assertSame([['59', 'Minifig Heads', '3626c'], ['60', 'Minifig Upper Body', '973c01'], ['61', 'Minifig Lower Body', '970c00']], array_map(fn (array $c): array => [$c['id'], $c['name'], $c['sample']], $this->catalog->minifigCategories()));

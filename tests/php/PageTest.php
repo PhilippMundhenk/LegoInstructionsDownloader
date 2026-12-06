@@ -134,7 +134,7 @@ final class PageTest extends TestCase
         }
         $this->assertStringContainsString('<main id="main">Sets &lt;b&gt;</main>', $html);
         $this->assertStringContainsString('<title>Teile · Studstash</title>', $html);
-        $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
+        $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/match.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
         $this->assertStringNotContainsString('aria-current', $html);
     }
 
