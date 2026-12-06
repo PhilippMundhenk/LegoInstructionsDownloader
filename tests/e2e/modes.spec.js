@@ -22,7 +22,7 @@ test('simple mode is the default: add, browse and open, nothing that changes dat
   await expect(page.locator('.card-menu')).toHaveCount(0);
   await expect(page.locator('#show-sold')).toHaveCount(0);
   await expect(page.locator('#add-open')).toBeVisible();
-  await expect(page.locator('.card[data-id="lego/31099"] a.instruction').first()).toHaveAttribute('href', /\.pdf$/);
+  await expect(page.locator('.card[data-id="lego/31099"] a.instruction').first()).toHaveAttribute('href', /^viewer\.php\?id=lego%2F31099/);
   // search still works, and the sold set stays hidden even with the old cookie
   await page.context().addCookies([{ name: 'show_sold', value: '1', url: 'http://127.0.0.1:8864/' }]);
   await page.reload();

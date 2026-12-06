@@ -89,27 +89,21 @@ export async function axe(page, what) {
 }
 
 /**
- * Runs an action that makes the page reload itself (window.location.reload) and waits for the new
- * page. The reload request is held until the coverage of the old page is saved, so the code that
- * ran just before the reload counts.
+ * Runs an action that makes the page reload itself (window.location.reload) and loads the new page.
+ * The page's own reload is cancelled (ERR_ABORTED keeps the old document), so the coverage of the
+ * code that ran just before it is saved by goto() before the page is loaded again.
  */
 export async function reloadedBy(page, action) {
-  let release;
-  const held = new Promise((r) => { release = r; });
   const isPage = (url) => url.pathname === '/' || (url.pathname.endsWith('.php') && !url.pathname.endsWith('/api.php'));
   let seen;
   const requested = new Promise((r) => { seen = r; });
-  await page.route(isPage, async (route) => {
+  await page.route(isPage, (route) => {
     seen();
-    await held;
-    await route.continue();
+    return route.abort('aborted');
   }, { times: 1 });
-  const loaded = page.waitForEvent('load');
   await action();
   await requested;
-  await page.coverageSnapshot();
-  release();
-  await loaded;
+  await page.goto(page.url());
 }
 
 export const test = base.extend({
@@ -137,7 +131,6 @@ export const test = base.extend({
         return original(...args);
       };
     }
-    page.coverageSnapshot = snapshot;
     await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await use(page);
     expect(errors, 'no script errors on the page').toEqual([]);
