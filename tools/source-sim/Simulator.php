@@ -33,6 +33,9 @@ final class Simulator
     private const COLOURS = [[0xC6, 0x28, 0x28], [0x2A, 0x6F, 0xDB], [0xFF, 0xC8, 0x3D], [0x2E, 0x7D, 0x32], [0xF5, 0x7C, 0x00], [0x6A, 0x1B, 0x9A], [0x45, 0x5A, 0x64], [0xF4, 0xF4, 0xF4]];
 
     /** When the simulated dumps were built, sent as Last-Modified. */
+    /** How long a picture below /slow/ takes (#118). */
+    public const SLOW_MS = 1500;
+
     public const DUMP_DATE = 'Sat, 05 Dec 2026 07:12:00 GMT';
 
     /** @var array<string, array<string, mixed>> */
@@ -76,17 +79,21 @@ final class Simulator
         if (preg_match('#^/cdn/product-assets/product\.(bi\.core\.\w{3}|img\.pri)/([\w.-]+)$#', $path, $m)) {
             return $this->asset($m[2], $m[1] !== 'img.pri');
         }
-        if (preg_match('#^/(?:(broken|corrupt|wrongcols)/)?media/downloads/([a-z_]+)\.csv\.gz$#', $path, $m)) {
+        if (preg_match('#^/(?:(broken|corrupt|wrongcols|slow)/)?media/downloads/([a-z_]+)\.csv\.gz$#', $path, $m)) {
             return $this->dump($m[2], $m[1], $base . ($m[1] !== '' ? "/{$m[1]}" : ''), $method);
         }
-        // the catalog's pictures, always PNGs behind .jpg names: parts, minifigures, sets
-        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/parts/elements/([\w.-]+?)-(-?\d+)\.jpg$#', $path, $m)) {
+        // the catalog's pictures, always PNGs behind .jpg names: parts, minifigures, sets; below /slow/
+        // each takes SLOW_MS, like a CDN under load (#118)
+        if (str_starts_with($path, '/slow/media/') && !str_starts_with($path, '/slow/media/downloads/')) {
+            usleep(self::SLOW_MS * 1000);
+        }
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/parts/elements/([\w.-]+?)-(-?\d+)\.jpg$#', $path, $m)) {
             return [200, 'image/jpeg', $this->partPicture($m[1])];
         }
-        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/sets/(fig-[\w.-]+)\.jpg$#', $path)) {
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/sets/(fig-[\w.-]+)\.jpg$#', $path)) {
             return [200, 'image/jpeg', self::minifigPicture()];
         }
-        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols)/)?media/sets/([\w.-]+\.jpg)$#', $path, $m)) {
+        if (preg_match('#^/(?:(?:broken|corrupt|wrongcols|slow)/)?media/sets/([\w.-]+\.jpg)$#', $path, $m)) {
             return [200, 'image/jpeg', self::picture($m[1], false)];
         }
         return [404, 'text/plain', 'not found'];
