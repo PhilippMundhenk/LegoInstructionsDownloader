@@ -29,6 +29,9 @@ const dataJson = (title, versions) => JSON.stringify({ hits: { hits: [{ _source:
 export function resetData({ migrate = true, extra = 0 } = {}) {
   rmSync(DATA, { recursive: true, force: true });
   mkdirSync(DATA, { recursive: true });
+  // every test reads only its own log lines
+  mkdirSync(dirname(LOG), { recursive: true });
+  writeFileSync(LOG, '');
   // v1: data.json names the canonical PDFs; the 110001x copies are another region's duplicates
   put('31099/data.json', dataJson('Propellerflugzeug', [
     { building_instructions: [

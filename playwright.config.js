@@ -15,6 +15,8 @@ export default defineConfig({
   workers: 1, // one data folder for all tests
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // a hang (e.g. a server that does not stop) fails fast instead of eating the CI job
+  globalTimeout: 10 * 60 * 1000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }], ['list']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
