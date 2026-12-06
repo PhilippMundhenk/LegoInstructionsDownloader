@@ -92,9 +92,11 @@ jobs:
       - name: TEMPORARY size of the previous (Debian) image
         continue-on-error: true
         run: |
-          docker pull ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
-          docker image ls ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
-          size=$(docker image inspect ghcr.io/philippmundhenk/legoinstructionsdownloader:latest --format '{{.Size}}')
+          git fetch --depth=1 origin main
+          git archive FETCH_HEAD Dockerfile start.sh public src bin | (mkdir /tmp/old && tar -x -C /tmp/old)
+          docker build -t studstash:old /tmp/old
+          docker image ls studstash:old
+          size=$(docker image inspect studstash:old --format '{{.Size}}')
           echo "Previous image size: $((size / 1000000)) MB ($size bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Smoke test
         run: sh tools/container-smoke.sh studstash:ci
