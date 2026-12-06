@@ -11,3 +11,10 @@ All notable changes to this project are documented here. The format follows
 - Studstash icon (hand-drawn SVG), favicon, apple-touch and web app icons, web app manifest,
   social preview, and `docs/BRANDING.md` with the light and dark palette and its WCAG AA contrast
   values (#10)
+- `SECURITY.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `docs/DESIGN.md`, issue templates, `CODEOWNERS`
+  and `.gitattributes` (#9)
+
+### Changed
+
+- The product is now called Studstash; the README is written for end users, states what works
+  today and points to issue #1 for the plan, and carries the independence disclaimer (#9)
