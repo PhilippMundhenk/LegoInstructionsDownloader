@@ -1,0 +1,10 @@
+{
+  "sort.label": "Order",
+  "sort.number": "Set number",
+  "sort.name": "Name",
+  "sort.brand": "Brand",
+  "sort.year": "Year, newest first",
+  "sort.theme": "Theme",
+  "sort.pieces": "Pieces, most first",
+  "sort.added": "Recently added"
+}

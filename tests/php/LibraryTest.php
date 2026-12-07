@@ -24,7 +24,7 @@ final class LibraryTest extends TestCase
         foreach (['nanoblock/NBH-1', 'sluban/S-1', 'ghost/G-1', 'lego/31099'] as $id) {
             $this->file("sets/$id/set.txt", "name: x\n");
         }
-        $this->assertSame(['ghost', 'LEGO', 'Nanoblock', 'Sluban'], array_column($this->lib->list(), 'brand_name'));
+        $this->assertSame(['LEGO', 'ghost', 'Nanoblock', 'Sluban'], array_column($this->lib->list(), 'brand_name'));
     }
 
     public function testSetWithoutInstructionsSaysSoAndNamesWhereToLook(): void

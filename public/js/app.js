@@ -522,11 +522,14 @@
     // search, brand filter (#61), tag filter and the sold sets go to the server, which pages the answer
     const brandFilter = document.getElementById('brand-filter');
     const tagFilter = document.getElementById('tag-filter');
+    // the order (#151): advanced mode, remembered in this browser through a cookie the server reads too
+    const sortOrder = document.getElementById('sort-order');
     function pageUrl(offset) {
         const p = new URLSearchParams({ fragment: '1', offset: String(offset) });
         if (search.value.trim() !== '') p.set('q', search.value);
         if (brandFilter && brandFilter.value !== '') p.set('brand', brandFilter.value);
         if (tagFilter && tagFilter.value !== '') p.set('tag', tagFilter.value);
+        if (sortOrder) p.set('sort', sortOrder.value);
         return 'index.php?' + p.toString();
     }
     function addCards(html) {
@@ -592,6 +595,10 @@
     });
     if (brandFilter) brandFilter.addEventListener('change', applyFilters);
     if (tagFilter) tagFilter.addEventListener('change', applyFilters);
+    if (sortOrder) sortOrder.addEventListener('change', () => {
+        document.cookie = 'sets_sort=' + sortOrder.value + '; path=/; max-age=' + (365 * 24 * 3600) + '; samesite=lax';
+        applyFilters();
+    });
     if (justAdded.length > 0) showJustAdded();
 
     // ---- the tag dialog for one set (card menu) or the selected ones (#20) ----

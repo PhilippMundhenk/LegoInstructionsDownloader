@@ -5,6 +5,8 @@
  *
  * @var list<array<string, mixed>> $sets the cards of the first page
  * @var list<array<string, mixed>> $allSets every set (the filters)
+ * @var string $sort the order of the cards (#151)
+ * @var list<string> $sorts the orders to choose from in advanced mode
  * @var ?int $next the offset of the next page, null on the last one
  * @var string $moreUrl the no-script link to a page with more cards
  * @var ?array{kind: string, detail: string} $diag
@@ -30,6 +32,14 @@
             <option value=""><?= $t('brands.all') ?></option>
             <?php foreach ($setBrands as $slug => $name): ?>
             <option value="<?= $e($slug) ?>"><?= $e($name) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
+        <?php if ($advanced): /* the order of the cards; simple mode keeps the number order (#151) */ ?>
+        <label class="visually-hidden" for="sort-order"><?= $t('sort.label') ?></label>
+        <select id="sort-order">
+            <?php foreach ($sorts as $key): ?>
+            <option value="<?= $e($key) ?>"<?= $key === $sort ? ' selected' : '' ?>><?= $t("sort.$key") ?></option>
             <?php endforeach; ?>
         </select>
         <?php endif; ?>
