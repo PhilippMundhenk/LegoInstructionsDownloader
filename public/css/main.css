@@ -582,28 +582,30 @@ input[type="checkbox"] {
 
 .card-image {
   position: relative;
-  aspect-ratio: 4 / 3;
   padding: var(--plate-gap) var(--plate-gap) 0;
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
-/* the plate (#126, #127): white; in dark mode inset, rounded and dimmed (tokens above). Every
-   picture, also a dark-backed one, sits in it with the same padding and uses its height */
+/* the plate (#126, #127, #161): white; in dark mode inset, rounded and dimmed (tokens above). One fixed
+   picture height for every card: the picture (portrait, landscape, transparent or dark-backed) sits
+   inside the plate with the same padding, scaled to fit and centred, never cropped */
 .card-image-link {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
-  padding: 8px;
+  aspect-ratio: 4 / 3;
   border-radius: var(--plate-radius);
   overflow: hidden;
   filter: var(--plate-filter);
 }
 
 .card-image-link img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
   border-radius: 4px;
 }
 
@@ -612,10 +614,18 @@ input[type="checkbox"] {
 /* text on the white plate keeps light-theme colours in both themes, so it stays readable */
 .no-image { color: #6B6B6B; font-size: 13px; }
 
+/* below the picture (#161) */
+.card-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 8px 10px 0;
+}
+
 .brand-badge,
 .sold-badge {
-  position: absolute;
-  top: 16px;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
@@ -624,16 +634,12 @@ input[type="checkbox"] {
 }
 
 .brand-badge {
-  left: 16px;
   background: var(--card);
   color: var(--fg);
   border: 1px solid var(--line);
 }
 
 .copies-badge {
-  position: absolute;
-  left: 16px;
-  top: 46px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--primary);
@@ -652,9 +658,6 @@ input[type="checkbox"] {
 .card-link:hover { text-decoration: underline; }
 
 .incomplete-badge {
-  position: absolute;
-  right: 16px;
-  top: 46px;
   padding: 2px 8px;
   border: 1px solid var(--bad);
   border-radius: 999px;
@@ -668,7 +671,6 @@ input[type="checkbox"] {
 .incomplete-badge:hover { text-decoration: underline; }
 
 .sold-badge {
-  right: 16px;
   background: var(--fg);
   color: var(--card);
 }
@@ -770,10 +772,7 @@ input[type="checkbox"] {
 }
 
 /* the booklets as a strip over the bottom of the picture (#127) */
-.card-image .instructions {
-  position: absolute;
-  left: 16px;
-  bottom: 8px;
+.card-extras .instructions {
   display: flex;
   gap: 6px;
 }
@@ -783,8 +782,8 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 50px;
+  width: 28px;
+  height: 36px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -815,9 +814,6 @@ input[type="checkbox"] {
 
 /* no booklets: a small badge where the strip would be (#127) */
 .instructions-empty {
-  position: absolute;
-  left: 16px;
-  bottom: 8px;
   padding: 2px 8px;
   background: var(--card);
   border: 1px solid var(--line);
