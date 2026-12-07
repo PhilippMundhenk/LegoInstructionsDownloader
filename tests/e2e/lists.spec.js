@@ -61,6 +61,7 @@ test('pictures in view load at once, the others lazily', async ({ page }) => {
   const result = await page.evaluate(() => {
     const box = document.createElement('div');
     box.innerHTML = '<img id="near" alt="" width="10" height="10"><div style="height:6000px"></div><img id="far" alt="" width="10" height="10"><img id="marked" loading="eager" alt="">';
+    box.style.cssText = 'position:absolute;top:0;left:0;display:block';
     document.body.prepend(box);
     window.StudstashLists.pictures(box);
     const get = (id) => [box.querySelector('#' + id).getAttribute('fetchpriority'), box.querySelector('#' + id).getAttribute('loading')];
