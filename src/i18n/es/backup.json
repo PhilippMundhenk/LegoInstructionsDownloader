@@ -7,7 +7,6 @@
   "backup.export_size": "La copia ocupa unos %s en %d archivos; con PDF e imágenes, unos %s más en %d archivos más.",
   "backup.copy_note": "También puedes copiar la carpeta de datos con el explorador de archivos: son archivos normales.",
   "backup.restore_title": "Restaurar",
-  "backup.restore_simple": "Restaurar cambia tus datos, así que necesita el modo avanzado. Cambia al modo avanzado en el menú.",
   "backup.restore_intro": "Elige un zip de copia hecho por Studstash. Primero se comprueba y ves qué cambiaría; no se escribe nada hasta que confirmes. Los archivos de la copia que difieren de los tuyos solo se reemplazan si lo pides.",
   "backup.file_label": "Zip de la copia",
   "backup.check": "Comprobar la copia",

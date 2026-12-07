@@ -39,10 +39,12 @@ final class SettingsPageTest extends TestCase
     public function testSimpleModeAndPins(): void
     {
         $simple = $this->render([]);
-        $this->assertStringContainsString('The settings can be changed in advanced mode.', $simple);
+        $this->assertStringContainsString('These are the settings of this Studstash.', $simple);
         $this->assertStringNotContainsString('<form id="pin-change"', $simple);
-        $this->assertStringContainsString('data-key="delay_ms" readonly>', $simple);
-        $this->assertStringContainsString('data-key="brickinstructions" disabled>', $simple);
+        // plain values, no disabled or read-only inputs (#130)
+        $this->assertStringContainsString('<p class="setting-value" id="setting-sources-brickinstructions">', $simple);
+        $this->assertStringNotContainsString('disabled', $simple);
+        $this->assertStringNotContainsString('<input', $simple);
         $this->assertStringNotContainsString('href="settings.php"', $simple);
         $pin = new Mode('2468');
         file_put_contents("{$this->dir}/config.json", '{"admin": {"pin": "2468"}}');

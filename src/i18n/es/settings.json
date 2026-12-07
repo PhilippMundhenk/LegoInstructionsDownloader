@@ -1,7 +1,7 @@
 {
   "settings.title": "Ajustes",
   "settings.intro": "Todos los ajustes de config.json en la carpeta de datos. Un cambio se guarda al momento. Los ajustes del entorno del contenedor se muestran pero no se pueden cambiar aquí.",
-  "settings.intro_simple": "Los ajustes se pueden cambiar en el modo avanzado.",
+  "settings.intro_simple": "Estos son los ajustes de este Studstash.",
   "settings.environment": "entorno",
   "settings.container": "configuración del contenedor",
   "settings.saved": "Guardado.",
@@ -41,5 +41,7 @@
   "settings.pin_new": "PIN nuevo",
   "settings.pin_hint": "De 4 a 12 cifras; déjalo vacío para quitar el PIN.",
   "settings.pin_save": "Guardar PIN",
-  "settings.pin_format": "Un PIN tiene de 4 a 12 cifras."
+  "settings.pin_format": "Un PIN tiene de 4 a 12 cifras.",
+  "settings.on": "Activado",
+  "settings.off": "Desactivado"
 }

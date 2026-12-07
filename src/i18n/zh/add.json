@@ -36,7 +36,7 @@
   "add.searching": "正在目录中查找“%s”…",
   "add.search_question": "是其中一个吗？点一下你的套装。",
   "add.search_none": "没有找到“%s”。换个词试试，或输入盒子上的编号。",
-  "add.search_no_catalog": "按名称搜索需要目录。请在高级模式的“目录”页面下载，或输入盒子上的编号。",
+  "add.search_no_catalog": "按名称搜索需要目录，目录还没有下载。请输入盒子上的编号。",
   "add.search_year": "年份",
   "add.search_all_years": "所有年份"
 }

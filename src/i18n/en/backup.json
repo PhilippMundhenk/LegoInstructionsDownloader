@@ -7,7 +7,6 @@
   "backup.export_size": "The backup is about %s in %d files; with PDFs and pictures about %s in %d more files.",
   "backup.copy_note": "You can also just copy the data folder with a file manager: it is made of plain files.",
   "backup.restore_title": "Restore",
-  "backup.restore_simple": "Restoring changes your data, so it needs advanced mode. Switch to advanced mode in the menu.",
   "backup.restore_intro": "Choose a backup zip made by Studstash. It is checked first and you see what would change; nothing is written before you confirm. Files that are in the backup and differ from yours are only replaced when you ask for it.",
   "backup.file_label": "Backup zip",
   "backup.check": "Check the backup",

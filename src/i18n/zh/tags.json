@@ -3,7 +3,7 @@
   "tags.title": "标签",
   "tags.intro": "标签组用来整理你的套装，例如放在哪里、是否已拼好。可以把某个组设为新套装必填，添加时就会询问。",
   "tags.none": "还没有标签组。在下方创建第一个。",
-  "tags.none_simple": "还没有标签组。标签组在高级模式中创建。",
+  "tags.none_simple": "还没有标签组。",
   "tags.mandatory": "新套装必填",
   "tags.mandatory_hint": "新套装必填（添加时会询问）",
   "tags.remove_group": "删除组",

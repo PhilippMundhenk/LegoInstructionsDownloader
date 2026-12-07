@@ -3,7 +3,7 @@
   "tags.title": "Tags",
   "tags.intro": "Tag groups sort your sets, for example where they are or whether they are built. A group can be required for new sets; the add dialog then asks for it.",
   "tags.none": "No tag groups yet. Create the first one below.",
-  "tags.none_simple": "No tag groups yet. They are made in advanced mode.",
+  "tags.none_simple": "No tag groups yet.",
   "tags.mandatory": "Required for new sets",
   "tags.mandatory_hint": "Required for new sets (the add dialog asks)",
   "tags.remove_group": "Delete group",

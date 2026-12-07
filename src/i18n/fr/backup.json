@@ -7,7 +7,6 @@
   "backup.export_size": "La sauvegarde fait environ %s en %d fichiers ; avec les PDF et les images, environ %s de plus en %d fichiers.",
   "backup.copy_note": "Vous pouvez aussi copier le dossier de données avec un gestionnaire de fichiers : ce sont des fichiers ordinaires.",
   "backup.restore_title": "Restaurer",
-  "backup.restore_simple": "Restaurer modifie vos données, donc il faut le mode avancé. Passez en mode avancé dans le menu.",
   "backup.restore_intro": "Choisissez un zip de sauvegarde créé par Studstash. Il est d'abord vérifié et vous voyez ce qui changerait ; rien n'est écrit avant votre confirmation. Les fichiers de la sauvegarde qui diffèrent des vôtres ne sont remplacés que si vous le demandez.",
   "backup.file_label": "Zip de sauvegarde",
   "backup.check": "Vérifier la sauvegarde",

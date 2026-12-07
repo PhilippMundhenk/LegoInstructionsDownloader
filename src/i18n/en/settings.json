@@ -1,7 +1,7 @@
 {
   "settings.title": "Settings",
   "settings.intro": "Every setting of config.json in the data folder. A change is saved at once. Settings made by the container's environment are shown but cannot be changed here.",
-  "settings.intro_simple": "The settings can be changed in advanced mode.",
+  "settings.intro_simple": "These are the settings of this Studstash.",
   "settings.environment": "environment",
   "settings.container": "container setup",
   "settings.saved": "Saved.",
@@ -41,5 +41,7 @@
   "settings.pin_new": "New PIN",
   "settings.pin_hint": "4 to 12 digits; leave it empty to remove the PIN.",
   "settings.pin_save": "Save PIN",
-  "settings.pin_format": "A PIN has 4 to 12 digits."
+  "settings.pin_format": "A PIN has 4 to 12 digits.",
+  "settings.on": "On",
+  "settings.off": "Off"
 }

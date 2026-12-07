@@ -3,7 +3,7 @@
   "tags.title": "Étiquettes",
   "tags.intro": "Les groupes d'étiquettes classent tes sets, par exemple où ils se trouvent ou s'ils sont montés. Un groupe peut être obligatoire pour les nouveaux sets ; la fenêtre d'ajout le demande alors.",
   "tags.none": "Pas encore de groupe d'étiquettes. Crée le premier ci-dessous.",
-  "tags.none_simple": "Pas encore de groupe d'étiquettes. On les crée en mode avancé.",
+  "tags.none_simple": "Aucun groupe d'étiquettes pour l'instant.",
   "tags.mandatory": "Obligatoire pour les nouveaux sets",
   "tags.mandatory_hint": "Obligatoire pour les nouveaux sets (la fenêtre le demande)",
   "tags.remove_group": "Supprimer le groupe",

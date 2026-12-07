@@ -1,7 +1,7 @@
 {
   "import.title": "Sammlung importieren",
   "footer.import": "Import",
-  "import.simple_only": "Beim Import werden Sets hinzugefügt, deshalb gibt es ihn nur im erweiterten Modus. Wechsle im Menü in den erweiterten Modus.",
+  "import.simple_only": "Der Import fügt Sets hinzu und ist hier nicht verfügbar.",
   "import.intro": "Hole die Sets, die du schon besitzt, aus Rebrickable (CSV), Brickset (CSV), BrickLink (XML) oder einer einfachen Liste von Set-Nummern. Du siehst zuerst, was neu ist; Sets, die du schon hast, bleiben unberührt. Die neuen werden im Hintergrund nacheinander geladen.",
   "import.file_label": "Datei (CSV, XML oder Text)",
   "import.text_label": "Oder eine Liste einfügen (eine Nummer pro Zeile, danach optional die Anzahl der Exemplare)",

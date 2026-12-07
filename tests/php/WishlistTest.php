@@ -242,7 +242,7 @@ final class WishlistTest extends TestCase
         $this->assertStringNotContainsString('<b>Castle', $simple);
         $this->assertStringContainsString('1984 · 679 pieces', $simple);
         $this->assertStringContainsString('data-busy="1"', $simple, 'a running download makes the page look again');
-        $this->assertStringContainsString('id="wish-simple"', $simple);
+        $this->assertStringNotContainsString('id="wish-simple"', $simple);
         $this->assertStringNotContainsString('wish-got', $simple, 'no buttons that change the collection in simple mode');
         $this->assertStringNotContainsString('wish-remove', $simple);
         $this->assertStringContainsString('href="wishlist-share.php"', $simple);

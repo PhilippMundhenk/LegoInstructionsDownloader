@@ -143,3 +143,16 @@ test('switching fails cleanly when the server does not answer', async ({ page })
   await expect(page.locator('input[name="mode"][value="simple"]')).toBeChecked();
   expect((await page.request.post('/api.php?action=mode', form({ mode: 'expert' }))).status()).toBe(400);
 });
+
+test.describe('simple mode on every page (#130)', () => {
+  test.use({ mode: 'simple' });
+
+  // no disabled admin controls and no hint to switch to advanced mode in the page itself
+  for (const url of ['/', '/catalog.php', '/ldraw.php', '/backup.php', '/settings.php', '/wishlist.php', '/tags.php', '/minifigs.php', '/parts.php', '/bins.php', '/loose.php', '/missing.php', '/build.php', '/stats.php', '/set.php?id=lego%2F31099', '/status.php', '/import.php']) {
+    test(`${url} has no disabled controls`, async ({ page }) => {
+      await page.goto(url);
+      await expect(page.locator('main button:disabled, main input:disabled, main select:disabled, main textarea:disabled')).toHaveCount(0);
+      await expect(page.locator('main')).not.toContainText(/advanced mode/i);
+    });
+  }
+});

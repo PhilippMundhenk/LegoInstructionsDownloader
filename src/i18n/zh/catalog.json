@@ -22,6 +22,5 @@
   "catalog.current": "目录已是最新。",
   "catalog.busy": "已有更新正在进行。",
   "catalog.failed": "更新失败：%s。仍在使用之前的目录。",
-  "catalog.credit_text": "套装、零件和颜色数据由以下网站提供：",
-  "catalog.advanced_only": "请在菜单中切换到高级模式以下载或更新目录。"
+  "catalog.credit_text": "套装、零件和颜色数据由以下网站提供："
 }

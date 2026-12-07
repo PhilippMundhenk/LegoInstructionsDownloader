@@ -27,8 +27,9 @@ final class CatalogPageTest extends TestCase
     public function testUpdatingNeedsAdvancedMode(): void
     {
         $simple = $this->render();
-        $this->assertStringContainsString('type="button" disabled>Download catalog</button>', $simple);
-        $this->assertStringContainsString('Switch to advanced mode in the menu to download or update the catalog.', $simple);
+        // no disabled admin button and no hint about the other mode (#130)
+        $this->assertStringNotContainsString('id="catalog-refresh"', $simple);
+        $this->assertStringNotContainsString('advanced mode', $simple);
         $advanced = $this->render([], 'en', [Mode::COOKIE => 'advanced']);
         $this->assertStringContainsString('type="button">Download catalog</button>', $advanced);
         $this->assertStringContainsString('data-mode="advanced"', $advanced);

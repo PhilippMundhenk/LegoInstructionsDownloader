@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Simple mode shows no disabled admin controls and no "switch to advanced mode" hints on any page (#130): the
+  catalog page shows only its date and what it is used for, the settings as plain values, the backup page only
+  the download.
 - Set page: the booklets are large covers with "Booklet N" under them instead of "Open instructions N" buttons (#128).
 - Cards: the booklet strip and the badges sit in a row below the picture and never cover it; one fixed picture
   height per card, portrait and dark-backed pictures padded inside the plate (#161).

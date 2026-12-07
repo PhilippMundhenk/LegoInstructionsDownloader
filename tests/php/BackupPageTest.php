@@ -25,7 +25,8 @@ final class BackupPageTest extends TestCase
         $this->assertStringContainsString('href="backup-download.php">Download backup</a>', $html);
         $this->assertStringContainsString('href="backup-download.php?media=1">Download backup with PDFs and pictures</a>', $html);
         $this->assertStringContainsString('The backup is about 8 B in 1 files; with PDFs and pictures about 4 B in 1 more files.', $html);
-        $this->assertStringContainsString('id="restore-simple"', $html);
+        $this->assertStringNotContainsString('id="restore-simple"', $html);
+        $this->assertStringNotContainsString('id="restore-title"', $html);
         $this->assertStringNotContainsString('id="restore-form"', $html);
         $this->assertStringNotContainsString('type="file"', $html);
     }

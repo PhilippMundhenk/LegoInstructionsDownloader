@@ -124,7 +124,7 @@ test.describe('simple mode', () => {
     await add(page, '10001', 'Plane');
     await expect(item(page, 'lego/10001')).toBeVisible();
     await expect(page.locator('.wish-got, .wish-remove')).toHaveCount(0);
-    await expect(page.locator('#wish-simple')).toBeVisible();
+    await expect(page.locator('#wish-simple')).toHaveCount(0);
     for (const action of ['got', 'remove']) {
       const r = await page.request.post(`/wishlist-api.php?action=${action}`, form({ set_id: 'lego/10001' }));
       expect(r.status(), action).toBe(403);

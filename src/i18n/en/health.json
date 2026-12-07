@@ -1,7 +1,7 @@
 {
   "health.title": "Status",
   "footer.status": "Status",
-  "health.simple_only": "The status page is for the person who runs Studstash. Switch to advanced mode in the menu to see it.",
+  "health.simple_only": "The status page is for the person who runs Studstash.",
   "health.intro": "What this installation is doing: its data, the downloads in the background, the sources and the sets that need a look.",
   "health.version": "Version",
   "health.folder": "Data folder",

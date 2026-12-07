@@ -22,6 +22,5 @@
   "catalog.current": "El catálogo está al día.",
   "catalog.busy": "Ya hay una actualización en curso.",
   "catalog.failed": "La actualización falló: %s. Se sigue usando el catálogo anterior.",
-  "catalog.credit_text": "Datos de sets, piezas y colores por cortesía de",
-  "catalog.advanced_only": "Cambia al modo avanzado en el menú para descargar o actualizar el catálogo."
+  "catalog.credit_text": "Datos de sets, piezas y colores por cortesía de"
 }

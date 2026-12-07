@@ -1,7 +1,7 @@
 {
   "settings.title": "Réglages",
   "settings.intro": "Tous les réglages de config.json dans le dossier de données. Une modification est enregistrée aussitôt. Les réglages fixés par l'environnement du conteneur sont affichés mais ne se changent pas ici.",
-  "settings.intro_simple": "Les réglages se changent en mode avancé.",
+  "settings.intro_simple": "Voici les réglages de ce Studstash.",
   "settings.environment": "environnement",
   "settings.container": "configuration du conteneur",
   "settings.saved": "Enregistré.",
@@ -41,5 +41,7 @@
   "settings.pin_new": "Nouveau code PIN",
   "settings.pin_hint": "4 à 12 chiffres ; laisse vide pour supprimer le code PIN.",
   "settings.pin_save": "Enregistrer le code PIN",
-  "settings.pin_format": "Un code PIN a 4 à 12 chiffres."
+  "settings.pin_format": "Un code PIN a 4 à 12 chiffres.",
+  "settings.on": "Activé",
+  "settings.off": "Désactivé"
 }

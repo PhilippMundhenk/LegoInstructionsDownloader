@@ -3,7 +3,7 @@
   "tags.title": "Etiquetas",
   "tags.intro": "Los grupos de etiquetas ordenan tus sets, por ejemplo dónde están o si están montados. Un grupo puede ser obligatorio para sets nuevos; el diálogo de añadir lo pedirá.",
   "tags.none": "Aún no hay grupos de etiquetas. Crea el primero abajo.",
-  "tags.none_simple": "Aún no hay grupos de etiquetas. Se crean en el modo avanzado.",
+  "tags.none_simple": "Aún no hay grupos de etiquetas.",
   "tags.mandatory": "Obligatorio para sets nuevos",
   "tags.mandatory_hint": "Obligatorio para sets nuevos (el diálogo lo pide)",
   "tags.remove_group": "Eliminar grupo",

@@ -36,7 +36,7 @@
   "add.searching": "Suche „%s“ im Katalog…",
   "add.search_question": "Ist es eins davon? Tippe auf dein Set.",
   "add.search_none": "Nichts gefunden für „%s“. Versuche ein anderes Wort oder die Nummer auf der Schachtel.",
-  "add.search_no_catalog": "Für die Suche nach Namen wird der Katalog gebraucht. Lade ihn im erweiterten Modus auf der Seite Katalog, oder tippe die Nummer auf der Schachtel.",
+  "add.search_no_catalog": "Für die Suche nach Namen wird der Katalog gebraucht, er ist noch nicht geladen. Tippe stattdessen die Nummer auf der Schachtel.",
   "add.search_year": "Jahr",
   "add.search_all_years": "Alle Jahre"
 }

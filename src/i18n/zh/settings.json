@@ -1,7 +1,7 @@
 {
   "settings.title": "设置",
   "settings.intro": "数据文件夹中 config.json 的所有设置。修改会立即保存。由容器环境设置的项目会显示，但不能在此修改。",
-  "settings.intro_simple": "可在高级模式中修改设置。",
+  "settings.intro_simple": "这是此 Studstash 的设置。",
   "settings.environment": "环境变量",
   "settings.container": "容器配置",
   "settings.saved": "已保存。",
@@ -41,5 +41,7 @@
   "settings.pin_new": "新 PIN",
   "settings.pin_hint": "4 到 12 位数字；留空则删除 PIN。",
   "settings.pin_save": "保存 PIN",
-  "settings.pin_format": "PIN 为 4 到 12 位数字。"
+  "settings.pin_format": "PIN 为 4 到 12 位数字。",
+  "settings.on": "开",
+  "settings.off": "关"
 }

@@ -1,7 +1,7 @@
 {
   "settings.title": "Einstellungen",
   "settings.intro": "Alle Einstellungen aus config.json im Datenordner. Eine Änderung wird sofort gespeichert. Einstellungen aus der Umgebung des Containers werden gezeigt, lassen sich hier aber nicht ändern.",
-  "settings.intro_simple": "Die Einstellungen lassen sich im erweiterten Modus ändern.",
+  "settings.intro_simple": "Das sind die Einstellungen dieses Studstash.",
   "settings.environment": "Umgebung",
   "settings.container": "Container-Einrichtung",
   "settings.saved": "Gespeichert.",
@@ -41,5 +41,7 @@
   "settings.pin_new": "Neue PIN",
   "settings.pin_hint": "4 bis 12 Ziffern; leer lassen, um die PIN zu entfernen.",
   "settings.pin_save": "PIN speichern",
-  "settings.pin_format": "Eine PIN hat 4 bis 12 Ziffern."
+  "settings.pin_format": "Eine PIN hat 4 bis 12 Ziffern.",
+  "settings.on": "An",
+  "settings.off": "Aus"
 }

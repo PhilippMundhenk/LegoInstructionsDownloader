@@ -63,9 +63,9 @@ test.describe('simple mode', () => {
 
   test('shows the settings without a way to change them', async ({ page }) => {
     await page.goto('/settings.php');
-    await expect(page.locator('.page-intro')).toHaveText('The settings can be changed in advanced mode.');
-    await expect(page.locator('#setting-sources-brickinstructions')).toBeDisabled();
-    await expect(page.locator('#setting-http-delay_ms')).toHaveAttribute('readonly', '');
+    await expect(page.locator('.page-intro')).toHaveText('These are the settings of this Studstash.');
+    await expect(page.locator('#setting-sources-brickinstructions')).toHaveText(/^(On|Off)$/);
+    await expect(page.locator('.setting input')).toHaveCount(0);
     await expect(page.locator('#pin-change')).toHaveCount(0);
     await page.locator('#menu-open').click();
     await expect(page.locator('.drawer-link', { hasText: 'Settings' })).toHaveCount(0);

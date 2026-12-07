@@ -64,7 +64,7 @@ final class ModelPageTest extends TestCase
         $html = ModelPage::library(new LdrawLibrary($this->dir), $this->omr(), new I18n('en'), [], '3');
         $this->assertStringContainsString('Not downloaded. It is about 140 MB', $html);
         $this->assertStringContainsString('The list of models is not fetched yet.', $html);
-        $this->assertStringContainsString('Switch to advanced mode in the menu to download.', $html);
+        $this->assertStringNotContainsString('advanced mode', $html);
         $this->assertStringNotContainsString('data-ldraw=', $html);
         $this->assertStringContainsString('CC BY 4.0', $html);
 
