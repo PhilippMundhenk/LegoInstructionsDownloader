@@ -174,3 +174,18 @@ test('the card picture opens the set, and at most four booklets show over it (#1
   await link.click();
   await expect(page).toHaveURL(/set\.php\?id=lego%2F31099$/);
 });
+
+test('every card has the same picture height and nothing covers the picture (#161)', async ({ page }) => {
+  await page.goto('/');
+  const boxes = await page.locator('#cards > .card').evaluateAll((list) => list.map((card) => {
+    const plate = card.querySelector('.card-image-link').getBoundingClientRect();
+    const extras = card.querySelector('.card-extras').getBoundingClientRect();
+    return { height: Math.round(plate.height), bottom: plate.bottom, extrasTop: extras.top };
+  }));
+  expect(boxes.length).toBeGreaterThan(2);
+  expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
+  for (const b of boxes) expect(b.extrasTop).toBeGreaterThanOrEqual(b.bottom);
+  // the booklets and badges are in the strip below the picture
+  await expect(page.locator('.card[data-id="lego/31099"] .card-extras a.instruction')).toHaveCount(2);
+  await expect(page.locator('.card[data-id="lego/31099"] .card-extras .brand-badge')).toBeVisible();
+});

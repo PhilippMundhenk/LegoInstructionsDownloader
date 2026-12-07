@@ -20,6 +20,8 @@
             <span class="no-image"><?= $t('card.no_image') ?></span>
         <?php endif; ?>
         </a>
+        <?php /* below the picture, never over it (#161): the booklets, then the badges */ ?>
+        <div class="card-extras">
         <?php if ($set['instructions'] !== []): ?>
             <?php /* the booklets as a strip over the bottom of the picture (#127): at most four, then +N */ ?>
             <div class="instructions">
@@ -51,6 +53,7 @@
         <?php if ($set['sold']): ?>
             <span class="sold-badge"><?= $t('card.sold_badge') ?></span>
         <?php endif; ?>
+        </div>
     </div>
     <div class="card-body">
         <div class="card-header">

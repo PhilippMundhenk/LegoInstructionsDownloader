@@ -766,7 +766,7 @@
             badge = document.createElement('span');
             badge.className = 'sold-badge';
             badge.textContent = tr('card.sold_badge');
-            card.querySelector('.card-image').appendChild(badge);
+            card.querySelector('.card-extras').appendChild(badge);
         } else if (!sold && badge) {
             badge.remove();
         }
