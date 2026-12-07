@@ -43,7 +43,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
             <input id="bins-find" type="search" placeholder="<?= $t('bins.find_placeholder') ?>" autocomplete="off">
         </label>
         <p class="empty" id="bins-find-none" hidden><?= $t('parts.filtered_empty') ?></p>
-        <ul class="parts-list" id="bins-find-list">
+        <ul class="parts-list" id="bins-find-list" data-list-reveal>
         <?php foreach ($rows as $row): $color = $colors[$row['color']] ?? null; ?>
             <li class="part-row" hidden data-search="<?= $e(mb_strtolower($row['part'] . ' ' . $row['name'] . ' ' . ($color['name'] ?? ''))) ?>">
                 <?php if ($row['image']): ?>

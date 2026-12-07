@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - docs/UX.md: UX principles every page follows (#157)
+- Small pictures for the cards (#124, #156): every set gets 400 and 800 px copies of its picture and 200 and 400 px
+  copies of its booklet covers (GD in the image), made when the set is saved and for existing sets by the backfill,
+  served as static files with a long cache time. The Sets page is paged by the server and every list loads the next
+  page while the end nears (one module, `lists.js`); "Show more" stays as the link without script. The first
+  screenful's pictures load first, the rest ahead of scrolling.
 - Minifigures in one place (#131): the *Minifigures* tab explains that figures of your sets are found
   automatically and how to add one built elsewhere (a catalog figure by its number, or your own with name,
   photo and parts); adding and editing loose figures moved there from the Loose parts page, which now keeps

@@ -25,6 +25,7 @@ final class ExtensionsTest extends TestCase
     {
         $allowed = [...self::CORE, ...self::installed()];
         $this->assertContains('simplexml', $allowed);
+        $this->assertContains('gd', $allowed, 'thumbnails (#124) need GD in the image');
         $root = dirname(__DIR__, 2);
         $files = [...(glob("$root/src/*.php") ?: []), ...(glob("$root/src/templates/*.php") ?: []), ...(glob("$root/public/*.php") ?: []), ...(glob("$root/bin/*.php") ?: [])];
         $missing = [];

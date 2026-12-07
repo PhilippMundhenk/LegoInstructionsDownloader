@@ -18,7 +18,7 @@ echo "static checks on $DF"
 
 # Required apt packages. Dockerfile uses backslash continuations so each pkg
 # sits on its own line — match the word, not a one-line install command.
-for pkg in lighttpd php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-simplexml su-exec tini tzdata; do
+for pkg in lighttpd php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-simplexml php83-gd su-exec tini tzdata; do
     if grep -qw -- "$pkg" "$DF"; then
         ok "Dockerfile installs $pkg"
     else

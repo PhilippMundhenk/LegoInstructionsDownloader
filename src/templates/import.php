@@ -37,7 +37,7 @@
     <div id="import-list" class="import-list" hidden>
         <table class="import-table">
             <thead><tr><th scope="col"><span class="visually-hidden"><?= $t('import.pick') ?></span></th><th scope="col"><?= $t('import.col_number') ?></th><th scope="col"><?= $t('import.col_name') ?></th><th scope="col"><?= $t('import.copies') ?></th><th scope="col"><?= $t('import.col_status') ?></th></tr></thead>
-            <tbody id="import-rows"></tbody>
+            <tbody id="import-rows" data-list-reveal></tbody>
         </table>
     </div>
     <div class="import-actions">

@@ -56,7 +56,7 @@
     <div id="minifigs-region">
     <p class="count"><?= $t('minifigs.summary', [$total, $lost]) ?></p>
     <p class="empty" id="minifigs-none" hidden><?= $t('minifigs.none') ?></p>
-    <ul class="parts-list" id="minifigs-list">
+    <ul class="parts-list" id="minifigs-list" data-list-reveal>
     <?php foreach ($figs as $fig):
         $data = $fig['loose']
             ? ' data-action="fig_lost" data-fig="' . $e($fig['slug']) . '"'

@@ -76,7 +76,7 @@
         <h3 id="health-queue" class="section-title"><?= $t('queue.title') ?></h3>
         <p class="health-note"><?= $t('queue.simple_hint') ?></p>
         <p id="queue-summary" role="status" aria-live="polite"></p>
-        <ul class="health-problems" id="queue-list"></ul>
+        <ul class="health-problems" id="queue-list" data-list-reveal></ul>
         <p class="health-actions">
             <button id="queue-retry-all" class="btn" type="button"><?= $t('queue.retry_all') ?></button>
             <button id="queue-clear" class="btn" type="button"><?= $t('queue.clear') ?></button>
@@ -104,7 +104,7 @@
 <?php elseif ($shown === []): ?>
         <p id="health-no-problems"><?= $t('health.problems_none') ?></p>
 <?php else: ?>
-        <ul class="health-problems" id="health-problems-list">
+        <ul class="health-problems" id="health-problems-list" data-list-reveal>
 <?php foreach ($shown as $p): ?>
             <li class="health-problem" data-id="<?= $e($p['id']) ?>" data-kind="<?= $e($p['kind']) ?>">
                 <span class="health-problem-text"><strong><?= $e(($p['name'] ?? '') !== '' ? $p['name'] . ' (' . $num($p['id']) . ')' : $t('queue.set_number', [$num($p['id'])])) ?></strong>:
@@ -132,7 +132,7 @@
     <section class="health-section" aria-labelledby="health-ignored">
         <h3 id="health-ignored" class="section-title"><?= $t('ignore.title') ?></h3>
         <p class="health-note"><?= $t('ignore.hint') ?></p>
-        <ul class="health-problems" id="health-ignored-list">
+        <ul class="health-problems" id="health-ignored-list" data-list-reveal>
 <?php foreach ($ignored as $p): ?>
             <li class="health-problem" data-id="<?= $e($p['id']) ?>" data-kind="ignored">
                 <span class="health-problem-text"><strong><?= $e(($p['name'] ?? '') !== '' ? $p['name'] . ' (' . $num($p['id']) . ')' : $t('queue.set_number', [$num($p['id'])])) ?></strong>:

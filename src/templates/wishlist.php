@@ -30,7 +30,7 @@
 <?php if ($items === []): ?>
     <p class="empty" id="wish-empty"><?= $t('wishlist.empty') ?></p>
 <?php else: ?>
-    <ul class="wish-list" id="wish-list">
+    <ul class="wish-list" id="wish-list" data-list-reveal>
 <?php foreach ($items as $item): ?>
         <li class="wish-item" data-id="<?= $e($item['id']) ?>" data-state="<?= $e($item['state']) ?>">
             <div class="wish-main">

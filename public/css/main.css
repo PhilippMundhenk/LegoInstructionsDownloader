@@ -1182,3 +1182,12 @@ input.big-input {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
 }
+
+/* lists that show a page at a time (#124): the items after the first pages wait with display: none */
+.is-later { display: none !important; }
+.list-end { height: 1px; }
+.show-more-row { display: flex; justify-content: center; margin: 16px 0 88px; }
+html.has-lists .show-more-row,
+html.has-lists .parts-more { margin: 0; }
+html.has-lists .show-more,
+html.has-lists .parts-more .btn { visibility: hidden; height: 1px; padding: 0; border: 0; }

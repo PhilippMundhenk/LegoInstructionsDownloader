@@ -64,7 +64,7 @@ $missingList = function (array $rows, array $target) use ($e, $t, $names, $image
     <?php if ($search['results'] === []): ?>
         <p class="empty"><?= $t('build.none') ?></p>
     <?php endif; ?>
-    <ul class="build-list">
+    <ul class="build-list" data-list-reveal>
     <?php foreach ($search['results'] as $r): ?>
         <li class="build-card<?= $r['missing'] === 0 ? ' build-card--complete' : '' ?>">
             <?php if ($setImages[$r['set_num']] ?? false): ?>
