@@ -60,7 +60,8 @@ test('pictures in view load at once, the others lazily', async ({ page }) => {
   await page.goto('/wishlist.php');
   const result = await page.evaluate(() => {
     const box = document.createElement('div');
-    box.innerHTML = '<img id="near" alt="" width="10" height="10"><div style="height:6000px"></div><img id="far" alt="" width="10" height="10"><img id="marked" loading="eager" alt="">';
+    box.innerHTML = '<img id="near" alt="" width="10" height="10"><div id="gap"></div><img id="far" alt="" width="10" height="10"><img id="marked" loading="eager" alt="">';
+    box.querySelector('#gap').style.height = '6000px';
     box.style.cssText = 'position:absolute;top:0;left:0;display:block';
     document.body.prepend(box);
     window.StudstashLists.pictures(box);
