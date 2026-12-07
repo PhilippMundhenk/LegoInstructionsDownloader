@@ -181,7 +181,7 @@ test('the menu: booklets, download, escape and a click elsewhere close it', asyn
   await page.locator(`.card[data-id="${SET}"] .card-menu-btn`).click();
   await expect(page.locator(`.card[data-id="${SET}"] a[download]`)).toHaveText(['Download PDF 1', 'Download PDF 2', 'Download PDF 3']);
   await page.goto(`/set.php?id=${SET}`);
-  await page.getByRole('link', { name: 'Open instructions 2' }).click();
+  await page.getByRole('link', { name: 'Booklet 2' }).click();
   await expect(page).toHaveURL(/viewer\.php\?id=lego%2F10001&doc=2$/);
   await page.getByRole('link', { name: '← My sets' }).click();
   await expect(page).toHaveURL('/');

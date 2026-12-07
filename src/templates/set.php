@@ -58,11 +58,23 @@
     </div>
 
     <?php if ($set['instructions'] !== []): ?>
-    <p class="set-instructions">
+    <?php /* the booklet covers as large thumbnails with their name under them, opening the viewer (#128) */ ?>
+    <ul class="set-booklets">
         <?php foreach ($set['instructions'] as $i => $instr): ?>
-            <a class="btn" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>"><?= $t('viewer.open_n', [$i + 1]) ?></a>
+        <li>
+            <a class="booklet" href="viewer.php?id=<?= $e(rawurlencode($set['id'])) ?>&amp;doc=<?= $i + 1 ?>">
+                <span class="booklet-cover">
+                <?php if ($instr['thumb'] !== null): ?>
+                    <img <?= $i < 4 ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"' ?> src="<?= $e($instr['thumb_small']['src'] ?? $instr['thumb']) ?>"<?= isset($instr['thumb_small']) ? ' srcset="' . $e($instr['thumb_small']['srcset']) . '"' : '' ?> alt="">
+                <?php else: ?>
+                    <span class="pdf-badge">PDF</span>
+                <?php endif; ?>
+                </span>
+                <span class="booklet-name"><?= $t('viewer.booklet_n', [$i + 1]) ?></span>
+            </a>
+        </li>
         <?php endforeach; ?>
-    </p>
+    </ul>
     <?php endif; ?>
 
     <?php include __DIR__ . '/set-model.php'; /* the 3D model (#42) */ ?>

@@ -79,3 +79,17 @@ test('the set page belongs to Sets and leads back to where it was opened (#120)'
   await page.goto('/set.php?id=lego/30640', { referer: 'https://elsewhere.example/' });
   await expect(page.locator('#set-back')).toHaveAttribute('href', './');
 });
+
+test('the set page shows the booklet covers with their names (#128)', async ({ page }) => {
+  await page.goto('/set.php?id=lego%2F31099');
+  const booklets = page.locator('.set-booklets .booklet');
+  await expect(booklets).toHaveCount(2);
+  await expect(booklets.locator('.booklet-name')).toHaveText(['Booklet 1', 'Booklet 2']);
+  await expect(booklets.nth(0).locator('img')).toHaveAttribute('src', /1100001\.png/);
+  await expect(booklets.nth(1).locator('img')).toHaveAttribute('src', /1100002\.png/);
+  const box = await booklets.nth(0).locator('.booklet-cover').boundingBox();
+  expect(box.height).toBeGreaterThan(100);
+  await expect(page.getByRole('link', { name: 'Open instructions 1' })).toHaveCount(0);
+  await booklets.nth(1).click();
+  await expect(page).toHaveURL(/viewer\.php\?id=lego%2F31099&doc=2$/);
+});

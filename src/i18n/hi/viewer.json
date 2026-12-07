@@ -18,7 +18,6 @@
   "viewer.page_of": "पृष्ठ %d / %d",
   "viewer.failed": "ये निर्देश नहीं खुल सके। इसके बजाय PDF डाउनलोड करें।",
   "viewer.resumed": "पृष्ठ %d से जारी।",
-  "viewer.open_n": "निर्देश %d खोलें",
   "viewer.menu": "मेनू",
   "viewer.fit_width": "पृष्ठ की चौड़ाई में फ़िट करें",
   "viewer.two_pages": "दो पृष्ठ साथ-साथ",

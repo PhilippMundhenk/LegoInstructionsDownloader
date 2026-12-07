@@ -18,7 +18,6 @@
   "viewer.page_of": "Seite %d von %d",
   "viewer.failed": "Diese Anleitung konnte nicht geöffnet werden. Lade stattdessen das PDF herunter.",
   "viewer.resumed": "Weiter bei Seite %d.",
-  "viewer.open_n": "Anleitung %d öffnen",
   "viewer.menu": "Menü",
   "viewer.fit_width": "Auf Seitenbreite einpassen",
   "viewer.two_pages": "Zwei Seiten nebeneinander",
