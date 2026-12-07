@@ -55,3 +55,18 @@ test('a list that is in the page whole shows a page at a time', async ({ page })
   await page.locator('.list-end').scrollIntoViewIfNeeded();
   await expect(page.locator('#wish-list > li.is-later')).toHaveCount(0);
 });
+
+test('pictures in view load at once, the others lazily', async ({ page }) => {
+  await page.goto('/wishlist.php');
+  const result = await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.innerHTML = '<img id="near" alt="" width="10" height="10"><div style="height:6000px"></div><img id="far" alt="" width="10" height="10"><img id="marked" loading="eager" alt="">';
+    document.body.prepend(box);
+    window.StudstashLists.pictures(box);
+    const get = (id) => [box.querySelector('#' + id).getAttribute('fetchpriority'), box.querySelector('#' + id).getAttribute('loading')];
+    return { near: get('near'), far: get('far'), marked: get('marked') };
+  });
+  expect(result.near).toEqual(['high', null]);
+  expect(result.far).toEqual([null, 'lazy']);
+  expect(result.marked).toEqual([null, 'eager']);
+});
