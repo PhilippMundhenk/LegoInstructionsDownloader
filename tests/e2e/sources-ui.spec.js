@@ -30,6 +30,7 @@ test('advanced mode offers the enabled sources; a chosen one is used', async ({ 
 });
 
 test('a set without instructions says so and where to look', async ({ page }) => {
+  await page.context().addCookies([{ name: 'show_sold', value: '1', url: 'http://127.0.0.1:8864/' }]);
   await page.goto('/');
   await reloadedBy(page, () => add(page, '10004'));
   const card = page.locator('.card[data-id="lego/10004"]');

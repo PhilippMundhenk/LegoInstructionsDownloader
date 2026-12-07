@@ -10,7 +10,7 @@ test('the Sets page loads the next cards while the end of the list nears', async
   await expect(page.locator('#count')).toHaveText('63 sets');
   // the first page only; the first screenful's pictures are fetched at once, the next ones lazily
   await expect.poll(() => page.locator('#cards > .card').count()).toBeGreaterThanOrEqual(24);
-  await expect(page.locator('#cards > .card').first().locator('.card-image-link img')).toHaveAttribute('fetchpriority', 'high');
+  await expect(page.locator('.card[data-id="lego/30640"] .card-image-link img')).toHaveAttribute('fetchpriority', 'high');
   // the no-script link is not visible with script
   await expect(page.locator('#cards-more .show-more')).toBeHidden();
   await page.locator('#cards > .card').last().scrollIntoViewIfNeeded();

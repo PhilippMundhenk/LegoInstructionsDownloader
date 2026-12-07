@@ -103,6 +103,7 @@ test('a set is added by hand with a PDF, photos and a cover; refusals leave noth
 });
 
 test('the backfill checks every existing set in the background and never touches user edits', async ({ page }) => {
+  await page.context().addCookies([{ name: 'show_sold', value: '1', url: 'http://127.0.0.1:8864/' }]);
   await page.goto('/');
   const sets = await page.locator('#cards > .card').count();
   const before = readData('sets/lego/30699/set.txt');
