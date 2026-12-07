@@ -24,7 +24,8 @@ Rules that hold across changes:
   version keep working.
 - No real collections, names or machine details in code, tests, screenshots, commits or issues;
   fixtures use made-up data or well-known public set numbers.
-- Look and feel follows [docs/BRANDING.md](docs/BRANDING.md).
+- Look and feel follows [docs/BRANDING.md](docs/BRANDING.md); page structure, words and behaviour
+  follow [docs/UX.md](docs/UX.md).
 
 ## Pull requests
 

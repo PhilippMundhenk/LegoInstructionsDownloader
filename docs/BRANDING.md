@@ -10,6 +10,8 @@ type and the few components the page shares. Code references: the CSS variables 
 > their owners and only say which brick systems and sources Studstash works with. The icon uses a
 > generic toy-brick silhouette and imitates no brand's logo.
 
+
+How pages behave (structure, navigation, lists, pictures, words, forms) is in [UX.md](UX.md).
 ## 1. Name
 
 | Where | Name |

@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- docs/UX.md: UX principles every page follows (#157)
 - Minifigures in one place (#131): the *Minifigures* tab explains that figures of your sets are found
   automatically and how to add one built elsewhere (a catalog figure by its number, or your own with name,
   photo and parts); adding and editing loose figures moved there from the Loose parts page, which now keeps
