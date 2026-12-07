@@ -80,6 +80,10 @@ final class Backfill
         $this->log->line('backfill', 'started');
         foreach ($this->library->list() as $set) {
             $id = SetId::parse($set['id']);
+            // every set, also the ones that are up to date: the pictures of sets from before #124 get small copies
+            if ($id !== null) {
+                $this->thumbnails($id);
+            }
             if ($id === null || !$this->due($rows[$id->id()] ?? null)) {
                 $result['skipped']++;
                 continue;
@@ -140,6 +144,23 @@ final class Backfill
             fclose($handle);
         }
         return ['counts' => $this->state()->counts(), 'running' => $running];
+    }
+
+    /** Small copies of the pictures of a set that has none yet (#124); never fails the backfill. */
+    private function thumbnails(SetId $id): void
+    {
+        $dir = $this->library->dirOf($id);
+        if ($dir === null) {
+            return;
+        }
+        try {
+            $made = Thumbnails::forSet($dir, $this->library->meta($dir, $id), $id->baseNumber());
+            if ($made > 0) {
+                $this->log->line($id->id(), "backfill: $made thumbnails made");
+            }
+        } catch (\Throwable $e) {
+            $this->log->line($id->id(), 'backfill: thumbnails failed: ' . $e->getMessage());
+        }
     }
 
     /** @param ?array{status: string, date: string, attempts: int, note: string} $row */

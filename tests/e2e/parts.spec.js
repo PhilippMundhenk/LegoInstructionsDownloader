@@ -112,7 +112,8 @@ test('a long list comes page by page, filters ask the server (#121)', async ({ p
   await page.goto('/parts.php');
   await expect(page.locator('.part-row')).toHaveCount(200);
   await expect(summary(page)).toContainText('different parts');
-  await page.getByRole('link', { name: 'Show more' }).click();
+  // the next rows come while the end of the list nears (#124)
+  await page.locator('.part-row').last().scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator('.part-row').count()).toBeGreaterThan(230);
   await expect(page.getByRole('link', { name: 'Show more' })).toBeHidden();
   await page.locator('#parts-search').fill('x00');

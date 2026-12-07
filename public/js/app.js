@@ -491,11 +491,19 @@
 
     if (!cards) return;
     let items = Array.from(cards.children);
+    // the collection is paged by the server (#124): the first cards are in the page, the next ones
+    // come with the scrolling (public/js/lists.js), a filter asks the server again
+    const more = document.getElementById('cards-more');
+    let nextOffset = more && more.dataset.next ? Number(more.dataset.next) : null;
+    let total = Number(cards.dataset.total || items.length);
+    let soldTotal = Number(cards.dataset.sold || 0);
+    let generation = 0;
 
     // the sets just added: highlighted, the first one scrolled into view, and a toast
     const justAdded = JSON.parse(sessionStorage.getItem(ADDED) || '[]');
     sessionStorage.removeItem(ADDED);
-    if (justAdded.length > 0) {
+    async function showJustAdded() {
+        for (const a of justAdded) await loadUntil(a.id);
         const fresh = justAdded.map((a) => cards.querySelector('.card[data-id="' + CSS.escape(a.id) + '"]')).filter((c) => c !== null);
         fresh.forEach((c) => c.classList.add('is-new'));
         if (fresh.length > 0) fresh[0].scrollIntoView({ block: 'center' });
@@ -504,34 +512,87 @@
             + (missing.length > 0 ? ' ' + tr('add.no_instructions', missing.join(', ')) : ''), true);
     }
 
-    function isVisible(it) {
-        return !it.hidden && (cards.classList.contains('show-sold') || !it.classList.contains('is-sold'));
-    }
-
     function refreshCount() {
-        const visible = items.filter(isVisible).length;
-        count.textContent = tr(visible === 1 ? 'count.set' : 'count.sets', visible);
+        count.textContent = tr(total === 1 ? 'count.set' : 'count.sets', total);
         // the sold filter exists in advanced mode only (#14)
-        if (soldCount) soldCount.textContent = tr('filter.sold_count', items.filter((it) => it.classList.contains('is-sold')).length);
-        emptyFiltered.hidden = visible > 0 || items.length === 0;
+        if (soldCount) soldCount.textContent = tr('filter.sold_count', soldTotal);
+        emptyFiltered.hidden = total > 0;
     }
 
-    // search and brand filter (#61) together
+    // search, brand filter (#61), tag filter and the sold sets go to the server, which pages the answer
     const brandFilter = document.getElementById('brand-filter');
     const tagFilter = document.getElementById('tag-filter');
-    function applyFilters() {
-        const q = window.StudstashMatch.words(search.value);
-        const b = brandFilter ? brandFilter.value : '';
-        const tag = tagFilter ? tagFilter.value : '';
-        for (const it of items) {
-            const text = window.StudstashMatch.matches(it.dataset.number + ' ' + it.dataset.title, q);
-            it.hidden = !text || (b !== '' && it.dataset.brand !== b) || (tag !== '' && !it.dataset.tags.split('|').includes(tag));
-        }
-        refreshCount();
+    function pageUrl(offset) {
+        const p = new URLSearchParams({ fragment: '1', offset: String(offset) });
+        if (search.value.trim() !== '') p.set('q', search.value);
+        if (brandFilter && brandFilter.value !== '') p.set('brand', brandFilter.value);
+        if (tagFilter && tagFilter.value !== '') p.set('tag', tagFilter.value);
+        return 'index.php?' + p.toString();
     }
-    search.addEventListener('input', applyFilters);
+    function addCards(html) {
+        const holder = document.createElement('template');
+        holder.innerHTML = html;
+        const added = Array.from(holder.content.children);
+        cards.append(...added);
+        items.push(...added);
+    }
+    function setMore(next) {
+        nextOffset = next;
+        if (more) more.hidden = next === null;
+    }
+    async function fetchCards(offset) {
+        const res = await fetch(pageUrl(offset), { headers: { 'Accept': 'application/json' } });
+        return res.json();
+    }
+    // the next page, until the end of the list nears the viewport again
+    async function loadMore() {
+        if (nextOffset === null) return false;
+        const gen = generation;
+        let data;
+        try {
+            data = await fetchCards(nextOffset);
+        } catch (err) {
+            return false;
+        }
+        if (gen !== generation) return true;
+        addCards(data.html);
+        setMore(data.next);
+        return data.next !== null;
+    }
+    const scroller = more ? window.StudstashLists.scroll({ sentinel: more, load: loadMore }) : null;
+    // the sets just added are found by loading pages until they are there
+    async function loadUntil(id) {
+        while (nextOffset !== null && cards.querySelector('.card[data-id="' + CSS.escape(id) + '"]') === null) {
+            if ((await loadMore()) === false) break;
+        }
+    }
+    async function applyFilters() {
+        generation += 1;
+        const gen = generation;
+        let data;
+        try {
+            data = await fetchCards(0);
+        } catch (err) {
+            return;
+        }
+        if (gen !== generation) return;
+        for (const it of items) it.remove();
+        items = [];
+        addCards(data.html);
+        total = data.count;
+        soldTotal = data.sold;
+        setMore(data.next);
+        refreshCount();
+        if (scroller) scroller.reset();
+    }
+    let typing = null;
+    search.addEventListener('input', () => {
+        clearTimeout(typing);
+        typing = setTimeout(applyFilters, 150);
+    });
     if (brandFilter) brandFilter.addEventListener('change', applyFilters);
     if (tagFilter) tagFilter.addEventListener('change', applyFilters);
+    if (justAdded.length > 0) showJustAdded();
 
     // ---- the tag dialog for one set (card menu) or the selected ones (#20) ----
     const tagDialog = document.getElementById('tag-dialog');
@@ -611,7 +672,7 @@
     if (showSoldBox) showSoldBox.addEventListener('change', () => {
         cards.classList.toggle('show-sold', showSoldBox.checked);
         document.cookie = 'show_sold=' + (showSoldBox.checked ? '1' : '0') + '; path=/; max-age=' + (365 * 24 * 3600) + '; samesite=lax';
-        refreshCount();
+        applyFilters();
     });
 
     function closeAllMenus(except) {
@@ -683,6 +744,9 @@
             if (data.ok) {
                 card.remove();
                 items = items.filter((it) => it !== card);
+                total -= 1;
+                if (card.classList.contains('is-sold')) soldTotal -= 1;
+                if (nextOffset !== null) nextOffset -= 1;
                 refreshCount();
                 setStatus(tr('delete.success', card.dataset.number), true);
                 return;
@@ -727,6 +791,12 @@
             const data = await post('sold', { set_id: card.dataset.id, sold: next ? '1' : '0' });
             if (data.ok) {
                 applySoldState(card, data.sold, data.sold_on);
+                soldTotal += data.sold ? 1 : -1;
+                // a sold set leaves the list while the sold sets are hidden: the server's pages shift
+                if (data.sold && !cards.classList.contains('show-sold')) {
+                    total -= 1;
+                    if (nextOffset !== null) nextOffset -= 1;
+                }
                 refreshCount();
                 setStatus(tr(data.sold ? 'sold.success' : 'unsold.success', card.dataset.number), true);
             } else {

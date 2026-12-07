@@ -67,27 +67,86 @@ final class Page
 
     /** @param array<string, string> $cookie */
     /** @param array<string, bool> $sources source name => enabled (SourceChain::enabled), for the choice in advanced mode (#52) */
-    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null, array $sources = []): string
+    public static function index(Library $library, I18n $i18n, array $cookie, string $assetVersion, ?Mode $mode = null, array $sources = [], array $query = []): string
     {
         $mode ??= new Mode('');
         $advanced = $mode->advanced($cookie);
-        $sets = $library->list();
+        $all = $library->list();
         // sold sets are hidden unless the show_sold cookie says otherwise (advanced mode only);
         // rendering that here avoids a flash of sold cards before the script runs
         $showSold = $advanced && ($cookie['show_sold'] ?? '') === '1';
-        $nSold = count(array_filter($sets, fn (array $s): bool => $s['sold']));
+        $nSold = count(array_filter($all, fn (array $s): bool => $s['sold']));
+        $matching = self::filterSets($all, $query, $showSold);
+        // a page of cards (#124); ?show=N is the no-script "Show more": the first N cards
+        $size = max(self::SETS_PAGE, min(5000, (int) ($query['show'] ?? 0)));
+        $sets = array_slice($matching, 0, $size);
+        $next = count($matching) > $size ? $size : null;
         return self::render('index', [
             'sets' => $sets,
-            'diag' => $sets === [] ? $library->diagnose() : null,
+            'allSets' => $all,
+            'next' => $next,
+            'moreUrl' => '?' . http_build_query(['show' => $size + self::SETS_PAGE] + array_intersect_key($query, array_flip(['q', 'brand', 'tag']))),
+            'diag' => $all === [] ? $library->diagnose() : null,
             'showSold' => $showSold,
             'nSold' => $nSold,
-            'nVisible' => $showSold ? count($sets) : count($sets) - $nSold,
+            'nVisible' => count($matching),
             'sources' => array_keys(array_filter($sources)),
             // every brand for adding by hand, and the brands of the sets for the filter (#61)
             'brands' => (new Brands($library->dataDir))->all(),
-            'setBrands' => array_unique(array_column($sets, 'brand_name', 'brand')),
+            'setBrands' => array_unique(array_column($all, 'brand_name', 'brand')),
             'tagGroups' => (new Tags($library))->groups(),
         ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js'], null, $mode);
+    }
+
+    /** Sets shown on the collection page at once, and added with every further page (#124). */
+    public const SETS_PAGE = 24;
+    /** Cards of the first screenful: their pictures are fetched at once, the others when they come near. */
+    public const EAGER_CARDS = 8;
+
+    /**
+     * The sets of the filters: q (number and title words), brand, tag (group=value) and sold sets.
+     *
+     * @param list<array<string, mixed>> $sets
+     * @param array<string, mixed> $query
+     * @return list<array<string, mixed>>
+     */
+    public static function filterSets(array $sets, array $query, bool $showSold): array
+    {
+        $words = TextMatch::words(is_string($query['q'] ?? null) ? $query['q'] : '');
+        $brand = is_string($query['brand'] ?? null) ? $query['brand'] : '';
+        $tag = is_string($query['tag'] ?? null) ? $query['tag'] : '';
+        return array_values(array_filter($sets, function (array $s) use ($words, $brand, $tag, $showSold): bool {
+            $tags = array_map(fn ($g, $v) => "$g=$v", array_keys($s['tags']), $s['tags']);
+            return ($showSold || !$s['sold'])
+                && TextMatch::matchesWords(TextMatch::normalize($s['number'] . ' ' . $s['title']), $words)
+                && ($brand === '' || $s['brand'] === $brand)
+                && ($tag === '' || in_array($tag, $tags, true));
+        }));
+    }
+
+    /**
+     * The next cards of the collection page for the infinite scrolling (#124): the HTML of the cards
+     * from ?offset=, the offset of the one after (null on the last page) and the number of matches.
+     *
+     * @param array<string, mixed> $query q, brand, tag, offset
+     * @return array{html: string, next: ?int, count: int, sold: int}
+     */
+    public static function setCards(Library $library, I18n $i18n, array $cookie, ?Mode $mode, array $query): array
+    {
+        $mode ??= new Mode('');
+        $advanced = $mode->advanced($cookie);
+        $all = $library->list();
+        $matching = self::filterSets($all, $query, $advanced && ($cookie['show_sold'] ?? '') === '1');
+        $offset = max(0, (int) ($query['offset'] ?? 0));
+        $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));
+        $tagGroups = (new Tags($library))->groups();
+        $html = '';
+        foreach (array_slice($matching, $offset, self::SETS_PAGE) as $i => $set) {
+            $html .= self::include(__DIR__ . '/templates/set-card.php', ['set' => $set, 'eager' => $offset === 0 && $i < self::EAGER_CARDS, 'tagGroups' => $tagGroups, 'advanced' => $advanced, 'e' => $e, 't' => $t]);
+        }
+        $end = $offset + self::SETS_PAGE;
+        return ['html' => $html, 'next' => count($matching) > $end ? $end : null, 'count' => count($matching), 'sold' => count(array_filter($all, fn (array $s): bool => $s['sold']))];
     }
 
     /**
@@ -114,7 +173,7 @@ final class Page
             'theme' => self::theme($cookie),
             'active' => $active,
             'nav' => self::NAV,
-            'scripts' => array_merge(['js/pwa.js'], $bare ? [] : ['js/chrome.js', 'js/match.js'], $scripts),
+            'scripts' => array_merge(['js/pwa.js'], $bare ? [] : ['js/chrome.js', 'js/match.js', 'js/lists.js'], $scripts),
             'bare' => $bare,
             'appVersion' => self::appVersion(),
             'assetVersion' => $assetVersion,

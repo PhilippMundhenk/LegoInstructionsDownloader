@@ -87,11 +87,11 @@ test('pages, pictures and the PDFs that were opened work without a network', asy
 test('online, the page is always the current one, never a saved copy', async ({ page, context }) => {
   await addSet(page, '10001');
   await controlled(page);
-  await expect(page.locator('.card')).toHaveCount(5);
+  await expect(page.locator('.card')).toHaveCount(4);
   await addSet(page, '10002');
   await page.goto('/');
   await expect(page.locator('.card[data-id="lego/10002"]')).toBeVisible();
-  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card')).toHaveCount(5);
   // what was seen last is what an offline start shows
   await context.setOffline(true);
   await page.goto('/');
@@ -128,6 +128,6 @@ test('a browser without service workers just works', async ({ page }) => {
   });
   await page.goto('/');
   expect(await page.evaluate(() => 'serviceWorker' in navigator)).toBe(false);
-  await expect(page.locator('.card')).toHaveCount(4);
+  await expect(page.locator('.card')).toHaveCount(3);
   await expect(page.locator('#status')).toHaveText('');
 });

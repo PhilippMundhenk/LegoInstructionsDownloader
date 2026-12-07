@@ -98,6 +98,7 @@ final class Library
         $listed = array_values(array_filter($meta->all('instruction'), fn (string $f): bool => in_array($f, $files, true)));
         $relative = substr($dir, strlen($this->dataDir) + 1);
         $base = $this->publicUrl($dir);
+        $thumb = $image === null ? null : Thumbnails::urls($dir, $base, $image, Thumbnails::PICTURE);
         $sold = $meta->get('sold');
         return [
             'id' => $id->id(),
@@ -106,9 +107,15 @@ final class Library
             'number' => $id->number,
             'title' => ($meta->get('name') ?? '') !== '' ? (string) $meta->get('name') : "Set {$id->number}",
             'image' => $image === null ? null : $base . '/' . rawurlencode($image),
-            'instructions' => array_map(function (string $pdf) use ($files, $base): array {
+            // the small copy for the card (src, srcset), or null: then the card uses the original (#124)
+            'image_thumb' => $thumb,
+            'instructions' => array_map(function (string $pdf) use ($files, $base, $dir): array {
                 $thumb = Files::thumb($files, $pdf);
-                return ['pdf' => $base . '/' . rawurlencode($pdf), 'thumb' => $thumb === null ? null : $base . '/' . rawurlencode($thumb)];
+                return [
+                    'pdf' => $base . '/' . rawurlencode($pdf),
+                    'thumb' => $thumb === null ? null : $base . '/' . rawurlencode($thumb),
+                    'thumb_small' => $thumb === null ? null : Thumbnails::urls($dir, $base, $thumb, Thumbnails::COVER),
+                ];
             }, $listed ?: Files::pdfs($files)),
             'quantity' => max(1, (int) ($meta->get('quantity') ?? '1')),
             'sold' => $sold !== null,
@@ -202,7 +209,16 @@ final class Library
     /** Writes set.txt atomically. */
     public function save(string $dir, Meta $meta): bool
     {
-        return AtomicFile::write($dir . '/set.txt', $meta->toString());
+        $ok = AtomicFile::write($dir . '/set.txt', $meta->toString());
+        // small copies of the pictures for the cards (#124); a failure here never fails the save
+        if ($ok) {
+            try {
+                Thumbnails::forSet($dir, $meta, SetId::parse((string) $meta->get('id'))?->baseNumber() ?? (string) $meta->get('number'));
+            } catch (\Throwable $e) {
+                $this->log?->line('library', "thumbnails of $dir: " . $e->getMessage());
+            }
+        }
+        return $ok;
     }
 
     /** Writes studstash.txt with the storage format version when it is missing. */

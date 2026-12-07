@@ -18,7 +18,7 @@ RUN find public src bin -name '*.php' -print0 | xargs -0 -n1 php83 -l >/dev/null
 FROM alpine:3.24
 RUN apk add --no-cache \
         lighttpd \
-        php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-openssl php83-simplexml \
+        php83 php83-cgi php83-curl php83-mbstring php83-ctype php83-zlib php83-openssl php83-simplexml php83-gd \
         su-exec tini tzdata \
  && { [ -e /usr/bin/php ] || ln -s php83 /usr/bin/php; } \
  && mkdir -p /var/log/studstash /data \

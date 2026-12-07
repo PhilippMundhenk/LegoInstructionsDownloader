@@ -32,7 +32,7 @@ final class PageTest extends TestCase
     public function testCardsCountsAndEscaping(): void
     {
         $this->fixtures();
-        $html = $this->render();
+        $html = $this->render(['show_sold' => '1']);
         $this->assertStringContainsString('<html lang="en" data-theme="system" data-mode="advanced">', $html);
         $this->assertStringContainsString('href="css/main.css?v=42"', $html);
         $this->assertStringContainsString('<script src="js/app.js?v=42"></script>', $html);
@@ -40,16 +40,16 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<h2 class="card-title"><a class="card-link" href="set.php?id=lego%2F30640">Cute &lt;Pug&gt; &amp; &quot;friends&quot;</a></h2>', $html);
         $this->assertStringNotContainsString('<Pug>', $html);
         $this->assertStringContainsString('src="/downloads/31099/31099_Prod.jpg"', $html);
-        $this->assertStringContainsString('<img loading="lazy" src="/downloads/31099/6308552.png" alt="">', $html);
+        $this->assertStringContainsString('<img src="/downloads/31099/6308552.png" alt="">', $html);
         $this->assertStringContainsString('<span class="pdf-badge">PDF</span>', $html);
         $this->assertStringContainsString('<span class="no-image">No image</span>', $html);
         $this->assertStringContainsString('<a class="card-image-link" href="set.php?id=lego%2F31099" tabindex="-1" aria-hidden="true">', $html);
         $this->assertStringContainsString('<span class="instructions-empty">No instructions found</span>', $html);
         $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
         $this->assertStringContainsString('#10001</div>', $html, 'sold without a date shows no date');
-        $this->assertStringContainsString('<span id="count" class="count">1 set</span>', $html);
+        $this->assertStringContainsString('<span id="count" class="count">3 sets</span>', $html);
         $this->assertStringContainsString('<span id="sold-count" class="filter-sold-count">(2)</span>', $html);
-        $this->assertStringContainsString('<ul class="cards" id="cards">', $html);
+        $this->assertStringContainsString('<ul class="cards show-sold" id="cards" data-total="3" data-sold="2">', $html);
         $this->assertStringContainsString('<p class="empty" id="empty-filtered" hidden>', $html);
         $this->assertStringContainsString('https://www.bricklink.com/v2/catalog/catalogitem.page?S=31099-1', $html);
         $this->assertStringContainsString('<option value="en" selected>English</option>', $html);
@@ -81,7 +81,7 @@ final class PageTest extends TestCase
         $this->fixtures();
         $html = $this->render(['show_sold' => '1'], 'de');
         $this->assertStringContainsString('<html lang="de" data-theme="system" data-mode="advanced">', $html);
-        $this->assertStringContainsString('<ul class="cards show-sold" id="cards">', $html);
+        $this->assertStringContainsString('<ul class="cards show-sold" id="cards" data-total="3" data-sold="2">', $html);
         $this->assertStringContainsString('id="show-sold" type="checkbox" checked', $html);
         $this->assertStringContainsString('3 Sets', $html);
     }
@@ -135,7 +135,7 @@ final class PageTest extends TestCase
         }
         $this->assertStringContainsString('<main id="main">Sets &lt;b&gt;</main>', $html);
         $this->assertStringContainsString('<title>Teile · Studstash</title>', $html);
-        $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/match.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
+        $this->assertStringContainsString('<script src="js/chrome.js?v=7"></script>' . "\n" . '<script src="js/match.js?v=7"></script>' . "\n" . '<script src="js/lists.js?v=7"></script>' . "\n" . '<script src="js/other.js?v=7"></script>', $html);
         $this->assertStringNotContainsString('aria-current', $html);
     }
 
@@ -146,7 +146,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('data-mode="simple"', $html);
         $this->assertStringNotContainsString('card-menu', $html);
         $this->assertStringNotContainsString('id="show-sold"', $html);
-        $this->assertStringContainsString('<ul class="cards" id="cards">', $html, 'sold sets stay hidden');
+        $this->assertStringContainsString('<ul class="cards" id="cards" data-total="1" data-sold="2">', $html, 'sold sets stay hidden');
         $this->assertStringContainsString('<input type="radio" name="mode" value="simple" checked>', $html);
         $this->assertStringNotContainsString('data-pin', $html);
         $pin = new Mode('2468');

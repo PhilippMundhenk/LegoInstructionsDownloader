@@ -254,7 +254,7 @@ final class DownloaderTest extends TestCase
         $r = $this->chain(true)->download(SetId::parse('6082'));
         $this->assertSame(['ok' => true, 'error' => null, 'downloaded' => 3, 'failed' => 0, 'no_instructions' => false, 'source' => 'brickinstructions.com'], $r);
         $folder = "{$this->dir}/sets/lego/6082";
-        $this->assertSame(['scan-001.jpg', 'scan-002.jpg', 'scan-003.jpg', 'scans.jpg', 'scans.pdf', 'set.txt'], array_values(array_diff(scandir($folder), ['.', '..'])));
+        $this->assertSame(['scan-001.jpg', 'scan-002.jpg', 'scan-003.jpg', 'scans.jpg', 'scans.pdf', 'set.txt', 'thumbs'], array_values(array_diff(scandir($folder), ['.', '..'])));
         $this->assertStringContainsString('/Count 3', (string) file_get_contents("$folder/scans.pdf"));
         $meta = $this->setTxt('lego/6082');
         $this->assertStringContainsString("name: Old Windmill\n", $meta);
@@ -262,7 +262,8 @@ final class DownloaderTest extends TestCase
         $this->assertStringContainsString("source: brickinstructions.com\n", $meta);
         $this->assertStringContainsString("scan_pages: 3\n", $meta);
         $set = $this->lib->list()[0];
-        $this->assertSame([['pdf' => '/downloads/sets/lego/6082/scans.pdf', 'thumb' => '/downloads/sets/lego/6082/scans.jpg']], $set['instructions']);
+        $this->assertSame(['/downloads/sets/lego/6082/scans.pdf'], array_column($set['instructions'], 'pdf'));
+        $this->assertSame(['/downloads/sets/lego/6082/scans.jpg'], array_column($set['instructions'], 'thumb'));
         $this->assertStringContainsString('[lego/6082] made a booklet of 3 scanned pages', $this->logText());
     }
 

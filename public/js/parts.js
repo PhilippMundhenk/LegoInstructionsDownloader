@@ -63,6 +63,7 @@
             none.hidden = data.shown > 0;
             more.parentElement.hidden = data.next === null;
             more.dataset.next = String(data.next);
+            if (offset === 0) list.dispatchEvent(new Event('studstash:reloaded'));
         } catch (err) {
             summary.textContent = tr('status.network_error', err.message);
         }
@@ -78,8 +79,18 @@
         clearTimeout(timer);
         timer = setTimeout(() => load(0), 250);
     });
+    // the next rows load while the end of the list nears (public/js/lists.js); the link is the no-script fallback
+    const scroller = window.StudstashLists.scroll({
+        sentinel: more.parentElement,
+        load: async () => {
+            if (more.parentElement.hidden) return false;
+            await load(Number(more.dataset.next));
+            return !more.parentElement.hidden;
+        },
+    });
     more.addEventListener('click', (event) => {
         event.preventDefault();
         load(Number(more.dataset.next));
     });
+    list.addEventListener('studstash:reloaded', () => scroller.reset());
 })();

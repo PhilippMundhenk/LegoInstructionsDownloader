@@ -37,7 +37,7 @@
             <a href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $e($set['number']) ?> <?= $e($set['title']) ?></a>
             <span class="missing-set-count"><?= $t('missing.n', [array_sum(array_column($set['rows'], 'quantity'))]) ?></span>
         </h3>
-        <ul class="parts-list">
+        <ul class="parts-list" data-list-reveal>
         <?php foreach ($set['rows'] as $row): $color = $colors[$row['color']] ?? null; ?>
             <li class="part-row">
                 <?php if (isset($images[$row['part'] . "\t" . $row['color']])): ?>
