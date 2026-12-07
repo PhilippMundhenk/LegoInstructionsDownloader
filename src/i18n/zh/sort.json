@@ -1,0 +1,10 @@
+{
+  "sort.label": "排序",
+  "sort.number": "套装编号",
+  "sort.name": "名称",
+  "sort.brand": "品牌",
+  "sort.year": "年份，新的在前",
+  "sort.theme": "主题",
+  "sort.pieces": "零件数，多的在前",
+  "sort.added": "最近添加"
+}

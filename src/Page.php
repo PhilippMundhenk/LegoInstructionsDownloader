@@ -76,7 +76,8 @@ final class Page
         // rendering that here avoids a flash of sold cards before the script runs
         $showSold = $advanced && ($cookie['show_sold'] ?? '') === '1';
         $nSold = count(array_filter($all, fn (array $s): bool => $s['sold']));
-        $matching = self::filterSets($all, $query, $showSold);
+        $sort = self::sortOf($query, $cookie, $advanced);
+        $matching = self::ordered(self::filterSets($all, $query, $showSold), $sort);
         // a page of cards (#124); ?show=N is the no-script "Show more": the first N cards
         $size = max(self::SETS_PAGE, min(5000, (int) ($query['show'] ?? 0)));
         $sets = array_slice($matching, 0, $size);
@@ -85,7 +86,9 @@ final class Page
             'sets' => $sets,
             'allSets' => $all,
             'next' => $next,
-            'moreUrl' => '?' . http_build_query(['show' => $size + self::SETS_PAGE] + array_intersect_key($query, array_flip(['q', 'brand', 'tag']))),
+            'sort' => $sort,
+            'sorts' => SetOrder::SORTS,
+            'moreUrl' => '?' . http_build_query(['show' => $size + self::SETS_PAGE] + array_intersect_key($query, array_flip(['q', 'brand', 'tag', 'sort']))),
             'diag' => $all === [] ? $library->diagnose() : null,
             'showSold' => $showSold,
             'nSold' => $nSold,
@@ -96,6 +99,19 @@ final class Page
             'setBrands' => array_unique(array_column($all, 'brand_name', 'brand')),
             'tagGroups' => (new Tags($library))->groups(),
         ], $i18n, $cookie, $assetVersion, 'sets', ['js/app.js'], null, $mode);
+    }
+
+    /** The order of the collection page (#151): the choice of advanced mode (?sort=, else the cookie), else the set number. */
+    public static function sortOf(array $query, array $cookie, bool $advanced): string
+    {
+        $sort = $query['sort'] ?? $cookie['sets_sort'] ?? '';
+        return $advanced && is_string($sort) && in_array($sort, SetOrder::SORTS, true) ? $sort : 'number';
+    }
+
+    /** @param list<array<string, mixed>> $sets the sets in the order of Library::list() */
+    private static function ordered(array $sets, string $sort): array
+    {
+        return $sort === 'number' ? $sets : SetOrder::sort($sets, $sort);
     }
 
     /** Sets shown on the collection page at once, and added with every further page (#124). */
@@ -136,7 +152,7 @@ final class Page
         $mode ??= new Mode('');
         $advanced = $mode->advanced($cookie);
         $all = $library->list();
-        $matching = self::filterSets($all, $query, $advanced && ($cookie['show_sold'] ?? '') === '1');
+        $matching = self::ordered(self::filterSets($all, $query, $advanced && ($cookie['show_sold'] ?? '') === '1'), self::sortOf($query, $cookie, $advanced));
         $offset = max(0, (int) ($query['offset'] ?? 0));
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $t = static fn (string $key, array $args = []): string => $e($i18n->t($key, $args));

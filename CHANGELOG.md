@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The collection is sorted by set number alone, in natural order (6080 < 10871 < 60370, variants after their number,
+  numbers with letters after the numeric ones), not by brand first (#151). Advanced mode has a sort choice next to
+  the search box (number, name, brand, year, theme, pieces, recently added), remembered per browser; simple mode
+  keeps the number order.
 - Simple mode shows no disabled admin controls and no "switch to advanced mode" hints on any page (#130): the
   catalog page shows only its date and what it is used for, the settings as plain values, the backup page only
   the download.

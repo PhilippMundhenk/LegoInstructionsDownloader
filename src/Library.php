@@ -51,8 +51,8 @@ final class Library
             }
         }
         $sets = array_values($sets);
-        usort($sets, fn (array $a, array $b): int => [$a['brand'], 0] <=> [$b['brand'], 0] ?: strnatcmp($a['number'], $b['number']));
-        return $sets;
+        // by set number, whatever the brand (#151)
+        return SetOrder::sort($sets);
     }
 
     /** The folder of a set: sets/<brand>/<number>, else a folder of an earlier version. */
@@ -117,6 +117,11 @@ final class Library
                     'thumb_small' => $thumb === null ? null : Thumbnails::urls($dir, $base, $thumb, Thumbnails::COVER),
                 ];
             }, $listed ?: Files::pdfs($files)),
+            // for the sort choice (#151); null when unknown
+            'year' => ctype_digit((string) $meta->get('year')) ? (int) $meta->get('year') : null,
+            'pieces' => ctype_digit((string) $meta->get('pieces')) ? (int) $meta->get('pieces') : null,
+            'theme' => ($meta->get('theme') ?? '') !== '' ? (string) $meta->get('theme') : null,
+            'added' => ($meta->get('added') ?? '') !== '' ? (string) $meta->get('added') : null,
             'quantity' => max(1, (int) ($meta->get('quantity') ?? '1')),
             'sold' => $sold !== null,
             'sold_on' => $sold !== null && preg_match('/\d{4}-\d{2}-\d{2}/', $sold, $m) ? $m[0] : null,

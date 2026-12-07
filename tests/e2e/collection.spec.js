@@ -189,3 +189,31 @@ test('every card has the same picture height and nothing covers the picture (#16
   await expect(page.locator('.card[data-id="lego/31099"] .card-extras a.instruction')).toHaveCount(2);
   await expect(page.locator('.card[data-id="lego/31099"] .card-extras .brand-badge')).toBeVisible();
 });
+
+test('the collection is sorted by set number whatever the brand; advanced mode can choose another order (#151)', async ({ page }) => {
+  // numeric numbers numerically, variants after their number, numbers with letters after the numeric ones
+  for (const [id, name] of [['blocki/KB0401', 'Blocki Kit'], ['lego/375-2', 'Castle B'], ['lego/375-1', 'Castle A'], ['lego/100000', 'Big'], ['custom/MOC-12', 'Mine']]) {
+    mkdirSync(resolve(DATA, 'sets', id), { recursive: true });
+    writeFileSync(resolve(DATA, 'sets', id, 'set.txt'), `id: ${id}\nname: ${name}\n`);
+  }
+  await page.goto('/');
+  const order = () => page.locator('#cards > .card').evaluateAll((list) => list.map((c) => c.dataset.id));
+  await expect.poll(order).toEqual(['lego/375-1', 'lego/375-2', 'lego/7696', 'lego/30640', 'lego/31099', 'lego/100000', 'blocki/KB0401', 'custom/MOC-12']);
+  // advanced mode: a sort choice, remembered in this browser
+  await page.locator('#sort-order').selectOption('name');
+  await expect.poll(order).toEqual(['lego/100000', 'blocki/KB0401', 'lego/375-1', 'lego/375-2', 'lego/30640', 'custom/MOC-12', 'lego/31099', 'lego/7696']);
+  await page.reload();
+  await expect(page.locator('#sort-order')).toHaveValue('name');
+  await expect.poll(order).toEqual(['lego/100000', 'blocki/KB0401', 'lego/375-1', 'lego/375-2', 'lego/30640', 'custom/MOC-12', 'lego/31099', 'lego/7696']);
+});
+
+test.describe('simple mode', () => {
+  test.use({ mode: 'simple' });
+
+  test('keeps the number order and shows no sort choice (#151)', async ({ page, context }) => {
+    await context.addCookies([{ name: 'sets_sort', value: 'name', url: 'http://127.0.0.1:8864/' }]);
+    await page.goto('/');
+    await expect(page.locator('#sort-order')).toHaveCount(0);
+    await expect(page.locator('#cards > .card .card-id')).toHaveText(['#7696', '#30640', '#31099']);
+  });
+});
