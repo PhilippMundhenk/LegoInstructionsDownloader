@@ -22,7 +22,8 @@ Never start a shell command with `cd` and do not use `cd` inside one: use absolu
   CSRF-safe POST endpoints. Simple mode must have no way to destroy data.
 - Storage is plain local text files; folders of every earlier version keep working.
 - UI strings exist in en, de, es, fr, hi, zh.
-- Colours and components come from docs/BRANDING.md (tokens for light and dark).
+- Colours and components come from docs/BRANDING.md (tokens for light and dark); page behaviour,
+  words and layout follow docs/UX.md on every page.
 - No private data (real collections, names, paths, host names) anywhere; fixtures are synthetic.
 - Docs: README for users, docs/ for the rest, CHANGELOG line with the issue number for every
   change, ADRs in docs/adr, work tracked in GitHub issues (issue before work, label `in progress`).
