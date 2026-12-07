@@ -32,7 +32,7 @@ final class TagsPageTest extends TestCase
 
     public function testNoGroups(): void
     {
-        $this->assertStringContainsString('No tag groups yet. They are made in advanced mode.', TagsPage::render(new Library($this->dir), new I18n('en'), [], '4'));
+        $this->assertStringContainsString('No tag groups yet.', TagsPage::render(new Library($this->dir), new I18n('en'), [], '4'));
         $this->assertStringContainsString('No tag groups yet. Create the first one below.', TagsPage::render(new Library($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '4'));
     }
 }

@@ -20,7 +20,7 @@ async function search(page, words) {
 test('without the catalog the dialog says what to do', async ({ page }) => {
   await page.goto('/');
   await search(page, 'castle');
-  await expect(page.locator('#add-error')).toHaveText('Searching by name needs the catalog. Download it on the Catalog page in advanced mode, or type the number on the box.');
+  await expect(page.locator('#add-error')).toHaveText('Searching by name needs the catalog, which is not downloaded yet. Type the number on the box instead.');
   await expect(page.locator('#add-number')).toHaveValue('castle');
   await expect(page.locator('#add-number')).toBeFocused();
 });

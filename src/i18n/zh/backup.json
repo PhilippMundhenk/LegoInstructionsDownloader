@@ -7,7 +7,6 @@
   "backup.export_size": "备份约 %s，共 %d 个文件；加上 PDF 和图片还会多约 %s、%d 个文件。",
   "backup.copy_note": "你也可以直接用文件管理器复制数据文件夹：里面都是普通文件。",
   "backup.restore_title": "恢复",
-  "backup.restore_simple": "恢复会更改你的数据，因此需要高级模式。请在菜单中切换到高级模式。",
   "backup.restore_intro": "选择由 Studstash 生成的备份 zip。它会先被检查，你会看到将发生哪些变化；确认之前不会写入任何内容。备份中与你现有内容不同的文件，只有在你要求时才会被替换。",
   "backup.file_label": "备份 zip",
   "backup.check": "检查备份",

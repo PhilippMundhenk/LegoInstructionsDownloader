@@ -210,7 +210,7 @@ test.describe('in simple mode', () => {
   test('the export is there, the restore is not, and the server refuses it', async ({ page }) => {
     await page.goto('/backup.php');
     await expect(page.locator('#export-meta')).toBeVisible();
-    await expect(page.locator('#restore-simple')).toHaveText('Restoring changes your data, so it needs advanced mode. Switch to advanced mode in the menu.');
+    await expect(page.locator('#restore-simple, #restore-title')).toHaveCount(0);
     await expect(page.locator('#restore-form')).toHaveCount(0);
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
     expect((await page.request.get('/backup-download.php')).status()).toBe(200);

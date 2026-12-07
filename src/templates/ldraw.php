@@ -33,8 +33,6 @@
         <?php endif; ?>
         <?php if ($advanced): ?>
             <button class="btn btn-primary" type="button" data-ldraw="library"<?= $library['running'] ? ' disabled' : '' ?>><?= $t($library['available'] ? 'model.library_update' : 'model.library_download') ?></button>
-        <?php else: ?>
-            <p class="ldraw-note"><?= $t('model.advanced_only') ?></p>
         <?php endif; ?>
         <p class="ldraw-credit"><?= $t('model.library_credit') ?> <a href="https://www.ldraw.org/docs-main/licenses/legal-info.html" rel="noopener">LDraw.org</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
     </section>

@@ -1,7 +1,7 @@
 {
   "health.title": "状态",
   "footer.status": "状态",
-  "health.simple_only": "状态页面供运行 Studstash 的人使用。请在菜单中切换到高级模式查看。",
+  "health.simple_only": "状态页面供运行 Studstash 的人使用。",
   "health.intro": "这个安装在做什么：它的数据、后台下载、来源，以及需要查看的套装。",
   "health.version": "版本",
   "health.folder": "数据文件夹",

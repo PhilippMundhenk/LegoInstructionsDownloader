@@ -36,7 +36,7 @@
   "add.searching": "Looking for “%s” in the catalog…",
   "add.search_question": "Is it one of these? Tap your set.",
   "add.search_none": "Nothing found for “%s”. Try another word or the number on the box.",
-  "add.search_no_catalog": "Searching by name needs the catalog. Download it on the Catalog page in advanced mode, or type the number on the box.",
+  "add.search_no_catalog": "Searching by name needs the catalog, which is not downloaded yet. Type the number on the box instead.",
   "add.search_year": "Year",
   "add.search_all_years": "All years"
 }

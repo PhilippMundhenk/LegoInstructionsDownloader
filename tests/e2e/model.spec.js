@@ -201,7 +201,7 @@ test.describe('simple mode', () => {
     }
     await page.goto('/ldraw.php');
     await expect(page.locator('button[data-ldraw]')).toHaveCount(0);
-    await expect(page.getByText('Switch to advanced mode in the menu to download.')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/advanced mode/i);
     await page.emulateMedia({ colorScheme: 'dark' });
     await axe(page, 'parts library page, dark');
   });

@@ -22,6 +22,5 @@
   "catalog.current": "The catalog is up to date.",
   "catalog.busy": "An update is already running.",
   "catalog.failed": "Update failed: %s. The previous catalog is still in use.",
-  "catalog.credit_text": "Set, parts and colour data courtesy of",
-  "catalog.advanced_only": "Switch to advanced mode in the menu to download or update the catalog."
+  "catalog.credit_text": "Set, parts and colour data courtesy of"
 }

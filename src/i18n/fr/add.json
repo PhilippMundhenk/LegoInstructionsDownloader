@@ -36,7 +36,7 @@
   "add.searching": "Recherche de « %s » dans le catalogue…",
   "add.search_question": "C'est l'un de ceux-ci ? Touche ton set.",
   "add.search_none": "Rien trouvé pour « %s ». Essaie un autre mot ou le numéro sur la boîte.",
-  "add.search_no_catalog": "La recherche par nom a besoin du catalogue. Télécharge-le sur la page Catalogue en mode avancé, ou tape le numéro sur la boîte.",
+  "add.search_no_catalog": "La recherche par nom a besoin du catalogue, qui n'est pas encore téléchargé. Tape plutôt le numéro sur la boîte.",
   "add.search_year": "Année",
   "add.search_all_years": "Toutes les années"
 }

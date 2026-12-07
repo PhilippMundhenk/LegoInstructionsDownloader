@@ -1,7 +1,7 @@
 {
   "health.title": "Status",
   "footer.status": "Status",
-  "health.simple_only": "Die Statusseite ist für die Person, die Studstash betreibt. Wechsle im Menü in den erweiterten Modus, um sie zu sehen.",
+  "health.simple_only": "Die Statusseite ist für die Person, die Studstash betreibt.",
   "health.intro": "Was diese Installation gerade macht: ihre Daten, die Downloads im Hintergrund, die Quellen und die Sets, die einen Blick brauchen.",
   "health.version": "Version",
   "health.folder": "Datenordner",

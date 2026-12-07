@@ -1,7 +1,7 @@
 {
   "import.title": "导入收藏",
   "footer.import": "导入",
-  "import.simple_only": "导入会添加套装，所以只在高级模式下可用。请在菜单中切换到高级模式。",
+  "import.simple_only": "导入会添加套装，此处不可用。",
   "import.intro": "从 Rebrickable (CSV)、Brickset (CSV)、BrickLink (XML) 或简单的套装编号列表导入你已有的套装。你会先看到哪些是新的；已有的套装不会被改动。新的套装会在后台依次下载。",
   "import.file_label": "文件（CSV、XML 或文本）",
   "import.text_label": "或粘贴列表（每行一个编号，后面可加份数）",

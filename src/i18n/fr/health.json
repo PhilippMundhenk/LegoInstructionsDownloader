@@ -1,7 +1,7 @@
 {
   "health.title": "État",
   "footer.status": "État",
-  "health.simple_only": "La page d'état est destinée à la personne qui gère Studstash. Passez en mode avancé dans le menu pour la voir.",
+  "health.simple_only": "La page d'état est destinée à la personne qui gère Studstash.",
   "health.intro": "Ce que fait cette installation : ses données, les téléchargements en arrière-plan, les sources et les sets qui demandent un coup d'œil.",
   "health.version": "Version",
   "health.folder": "Dossier de données",

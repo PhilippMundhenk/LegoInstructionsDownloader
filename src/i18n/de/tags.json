@@ -3,7 +3,7 @@
   "tags.title": "Tags",
   "tags.intro": "Tag-Gruppen ordnen deine Sets, zum Beispiel wo sie stehen oder ob sie gebaut sind. Eine Gruppe kann für neue Sets Pflicht sein; der Dialog zum Hinzufügen fragt dann danach.",
   "tags.none": "Noch keine Tag-Gruppen. Lege unten die erste an.",
-  "tags.none_simple": "Noch keine Tag-Gruppen. Sie werden im erweiterten Modus angelegt.",
+  "tags.none_simple": "Noch keine Tag-Gruppen.",
   "tags.mandatory": "Pflicht für neue Sets",
   "tags.mandatory_hint": "Pflicht für neue Sets (der Dialog fragt danach)",
   "tags.remove_group": "Gruppe löschen",

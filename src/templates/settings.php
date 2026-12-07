@@ -32,7 +32,9 @@
             <?php if ($row['environment']): ?><span class="setting-badge"><?= $t('settings.environment') ?></span><?php endif; ?>
             <?php if ($row['locked'] && !$row['environment']): ?><span class="setting-badge"><?= $t('settings.container') ?></span><?php endif; ?>
         </label>
-        <?php if ($row['type'] === 'bool'): ?>
+        <?php if (!$advanced): /* simple mode: the value as text, no disabled inputs (#130) */ ?>
+            <p class="setting-value" id="<?= $e($id) ?>"><?= $row['type'] === 'bool' ? $t($row['value'] ? 'settings.on' : 'settings.off') : $e((string) $row['value']) ?></p>
+        <?php elseif ($row['type'] === 'bool'): ?>
             <input id="<?= $e($id) ?>" type="checkbox" data-section="<?= $e($section) ?>" data-key="<?= $e($key) ?>"<?= $row['value'] ? ' checked' : '' ?><?= $readonly ? ' disabled' : '' ?>>
         <?php else: ?>
             <input id="<?= $e($id) ?>" type="<?= $row['type'] === 'int' ? 'number' : 'text' ?>"<?= $row['type'] === 'int' ? ' min="0" step="1"' : '' ?> value="<?= $e((string) $row['value']) ?>" data-section="<?= $e($section) ?>" data-key="<?= $e($key) ?>"<?= $readonly ? ' readonly' : '' ?>>
@@ -44,6 +46,7 @@
 </section>
 <?php endforeach; ?>
 
+<?php if ($advanced): /* the admin PIN is for advanced mode; simple mode has no hint about it (#130) */ ?>
 <section class="settings-section card" aria-labelledby="section-pin">
     <h3 id="section-pin" class="section-title"><?= $t('settings.section.admin') ?></h3>
     <p class="hint"><?= $t($pinFromEnv ? 'settings.pin_env' : ($hasPin ? 'settings.pin_set' : 'settings.pin_none')) ?></p>
@@ -61,5 +64,6 @@
     </form>
     <?php endif; ?>
 </section>
+<?php endif; ?>
 </main>
 <script id="settings-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

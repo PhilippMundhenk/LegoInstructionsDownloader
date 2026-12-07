@@ -141,10 +141,14 @@
     <section class="corrections" id="corrections" data-refresh aria-labelledby="corrections-title">
         <h3 id="corrections-title" class="set-parts-title"><?= $t('corrections.title') ?></h3>
         <p class="set-parts-note"><?= $t('corrections.intro') ?></p>
+        <?php if ($advanced): ?>
         <label class="corrections-spares">
-            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?><?= $advanced ? '' : ' disabled' ?>>
+            <input type="checkbox" data-action="spares" data-set-id="<?= $e($set['id']) ?>"<?= $meta?->get('spares') === 'no' ? '' : ' checked' ?>>
             <?= $t('corrections.count_spares') ?>
         </label>
+        <?php else: /* simple mode: the value as text, no disabled checkbox (#130) */ ?>
+        <p class="corrections-spares"><?= $t('corrections.count_spares') ?>: <?= $t($meta?->get('spares') === 'no' ? 'settings.off' : 'settings.on') ?></p>
+        <?php endif; ?>
         <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
         <?php if ($adjust !== []): ?>
         <?php $rows = $adjust; $action = 'adjust_remove'; $key = 'set-id'; $slug = $set['id']; $signed = true; include __DIR__ . '/part-lines.php'; ?>

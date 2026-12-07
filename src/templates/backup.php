@@ -26,11 +26,9 @@ use Studstash\BackupPage;
         <p class="backup-note"><?= $t('backup.copy_note') ?></p>
     </section>
 
+<?php if ($advanced): /* restoring changes data: no section and no hint in simple mode (#130) */ ?>
     <section class="backup-section" aria-labelledby="restore-title">
         <h3 id="restore-title" class="section-title"><?= $t('backup.restore_title') ?></h3>
-<?php if (!$advanced): ?>
-        <p class="empty" id="restore-simple"><?= $t('backup.restore_simple') ?></p>
-<?php else: ?>
         <p><?= $t('backup.restore_intro') ?></p>
         <form id="restore-form" class="backup-form" novalidate>
             <label class="field-label" for="backup-file"><?= $t('backup.file_label') ?></label>
@@ -45,7 +43,7 @@ use Studstash\BackupPage;
             <button id="backup-restore-new" class="btn btn-primary btn-big" type="button" hidden><?= $t('backup.restore_new') ?></button>
             <button id="backup-restore-all" class="btn btn-big" type="button" hidden></button>
         </div>
-<?php endif; ?>
     </section>
+<?php endif; ?>
 </main>
 <script id="backup-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

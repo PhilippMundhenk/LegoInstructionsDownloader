@@ -41,7 +41,8 @@
         }
     }
 
-    btn.addEventListener('click', async () => {
+    // simple mode has no update button (#130)
+    if (btn !== null) btn.addEventListener('click', async () => {
         btn.disabled = true;
         show(tr('catalog.running', tr('catalog.step.checking')));
         polling = window.setInterval(poll, 1500);
