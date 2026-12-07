@@ -262,7 +262,8 @@ final class DownloaderTest extends TestCase
         $this->assertStringContainsString("source: brickinstructions.com\n", $meta);
         $this->assertStringContainsString("scan_pages: 3\n", $meta);
         $set = $this->lib->list()[0];
-        $this->assertSame([['pdf' => '/downloads/sets/lego/6082/scans.pdf', 'thumb' => '/downloads/sets/lego/6082/scans.jpg']], $set['instructions']);
+        $this->assertSame(['/downloads/sets/lego/6082/scans.pdf'], array_column($set['instructions'], 'pdf'));
+        $this->assertSame(['/downloads/sets/lego/6082/scans.jpg'], array_column($set['instructions'], 'thumb'));
         $this->assertStringContainsString('[lego/6082] made a booklet of 3 scanned pages', $this->logText());
     }
 

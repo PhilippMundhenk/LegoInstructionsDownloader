@@ -95,8 +95,8 @@ final class LibraryTest extends TestCase
         $this->assertSame('Propellerflugzeug', $v1['title']);
         $this->assertSame('/downloads/31099/31099_Prod.jpg', $v1['image']);
         $this->assertSame([
-            ['pdf' => '/downloads/31099/6308552.pdf', 'thumb' => '/downloads/31099/6308552.png'],
-            ['pdf' => '/downloads/31099/6309236.pdf', 'thumb' => null],
+            ['pdf' => '/downloads/31099/6308552.pdf', 'thumb' => '/downloads/31099/6308552.png', 'thumb_small' => null],
+            ['pdf' => '/downloads/31099/6309236.pdf', 'thumb' => null, 'thumb_small' => null],
         ], $v1['instructions']);
         $this->assertSame(1, $v1['quantity']);
 

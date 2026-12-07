@@ -47,9 +47,9 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<span class="instructions-empty">No instructions found</span>', $html);
         $this->assertStringContainsString('#30640<span class="card-sold-on"> &middot; Sold 2026-09-28</span>', $html);
         $this->assertStringContainsString('#10001</div>', $html, 'sold without a date shows no date');
-        $this->assertStringContainsString('<span id="count" class="count">1 set</span>', $html);
+        $this->assertStringContainsString('<span id="count" class="count">3 sets</span>', $html);
         $this->assertStringContainsString('<span id="sold-count" class="filter-sold-count">(2)</span>', $html);
-        $this->assertStringContainsString('<ul class="cards" id="cards">', $html);
+        $this->assertStringContainsString('<ul class="cards show-sold" id="cards" data-total="3" data-sold="2">', $html);
         $this->assertStringContainsString('<p class="empty" id="empty-filtered" hidden>', $html);
         $this->assertStringContainsString('https://www.bricklink.com/v2/catalog/catalogitem.page?S=31099-1', $html);
         $this->assertStringContainsString('<option value="en" selected>English</option>', $html);
