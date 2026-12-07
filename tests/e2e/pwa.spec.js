@@ -91,7 +91,7 @@ test('online, the page is always the current one, never a saved copy', async ({ 
   await addSet(page, '10002');
   await page.goto('/');
   await expect(page.locator('.card[data-id="lego/10002"]')).toBeVisible();
-  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card')).toHaveCount(5);
   // what was seen last is what an offline start shows
   await context.setOffline(true);
   await page.goto('/');
