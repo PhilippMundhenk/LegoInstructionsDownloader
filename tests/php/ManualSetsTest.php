@@ -59,7 +59,7 @@ final class ManualSetsTest extends TestCase
         $this->assertSame(['ok' => true, 'error' => null, 'status' => 200, 'id' => 'nanoblock/NBH-123'], $r);
         $folder = "{$this->dir}/sets/nanoblock/NBH-123";
         $this->assertSame(
-            ['booklet.jpg', 'booklet.pdf', 'cover.png', 'instruction-1.pdf', 'instruction-2.pdf', 'page-001.jpg', 'page-002.jpg', 'set.txt'],
+            ['booklet.jpg', 'booklet.pdf', 'cover.png', 'instruction-1.pdf', 'instruction-2.pdf', 'page-001.jpg', 'page-002.jpg', 'set.txt', 'thumbs'],
             array_values(array_diff(scandir($folder), ['.', '..'])),
         );
         $this->assertSame("%PDF-1.4\nb", file_get_contents("$folder/instruction-1.pdf"), 'upload order');
@@ -79,7 +79,9 @@ final class ManualSetsTest extends TestCase
         $r = $this->manual()->add(SetId::parse('custom/grandmas-castle'), 'Castle', [$this->upload('x.jpeg', $this->jpeg())], null);
         $this->assertTrue($r['ok']);
         $this->assertStringContainsString("image: booklet.jpg\ninstruction: booklet.pdf\n", $this->set('custom/grandmas-castle'));
-        $this->assertSame([['pdf' => '/downloads/sets/custom/grandmas-castle/booklet.pdf', 'thumb' => '/downloads/sets/custom/grandmas-castle/booklet.jpg']], $this->lib->list()[0]['instructions']);
+        $booklet = $this->lib->list()[0]['instructions'];
+        $this->assertSame(['/downloads/sets/custom/grandmas-castle/booklet.pdf'], array_column($booklet, 'pdf'));
+        $this->assertSame(['/downloads/sets/custom/grandmas-castle/booklet.jpg'], array_column($booklet, 'thumb'));
     }
 
     public function testASetWithoutFilesIsFine(): void

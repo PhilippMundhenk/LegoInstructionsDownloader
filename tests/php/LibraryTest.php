@@ -81,7 +81,7 @@ final class LibraryTest extends TestCase
 
         $this->assertSame('Sample Plane', $new['title']);
         $this->assertSame('/downloads/sets/lego/10001/10001_Prod.png', $new['image']);
-        $this->assertSame([['pdf' => '/downloads/sets/lego/10001/b.pdf', 'thumb' => null]], $new['instructions']);
+        $this->assertSame([['pdf' => '/downloads/sets/lego/10001/b.pdf', 'thumb' => null, 'thumb_small' => null]], $new['instructions']);
         $this->assertSame(2, $new['quantity']);
         $this->assertFalse($new['legacy']);
         $this->assertCount(5, $new['links']);
