@@ -49,7 +49,9 @@ final class SetPageTest extends TestCase
         $this->file('sets/lego/6080/b.pdf', '%PDF-1.4');
         $this->file('sets/lego/6081/set.txt', "name: Harbor\n");
         [, $html] = $this->render('lego/6080');
-        $this->assertStringContainsString('href="viewer.php?id=lego%2F6080&amp;doc=2">Open instructions 2</a>', $html);
+        $this->assertStringContainsString('href="viewer.php?id=lego%2F6080&amp;doc=2">', $html);
+        $this->assertStringContainsString('<span class="booklet-name">Booklet 2</span>', $html);
+        $this->assertStringNotContainsString('Open instructions', $html);
         [, $none] = $this->render('lego/6081');
         $this->assertStringNotContainsString('viewer.php', $none);
     }
