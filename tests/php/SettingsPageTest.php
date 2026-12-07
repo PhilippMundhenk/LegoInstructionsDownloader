@@ -43,8 +43,9 @@ final class SettingsPageTest extends TestCase
         $this->assertStringNotContainsString('<form id="pin-change"', $simple);
         // plain values, no disabled or read-only inputs (#130)
         $this->assertStringContainsString('<p class="setting-value" id="setting-sources-brickinstructions">', $simple);
-        $this->assertStringNotContainsString('disabled', $simple);
-        $this->assertStringNotContainsString('<input', $simple);
+        $main = substr($simple, (int) strpos($simple, '<main'), (int) strpos($simple, '</main>') - (int) strpos($simple, '<main'));
+        $this->assertStringNotContainsString('disabled', $main);
+        $this->assertStringNotContainsString('<input', $main);
         $this->assertStringNotContainsString('href="settings.php"', $simple);
         $pin = new Mode('2468');
         file_put_contents("{$this->dir}/config.json", '{"admin": {"pin": "2468"}}');

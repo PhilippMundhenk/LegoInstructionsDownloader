@@ -37,7 +37,7 @@ final class CatalogPageTest extends TestCase
 
     public function testBeforeTheFirstDownload(): void
     {
-        $html = $this->render();
+        $html = $this->render([], 'en', [Mode::COOKIE => 'advanced']);
         $this->assertStringContainsString('<dd data-field="downloaded">Not downloaded yet</dd>', $html);
         $this->assertStringContainsString('>Download catalog</button>', $html);
         $this->assertStringContainsString('Off (catalog.refresh_days in config.json)', $html);
@@ -56,7 +56,7 @@ final class CatalogPageTest extends TestCase
     {
         $dir = $this->installCatalog();
         file_put_contents("$dir/meta.txt", "rows_inventory_parts: 1576250\n", FILE_APPEND);
-        $html = $this->render(['STUDSTASH_CATALOG_REFRESH_DAYS' => '7'], 'de');
+        $html = $this->render(['STUDSTASH_CATALOG_REFRESH_DAYS' => '7'], 'de', [Mode::COOKIE => 'advanced']);
         $this->assertStringContainsString('<dd data-field="downloaded">' . self::CATALOG_DATE . '</dd>', $html);
         $this->assertStringContainsString("<dd data-field=\"inventory_parts\">1\u{202F}576\u{202F}250</dd>", $html);
         $this->assertStringContainsString('Alle 7 Tage', $html);
@@ -68,7 +68,7 @@ final class CatalogPageTest extends TestCase
         @mkdir("{$this->dir}/catalog");
         file_put_contents("{$this->dir}/catalog/progress.txt", "state: running\nstep: indexing\n");
         $lock = Lock::acquire($this->dir, 'catalog');
-        $html = $this->render();
+        $html = $this->render([], 'en', [Mode::COOKIE => 'advanced']);
         $lock?->release();
         $this->assertStringContainsString('type="button" disabled>', $html);
         $this->assertStringContainsString('Updating the catalog: building the index…', $html);
