@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Set page: the booklets are large covers with "Booklet N" under them instead of "Open instructions N" buttons (#128).
+- Cards: the booklet strip and the badges sit in a row below the picture and never cover it; one fixed picture
+  height per card, portrait and dark-backed pictures padded inside the plate (#161).
 - docs/UX.md: UX principles every page follows (#157)
 - Small pictures for the cards (#124, #156): every set gets 400 and 800 px copies of its picture and 200 and 400 px
   copies of its booklet covers (GD in the image), made when the set is saved and for existing sets by the backfill,

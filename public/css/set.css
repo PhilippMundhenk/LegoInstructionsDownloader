@@ -42,8 +42,40 @@
 .set-status.err { color: var(--bad); }
 .set-parts-title { margin: 0 0 4px; }
 
-.set-instructions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-.set-instructions .btn { text-decoration: none; }
+/* booklet covers (#128): large, on the white plate, the name under each; two to four in a row on a phone */
+.set-booklets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.booklet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.booklet-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--stage);
+  box-shadow: var(--stage-edge);
+}
+.booklet-cover img { width: 100%; height: 100%; object-fit: contain; }
+.booklet-cover .pdf-badge { color: #B3261E; }
+.booklet-name { font-size: 14px; font-weight: 600; }
+.booklet:hover .booklet-cover,
+.booklet:focus-visible .booklet-cover { border-color: var(--primary); }
 
 /* Missing and lost parts (#26) */
 .set-incomplete { margin: 0 0 4px; }

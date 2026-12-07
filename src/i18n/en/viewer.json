@@ -18,7 +18,6 @@
   "viewer.page_of": "Page %d of %d",
   "viewer.failed": "These instructions could not be opened. Download the PDF instead.",
   "viewer.resumed": "Continuing at page %d.",
-  "viewer.open_n": "Open instructions %d",
   "viewer.menu": "Menu",
   "viewer.fit_width": "Fit page width",
   "viewer.two_pages": "Two pages side by side",
