@@ -165,11 +165,13 @@
     </form>
     <?php endif; ?>
 </dialog>
+<?php if ($advanced): ?>
 <div id="select-bar" class="select-bar" hidden>
     <span id="select-count" role="status" aria-live="polite"></span>
     <button id="select-tag" class="btn btn-primary" type="button" disabled><?= $t('tags.tag_selected') ?></button>
     <button id="select-cancel" class="btn" type="button"><?= $t('tags.select_done') ?></button>
 </div>
+<?php endif; ?>
 
 <dialog id="tag-dialog" class="dialog" aria-labelledby="tag-title">
     <form id="tag-form" method="dialog" novalidate>

@@ -59,7 +59,7 @@ test('the server refuses changes in simple mode', async ({ page }) => {
   await expect(page.locator('#quantity-form')).toHaveCount(0);
   await expect(page.locator('#quantity-shown')).toHaveText('1');
   await page.goto('/catalog.php');
-  await expect(page.locator('#catalog-refresh')).toBeDisabled();
+  await expect(page.locator('#catalog-refresh')).toHaveCount(0);
   // part corrections and loose parts (#47, #81): no forms, and the server refuses them
   await expect(page.locator('.corrections-form')).toHaveCount(0);
   for (const [action, data] of [['lot_create', { name: 'Bulk lot' }], ['spares', { set_id: 'lego/30640', count: '0' }], ['fig_add', { name: 'A figure' }], ['fig_update', { fig: 'a-figure', name: 'B' }], ['lot_update', { lot: 'x', name: 'B' }], ['missing', { set_id: 'lego/30640', part: '3001', color: '4', count: '1' }]]) {

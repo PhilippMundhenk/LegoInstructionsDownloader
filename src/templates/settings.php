@@ -46,6 +46,7 @@
 </section>
 <?php endforeach; ?>
 
+<?php if ($advanced): /* the admin PIN is for advanced mode; simple mode has no hint about it (#130) */ ?>
 <section class="settings-section card" aria-labelledby="section-pin">
     <h3 id="section-pin" class="section-title"><?= $t('settings.section.admin') ?></h3>
     <p class="hint"><?= $t($pinFromEnv ? 'settings.pin_env' : ($hasPin ? 'settings.pin_set' : 'settings.pin_none')) ?></p>
@@ -63,5 +64,6 @@
     </form>
     <?php endif; ?>
 </section>
+<?php endif; ?>
 </main>
 <script id="settings-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
