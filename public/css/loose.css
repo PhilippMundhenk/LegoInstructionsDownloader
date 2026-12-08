@@ -71,7 +71,7 @@
 .photo-parts-regions { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; padding: 0; margin: 0; }
 .photo-parts-regions label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target, 44px); }
 .photo-parts-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.photo-parts-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.photo-parts-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
 .photo-region { display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: start; }
 .photo-region h5 { margin: 0; grid-column: 2; font-size: 15px; }
 .photo-region-crop { grid-row: span 3; width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 8px; }
