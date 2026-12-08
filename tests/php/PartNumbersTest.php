@@ -68,6 +68,16 @@ final class PartNumbersTest extends TestCase
         $this->assertSame(1, $api->requests, 'one request for several numbers');
     }
 
+    public function testTheSimulatorKnowsNoMocEndpointAndRefusesAKeyInTheUrl(): void
+    {
+        $sim = new RebrickableApiSim($this->dir);
+        $auth = ['Authorization' => 'key ' . RebrickableApiSim::KEY];
+        $this->assertSame(404, $sim->handle('/api/v3/lego/sets/31099-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(400, $sim->handle('/api/v3/lego/parts/?part_nums=3001&key=' . RebrickableApiSim::KEY, 'http://sim', $auth)[0]);
+        $this->assertSame(401, $sim->handle('/api/v3/lego/parts/?part_nums=3001', 'http://sim', [])[0]);
+        $this->assertNull($sim->handle('/media/x.jpg', 'http://sim', $auth));
+    }
+
     public function testSyncAsksForSeveralNumbersInOneRequest(): void
     {
         $api = $this->api();

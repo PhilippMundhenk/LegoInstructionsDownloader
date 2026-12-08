@@ -45,14 +45,13 @@ final class RebrickableApiSim
             return self::json(401, ['detail' => 'Invalid token.']);
         }
         parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
-        $page = max(1, (int) ($query['page'] ?? 1));
+        if (isset($query['key'])) {
+            return self::json(400, ['detail' => 'The key belongs in the Authorization header']);
+        }
         // BrickLink numbers of the photo suggestions (#142): one printed torso maps to the plain one
         if ($path === '/api/v3/lego/parts/' && !isset($query['inc_part_details'])) {
             $rows = ($query['bricklink_id'] ?? '') === '973pb0001c01' ? [['part_num' => '973c01', 'name' => 'Minifig Torso', 'part_cat_id' => 60]] : [];
-            return $this->page($rows, 1, 1000, "$base$path");
-        }
-        if (isset($query['key'])) {
-            return self::json(400, ['detail' => 'The key belongs in the Authorization header']);
+            return self::json(200, ['count' => count($rows), 'next' => null, 'previous' => null, 'results' => $rows]);
         }
         if ($path === '/api/v3/lego/parts/' && isset($query['part_nums'])) {
             if ($query['part_nums'] === '429' && !is_file($this->marker())) {
@@ -77,21 +76,6 @@ final class RebrickableApiSim
             return self::json(200, ['count' => count($results), 'next' => null, 'previous' => null, 'results' => $results]);
         }
         return self::json(404, ['detail' => 'Not found.']);
-    }
-
-    /**
-     * @param list<array<string, mixed>> $rows
-     * @return array{0: int, 1: string, 2: string}
-     */
-    private function page(array $rows, int $page, int $size, string $url): array
-    {
-        $count = count($rows);
-        return self::json(200, [
-            'count' => $count,
-            'next' => $page * $size < $count ? "$url?page=" . ($page + 1) : null,
-            'previous' => $page > 1 ? "$url?page=" . ($page - 1) : null,
-            'results' => array_slice($rows, ($page - 1) * $size, $size),
-        ]);
     }
 
     /** @param array<string, mixed> $data @return array{0: int, 1: string, 2: string} */
