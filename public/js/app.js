@@ -206,7 +206,8 @@
     function jobText(job) {
         if (job.state !== 'running') return tr('queue.state.queued');
         if (job.phase === 'files' && job.total > 0) return tr('queue.files', job.done, job.total);
-        return tr('queue.phase.' + (job.phase === 'storing' ? 'storing' : job.phase === 'files' ? 'files' : 'lookup'));
+        if (job.phase === 'storing') return tr('queue.phase.storing');
+        return job.phase === 'files' ? tr('queue.phase.files') : tr('queue.phase.lookup');
     }
 
     async function addQueued(numbers) {
