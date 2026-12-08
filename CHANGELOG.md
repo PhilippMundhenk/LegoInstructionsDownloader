@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Deprecated
+
+- The image name `ghcr.io/philippmundhenk/legoinstructionsdownloader` is still published with every release as an
+  alias of the same image, until version 0.3.0 is released, two minor releases after the first release 0.1.0 (the old name then receives no new versions; this date is corrected here if the version numbers differ). A container
+  started from the old name prints a notice in its log.
+
 ### Added
 
 - Part suggestions from a loose minifigure's photo (#142, ADR 0007), opt-in (`photo_parts.enabled`, off by default)
@@ -176,6 +182,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The repository is renamed to `PhilippMundhenk/studstash` and the container image to
+  `ghcr.io/philippmundhenk/studstash` (#44). GitHub redirects the old repository URL. Links, the compose example
+  and the page footer use the new names. To switch, change only the image line (see the README); data and
+  configuration stay.
 - All documentation screenshots refreshed after the UX review (#157), with the add dialog's queue progress and the
   suggested bins added.
 - Settings and Build follow docs/UX.md too (#157): the config key of a setting is a tooltip instead of monospace text,

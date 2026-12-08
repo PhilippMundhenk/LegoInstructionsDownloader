@@ -74,7 +74,7 @@ with the smoke test. Reports are uploaded as the `test-reports` artifact, the sc
 
 ## Releases
 
-`.github/workflows/release.yml` publishes the image (name: `ghcr.io/<repository>`, set once as `IMAGE`):
+`.github/workflows/release.yml` publishes the image (name `ghcr.io/philippmundhenk/studstash`, set once as `IMAGE`; every tag is also published as the deprecated `ghcr.io/philippmundhenk/legoinstructionsdownloader`, set once as `IMAGE_OLD` and built with `DEPRECATED_IMAGE=1` so its container logs a notice; remove the second build and the variable when the deprecation period ends):
 a push to main runs the tests and publishes `edge`; a tag `vX.Y.Z` runs the tests, publishes `X.Y.Z`,
 `X.Y`, `X` and `latest` for amd64, arm64 and arm/v7 and creates the GitHub release from the
 `## [X.Y.Z]` section of `CHANGELOG.md` (the run fails when the section is missing or empty). Pull

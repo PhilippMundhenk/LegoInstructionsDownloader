@@ -5,8 +5,8 @@ networks:
     external: true
 
 services:
-    legodownloader:
-        image: ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
+    studstash:
+        image: ghcr.io/philippmundhenk/studstash:latest
         networks:
           - dmz_net
         environment:
