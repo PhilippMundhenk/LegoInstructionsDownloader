@@ -18,7 +18,7 @@
   "status.downloading": "Descargando %s…",
   "status.done": "Listo. Recargando…",
   "status.download_failed": "Error al descargar. Consulta el registro.",
-  "footer.credit": "Datos de sets y piezas por cortesía de",
+  "footer.credit": "Datos de sets y piezas de las descargas de",
   "nav.catalog": "Catálogo",
   "nav.parts": "Piezas",
   "nav.loose": "Piezas sueltas",

@@ -18,7 +18,7 @@
   "status.downloading": "正在下载 %s…",
   "status.done": "完成。正在重新加载…",
   "status.download_failed": "下载失败。请查看日志。",
-  "footer.credit": "套装和零件数据由以下网站提供：",
+  "footer.credit": "套装和零件数据来自以下网站的下载文件：",
   "nav.catalog": "目录",
   "nav.parts": "零件",
   "nav.loose": "散件",

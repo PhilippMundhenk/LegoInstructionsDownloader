@@ -258,8 +258,9 @@ Status: early; the downloader works, the collection manager is planned. Question
 
 ## Credits
 
-- Set, part, colour and minifigure data courtesy of [Rebrickable](https://rebrickable.com/),
-  from their free [CSV downloads](https://rebrickable.com/downloads/). Studstash downloads them on
+- Set, part, colour and minifigure data from the [CSV downloads of Rebrickable](https://rebrickable.com/downloads/)
+  (Rebrickable is a separate service and not affiliated with Studstash; its terms for the files apply, see
+  its downloads page). Studstash downloads them on
   your server when you ask for it; they are not part of the image. Credited in the page footer and
   on the *Catalog* page.
 - 3D models and parts from [LDraw](https://www.ldraw.org/): the LDraw.org Parts Library and the

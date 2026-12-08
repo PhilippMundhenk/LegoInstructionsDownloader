@@ -18,7 +18,7 @@
   "status.downloading": "Téléchargement de %s…",
   "status.done": "Terminé. Rechargement…",
   "status.download_failed": "Échec du téléchargement. Voir le journal.",
-  "footer.credit": "Données des sets et des pièces fournies par",
+  "footer.credit": "Données des sets et des pièces issues des téléchargements de",
   "nav.catalog": "Catalogue",
   "nav.parts": "Pièces",
   "nav.loose": "Pièces détachées",

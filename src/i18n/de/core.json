@@ -18,7 +18,7 @@
   "status.downloading": "Lädt %s herunter…",
   "status.done": "Fertig. Wird neu geladen…",
   "status.download_failed": "Download fehlgeschlagen. Siehe Protokoll.",
-  "footer.credit": "Set- und Teiledaten mit freundlicher Genehmigung von",
+  "footer.credit": "Set- und Teiledaten aus den Downloads von",
   "nav.catalog": "Katalog",
   "nav.parts": "Teile",
   "nav.loose": "Einzelteile",

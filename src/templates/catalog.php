@@ -44,6 +44,6 @@
             echo $t('catalog.failed', [$status['last_error']]);
         }
     ?></p>
-    <p class="catalog-credit"><?= $t('catalog.credit_text') ?> <a href="https://rebrickable.com/" rel="noopener noreferrer">Rebrickable</a></p>
+    <p class="catalog-credit"><?= $t('catalog.credit_text') ?> <a href="https://rebrickable.com/downloads/" rel="noopener noreferrer">Rebrickable</a></p>
 </main>
 <script id="catalog-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

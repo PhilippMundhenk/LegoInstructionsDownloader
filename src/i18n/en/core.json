@@ -18,7 +18,7 @@
   "status.downloading": "Downloading %s…",
   "status.done": "Done. Reloading…",
   "status.download_failed": "Download failed. See log.",
-  "footer.credit": "Set and parts data courtesy of",
+  "footer.credit": "Set and parts data from the downloads of",
   "nav.catalog": "Catalog",
   "nav.parts": "Parts",
   "nav.loose": "Loose parts",
