@@ -7,7 +7,6 @@
   "add.cancel": "Cancel",
   "add.close": "Close",
   "add.looking_up": "Looking up %s and downloading its instructions…",
-  "add.looking_up_n": "Set %d of %d: looking up %s…",
   "add.done": "Done. Opening your collection…",
   "add.added": "Added: %s",
   "add.no_instructions": "No instructions were found for %s; the set is kept with its name and picture.",
@@ -38,5 +37,6 @@
   "add.search_none": "Nothing found for “%s”. Try another word or the number on the box.",
   "add.search_no_catalog": "Searching by name needs the catalog, which is not downloaded yet. Type the number on the box instead.",
   "add.search_year": "Year",
-  "add.search_all_years": "All years"
+  "add.search_all_years": "All years",
+  "add.queue_working": "Downloading %d sets one after the other. Keep this window open."
 }

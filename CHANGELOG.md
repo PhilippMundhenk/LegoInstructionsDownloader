@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The add dialog sends several numbers through the download queue and shows each set's progress (waiting, files done,
+  done, or why it failed) until all are finished; a single number keeps the direct flow (#116).
 - The *Build* tab lists real builds only (#144): books, gear, bulk and supplementary packs, service packs,
   collectible and other minifigure-only packs, and sets under 30 pieces are left out by default (size choice and
   an option to include them again); sorting by best match, size, year or name; a neutral brick picture instead of
