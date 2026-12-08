@@ -220,4 +220,20 @@ final class PartNumbersTest extends TestCase
         $this->assertSame([], json_decode($answer('nobody1')[2], true)['results']);
         $this->assertSame(['3001old', '3001'], json_decode($answer('3001old')[2], true)['results'][0]['external_ids']['BrickLink']);
     }
+
+    public function testTheSimulatorsPartNumsRouteAndPhotoRoute(): void
+    {
+        $sim = new RebrickableApiSim($this->dir);
+        $auth = ['Authorization' => 'key ' . RebrickableApiSim::KEY];
+        @unlink($sim->marker());
+        $uri = '/api/v3/lego/parts/?inc_part_details=1&part_nums=';
+        $this->assertSame(429, $sim->handle($uri . '429', 'http://sim', $auth)[0]);
+        $this->assertSame([], json_decode($sim->handle($uri . '429', 'http://sim', $auth)[2], true)['results'], 'the marker: answered after the 429');
+        $two = json_decode($sim->handle($uri . '3001,973c01,nobody1,3001', 'http://sim', $auth)[2], true)['results'];
+        $this->assertSame(['3001', '973c01'], array_column($two, 'part_num'));
+        $torso = json_decode($sim->handle('/api/v3/lego/parts/?bricklink_id=973pb0001c01', 'http://sim', $auth)[2], true)['results'];
+        $this->assertSame('973c01', $torso[0]['part_num']);
+        $this->assertSame([], json_decode($sim->handle('/api/v3/lego/parts/?bricklink_id=zzz', 'http://sim', $auth)[2], true)['results']);
+        @unlink($sim->marker());
+    }
 }
