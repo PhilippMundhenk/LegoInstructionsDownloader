@@ -47,6 +47,14 @@ final class BinsPage
                 default => $i18n->t('bins.rule_other'),
             };
         };
+        // a bin whose only rule just says its own name ("Blue": "Everything in Blue", "Everything else": "Everything else")
+        $repeats = static function (array $bin) use ($describe, $i18n): bool {
+            if (count($bin['rules']) !== 1) {
+                return false;
+            }
+            $said = mb_strtolower($describe($bin['rules'][0]));
+            return in_array($said, [mb_strtolower($bin['name']), mb_strtolower($i18n->t('bins.rule_color', [$bin['name']]))], true);
+        };
         $sortedColors = array_map(fn (array $c): string => $c['name'], $colors);
         natcasesort($sortedColors);
         natcasesort($categories);
@@ -59,6 +67,7 @@ final class BinsPage
             'pieces' => $pieces,
             'suggestion' => $suggestion,
             'describe' => $describe,
+            'repeats' => $repeats,
             'colors' => $colors,
             'colorOptions' => $sortedColors,
             'categoryOptions' => $categories,

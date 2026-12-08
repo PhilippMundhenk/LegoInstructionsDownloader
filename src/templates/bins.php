@@ -10,6 +10,7 @@
  * @var array<string, int> $pieces pieces per bin today
  * @var ?array{scheme: string, pieces: int, parts: int, bins: list<array<string, mixed>>} $suggestion
  * @var \Closure(array): string $describe a rule in words
+ * @var \Closure(array): bool $repeats the bin's rule only says its own name (#129)
  * @var array<string, array{name: string, rgb: string}> $colors
  * @var array<string, string> $colorOptions
  * @var array<string, string> $categoryOptions
@@ -70,7 +71,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
         <?php foreach ($suggestion['bins'] as $bin): ?>
             <li>
                 <span class="bin-name"><?= $e($bin['name']) ?></span>
-                <span class="bin-rules"><?= $e(implode('; ', array_map($describe, $bin['rules']))) ?></span>
+                <span class="bin-rules"><?= $repeats($bin) ? '' : $e(implode('; ', array_map($describe, $bin['rules']))) ?></span>
                 <meter class="bin-fill" min="0" max="<?= (int) $maxPieces ?>" value="<?= (int) $bin['pieces'] ?>" aria-label="<?= $t('bins.pieces', [$bin['pieces']]) ?>"></meter>
                 <span class="bin-pieces"><?= $t('bins.pieces', [$bin['pieces']]) ?></span>
             </li>
@@ -112,6 +113,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
                 <button class="btn btn-small btn-danger" type="button" data-action="bin_delete" data-bin="<?= $e($bin['slug']) ?>" data-confirm="<?= $t('bins.confirm_delete', [$bin['name']]) ?>"><?= $t('loose.delete') ?></button>
                 <?php endif; ?>
             </header>
+            <?php if ($advanced || !$repeats($bin)): /* the rule is a control in advanced mode; in simple mode it would only repeat the name (#129) */ ?>
             <ul class="corrections-list">
             <?php foreach ($bin['rules'] as $rule): ?>
                 <li class="correction"><span><?= $e($describe($rule)) ?></span>
@@ -121,6 +123,7 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
                 </li>
             <?php endforeach; ?>
             </ul>
+            <?php endif; ?>
             <?php if ($advanced): ?>
             <form class="corrections-form" data-action="bin_rule_add">
                 <input type="hidden" name="bin" value="<?= $e($bin['slug']) ?>">

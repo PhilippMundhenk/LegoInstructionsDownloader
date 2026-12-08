@@ -200,6 +200,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- *Bins*: the rows of the suggested bins line up in columns, and a rule that only repeats the bin's name is not shown
+  again (#129).
 - A loose minifigure added by hand was not found on the Minifigures tab (#143): the catalog-number field no
   longer shows an example that looks like a value (help text instead), an unknown number is refused with a
   hint, the note is searched too, and figures saved with the old example number `fig-000001` and a name or

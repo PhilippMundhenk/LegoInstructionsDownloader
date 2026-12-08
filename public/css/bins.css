@@ -5,7 +5,7 @@
 .bins-suggested { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .bins-suggested li {
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(160px, 2fr) 120px auto;
+  grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) 120px 96px;
   align-items: center;
   gap: 4px 12px;
   padding: 8px 12px;
@@ -22,6 +22,7 @@
 .bin-pieces { font-variant-numeric: tabular-nums; font-size: 14px; text-align: right; }
 
 @media (max-width: 640px) {
+  .bin-rules:empty { display: none; }
   .bins-suggested li { grid-template-columns: 1fr auto; }
   .bin-rules, .bin-fill { grid-column: 1 / -1; }
 }

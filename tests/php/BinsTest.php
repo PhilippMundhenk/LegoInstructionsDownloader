@@ -174,7 +174,7 @@ final class BinsTest extends TestCase
         $this->assertStringContainsString('<div class="part-bin">Bin: Red · Shelf 2</div>', $html);
         $this->assertStringContainsString('<div class="part-bin">No bin yet</div>', $html);
         $this->assertStringContainsString('pieces in 8 different parts: a small collection. Sort by colour into 3 bins', $html);
-        $this->assertStringContainsString('<span class="bin-rules">Everything in Red</span>', $html);
+        $this->assertStringContainsString('<span class="bin-rules"></span>', $html, "a rule that only repeats the bin name is left out (#129)");
         $this->assertStringContainsString('<span>3062b Brick Round 1 x 1, Trans-Clear</span>', $html);
         $this->assertStringContainsString('<meter class="bin-fill" min="0" max="', $html);
         $this->assertStringContainsString('Add the bins I do not have yet', $html);

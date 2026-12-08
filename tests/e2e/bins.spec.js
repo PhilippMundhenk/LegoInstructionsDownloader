@@ -18,6 +18,10 @@ test('suggested bins, own bins, find a part and the set page', async ({ page }) 
   await page.goto('/bins.php');
   await expect(page.locator('.bins-suggestion')).toContainText('17 pieces in 4 different parts: a small collection. Sort by colour into 3 bins');
   await expect(page.locator('.bins-suggested .bin-name')).toHaveText(['Blue', 'Black', 'Everything else']);
+  // the rules only say the bin's own name: not repeated, and the columns line up row by row (#129)
+  await expect(page.locator('.bins-suggested .bin-rules')).toHaveText(['', '', '']);
+  const xs = await page.locator('.bins-suggested li').evaluateAll((rows) => rows.map((r) => [...r.children].map((c) => Math.round(c.getBoundingClientRect().x))));
+  expect(new Set(xs.map((x) => x.join(','))).size).toBe(1);
   await page.getByRole('button', { name: 'Create these bins' }).click();
   await expect(page.locator('.bin-card h4')).toHaveText(['Black', 'Blue', 'Everything else']);
   expect(readData('bins/blue.txt')).toContain('color: 1\n');
@@ -97,6 +101,22 @@ test.describe('simple mode', () => {
     await expect(page.locator('form[data-action]')).toHaveCount(0);
     await page.locator('#bins-find').fill('3001');
     await expect(page.locator('#bins-find-list .part-row:visible .part-bin')).toHaveText(['No bin yet', 'No bin yet']);
+  });
+});
+
+test.describe('simple mode cards', () => {
+  test.use({ mode: 'simple' });
+
+  test('a bin does not repeat its name as a rule, a grown-up still sees the rules', async ({ page }) => {
+    await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
+    await withCatalog(page);
+    await page.request.post('/parts-api.php?action=bins_apply', { headers: API_HEADERS });
+    await page.goto('/bins.php');
+    await expect(page.locator('.bin-card .corrections-list')).toHaveCount(3);
+    await page.context().clearCookies();
+    await page.goto('/bins.php');
+    await expect(page.locator('.bin-card')).toHaveCount(3);
+    await expect(page.locator('.bin-card .corrections-list')).toHaveCount(0);
   });
 });
 
