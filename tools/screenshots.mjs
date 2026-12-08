@@ -160,7 +160,7 @@ const SCREENS = [
   ['bins-suggested', 'desktop', async (page) => {
     await page.goto(BASE + '/bins.php');
     await page.waitForLoadState('networkidle');
-    await page.locator('.bins-suggestion').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16));
+    await page.locator('.bins-suggestion').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   }],
   ['build', 'desktop', async (page) => {
     await page.goto(BASE + '/build.php?missing=5&color=any&min=0');
