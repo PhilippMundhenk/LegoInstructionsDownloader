@@ -152,19 +152,20 @@ already complete is not looked up again unless the user asks.
   a private copy of the manual of a set one owns, on one's own server, is neither. The manuals are
   never shared further.
 
-### Rebrickable API (MOCs of the Build tab, #144, opt-in)
+### Rebrickable API (alternate builds on the Build tab, #144, #178, opt-in)
 
-- Only with the user's own API key (`rebrickable.api_key`), off by default. Two calls, both under
+- Only with the user's own API key (`rebrickable.api_key`), off by default. One call under
   `/api/v3/lego/`, with the key in the `Authorization: key …` header (never in a URL or the log):
   `sets/{set_num}/alternates/` (the MOCs and alternate builds that use a set's parts) for every owned
-  set, and `mocs/{moc_num}/parts/` for every MOC found. Neither is in Rebrickable's public OpenAPI
-  description; both answer 401 without a key.
+  set. It is not in Rebrickable's public OpenAPI description and answers 401 without a key.
+  `mocs/{moc_num}/parts/` answers 403 to ordinary keys (found by the contract check), so nobody asks
+  for it: a design is listed as "built from the parts of <set>" and counts as buildable when that set
+  is complete; imported parts lists keep the exact comparison.
 - Run by the queue worker while no set download waits, a few lists at a time, at most one request
   per 1.1 s; a 429 waits the seconds it names ("Expected available in N seconds"). A refused key
   (401) stops for an hour (at once again with a new key). A list Rebrickable does not share with a
-  valid key (403, seen for some MOCs' parts in the first contract run) is kept as an empty list. A set's MOC list is fetched again after
-  30 days, a MOC's parts once. Stored as text files in `mocs/rebrickable/` (alternates, parts,
-  `index.tsv`, `state.txt`).
+  valid key (403) is kept as an empty list. A set's MOC list is fetched again after
+  30 days. Stored as text files in `mocs/rebrickable/` (`alternates/`, `state.txt`).
 - **Terms** (Terms of Service §5–6, read 2026-12-08 from an archived copy; the live page is behind a
   Cloudflare challenge): "The Rebrickable API may be used for any purpose, including commercial.
   However, it would be highly appreciated if you provide a statement that the data is sourced from
@@ -175,8 +176,8 @@ already complete is not looked up again unless the user asks.
   only the MOCs, which are not in the dumps, come from the API.
 - Weekly contract check: `.github/workflows/rebrickable-contract.yml` (Tuesdays and on demand) runs
   `tools/rebrickable-contract.php` with a dedicated CI key (repository secret `REBRICKABLE_API_KEY`):
-  the alternates of 31099-1 with names, sizes, designers and pages, the parts of the first MOC, and a
-  401 for a wrong key. Without the secret (forks) it says so and passes; on a failure it opens
+  the alternates of 31099-1 with names, sizes, designers and pages, and a 401 for a wrong key (parts
+  lists are not checked: the app does not use them). Without the secret (forks) it says so and passes; on a failure it opens
   "Source check failed: Rebrickable API" with `tools/source-check-report.sh` and closes it when green.
 
 ## Not used, and why

@@ -34,13 +34,16 @@
   "build.rb_no_key": "Avec votre propre clé d’API Rebrickable gratuite, les MOC (créations de fans) réalisables avec vos sets apparaissent ici. Créez un compte sur Rebrickable, copiez la clé de sa page API et saisissez-la dans les réglages.",
   "build.rb_get_key": "Obtenir une clé",
   "build.rb_settings": "Réglages",
-  "build.rb_intro": "Créations de fans qui utilisent les pièces de vos sets, récupérées sur Rebrickable avec votre clé. Les instructions sont sur Rebrickable, beaucoup gratuites, certaines payantes.",
+  "build.rb_intro": "Des créations de fans (MOC) que d'autres constructeurs ont réalisées avec les pièces d'un de tes sets, listées par Rebrickable. Studstash ne connaît pas leurs pièces exactes : une création est jugée constructible quand le set dont elle est tirée est complet, sans pièce manquante notée. Pour une comparaison exacte, importe plus bas la liste de pièces d'un MOC. Les instructions sont sur Rebrickable, beaucoup gratuites, certaines payantes.",
   "build.rb_refused": "Rebrickable a refusé la clé d’API. Vérifiez-la dans les réglages.",
   "build.rb_failed": "Impossible d’interroger Rebrickable : %s. Studstash réessaiera plus tard.",
-  "build.rb_fetching": "Récupération en cours sur Rebrickable : les MOC de %d sets et les pièces de %d MOC. Revenez dans quelques minutes.",
-  "build.rb_summary": "%d MOC trouvés parmi %d.",
+  "build.rb_fetching": "Récupération en cours auprès de Rebrickable : les créations de %d sets. Repasse dans quelques minutes.",
+  "build.rb_summary": "%d créations trouvées.",
   "build.rb_by": "par %s",
   "build.rb_open": "Ouvrir sur Rebrickable",
   "build.rb_credit": "Données des MOC :",
-  "build.subs": "Autoriser les substituts (autres moules, imprimés, alternatives)"
+  "build.subs": "Autoriser les substituts (autres moules, imprimés, alternatives)",
+  "build.rb_from": "Construit avec les pièces de %s",
+  "build.rb_buildable": "Constructible : le set est complet",
+  "build.rb_not_yet": "Pas encore : il manque des pièces au set"
 }

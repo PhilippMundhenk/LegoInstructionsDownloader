@@ -34,13 +34,16 @@
   "build.rb_no_key": "With your own free Rebrickable API key, the MOCs (fan designs) built from the sets you own appear here. Create an account on Rebrickable, copy the key from its API page, and enter it in the settings.",
   "build.rb_get_key": "Get a key",
   "build.rb_settings": "Settings",
-  "build.rb_intro": "Fan designs that use the parts of the sets you own, fetched from Rebrickable with your key. The building instructions are on Rebrickable, many free, some paid.",
+  "build.rb_intro": "Fan designs (MOCs) that other builders made from the parts of one of your sets, listed by Rebrickable. Studstash does not know their exact parts: a design counts as buildable when the set it is built from is complete, with no missing parts recorded. For an exact comparison, import the parts list of a MOC below. The building instructions are on Rebrickable, many free, some paid.",
   "build.rb_refused": "Rebrickable refused the API key. Check it in the settings.",
   "build.rb_failed": "Rebrickable could not be asked: %s. Studstash tries again later.",
-  "build.rb_fetching": "Still fetching from Rebrickable: the MOCs of %d sets and the parts of %d MOCs. Look again in a few minutes.",
-  "build.rb_summary": "%d MOCs found among %d.",
+  "build.rb_fetching": "Still fetching from Rebrickable: the designs of %d sets. Look again in a few minutes.",
+  "build.rb_summary": "%d designs found.",
   "build.rb_by": "by %s",
   "build.rb_open": "Open on Rebrickable",
   "build.rb_credit": "MOC data from",
-  "build.subs": "Allow substitutes (other moulds, prints, alternates)"
+  "build.subs": "Allow substitutes (other moulds, prints, alternates)",
+  "build.rb_from": "Built from the parts of %s",
+  "build.rb_buildable": "Buildable: the set is complete",
+  "build.rb_not_yet": "Not yet: the set has missing parts"
 }

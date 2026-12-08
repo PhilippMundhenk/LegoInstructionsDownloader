@@ -166,6 +166,10 @@ All notable changes to this project are documented here. The format follows
 - Every page starts the same way (#157): title, one sentence what it is for, then the filter bar, at one page width; the
   sets page gains its title and intro, the parts area shows the tag filter in the filter bar after the intro, the log is
   a page of the app (*View log*), and the status, import and backup pages no longer use a monospace font.
+- The *Build* tab lists the alternate builds of every owned set from Rebrickable (#178) as "built from the parts of
+  <set>", with designer, size and link, buildable when that set is complete. Rebrickable gives MOC parts lists only
+  to special keys, so nobody asks for them any more and there is no parts comparison for these designs; imported
+  parts lists keep the exact one. The weekly Rebrickable contract check tests only the alternates.
 - The Rebrickable credit says where the data comes from (their CSV downloads) instead of calling it a courtesy: footer,
   Catalog page (links to their downloads page) and README (#135). Their terms could not be read automatically and still
   need a human check.

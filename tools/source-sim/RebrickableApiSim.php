@@ -8,10 +8,10 @@ namespace Studstash\SourceSim;
  * A fake Rebrickable API v3 for the MOCs of the Build tab (#144), below /api/v3/:
  *  - GET lego/sets/{set_num}/alternates/: the MOCs that use a set's parts, paginated like the real
  *    API ({count, next, previous, results}); 30640-1 has two pages (page_size 1);
- *  - GET lego/mocs/{moc_num}/parts/: a MOC's parts list.
- * Every call needs `Authorization: key sim-key`, else 401. MOC-429 answers 429 ("Expected available
- * in 1 seconds.") once per marker file, then its parts. Unknown sets and MOCs answer 404; the
- * alternates of error-1 answer 500; the parts of MOC-403 answer 403 (a list Rebrickable does not share).
+ * Every call needs `Authorization: key sim-key`, else 401. The alternates of 429-1 answer 429
+ * ("Expected available in 1 seconds.") once per marker file, then its list. Unknown sets answer 404; the
+ * alternates of error-1 answer 500. A MOC's parts list is not simulated: the real API answers 403 for
+ * ordinary keys (#178), so the app never asks for it.
  */
 final class RebrickableApiSim
 {
@@ -22,28 +22,17 @@ final class RebrickableApiSim
         '31099-1' => [
             ['MOC-1001', 'Tiny Tower', 2020, 6, 'Sim Designer'],
             ['MOC-1002', 'Yellow Racer', 2021, 9, 'Another Builder'],
-            ['MOC-429', 'Slow Boat', 2022, 3, 'Sim Designer'],
-            ['MOC-403', 'Premium Plane', 2024, 50, 'Paid Designer'],
         ],
         '30640-1' => [
             ['MOC-1003', 'Little Robot', 2019, 4, 'Sim Designer'],
             ['MOC-1004', 'Big Castle', 2023, 400, 'Castle Fan'],
         ],
         '7696-1' => [],
+        '429-1' => [['MOC-1006', 'Slow Boat', 2022, 30, 'Sim Designer']],
         // the screenshots' collection
         '6080-1' => [['MOC-1005', 'Castle Gate', 2024, 16, 'Castle Fan'], ['MOC-1002', 'Yellow Racer', 2021, 9, 'Another Builder']],
         '10001-1' => [['MOC-1001', 'Tiny Tower', 2020, 6, 'Sim Designer']],
         '10002-1' => [],
-    ];
-
-    /** moc_num => list of [part, colour id, quantity, spare] */
-    private const PARTS = [
-        'MOC-1001' => [['3001', 14, 2, false], ['3023', 1, 4, false], ['3024', 1, 1, true]],
-        'MOC-1002' => [['3001', 14, 2, false], ['3003', 15, 3, false], ['3001', 4, 4, false]],
-        'MOC-429' => [['3023', 71, 2, false], ['3024', 1, 1, false]],
-        'MOC-1003' => [['3001', 0, 4, false]],
-        'MOC-1004' => [['3001', 4, 400, false]],
-        'MOC-1005' => [['3001', 4, 8, false], ['3023', 0, 4, false], ['4073', 14, 4, false]],
     ];
 
     public function __construct(private readonly string $markerDir = '')
@@ -75,6 +64,10 @@ final class RebrickableApiSim
             return self::json(500, ['detail' => 'Server error']);
         }
         if (preg_match('#^/api/v3/lego/sets/([\w.-]+)/alternates/$#', $path, $m) && isset(self::ALTERNATES[$m[1]])) {
+            if ($m[1] === '429-1' && !is_file($this->marker())) {
+                touch($this->marker());
+                return self::json(429, ['detail' => 'Request was throttled. Expected available in 1 seconds.']);
+            }
             $rows = array_map(fn (array $a): array => [
                 'set_num' => $a[0], 'name' => $a[1], 'year' => $a[2], 'theme_id' => 0, 'num_parts' => $a[3],
                 'moc_img_url' => "$base/media/mocs/{$a[0]}.jpg", 'moc_url' => "https://rebrickable.com/mocs/{$a[0]}/",
@@ -83,22 +76,6 @@ final class RebrickableApiSim
             // two pages for one set, to follow "next"
             $size = $m[1] === '30640-1' ? 1 : 1000;
             return $this->page($rows, $page, $size, "$base$path");
-        }
-        if ($path === '/api/v3/lego/mocs/MOC-403/parts/') {
-            return self::json(403, ['detail' => 'You do not have permission to perform this action.']);
-        }
-        if (preg_match('#^/api/v3/lego/mocs/([\w.-]+)/parts/$#', $path, $m) && isset(self::PARTS[$m[1]])) {
-            if ($m[1] === 'MOC-429' && !is_file($this->marker())) {
-                touch($this->marker());
-                return self::json(429, ['detail' => 'Request was throttled. Expected available in 1 seconds.']);
-            }
-            $rows = array_map(fn (array $p): array => [
-                'id' => 1, 'inv_part_id' => 1,
-                'part' => ['part_num' => $p[0], 'name' => "Part {$p[0]}", 'part_cat_id' => 11, 'part_img_url' => null],
-                'color' => ['id' => $p[1], 'name' => "Colour {$p[1]}", 'rgb' => '000000', 'is_trans' => false],
-                'set_num' => $m[1], 'quantity' => $p[2], 'is_spare' => $p[3], 'element_id' => null, 'num_sets' => 1,
-            ], self::PARTS[$m[1]]);
-            return $this->page($rows, $page, 1000, "$base$path");
         }
         return self::json(404, ['detail' => 'Not found.']);
     }

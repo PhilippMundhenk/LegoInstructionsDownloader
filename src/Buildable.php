@@ -49,7 +49,7 @@ final class Buildable
      *   out (the sets owned); min: fewer pieces are left out; all: false leaves out SKIP_THEMES and
      *   minifigure packs; sort: one of SORTS; sources: "part,color" => owner => pieces, to name the
      *   owned sets that supply most of each result's parts; file: another file in the build index
-     *   format to search instead (the MOCs from Rebrickable, RebrickableMocs::index()); subs: a part
+     *   format to search instead; subs: a part
      *   counts for its prints, moulds, patterns and alternates (#104, Catalog::substitutes())
      * @return array{results: list<array{set_num: string, name: string, year: string, pieces: int, missing: int, rows: list<array{part: string, color: string, quantity: int}>, sources: list<array{0: string, 1: int}>}>,
      *   checked: int, skipped: int, seconds: float, cached: bool, index: bool}
