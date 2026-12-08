@@ -2,7 +2,7 @@
 // queue (advanced mode), the read-only share page and accessibility.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test, expect, readData, exists, DATA, API_HEADERS, axe, reloadedBy } from './fixtures.js';
+import { test, expect, readData, exists, DATA, API_HEADERS, axe, reloadedBy, navigatedBy } from './fixtures.js';
 
 const form = (data) => ({ form: data, headers: API_HEADERS });
 const item = (page, id) => page.locator(`.wish-item[data-id="${id}"]`);
@@ -89,7 +89,7 @@ test('the share page is read-only, printable and leaves out what arrived', async
   await page.request.post('/wishlist-api.php?action=add', form({ set_id: '6080-1' }));
   await page.goto('/wishlist.php');
   await page.locator('#wish-share-link').click();
-  await expect(page).toHaveURL(/wishlist-share\.php$/);
+  await expect(page).toHaveURL(/wishlist-share\.php\?list=default$/);
   await expect(page.locator('h1')).toHaveText('Wishlist');
   await expect(page.locator('#wish-list li')).toHaveCount(2);
   await expect(page.locator('#wish-list li').first()).toContainText('Plane <b>x</b>');
@@ -111,7 +111,7 @@ test('several named lists: each has its own sets, share page and "got it"', asyn
   await page.goto('/wishlist.php');
   await expect(page.locator('.wish-list-tab[aria-current="page"]')).toContainText('Wishlist');
   await page.locator('#wish-list-name').fill('Sam <b>birthday</b>');
-  await reloadedBy(page, () => page.locator('#wish-list-create').click());
+  await navigatedBy(page, () => page.locator('#wish-list-create').click());
   await expect(page).toHaveURL(/wishlist\.php\?list=sam-b-birthday-b$/);
   await expect(page.locator('.wish-list-tab[aria-current="page"]')).toContainText('Sam <b>birthday</b>');
   await expect(page.locator('#wish-empty')).toBeVisible();
@@ -140,7 +140,7 @@ test('several named lists: each has its own sets, share page and "got it"', asyn
   await page.goto('/wishlist.php?list=sam-b-birthday-b');
   await reloadedBy(page, () => page.locator('#wish-list-rename').click());
   await expect(page.locator('.wish-list-tab[aria-current="page"]')).toContainText('Christmas');
-  await page.locator('#wish-list-delete').click();
+  await navigatedBy(page, () => page.locator('#wish-list-delete').click());
   await expect(page).toHaveURL(/wishlist\.php$/);
   await expect(page.locator('.wish-list-tab')).toHaveCount(1);
   await expect(page.locator('#wish-list-delete')).toHaveCount(0);
@@ -196,7 +196,7 @@ test.describe('simple mode', () => {
     expect(readData('wishlists/default.tsv')).toContain('lego/10001');
     // a new list is only a new line; renaming and deleting a list is a grown-up's job
     await page.locator('#wish-list-name').fill('Christmas');
-    await reloadedBy(page, () => page.locator('#wish-list-create').click());
+    await navigatedBy(page, () => page.locator('#wish-list-create').click());
     await expect(page.locator('.wish-list-tab[aria-current="page"]')).toContainText('Christmas');
     await expect(page.locator('#wish-list-rename, #wish-list-delete')).toHaveCount(0);
     for (const action of ['rename', 'delete_list']) {
