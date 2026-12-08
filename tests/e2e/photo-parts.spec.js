@@ -14,7 +14,8 @@ async function setup(page, photo = {}, extra = {}) {
     photo_parts: { enabled: true, base_url: SIM, timeout: 2, delay_ms: 0, ...photo },
     ...extra,
   }));
-  const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
+  // the catalog is loaded in advanced mode, also for the simple mode test
+  const res = await page.request.post('/api.php?action=catalog_refresh', { headers: { ...API_HEADERS, Cookie: 'studstash_mode=advanced' } });
   expect((await res.json()).result).toBe('updated');
   mkdirSync(resolve(DATA, 'loose-minifigs/knight'), { recursive: true });
   writeFileSync(resolve(DATA, 'loose-minifigs/knight/minifig.txt'), 'name: Knight\nquantity: 1\nphoto: photo.png\n');
@@ -63,8 +64,8 @@ test('suggests parts per region, moves the boxes and adds a part with one tap', 
   await card.getByRole('button', { name: 'Reset the boxes' }).click();
   expect(await left(head)).toBeCloseTo(start, 3);
 
-  await card.getByLabel('Accessory').check();
-  await card.getByLabel('Hair or headgear').uncheck();
+  await card.getByRole('checkbox', { name: 'Accessory', exact: true }).check();
+  await card.getByRole('checkbox', { name: 'Hair or headgear', exact: true }).uncheck();
   await expect(card.locator('.photo-box:visible')).toHaveCount(4);
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-parts-panel > .form-status')).toHaveText('Done. Tap Add on each part that fits.');
@@ -97,7 +98,7 @@ test('suggests parts per region, moves the boxes and adds a part with one tap', 
 test('a Rebrickable key finds the printed torso', async ({ page }) => {
   await setup(page, {}, { rebrickable: { api_key: 'sim-key', base_url: SIM }, http: { delay_ms: 0 } });
   const card = await open(page);
-  for (const label of ['Hair or headgear', 'Head', 'Legs']) await card.getByLabel(label).uncheck();
+  for (const label of ['Hair or headgear', 'Head', 'Legs']) await card.getByRole('checkbox', { name: label, exact: true }).uncheck();
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-region[data-region="torso"]')).toContainText('Minifig Torso');
   await expect(card.locator('.photo-region[data-region="torso"]')).not.toContainText('Search the catalog');
@@ -106,23 +107,23 @@ test('a Rebrickable key finds the printed torso', async ({ page }) => {
 test('Brickognize failing, slow or out of reach, and adding failing', async ({ page }) => {
   await setup(page, { base_url: `${SIM}/broken` });
   let card = await open(page);
-  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs', 'Head']) await card.getByLabel(label).uncheck();
+  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs', 'Head']) await card.getByRole('checkbox', { name: label, exact: true }).uncheck();
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-parts-panel > .form-status')).toHaveText('Choose at least one piece to send.');
-  await card.getByLabel('Head').check();
+  await card.getByRole('checkbox', { name: 'Head', exact: true }).check();
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-region')).toContainText('Head: Brickognize answered HTTP 500');
   await expect(card.locator('.photo-parts-panel > .form-status')).toHaveClass(/err/);
 
   await setup(page, { base_url: `${SIM}/slow`, timeout: 1 });
   card = await open(page);
-  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs']) await card.getByLabel(label).uncheck();
+  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs']) await card.getByRole('checkbox', { name: label, exact: true }).uncheck();
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-region')).toContainText('Brickognize did not answer within 1 s', { timeout: 10000 });
 
   await setup(page, { base_url: `${SIM}/poor` });
   card = await open(page);
-  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs']) await card.getByLabel(label).uncheck();
+  for (const label of ['Hair or headgear', 'Torso with arms', 'Legs']) await card.getByRole('checkbox', { name: label, exact: true }).uncheck();
   await page.route('**/parts-api.php?action=photo_suggest', (route) => route.abort(), { times: 1 });
   await card.getByRole('button', { name: 'Send to Brickognize' }).click();
   await expect(card.locator('.photo-region')).toContainText('Network error');
