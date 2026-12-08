@@ -61,7 +61,8 @@ async function check(page, url, has, label) {
     await expect(page.locator('main .page-title'), `${label}: one title`).toHaveCount(1);
     await expect(page.locator('main .page-title')).toBeVisible();
   } else {
-    await expect(page.locator('main h1, main .page-title').first(), `${label}: a title`).toBeVisible();
+    // the viewer's bar (and its title) hides while the booklet is read
+    await expect(page.locator('main h1, main .page-title').first(), `${label}: a title`).toBeAttached();
   }
   if (has.intro) {
     const intro = page.locator('main .page-intro').first();

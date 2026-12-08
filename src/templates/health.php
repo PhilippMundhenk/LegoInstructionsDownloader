@@ -55,7 +55,7 @@
             <dt><?= $t('health.disk_label') ?></dt>
             <dd data-field="disk"><?= $data['sets'] !== null ? $t('health.sets_count', [$data['sets']]) . ', ' . $t('health.disk', [$size($data['bytes'])]) : $t('statusmeasure.pending') ?><?= $data['free'] !== null && $data['total'] !== null ? ', ' . $t('health.disk_free', [$size($data['free']), $size($data['total'])]) : '' ?></dd>
             <dt><?= $t('health.largest') ?></dt>
-            <dd data-field="largest"><?php foreach ($data['largest'] as $i => $big): ?><?= $i > 0 ? ', ' : '' ?><a href="set.php?id=<?= $e(rawurlencode($big['id'])) ?>"><?= $e($big['id']) ?></a> (<?= $e($size($big['bytes'])) ?>)<?php endforeach; ?></dd>
+            <dd data-field="largest"><?php foreach ($data['largest'] as $i => $big): ?><?= $i > 0 ? ', ' : '' ?><a href="set.php?id=<?= $e(rawurlencode($big['id'])) ?>"><?= $e($num($big['id'])) ?></a> (<?= $e($size($big['bytes'])) ?>)<?php endforeach; ?></dd>
             <dt><?= $t('health.catalog_date') ?></dt>
             <dd data-field="catalog"><?= $report['catalog']['date'] !== null ? $e(\Studstash\Page::when($report['catalog']['date'])) : $t('health.catalog_none') ?></dd>
         </dl>

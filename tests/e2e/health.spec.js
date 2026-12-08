@@ -54,7 +54,7 @@ test('repair downloads a broken set again and keeps its name', async ({ page }) 
   await openStatus(page);
   const item = row(page, 'lego/10002', 'broken');
   await item.getByRole('button', { name: 'Download again' }).click();
-  await expect(item.locator('.health-result')).toHaveText('Repaired lego/10002', { timeout: 20000 });
+  await expect(item.locator('.health-result')).toHaveText('Repaired 10002', { timeout: 20000 });
   await expect(item.getByRole('button', { name: 'Download again' })).toBeHidden();
   expect(readFileSync(resolve(DATA, 'sets/lego/10002/6000011.pdf'), 'utf8').startsWith('%PDF')).toBe(true);
   expect(readData('sets/lego/10002/set.txt')).toContain('name: My Name\n');
