@@ -26,8 +26,6 @@ final class Backup
     public const MANIFEST = 'backup.txt';
     private const FILE = '/^[\p{L}\p{N}][\p{L}\p{N} ._()+-]{0,119}$/u';
     private const SLUG = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/';
-    /** Keys of config.json whose values are secrets; they are neither exported nor restored. */
-    private const SECRET = '/pin|secret|token|password|api[_-]?key/i';
 
     public function __construct(private readonly string $dataDir, private readonly ?Log $log = null)
     {
@@ -275,7 +273,7 @@ final class Backup
     private static function mergeSecrets(array $config, array $current): array
     {
         foreach ($config as $key => $value) {
-            if (preg_match(self::SECRET, (string) $key) === 1) {
+            if (Secrets::looksSecret((string) $key)) {
                 $config[$key] = is_string($current[$key] ?? null) ? $current[$key] : '';
             } elseif (is_array($value)) {
                 $config[$key] = self::mergeSecrets($value, is_array($current[$key] ?? null) ? $current[$key] : []);

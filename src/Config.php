@@ -51,7 +51,7 @@ final class Config
         // (github.com/PhilippMundhenk/labeler) at url, else only as a PDF sheet
         'labeler' => ['enabled' => false, 'url' => '', 'token' => '', 'printer' => ''],
         // MOCs on the Build tab (#144): the user's own free Rebrickable API key; empty = off.
-        // A secret: never shown again, logged or exported (Backup::SECRET)
+        // A secret: never shown again, logged or exported (Secrets)
         'rebrickable' => ['api_key' => '', 'base_url' => 'https://rebrickable.com'],
     ];
 

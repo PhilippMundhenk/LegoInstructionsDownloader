@@ -72,3 +72,17 @@ test.describe('simple mode', () => {
     await axe(page, 'settings simple');
   });
 });
+
+test('the label printer token is typed once and never shown again (#179)', async ({ page }) => {
+  await page.goto('/settings.php');
+  const field = page.locator('#setting-labeler-token');
+  await expect(field).toHaveAttribute('type', 'password');
+  await field.fill('tok-secret-value-9f3a');
+  await field.press('Tab');
+  await expect(page.locator('#setting-labeler-token-saved')).toHaveText('A key is saved (ends in 9f3a). Type a new one to replace it.');
+  expect(config().labeler.token).toBe('tok-secret-value-9f3a');
+  for (const url of ['/settings.php', '/status.php', '/backup.php']) {
+    await page.goto(url);
+    expect(await page.content()).not.toContain('tok-secret-value-9f3a');
+  }
+});

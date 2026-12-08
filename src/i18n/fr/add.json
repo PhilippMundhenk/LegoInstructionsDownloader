@@ -7,6 +7,7 @@
   "add.cancel": "Annuler",
   "add.close": "Fermer",
   "add.looking_up": "Recherche de %s et téléchargement des instructions…",
+  "add.looking_up_n": "Set %d sur %d : recherche de %s…",
   "add.done": "Terminé. Ouverture de ta collection…",
   "add.added": "Ajouté : %s",
   "add.no_instructions": "Aucune instruction trouvée pour %s ; le set est gardé avec son nom et son image.",
@@ -37,6 +38,5 @@
   "add.search_none": "Rien trouvé pour « %s ». Essaie un autre mot ou le numéro sur la boîte.",
   "add.search_no_catalog": "La recherche par nom a besoin du catalogue, qui n'est pas encore téléchargé. Tape plutôt le numéro sur la boîte.",
   "add.search_year": "Année",
-  "add.search_all_years": "Toutes les années",
-  "add.queue_working": "Téléchargement de %d sets l'un après l'autre. Laissez cette fenêtre ouverte."
+  "add.search_all_years": "Toutes les années"
 }

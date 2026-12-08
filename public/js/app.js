@@ -47,7 +47,6 @@
     const addCancel = document.getElementById('add-cancel');
     const progress = document.getElementById('add-progress');
     const progressText = document.getElementById('add-progress-text');
-    const jobsBox = document.getElementById('add-jobs');
     const addError = document.getElementById('add-error');
     const choicesBox = document.getElementById('add-choices');
     const copiesBox = document.getElementById('add-copies');
@@ -181,136 +180,6 @@
         return tr(keys[kind] || 'add.error.failed', number);
     }
 
-    // Several numbers (#116): one request puts them in the download queue (docs/queue.md); then the
-    // dialog follows api.php?action=queue and shows what each set is doing until all are finished.
-    const key = (n) => (n.includes('/') ? n : 'lego/' + n);
-    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    const FAIL_TEXT = { unknown: 'add.error.not_found', partial: 'add.error.partial' };
-
-    function showJobs(rows) {
-        jobsBox.replaceChildren(...rows.map((r) => {
-            const li = document.createElement('li');
-            li.dataset.state = r.state;
-            li.textContent = tr('queue.set_number', r.number) + ': ' + r.text;
-            return li;
-        }));
-    }
-
-    /** What a set's job is doing, for the list and for the end: null while it is still open. */
-    function jobOutcome(job) {
-        if (job.state === 'done') return { ok: true, missing: job.result === 'no_instructions', text: tr('queue.state.done') };
-        if (job.state === 'failed' || job.reason === 'retry') return { ok: false, partial: job.reason === 'partial', key: FAIL_TEXT[job.reason] || 'add.error.failed' };
-        return null;
-    }
-
-    function jobText(job) {
-        if (job.state !== 'running') return tr('queue.state.queued');
-        if (job.phase === 'files' && job.total > 0) return tr('queue.files', job.done, job.total);
-        if (job.phase === 'storing') return tr('queue.phase.storing');
-        return job.phase === 'files' ? tr('queue.phase.files') : tr('queue.phase.lookup');
-    }
-
-    async function addQueued(numbers) {
-        const out = { failed: [], messages: [], copies: [], pending: null };
-        let list = numbers.slice();
-        let jobs = null;
-        progressText.textContent = tr('add.queue_working', numbers.length);
-        while (list.length > 0 && jobs === null) {
-            const params = { set_id: list.join(','), only_new: '1', queue: '1' };
-            if (sourceSelect && sourceSelect.value !== '') params.source = sourceSelect.value;
-            let data;
-            try {
-                data = await post('download', params);
-            } catch (err) {
-                out.messages.push(tr('add.error.network'));
-                out.failed.push(...list);
-                return out;
-            }
-            if (data.owned) {
-                // named, not queued again; the rest goes on
-                for (const [id, o] of Object.entries(data.owned)) {
-                    out.messages.push(tr('add.already', o.name, o.number));
-                    out.copies.push({ id: id, number: o.number, name: o.name });
-                }
-                const rest = list.filter((n) => !(key(n) in data.owned));
-                if (rest.length === list.length) {
-                    out.failed.push(...list);
-                    return out;
-                }
-                list = rest;
-            } else if (data.kind === 'invalid') {
-                out.messages.push(tr('add.error.invalid', data.invalid));
-                out.failed.push(data.invalid);
-                list = list.filter((n) => n !== data.invalid);
-            } else if (data.needs_choice) {
-                // nothing is queued until the person has said which set is meant
-                const first = Object.keys(data.choices)[0];
-                out.pending = { number: list.find((n) => key(n) === first) || first.split('/').pop(), choices: data.choices[first] };
-                out.failed.push(...list);
-                return out;
-            } else if (data.ok && data.queued) {
-                jobs = data.jobs;
-            } else {
-                out.messages.push(data.kind === 'source' ? tr('add.error.source', sourceSelect.value) : tr('add.error.failed', list.join(', ')));
-                out.failed.push(...list);
-                return out;
-            }
-        }
-        if (jobs === null) return out;
-        const ids = Object.keys(jobs);
-        const number = (id) => list.find((n) => key(n) === id) || id.split('/').pop();
-        progressText.textContent = tr('add.queue_working', ids.length);
-        const outcomes = {};
-        const absent = {};
-        let misses = 0;
-        while (Object.keys(outcomes).length < ids.length) {
-            let view;
-            try {
-                view = await (await fetch('api.php?action=queue', { headers: { 'Accept': 'application/json' } })).json();
-                misses = 0;
-            } catch (err) {
-                misses += 1;
-                if (misses >= 5) {
-                    out.messages.push(tr('add.error.network'));
-                    out.failed.push(...ids.filter((id) => !(id in outcomes)).map(number));
-                    break;
-                }
-                await wait(1000);
-                continue;
-            }
-            const rows = [];
-            for (const id of ids) {
-                const job = (view.jobs || []).find((j) => j.set === id);
-                let outcome = id in outcomes ? outcomes[id] : null;
-                if (outcome === null && job === undefined) {
-                    // gone from the queue (removed by somebody): give it a moment, then say it did not work
-                    absent[id] = (absent[id] || 0) + 1;
-                    if (absent[id] >= 5) outcome = { ok: false, key: 'add.error.failed' };
-                } else if (outcome === null) {
-                    outcome = jobOutcome(job);
-                }
-                if (outcome !== null) outcomes[id] = outcome;
-                rows.push({
-                    number: number(id),
-                    state: outcome === null ? (job ? job.state : 'queued') : (outcome.ok ? 'done' : 'failed'),
-                    text: outcome === null ? jobText(job || { state: 'queued' }) : (outcome.ok ? outcome.text : tr(outcome.key, number(id))),
-                });
-            }
-            showJobs(rows);
-            if (Object.keys(outcomes).length < ids.length) await wait(700);
-        }
-        for (const id of ids) {
-            const o = outcomes[id];
-            if (o === undefined) continue;
-            if (o.ok || o.partial) added.push({ id: id, number: number(id), missing: o.ok && o.missing });
-            if (!o.ok) {
-                out.messages.push(tr(o.key, number(id)));
-                out.failed.push(number(id));
-            }
-        }
-        return out;
-    }
-
     addForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (busy) return;
@@ -329,21 +198,19 @@
         showChoices(null);
         showCopies([]);
         lock(true);
-        jobsBox.replaceChildren();
-        let failed = [];
-        let messages = [];
-        let copies = [];
+        const failed = [];
+        const messages = [];
+        const copies = [];
         let pending = null;
-        if (numbers.length > 1) {
-            ({ failed, messages, copies, pending } = await addQueued(numbers));
-        } else {
-            // a single number keeps the direct flow: the request itself downloads the set
-            progressText.textContent = tr('add.looking_up', numbers[0]);
-            const answer = await addOne(numbers[0]);
+        for (let i = 0; i < numbers.length; i++) {
+            progressText.textContent = numbers.length === 1
+                ? tr('add.looking_up', numbers[i])
+                : tr('add.looking_up_n', i + 1, numbers.length, numbers[i]);
+            const answer = await addOne(numbers[i]);
             if (answer !== null) {
-                failed.push(numbers[0]);
+                failed.push(numbers[i]);
                 if (typeof answer === 'string') messages.push(answer);
-                else if (answer.choices) pending = answer;
+                else if (answer.choices) pending = pending || answer;
                 else {
                     failed.pop();
                     messages.push(answer.message);

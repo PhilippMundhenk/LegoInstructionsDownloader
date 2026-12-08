@@ -7,6 +7,7 @@
   "add.cancel": "Abbrechen",
   "add.close": "Schließen",
   "add.looking_up": "Suche %s und lade die Anleitungen…",
+  "add.looking_up_n": "Set %d von %d: suche %s…",
   "add.done": "Fertig. Deine Sammlung wird geöffnet…",
   "add.added": "Hinzugefügt: %s",
   "add.no_instructions": "Für %s wurden keine Anleitungen gefunden; das Set bleibt mit Name und Bild erhalten.",
@@ -37,6 +38,5 @@
   "add.search_none": "Nichts gefunden für „%s“. Versuche ein anderes Wort oder die Nummer auf der Schachtel.",
   "add.search_no_catalog": "Für die Suche nach Namen wird der Katalog gebraucht, er ist noch nicht geladen. Tippe stattdessen die Nummer auf der Schachtel.",
   "add.search_year": "Jahr",
-  "add.search_all_years": "Alle Jahre",
-  "add.queue_working": "Es werden %d Sets nacheinander geladen. Lass dieses Fenster offen."
+  "add.search_all_years": "Alle Jahre"
 }

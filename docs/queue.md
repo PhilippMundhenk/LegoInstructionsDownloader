@@ -58,17 +58,6 @@ set added meanwhile is not held up. The *Build* page starts the worker when list
   origin, state, attempts, next_at, phase, done, total, result, error, created, updated}]}`, waiting and
   running jobs first. Allowed in simple mode (read only).
 
-## The add dialog with several numbers (#116)
-
-One number is downloaded by the request itself, as before. With two or more numbers the dialog sends one
-`download` request with `queue=1` and `only_new=1`. Owned sets (409 `owned`) are named and left out, an invalid
-number is named and left out, and a number with several variants (409 `needs_choice`) shows the choice before
-anything is queued; the rest goes on. After that the dialog polls `action=queue` every 0.7 s and lists every
-set (`Set 10002: 2 of 7 files`, `waiting`, `done`, or the plain failure message). A job that is `done` is added
-(`no_instructions` is kept with its name), a job that is `failed` or waits for a retry is reported and its number
-stays in the box. The dialog stays locked until every set is finished, then reloads with the new cards
-highlighted.
-
 ## Plain messages and Ignore (#132)
 
 `GET api.php?action=queue` has one job per set (the most urgent, the newest of equals; a success removes
