@@ -147,7 +147,7 @@ final class PartNumbersTest extends TestCase
         $this->installCatalog();
         $woken = 0;
         $numbers = $this->numbers($this->api());
-        $api = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, new Mode(''), $numbers, function () use (&$woken): bool {
+        $api = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, new Mode(''), numbers: $numbers, wake: function () use (&$woken): bool {
             $woken++;
             return true;
         });
