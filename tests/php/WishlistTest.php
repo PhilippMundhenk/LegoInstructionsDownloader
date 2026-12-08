@@ -56,20 +56,20 @@ final class WishlistTest extends TestCase
         $this->assertSame([true, false], [$a['ok'], $a['duplicate']]);
         $this->assertTrue($w->add(SetId::parse('6080-1') ?? $this->fail(), 'x', 'y')['duplicate']);
         $w->add(SetId::parse('10001') ?? $this->fail(), '', '');
-        $text = (string) file_get_contents("{$this->dir}/wishlist.tsv");
+        $text = (string) file_get_contents("{$this->dir}/wishlists/default.tsv");
         $this->assertSame("id\tadded\tname\tnote\nlego/6080-1\t" . gmdate('Y-m-d') . "\tOld Castle\tfor Sam\nlego/10001\t" . gmdate('Y-m-d') . "\t\t\n", $text);
         $this->assertSame(['lego/6080-1', 'lego/10001'], array_column($w->read(), 'id'));
         $this->assertFalse($w->add(SetId::parse('nanoblock/NBH-1') ?? $this->fail(), 'Bird', '')['ok']);
         $this->assertTrue($w->remove('lego/6080-1'));
         $this->assertFalse($w->remove('lego/6080-1'));
         $this->assertSame(['lego/10001'], array_column($w->read(), 'id'));
-        $this->file('wishlist.tsv', "id\tadded\tname\tnote\nnot-an-id\t2026-01-01\tx\ty\nlego/10002\t2026-01-01\n");
+        $this->file('wishlists/default.tsv', "id\tadded\tname\tnote\nnot-an-id\t2026-01-01\tx\ty\nlego/10002\t2026-01-01\n");
         $this->assertSame([['id' => 'lego/10002', 'added' => '2026-01-01', 'name' => '', 'note' => '']], $w->read());
     }
 
     public function testAddFailsWhenTheFileCannotBeWritten(): void
     {
-        $this->file('wishlist.tsv/in-the-way', 'a folder where the file should be');
+        $this->file('wishlists/default.tsv/in-the-way', 'a folder where the file should be');
         $r = $this->wishlist()->add(SetId::parse('10001') ?? $this->fail(), '', '');
         $this->assertFalse($r['ok']);
         $this->assertStringContainsString('Could not write the wishlist', (string) $r['error']);
@@ -123,9 +123,9 @@ final class WishlistTest extends TestCase
         $this->assertStringContainsString('375-2 Castle, Yellow', $data['error']);
         $this->assertSame(200, $this->call($api, 'add', ['set_id' => '375-2'])[0]);
         $this->assertSame(['lego/375-2'], array_column($this->wishlist()->read(), 'id'));
-        $this->file('wishlist.tsv', '');
-        @unlink("{$this->dir}/wishlist.tsv");
-        $this->file('wishlist.tsv/x', 'blocks the file');
+        $this->file('wishlists/default.tsv', '');
+        @unlink("{$this->dir}/wishlists/default.tsv");
+        $this->file('wishlists/default.tsv/x', 'blocks the file');
         $this->assertSame([500, 'failed'], [$this->call($api, 'add', ['set_id' => '10001'])[0], $this->call($api, 'add', ['set_id' => '10001'])[1]['kind']]);
     }
 
@@ -212,8 +212,167 @@ final class WishlistTest extends TestCase
     public function testBackupsIncludeTheWishlist(): void
     {
         $this->wishlist()->add(SetId::parse('10001') ?? $this->fail(), '', '');
-        $this->assertNotNull(Backup::validate('wishlist.tsv'));
-        $this->assertContains('wishlist.tsv', array_column((new Backup($this->dir, new Log("{$this->dir}/b.log")))->files(false), 'name'));
+        $this->wishlist()->create('Christmas');
+        $this->wishlist()->forList('christmas')->add(SetId::parse('10002') ?? $this->fail(), '', '');
+        foreach (['wishlist.tsv', 'wishlists/default.tsv', 'wishlists/lists.tsv', 'wishlists/christmas.tsv'] as $name) {
+            $this->assertNotNull(Backup::validate($name), $name);
+        }
+        foreach (['wishlists/x/y.tsv', 'wishlists/..tsv', 'wishlists/a.php', 'wishlists/-x.tsv'] as $name) {
+            $this->assertNull(Backup::validate($name), $name);
+        }
+        $names = array_column((new Backup($this->dir, new Log("{$this->dir}/b.log")))->files(false), 'name');
+        $this->assertSame(['wishlists/christmas.tsv', 'wishlists/default.tsv', 'wishlists/lists.tsv'], array_values(array_filter($names, fn (string $n): bool => str_contains($n, 'wishlist'))));
+    }
+
+    public function testTheSingleFileOfEarlierVersionsMovesIntoTheDefaultList(): void
+    {
+        $old = "id\tadded\tname\tnote\nlego/6080-1\t2026-01-02\tOld Castle\tfor Sam\nlego/10001\t2026-01-03\t\t\n";
+        $this->file('wishlist.tsv', $old);
+        $w = $this->wishlist();
+        $this->assertSame(['lego/6080-1', 'lego/10001'], array_column($w->read(), 'id'));
+        $this->assertFileDoesNotExist("{$this->dir}/wishlist.tsv");
+        $this->assertSame($old, file_get_contents("{$this->dir}/wishlists/default.tsv"), 'not a byte lost');
+        $this->assertSame([['slug' => 'default', 'name' => '', 'created' => '', 'count' => 2]], $w->lists());
+        $this->assertStringContainsString('moved into the list default', (string) file_get_contents("{$this->dir}/studstash.log"));
+    }
+
+    public function testAnOldBackupRestoredNextToNewListsIsMergedIn(): void
+    {
+        $this->file('wishlists/default.tsv', "id\tadded\tname\tnote\nlego/10001\t2026-02-01\tNew\t\n");
+        $this->file('wishlist.tsv', "id\tadded\tname\tnote\nlego/10001\t2026-01-01\tOld\t\nlego/6080-1\t2026-01-02\tCastle\t\n");
+        $rows = $this->wishlist()->read();
+        $this->assertSame([['lego/10001', 'New'], ['lego/6080-1', 'Castle']], array_map(fn (array $r): array => [$r['id'], $r['name']], $rows), 'what is there wins, what is missing is added');
+        $this->assertFileDoesNotExist("{$this->dir}/wishlist.tsv");
+    }
+
+    public function testAnOldFileThatCannotBeMovedStaysWhereItIs(): void
+    {
+        $this->file('wishlist.tsv', "id\tadded\tname\tnote\nlego/10001\t2026-01-01\t\t\n");
+        $this->file('wishlists', 'a file where the folder should be');
+        $this->assertSame([], $this->wishlist()->read());
+        $this->assertFileExists("{$this->dir}/wishlist.tsv");
+    }
+
+    public function testSeveralNamedLists(): void
+    {
+        $w = $this->wishlist();
+        $this->assertSame(['default'], array_column($w->lists(), 'slug'));
+        $a = $w->create("  Sam's <b>birthday</b>\n");
+        $this->assertSame([true, 'sam-s-b-birthday-b'], [$a['ok'], $a['slug']]);
+        $this->assertSame('list', substr((string) $w->create('???')['slug'], 0, 4), 'a name without letters gets a plain slug');
+        $this->assertSame('list-2', $w->create('!!!')['slug']);
+        $this->assertFalse($w->create('  ')['ok']);
+        $this->assertSame('gruesse-aus-cafe', $w->create('Grüße aus Café')['slug']);
+        $this->assertFalse($w->create('sam\'s <b>birthday</b>')['ok'], 'two lists with one name would confuse');
+        $this->assertFalse($w->create('wishlist')['ok'], 'the first list is called Wishlist until renamed');
+        $christmas = $w->create('Christmas')['slug'] ?? $this->fail();
+        $list = $w->forList($christmas);
+        $list->add(SetId::parse('10001') ?? $this->fail(), 'Plane', '');
+        $w->add(SetId::parse('10001') ?? $this->fail(), '', '');
+        $w->add(SetId::parse('6080-1') ?? $this->fail(), '', '');
+        $this->assertSame(['lego/10001'], array_column($list->read(), 'id'));
+        $this->assertSame(['lego/10001', 'lego/6080-1'], array_column($w->read(), 'id'));
+        $counts = array_column($w->lists(), 'count', 'slug');
+        $this->assertSame([2, 1], [$counts['default'], $counts[$christmas]]);
+        $this->assertFalse($w->forList('nope')->exists());
+        $this->assertFalse($w->forList('nope')->add(SetId::parse('10001') ?? $this->fail(), '', '')['ok']);
+        $this->assertFalse($w->forList('nope')->rename('x'));
+        $this->assertFalse($w->forList('nope')->deleteList());
+        $this->assertTrue($list->rename('Xmas'));
+        $this->assertFalse($list->rename(''));
+        $this->assertTrue($w->rename('Sam'));
+        $this->assertSame(['Sam', 'Xmas'], [$w->lists()[0]['name'], array_column($w->lists(), 'name', 'slug')[$christmas]]);
+        $this->assertTrue($w->rename(''), 'the first list may go back to its own name');
+        $this->assertFalse($w->deleteList(), 'the first list stays');
+        $this->assertTrue($list->deleteList());
+        $this->assertFileDoesNotExist($list->file());
+        $this->assertNotContains($christmas, array_column($w->lists(), 'slug'));
+        $this->assertSame(['lego/10001', 'lego/6080-1'], array_column($w->read(), 'id'), 'the other list is untouched');
+    }
+
+    public function testListsThatCannotBeWritten(): void
+    {
+        $this->file('wishlists', 'a file where the folder should be');
+        $w = $this->wishlist();
+        $this->assertFalse($w->create('Birthday')['ok']);
+        $this->assertFalse($w->add(SetId::parse('10001') ?? $this->fail(), '', '')['ok']);
+        $this->assertFalse($w->rename('Mine'));
+    }
+
+    public function testASetThatArrivedLeavesEveryList(): void
+    {
+        $w = $this->wishlist();
+        $other = $w->forList($w->create('Birthday')['slug'] ?? $this->fail());
+        foreach ([$w, $other] as $l) {
+            $l->add(SetId::parse('10001') ?? $this->fail(), '', '');
+            $l->add(SetId::parse('10002') ?? $this->fail(), '', '');
+        }
+        $w->removeEverywhere('lego/10001');
+        $this->assertSame(['lego/10002'], array_column($w->read(), 'id'));
+        $this->assertSame(['lego/10002'], array_column($other->read(), 'id'));
+    }
+
+    public function testTheApiWorksOnTheNamedList(): void
+    {
+        $api = $this->api();
+        [$status, $data] = $this->call($api, 'create', ['name' => 'Birthday'], []);
+        $this->assertSame([200, 'birthday'], [$status, $data['list']], 'a new list is allowed in simple mode');
+        $this->assertSame('invalid', $this->call($api, 'create', ['name' => ''], [])[1]['kind']);
+        $this->call($api, 'add', ['set_id' => '10001', 'list' => 'birthday'], []);
+        $this->call($api, 'add', ['set_id' => '6080-1'], []);
+        [, $one] = $this->call($api, 'list', ['list' => 'birthday'], [], self::OK, 'GET');
+        $this->assertSame(['lego/10001', ['default', 'birthday']], [$one['items'][0]['id'], array_column($one['lists'], 'slug')]);
+        $this->assertSame(['lego/6080-1'], array_column($this->call($api, 'list', [], [], self::OK, 'GET')[1]['items'], 'id'));
+        $r = $api->handle('GET', 'list', [], self::OK, [], ['list' => 'birthday']);
+        $this->assertSame(['lego/10001'], array_column($r->data()['items'], 'id'), 'the list can come from the address');
+        foreach (['nope', '../x', 'Birthday'] as $bad) {
+            $this->assertSame([404, 'unknown_list'], [$this->call($api, 'add', ['set_id' => '10002', 'list' => $bad])[0], $this->call($api, 'add', ['set_id' => '10002', 'list' => $bad])[1]['kind']], $bad);
+        }
+        $this->assertSame(404, $this->call($api, 'list', ['list' => 'nope'], [], self::OK, 'GET')[0]);
+        $this->assertSame(['lego/10001'], array_column($this->wishlist()->forList('birthday')->read(), 'id'));
+        foreach (['rename', 'delete_list', 'remove', 'got'] as $action) {
+            $this->assertSame([403, 'simple_mode'], [$this->call($api, $action, ['list' => 'birthday', 'name' => 'x', 'set_id' => '10001'], [])[0], $this->call($api, $action, ['list' => 'birthday', 'name' => 'x', 'set_id' => '10001'], [])[1]['kind']], $action);
+        }
+        $this->assertSame(200, $this->call($api, 'rename', ['list' => 'birthday', 'name' => 'Sam'])[0]);
+        $this->assertSame(400, $this->call($api, 'rename', ['list' => 'birthday', 'name' => ''])[0]);
+        $this->assertSame(['ok' => true, 'removed' => false], $this->call($api, 'remove', ['list' => 'default', 'set_id' => '10001'])[1]);
+        $this->assertSame(['ok' => true, 'removed' => true], $this->call($api, 'remove', ['list' => 'birthday', 'set_id' => '10001'])[1]);
+        $this->call($api, 'add', ['set_id' => '10001', 'list' => 'birthday']);
+        $this->assertSame(404, $this->call($api, 'got', ['list' => 'default', 'set_id' => '10001'])[0], 'got it is per list');
+        $this->assertSame(200, $this->call($api, 'got', ['list' => 'birthday', 'set_id' => '10001'])[0]);
+        $this->assertSame(400, $this->call($api, 'delete_list', ['list' => 'default'])[0]);
+        $this->assertSame(200, $this->call($api, 'delete_list', ['list' => 'birthday'])[0]);
+        $this->assertSame(404, $this->call($api, 'delete_list', ['list' => 'birthday'])[0]);
+        $this->assertSame(404, $this->call($api, 'rename', ['list' => 'birthday', 'name' => 'x'])[0]);
+        $this->assertSame(403, $this->call($api, 'create', ['name' => 'x'], self::ADMIN, ['HTTP_HOST' => 'x'])[0]);
+    }
+
+    public function testThePageShowsTheListsAndTheShareHeadingIsTheListName(): void
+    {
+        $this->installCatalog();
+        $w = $this->wishlist();
+        $slug = $w->create('Sam <i>birthday</i>')['slug'] ?? $this->fail();
+        $w->forList($slug)->add(SetId::parse('10001') ?? $this->fail(), 'Plane', '');
+        $w->add(SetId::parse('6080-1') ?? $this->fail(), '', '');
+        $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);
+        $args = fn (Wishlist $l, string $lang, array $cookie = self::ADMIN): array => [$l, new Library($this->dir), new RebrickableSets("{$this->dir}/catalog/rebrickable/sets.csv"), new Queue($this->dir), new I18n($lang), $cookie, '7'];
+        $html = WishlistPage::render(...$args($w->forList($slug), 'en'), mode: Mode::fromConfig($config));
+        $this->assertStringContainsString('data-list="sam-i-birthday-i" aria-current="page">Sam &lt;i&gt;birthday&lt;/i&gt; <span class="wish-count">1</span>', $html);
+        $this->assertStringContainsString('data-list="default">Wishlist <span class="wish-count">1</span>', $html);
+        $this->assertStringContainsString('data-list="' . $slug . '"', $html);
+        $this->assertStringContainsString("href=\"wishlist-share.php?list=$slug\"", $html);
+        $this->assertStringContainsString('id="wish-list-delete"', $html);
+        $this->assertStringNotContainsString('lego/6080-1', $html, 'the other list is not shown');
+        $first = WishlistPage::render(...$args($w, 'de'), mode: Mode::fromConfig($config));
+        $this->assertStringNotContainsString('id="wish-list-delete"', $first);
+        $this->assertStringContainsString('id="wish-list-rename"', $first);
+        $simple = WishlistPage::render(...$args($w, 'en', []), mode: Mode::fromConfig($config));
+        $this->assertStringContainsString('id="wish-list-form"', $simple);
+        $this->assertStringNotContainsString('id="wish-list-rename"', $simple);
+        $share = WishlistPage::renderShare(...$args($w->forList($slug), 'en'));
+        $this->assertStringContainsString('<h1 class="wish-title">Sam &lt;i&gt;birthday&lt;/i&gt;</h1>', $share);
+        $this->assertStringContainsString('<strong>10001</strong> Plane', $share);
+        $this->assertStringNotContainsString('6080', $share);
     }
 
     private function render(array $cookie, string $locale = 'en', bool $share = false): string
@@ -231,6 +390,7 @@ final class WishlistTest extends TestCase
         $this->assertStringContainsString('<title>Wishlist · Studstash</title>', $html);
         $this->assertStringContainsString('id="wish-empty"', $html);
         $this->assertStringContainsString('id="wish-form"', $html, 'adding is open to everybody');
+        $this->assertStringContainsString('data-list="default" aria-current="page">Wishlist', $html);
         $w = $this->wishlist();
         $w->add(SetId::parse('6080-1') ?? $this->fail(), '<b>Castle</b>', '<i>for Sam</i>');
         $w->add(SetId::parse('10006') ?? $this->fail(), '', '');
@@ -245,7 +405,7 @@ final class WishlistTest extends TestCase
         $this->assertStringNotContainsString('id="wish-simple"', $simple);
         $this->assertStringNotContainsString('wish-got', $simple, 'no buttons that change the collection in simple mode');
         $this->assertStringNotContainsString('wish-remove', $simple);
-        $this->assertStringContainsString('href="wishlist-share.php"', $simple);
+        $this->assertStringContainsString('href="wishlist-share.php?list=default"', $simple);
         $this->assertStringContainsString('<script src="js/wishlist.js?v=7"></script>', $simple);
         $advanced = $this->render(self::ADMIN);
         $this->assertSame(1, substr_count($advanced, 'class="btn btn-primary wish-got"'), 'not for the one that is downloading');

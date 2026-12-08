@@ -22,5 +22,15 @@
   "wishlist.adding": "Ajout…",
   "wishlist.failed": "Cela n'a pas fonctionné : %s",
   "wishlist.confirm_remove": "Retirer %s de la liste de souhaits ?",
-  "wishlist.working": "Un instant…"
+  "wishlist.working": "Un instant…",
+  "wishlist.default_name": "Liste de souhaits",
+  "wishlist.lists_label": "Vos listes",
+  "wishlist.new_list_label": "Nouvelle liste",
+  "wishlist.new_list_help": "Un nom, par exemple un enfant, un anniversaire ou Noël.",
+  "wishlist.create": "Créer la liste",
+  "wishlist.rename": "Renommer la liste",
+  "wishlist.delete_list": "Supprimer la liste",
+  "wishlist.no_name": "Saisissez d'abord un nom pour la liste.",
+  "wishlist.rename_prompt": "Nouveau nom de la liste :",
+  "wishlist.confirm_delete_list": "Supprimer la liste %s avec ses %d sets ? Les sets de votre collection restent."
 }

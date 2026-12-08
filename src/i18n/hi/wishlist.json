@@ -22,5 +22,15 @@
   "wishlist.adding": "जोड़ रहा है…",
   "wishlist.failed": "यह नहीं हो सका: %s",
   "wishlist.confirm_remove": "%s को इच्छा-सूची से हटाएँ?",
-  "wishlist.working": "एक पल…"
+  "wishlist.working": "एक पल…",
+  "wishlist.default_name": "इच्छा-सूची",
+  "wishlist.lists_label": "आपकी सूचियाँ",
+  "wishlist.new_list_label": "नई सूची",
+  "wishlist.new_list_help": "एक नाम, जैसे किसी बच्चे का, जन्मदिन या क्रिसमस।",
+  "wishlist.create": "सूची बनाएँ",
+  "wishlist.rename": "सूची का नाम बदलें",
+  "wishlist.delete_list": "सूची हटाएँ",
+  "wishlist.no_name": "पहले सूची का नाम लिखें।",
+  "wishlist.rename_prompt": "सूची का नया नाम:",
+  "wishlist.confirm_delete_list": "सूची %s को उसके %d सेट के साथ हटाएँ? आपके संग्रह के सेट बने रहेंगे।"
 }

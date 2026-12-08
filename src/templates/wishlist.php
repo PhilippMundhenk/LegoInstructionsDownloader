@@ -4,6 +4,9 @@
  * escaped with $e or $t. Adding is allowed in simple mode, "got it" and "remove" are advanced mode.
  *
  * @var list<array{id: string, number: string, name: string, note: string, added: string, year: ?int, pieces: ?int, state: string, error: string}> $items
+ * @var list<array{slug: string, name: string, created: string, count: int, label: string}> $lists
+ * @var string $current slug of the list shown
+ * @var string $label its name
  * @var bool $busy a download of a wanted set is running
  * @var array<string, string> $strings
  * @var string $assetVersion
@@ -12,9 +15,29 @@
  * @var \Closure(string, array): string $t
  */
 ?><link rel="stylesheet" href="css/wishlist.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page wish-page"<?= $busy ? ' data-busy="1"' : '' ?>>
+<main id="main" class="page wish-page" data-list="<?= $e($current) ?>" data-label="<?= $e($label) ?>"<?= $busy ? ' data-busy="1"' : '' ?>>
     <h2 class="wish-title"><?= $t('wishlist.title') ?></h2>
     <p class="wish-intro"><?= $t('wishlist.intro') ?></p>
+
+    <nav class="wish-lists" id="wish-lists" aria-label="<?= $t('wishlist.lists_label') ?>">
+<?php foreach ($lists as $l): ?>
+        <a class="wish-list-tab" href="wishlist.php?list=<?= $e(rawurlencode($l['slug'])) ?>" data-list="<?= $e($l['slug']) ?>"<?= $l['slug'] === $current ? ' aria-current="page"' : '' ?>><?= $e($l['label']) ?> <span class="wish-count"><?= (int) $l['count'] ?></span></a>
+<?php endforeach; ?>
+    </nav>
+    <form id="wish-list-form" class="wish-form wish-new-list" novalidate>
+        <label class="field-label" for="wish-list-name"><?= $t('wishlist.new_list_label') ?></label>
+        <input id="wish-list-name" class="big-input" type="text" autocomplete="off" maxlength="60" aria-describedby="wish-list-help">
+        <p id="wish-list-help" class="wish-hint"><?= $t('wishlist.new_list_help') ?></p>
+        <div class="wish-actions"><button id="wish-list-create" class="btn btn-big" type="submit"><?= $t('wishlist.create') ?></button></div>
+    </form>
+<?php if ($advanced): ?>
+    <p class="wish-actions wish-listbar">
+        <button class="btn" id="wish-list-rename" type="button"><?= $t('wishlist.rename') ?></button>
+<?php if ($current !== 'default'): ?>
+        <button class="btn" id="wish-list-delete" type="button" data-count="<?= count($items) ?>"><?= $t('wishlist.delete_list') ?></button>
+<?php endif; ?>
+    </p>
+<?php endif; ?>
 
     <form id="wish-form" class="wish-form" novalidate>
         <label class="field-label" for="wish-number"><?= $t('wishlist.number_label') ?></label>
@@ -56,7 +79,7 @@
 <?php endforeach; ?>
     </ul>
     <p class="wish-sharebar">
-        <a class="btn btn-big" id="wish-share-link" href="wishlist-share.php"><?= $t('wishlist.share') ?></a>
+        <a class="btn btn-big" id="wish-share-link" href="wishlist-share.php?list=<?= $e(rawurlencode($current)) ?>"><?= $t('wishlist.share') ?></a>
         <button class="btn btn-big" id="wish-print" type="button"><?= $t('wishlist.print') ?></button>
     </p>
 <?php endif; ?>

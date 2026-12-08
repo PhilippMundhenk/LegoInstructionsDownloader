@@ -22,5 +22,15 @@
   "wishlist.adding": "正在添加…",
   "wishlist.failed": "没有成功：%s",
   "wishlist.confirm_remove": "把 %s 从愿望清单中移除？",
-  "wishlist.working": "请稍候…"
+  "wishlist.working": "请稍候…",
+  "wishlist.default_name": "心愿单",
+  "wishlist.lists_label": "你的清单",
+  "wishlist.new_list_label": "新清单",
+  "wishlist.new_list_help": "一个名称，例如某个孩子、生日或圣诞节。",
+  "wishlist.create": "创建清单",
+  "wishlist.rename": "重命名清单",
+  "wishlist.delete_list": "删除清单",
+  "wishlist.no_name": "请先输入清单的名称。",
+  "wishlist.rename_prompt": "清单的新名称：",
+  "wishlist.confirm_delete_list": "删除清单 %s 及其 %d 套组？收藏中的套组会保留。"
 }

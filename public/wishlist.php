@@ -29,5 +29,7 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; objec
 $share = ($_GET['share'] ?? '') === '1' || str_ends_with((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), 'wishlist-share.php');
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/wishlist.js', 'css/main.css', 'css/wishlist.css']));
 $library = new Library($config->dataDir, $config->publicPrefix(), $log);
-$args = [new Wishlist($config->dataDir, $log), $library, new RebrickableSets($config->dataDir . '/catalog/rebrickable/sets.csv'), new Queue($config->dataDir, $log), new I18n($locale), $_COOKIE, $version];
+$wishlist = new Wishlist($config->dataDir, $log);
+$chosen = $wishlist->forList((string) ($_GET['list'] ?? Wishlist::DEFAULT));
+$args = [$chosen->exists() ? $chosen : $wishlist, $library, new RebrickableSets($config->dataDir . '/catalog/rebrickable/sets.csv'), new Queue($config->dataDir, $log), new I18n($locale), $_COOKIE, $version];
 echo $share ? WishlistPage::renderShare(...$args) : WishlistPage::render(...$args, mode: Mode::fromConfig($config));
