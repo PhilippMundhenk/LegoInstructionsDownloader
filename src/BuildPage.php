@@ -13,20 +13,29 @@ final class BuildPage
     /** Choices of "up to N missing pieces". */
     public const MISSING = [0, 1, 2, 3, 5, 10, 20];
 
+    /** Choices of "at least N pieces" (#144): smaller sets are rarely a real build. */
+    public const MIN = [0, 10, 30, 50, 100, 200, 500];
+
     /**
      * The search options from the query: missing (one of MISSING, default 3), color=any to ignore
-     * colours, owned=1 to include the sets already owned.
+     * colours, owned=1 to include the sets already owned, min (one of MIN, default 30), all=1 to
+     * include books, gear, packs and minifigure packs, sort (one of Buildable::SORTS).
      *
      * @param array<string, mixed> $get
-     * @return array{missing: int, any: bool, owned: bool}
+     * @return array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string}
      */
     public static function options(array $get): array
     {
         $missing = (int) ($get['missing'] ?? 3);
+        $min = (int) ($get['min'] ?? 30);
+        $sort = (string) ($get['sort'] ?? 'match');
         return [
             'missing' => in_array($missing, self::MISSING, true) ? $missing : 3,
             'any' => ($get['color'] ?? '') === 'any',
             'owned' => ($get['owned'] ?? '') === '1',
+            'min' => in_array($min, self::MIN, true) ? $min : 30,
+            'all' => ($get['all'] ?? '') === '1',
+            'sort' => in_array($sort, Buildable::SORTS, true) ? $sort : 'match',
         ];
     }
 
@@ -72,12 +81,22 @@ final class BuildPage
     {
         $options = self::options($get);
         $available = $catalog->available();
-        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
+        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
         if ($available) {
             BuildIndex::ensure($catalog);
-            $owned = Buildable::owned($parts->totals()['rows']);
+            $totals = $parts->totals();
+            $owned = Buildable::owned($totals['rows']);
             $buildable = new Buildable($library->dataDir, $catalog);
-            $vars['search'] = $buildable->find($owned, $options['missing'], $options['any'], $options['owned'] ? [] : self::ownedSets($library));
+            $vars['search'] = $buildable->find($owned, [
+                'missing' => $options['missing'],
+                'any' => $options['any'],
+                'exclude' => $options['owned'] ? [] : self::ownedSets($library),
+                'min' => $options['min'],
+                'all' => $options['all'],
+                'sort' => $options['sort'],
+                'sources' => Buildable::owners($totals['rows']),
+            ]);
+            $vars['owners'] = $totals['sets'];
             foreach ((new Mocs($library->dataDir))->all() as $moc) {
                 $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any']) ?? [];
                 $vars['mocs'][] = $moc;

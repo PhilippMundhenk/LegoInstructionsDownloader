@@ -144,7 +144,7 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
   }],
   ['build', 'desktop', async (page) => {
-    await page.goto(BASE + '/build.php?missing=5&color=any');
+    await page.goto(BASE + '/build.php?missing=5&color=any&min=0');
     await page.waitForLoadState('networkidle');
     await page.locator('.build-card .build-missing summary').first().click();
   }],

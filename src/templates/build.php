@@ -4,8 +4,9 @@
  * BuildPage::render(); every value is escaped with $e or $t.
  *
  * @var bool $available
- * @var array{missing: int, any: bool, owned: bool} $options
- * @var ?array{results: list<array<string, mixed>>, checked: int, seconds: float, cached: bool, index: bool} $search
+ * @var array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string} $options
+ * @var ?array{results: list<array<string, mixed>>, checked: int, skipped: int, seconds: float, cached: bool, index: bool} $search
+ * @var array<string, string> $owners set id (or loose lot, figure) => title, for the sets that supply the parts
  * @var list<array<string, mixed>> $mocs with their missing rows
  * @var array<string, string> $names
  * @var array<string, string> $images "part<TAB>color" => URL (only whether one exists matters here)
@@ -33,6 +34,8 @@ $missingList = function (array $rows, array $target) use ($e, $t, $names, $image
         . '<a class="btn btn-small" href="parts-export.php?' . $query($target + ['format' => 'bricklink']) . '" download>' . $t('parts.export_bricklink') . '</a>'
         . '<a class="btn btn-small" href="parts-export.php?' . $query($target + ['format' => 'rebrickable']) . '" download>' . $t('parts.export_rebrickable') . '</a></p></details>';
 };
+// a neutral picture for a set without one (#144): a brick outline, never an empty white box
+$noPicture = '<span class="build-img build-img--none" aria-hidden="true"><svg viewBox="0 0 48 36" width="48" height="36" focusable="false"><rect x="4" y="12" width="40" height="20" rx="2"/><rect x="9" y="6" width="10" height="6" rx="1"/><rect x="29" y="6" width="10" height="6" rx="1"/></svg></span>';
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/corrections.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
@@ -53,14 +56,31 @@ $missingList = function (array $rows, array $target) use ($e, $t, $names, $image
             <?php endforeach; ?>
             </select>
         </label>
+        <label class="parts-field">
+            <span class="section-title"><?= $t('build.min_label') ?></span>
+            <select name="min">
+            <?php foreach (\Studstash\BuildPage::MIN as $n): ?>
+                <option value="<?= $n ?>"<?= $n === $options['min'] ? ' selected' : '' ?>><?= $n === 0 ? $t('build.any_size') : $t('build.at_least', [$n]) ?></option>
+            <?php endforeach; ?>
+            </select>
+        </label>
+        <label class="parts-field">
+            <span class="section-title"><?= $t('build.sort_label') ?></span>
+            <select name="sort">
+            <?php foreach (\Studstash\Buildable::SORTS as $sort): ?>
+                <option value="<?= $e($sort) ?>"<?= $sort === $options['sort'] ? ' selected' : '' ?>><?= $t('build.sort_' . $sort) ?></option>
+            <?php endforeach; ?>
+            </select>
+        </label>
         <label class="field--check build-check"><input type="checkbox" name="color" value="any"<?= $options['any'] ? ' checked' : '' ?>> <?= $t('build.any_color') ?></label>
         <label class="field--check build-check"><input type="checkbox" name="owned" value="1"<?= $options['owned'] ? ' checked' : '' ?>> <?= $t('build.include_owned') ?></label>
+        <label class="field--check build-check"><input type="checkbox" name="all" value="1"<?= $options['all'] ? ' checked' : '' ?>> <?= $t('build.include_all') ?></label>
         <button class="btn btn-primary" type="submit"><?= $t('build.search') ?></button>
     </form>
     <?php if (!$search['index']): ?>
         <p class="empty"><?= $t('build.no_index') ?></p>
     <?php else: ?>
-    <p class="count" id="build-summary"><?= $t('build.summary', [count($search['results']), $search['checked']]) ?> <?= $search['cached'] ? $t('build.cached') : $t('build.seconds', [number_format($search['seconds'], 1)]) ?></p>
+    <p class="count" id="build-summary"><?= $t('build.summary', [count($search['results']), $search['checked']]) ?> <?= $search['skipped'] > 0 ? $t('build.skipped', [$search['skipped']]) . ' ' : '' ?><?= $search['cached'] ? $t('build.cached') : $t('build.seconds', [number_format($search['seconds'], 1)]) ?></p>
     <?php if ($search['results'] === []): ?>
         <p class="empty"><?= $t('build.none') ?></p>
     <?php endif; ?>
@@ -70,12 +90,15 @@ $missingList = function (array $rows, array $target) use ($e, $t, $names, $image
             <?php if ($setImages[$r['set_num']] ?? false): ?>
                 <img class="build-img" loading="lazy" src="part-image.php?set=<?= $e(rawurlencode($r['set_num'])) ?>" alt="" width="120" height="90">
             <?php else: ?>
-                <span class="build-img part-img--none" aria-hidden="true"></span>
+                <?= $noPicture ?>
             <?php endif; ?>
             <div class="build-info">
                 <h3 class="build-name"><span class="part-num"><?= $e($r['set_num']) ?></span> <?= $e($r['name']) ?></h3>
                 <p class="build-facts"><?= $e(implode(' · ', array_filter([$r['year'], $t('bins.pieces', [$r['pieces']])]))) ?></p>
                 <p class="build-badge"><?= $r['missing'] === 0 ? $t('build.complete') : $t('missing.n', [$r['missing']]) ?></p>
+                <?php if (($r['sources'] ?? []) !== []): ?>
+                <p class="build-sources"><?= $t('build.sources', [implode(', ', array_map(fn (array $s): string => ($owners[$s[0]] ?? $s[0]) . ' ×' . $s[1], $r['sources']))]) ?></p>
+                <?php endif; ?>
             </div>
             <?php if ($r['rows'] !== []): ?><?= $missingList($r['rows'], ['set' => $r['set_num']]) ?><?php endif; ?>
         </li>
@@ -115,4 +138,5 @@ $missingList = function (array $rows, array $target) use ($e, $t, $names, $image
     </section>
 <?php endif; ?>
 </main>
+<template id="build-no-picture"><?= $noPicture ?></template>
 <script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The *Build* tab lists real builds only (#144): books, gear, bulk and supplementary packs, service packs,
+  collectible and other minifigure-only packs, and sets under 30 pieces are left out by default (size choice and
+  an option to include them again); sorting by best match, size, year or name; a neutral brick picture instead of
+  an empty box; each set names the owned sets that supply most of its parts. The build index gains the theme and a
+  minifigure-pack flag (format 2, rebuilt once).
 - The collection is sorted by set number alone, in natural order (6080 < 10871 < 60370, variants after their number,
   numbers with letters after the numeric ones), not by brand first (#151). Advanced mode has a sort choice next to
   the search box (number, name, brand, year, theme, pieces, recently added), remembered per browser; simple mode

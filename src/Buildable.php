@@ -20,25 +20,53 @@ final class Buildable
     /** Cache files kept; the oldest go first. */
     private const CACHE_FILES = 20;
 
+    /**
+     * Themes left out unless asked for (#144): not real builds. Matched by Rebrickable's theme ids
+     * and, for the sub-themes of the same kind under many parents, by name: books and magazines,
+     * gear (key chains, magnets, storage, clocks), bulk bricks, supplementary and service packs, and
+     * collectible minifigures.
+     */
+    public const SKIP_THEMES = ['497', '501', '254', '443', '535'];
+    public const SKIP_NAMES = ['books', 'gear', 'bulk bricks', 'supplemental', 'service packs', 'collectible minifigures', 'key chain', 'magnets'];
+
+    /** The default options of find(). */
+    public const OPTIONS = ['missing' => 3, 'any' => false, 'exclude' => [], 'min' => 0, 'all' => true, 'sort' => 'match', 'sources' => []];
+
+    /** Sort orders of find(): best match, largest, newest, by name. */
+    public const SORTS = ['match', 'size', 'year', 'name'];
+
+    /** Sources shown per result: the owned sets (or lots) that supply most of its parts. */
+    private const SOURCES = 3;
+
     public function __construct(private readonly string $dataDir, private readonly Catalog $catalog)
     {
     }
 
     /**
      * @param array<string, int> $owned "part,color" => pieces owned
-     * @param list<string> $exclude catalog set numbers left out (the sets owned)
-     * @return array{results: list<array{set_num: string, name: string, year: string, pieces: int, missing: int, rows: list<array{part: string, color: string, quantity: int}>}>,
-     *   checked: int, seconds: float, cached: bool, index: bool}
+     * @param array{missing?: int, any?: bool, exclude?: list<string>, min?: int, all?: bool, sort?: string, sources?: array<string, array<string, int>>} $options
+     *   missing: up to this many pieces missing; any: in any colour; exclude: catalog set numbers left
+     *   out (the sets owned); min: fewer pieces are left out; all: false leaves out SKIP_THEMES and
+     *   minifigure packs; sort: one of SORTS; sources: "part,color" => owner => pieces, to name the
+     *   owned sets that supply most of each result's parts
+     * @return array{results: list<array{set_num: string, name: string, year: string, pieces: int, missing: int, rows: list<array{part: string, color: string, quantity: int}>, sources: list<array{0: string, 1: int}>}>,
+     *   checked: int, skipped: int, seconds: float, cached: bool, index: bool}
      */
-    public function find(array $owned, int $maxMissing, bool $ignoreColor, array $exclude): array
+    public function find(array $owned, array $options = []): array
     {
+        $o = $options + self::OPTIONS;
+        $maxMissing = (int) $o['missing'];
+        $ignoreColor = (bool) $o['any'];
+        $exclude = $o['exclude'];
         $file = $this->catalog->dir() . '/' . BuildIndex::FILE;
         if (!BuildIndex::current($this->catalog->dir())) {
-            return ['results' => [], 'checked' => 0, 'seconds' => 0.0, 'cached' => false, 'index' => false];
+            return ['results' => [], 'checked' => 0, 'skipped' => 0, 'seconds' => 0.0, 'cached' => false, 'index' => false];
         }
         ksort($owned);
         sort($exclude);
-        $key = sha1((string) json_encode([BuildIndex::VERSION, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude]));
+        $sources = $o['sources'];
+        ksort($sources);
+        $key = sha1((string) json_encode([BuildIndex::VERSION, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude, (int) $o['min'], (bool) $o['all'], (string) $o['sort'], md5((string) json_encode($sources))]));
         $cache = $this->dataDir . "/cache/buildable/$key.json";
         $hit = is_file($cache) ? json_decode((string) file_get_contents($cache), true) : null;
         if (is_array($hit)) {
@@ -48,29 +76,138 @@ final class Buildable
         $have = $ignoreColor ? self::byPart($owned) : $owned;
         $total = array_sum($have);
         $skip = array_flip($exclude);
+        $themes = $o['all'] ? [] : $this->skippedThemes();
         $results = [];
         $checked = 0;
+        $skipped = 0;
         $fh = fopen($file, 'rb');
         while ($fh !== false && ($line = fgets($fh)) !== false) {
-            [$num, $name, $year, $pieces, $items, $byPart] = explode("\t", rtrim($line, "\n"), 6) + ['', '', '', '0', '', ''];
+            [$num, $name, $year, $pieces, $items, $byPart, $theme, $figs] = explode("\t", rtrim($line, "\n"), 8) + ['', '', '', '0', '', '', '', '0'];
             $checked++;
+            if (!$o['all'] && (isset($themes[$theme]) || $figs === '1')) {
+                $skipped++;
+                continue;
+            }
             // all owned pieces together are too few: no need to look at the parts
-            if (isset($skip[$num]) || (int) $pieces - $total > $maxMissing) {
+            if (isset($skip[$num]) || (int) $pieces < $o['min'] || (int) $pieces - $total > $maxMissing) {
                 continue;
             }
             $rows = self::missing($ignoreColor ? $byPart : $items, $have, $maxMissing);
             if ($rows !== null) {
                 $rows = $ignoreColor ? self::withColors($rows, $items) : $rows;
-                $results[] = ['set_num' => $num, 'name' => $name, 'year' => $year, 'pieces' => (int) $pieces, 'missing' => array_sum(array_column($rows, 'quantity')), 'rows' => $rows];
+                $results[] = ['set_num' => $num, 'name' => $name, 'year' => $year, 'pieces' => (int) $pieces, 'missing' => array_sum(array_column($rows, 'quantity')), 'rows' => $rows, 'items' => $ignoreColor ? $byPart : $items];
             }
         }
         if ($fh !== false) {
             fclose($fh);
         }
-        usort($results, fn (array $a, array $b): int => [$a['missing'], -$a['pieces'], $a['set_num']] <=> [$b['missing'], -$b['pieces'], $b['set_num']]);
-        $out = ['results' => array_slice($results, 0, self::LIMIT), 'checked' => $checked, 'seconds' => round(microtime(true) - $start, 3), 'index' => true];
+        $order = match ($o['sort']) {
+            'size' => fn (array $r): array => [-$r['pieces'], $r['missing'], $r['set_num']],
+            'year' => fn (array $r): array => [-(int) $r['year'], $r['missing'], $r['set_num']],
+            'name' => fn (array $r): array => [mb_strtolower($r['name']), $r['set_num']],
+            default => fn (array $r): array => [$r['missing'], -$r['pieces'], $r['set_num']],
+        };
+        usort($results, fn (array $a, array $b): int => $order($a) <=> $order($b));
+        $results = array_slice($results, 0, self::LIMIT);
+        $by = $ignoreColor ? self::sourcesByPart($sources) : $sources;
+        foreach ($results as &$r) {
+            $r['sources'] = self::sources($r['items'], $have, $by);
+            unset($r['items']);
+        }
+        unset($r);
+        $out = ['results' => $results, 'checked' => $checked, 'skipped' => $skipped, 'seconds' => round(microtime(true) - $start, 3), 'index' => true];
         $this->store($cache, $out);
         return ['cached' => false] + $out;
+    }
+
+    /**
+     * The theme ids left out by default: SKIP_THEMES, themes named in SKIP_NAMES, and every theme
+     * below one of them.
+     *
+     * @return array<string, true>
+     */
+    public function skippedThemes(): array
+    {
+        $themes = $this->catalog->themes();
+        $out = [];
+        foreach (array_keys($themes) as $id) {
+            $at = (string) $id;
+            for ($depth = 0; $at !== '' && $depth < 10; $depth++) {
+                if (in_array($at, self::SKIP_THEMES, true) || in_array(mb_strtolower($themes[$at][0] ?? ''), self::SKIP_NAMES, true)) {
+                    $out[(string) $id] = true;
+                    break;
+                }
+                $at = $themes[$at][1] ?? '';
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * The owned sets (or lots, figures) that supply most of a result's parts: each item takes what
+     * the house has of it, from the owners with the most of that part first.
+     *
+     * @param array<string, int> $have
+     * @param array<string, array<string, int>> $sources
+     * @return list<array{0: string, 1: int}> owner, pieces; the largest first
+     */
+    private static function sources(string $items, array $have, array $sources): array
+    {
+        $supply = [];
+        foreach ($items === '' ? [] : explode(';', $items) as $item) {
+            $eq = (int) strrpos($item, '=');
+            $key = substr($item, 0, $eq);
+            $left = min((int) substr($item, $eq + 1), $have[$key] ?? 0);
+            $from = $sources[$key] ?? [];
+            arsort($from);
+            foreach ($from as $owner => $qty) {
+                if ($left <= 0) {
+                    break;
+                }
+                $take = min($left, $qty);
+                $supply[$owner] = ($supply[$owner] ?? 0) + $take;
+                $left -= $take;
+            }
+        }
+        uksort($supply, fn (string $a, string $b): int => [$supply[$b], $a] <=> [$supply[$a], $b]);
+        $out = [];
+        foreach (array_slice($supply, 0, self::SOURCES, true) as $owner => $qty) {
+            $out[] = [(string) $owner, $qty];
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<string, array<string, int>> $sources "part,color" => owner => pieces
+     * @return array<string, array<string, int>> "part" => owner => pieces in any colour
+     */
+    private static function sourcesByPart(array $sources): array
+    {
+        $out = [];
+        foreach ($sources as $key => $owners) {
+            $part = substr((string) $key, 0, (int) strrpos((string) $key, ','));
+            foreach ($owners as $owner => $qty) {
+                $out[$part][$owner] = ($out[$part][$owner] ?? 0) + $qty;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Who owns how many of each part, from the parts library's rows, for find()'s sources.
+     *
+     * @param list<array{part: string, color: string, sets?: array<string, int>}> $rows
+     * @return array<string, array<string, int>>
+     */
+    public static function owners(array $rows): array
+    {
+        $out = [];
+        foreach ($rows as $r) {
+            if (($r['sets'] ?? []) !== []) {
+                $out["{$r['part']},{$r['color']}"] = $r['sets'];
+            }
+        }
+        return $out;
     }
 
     /**
@@ -85,7 +222,7 @@ final class Buildable
         $rows = null;
         while ($fh !== false && ($line = fgets($fh)) !== false) {
             if (str_starts_with($line, "$setNum\t")) {
-                $f = explode("\t", rtrim($line, "\n"), 6) + ['', '', '', '', '', ''];
+                $f = explode("\t", rtrim($line, "\n"), 8) + ['', '', '', '', '', ''];
                 $rows = $ignoreColor ? self::withColors((array) self::missing($f[5], self::byPart($owned), PHP_INT_MAX), $f[4]) : self::missing($f[4], $owned, PHP_INT_MAX);
                 break;
             }

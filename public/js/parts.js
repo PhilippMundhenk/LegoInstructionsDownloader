@@ -16,6 +16,13 @@
         if (img.complete && img.naturalWidth === 0) emptyTile(img);
         else img.addEventListener('error', () => emptyTile(img));
     }
+    // a set picture that cannot be fetched on the build page shows the neutral brick (#144)
+    const noPicture = document.getElementById('build-no-picture');
+    const brick = (img) => img.replaceWith(noPicture.content.firstElementChild.cloneNode(true));
+    for (const img of noPicture ? document.querySelectorAll('img.build-img') : []) {
+        if (img.complete && img.naturalWidth === 0) brick(img);
+        else img.addEventListener('error', () => brick(img));
+    }
 
     // the tag filter (#100) is a GET form on every page of the parts area: choosing a tag loads the page again
     const tagFilter = document.getElementById('tag-filter');

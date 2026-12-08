@@ -98,6 +98,12 @@ final class Catalog
         return $f === null ? null : ['id' => $f[0], 'name' => $f[1], 'parent_id' => $f[2] ?? ''];
     }
 
+    /** @return array<string, array{0: string, 1: string}> every theme: id => name, parent id */
+    public function themes(): array
+    {
+        return array_map(fn (array $f): array => [$f[1] ?? '', $f[2] ?? ''], $this->table('themes'));
+    }
+
     /** @return list<string> theme names from the top ("Sample Classics", "Sample Castle") */
     public function themePath(string $id): array
     {
