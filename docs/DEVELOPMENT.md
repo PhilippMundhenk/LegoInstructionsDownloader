@@ -68,9 +68,13 @@ The simulator alone: `php -S 127.0.0.1:8865 tools/source-sim/router.php`, then p
 with `STUDSTASH_LEGO_BASE_URL=http://127.0.0.1:8865`.
 
 CI (`.github/workflows/ci.yml`) runs the same steps: lint (php -l, shellcheck, static checks),
-PHPUnit and Playwright with both coverage gates in the development image, and the container build
-with the smoke test. Reports are uploaded as the `test-reports` artifact, the screenshots as
-`screenshots`.
+the container build with the smoke test, and, in parallel jobs in the development image (layers from the
+GitHub Actions cache, `node_modules` and `vendor` cached by lock file), PHPUnit with ESLint, the
+Playwright suite in 4 shards (`--shard=i/4`, one runner and one data folder each) and the screenshots.
+The job `PHPUnit and Playwright with 95 % line coverage per file` then merges the shards' V8
+coverage, applies the unchanged c8 gates and merges the Playwright reports (`test-reports`
+artifact); the screenshots are the `screenshots` artifact. A new `.spec.js` needs nothing: sharding is
+by test file, and each shard starts from the same synthetic data.
 
 ## Releases
 

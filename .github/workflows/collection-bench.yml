@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: collection-bench-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   bench:
     name: Pages on a synthetic collection

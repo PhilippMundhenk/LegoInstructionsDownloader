@@ -12,12 +12,13 @@ export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30000,
   fullyParallel: false,
-  workers: 1, // one data folder for all tests
+  workers: 1, // one data folder per run: every CI shard has its own runner, so its own data folder
   forbidOnly: !!process.env.CI,
   retries: 0,
   // a hang (e.g. a server that does not stop) fails fast instead of eating the CI job
   globalTimeout: 10 * 60 * 1000,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }], ['list']] : 'list',
+  // blob reports of the shards are merged into one HTML report by the CI job `test` (#198)
+  reporter: process.env.CI ? [['github'], ['blob'], ['list']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     viewport: { width: 1280, height: 900 },
