@@ -11,8 +11,9 @@ parts and 1.6 million inventory lines; their parts are spread over 256 bucket fi
 and a set's minifigures and a multipack's sets are separate inventories. Reading all of that per
 search would take seconds; the search must stay fast on a small home server (a Raspberry Pi, a
 NAS) and needs no database (ADR 0001). MOCs come from files the user imports and, since #144, from
-Rebrickable's API with the user's own key: `lego/sets/{set}/alternates/` and `lego/mocs/{moc}/parts/`
-exist although the public OpenAPI description does not list them (the research in #22 missed them).
+Rebrickable's API with the user's own key: `lego/sets/{set}/alternates/`,
+which the public OpenAPI description does not list (the research in #22 missed it); the MOC parts list
+of the same family answers 403 to ordinary keys (#178) and is not used.
 
 ## Decision
 
@@ -60,10 +61,13 @@ in the first colour the set uses it in, for its picture and the wanted list.
 MOCs (`mocs/<slug>.tsv`, imported from a Rebrickable CSV or BrickLink XML file) are compared the
 same way on every page view; there are few of them.
 
-MOCs from Rebrickable (#144) can be thousands (every owned set has up to a few hundred). The worker
-writes their parts to `mocs/rebrickable/parts/<MOC>.tsv` and, after each batch, one file
-`mocs/rebrickable/index.tsv` in the format of `sets.tsv` plus designer and page; `Buildable::find()`
-reads it with the same code, options and cache as the sets (`file` option).
+MOCs from Rebrickable (#144, changed by #178): the first runs with a real key showed that Rebrickable
+answers 403 for a MOC's parts list (`lego/mocs/{moc}/parts/`) to ordinary API keys, so the parts are
+not fetched and not compared. The worker stores only the alternates of each owned set
+(`mocs/rebrickable/alternates/<set>.tsv`); the Build tab lists them as "built from the parts of
+<set>" with designer, size and link, and a design counts as buildable when that set is complete (no
+missing parts recorded, `MissingParts`). For an exact comparison the user imports the MOC's parts list
+(above). Files `parts/` and `index.tsv` of earlier versions are no longer read.
 
 ### Cache instead of a background job
 

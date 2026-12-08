@@ -6,7 +6,7 @@ namespace Studstash;
 
 /**
  * Rebrickable's API v3 with the user's own key (#144): the MOCs that use a set's parts
- * (`lego/sets/{set}/alternates/`) and a MOC's parts list (`lego/mocs/{moc}/parts/`). The key goes in
+ * (`lego/sets/{set}/alternates/`; a MOC's parts list is not open to ordinary keys, #178). The key goes in
  * the `Authorization: key …` header, never in a URL, a log line or an error message. Rebrickable
  * allows about one request per second: calls are spaced by $intervalMs, and a 429 waits the seconds
  * it names ("Expected available in N seconds") before trying again, at most MAX_WAIT in total.
@@ -66,26 +66,6 @@ class RebrickableApi
                 'designer' => Meta::clean((string) ($m['designer_name'] ?? '')),
                 'url' => preg_match('#^https://[^\s"<>]+$#', $url) ? $url : '',
             ];
-        }
-        return ['status' => $r['status'], 'rows' => $rows, 'error' => $r['error']];
-    }
-
-    /**
-     * A MOC's parts, spare parts left out.
-     *
-     * @return array{status: string, rows: list<array{part: string, color: string, quantity: int}>, error: string}
-     */
-    public function mocParts(string $mocNum): array
-    {
-        $r = $this->all('/api/v3/lego/mocs/' . rawurlencode($mocNum) . '/parts/');
-        $rows = [];
-        foreach ($r['results'] as $p) {
-            $part = (string) ($p['part']['part_num'] ?? '');
-            $color = (string) ($p['color']['id'] ?? '');
-            if (($p['is_spare'] ?? false) === true || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $part) || !preg_match('/^-?\d{1,6}$/', $color)) {
-                continue;
-            }
-            $rows[] = ['part' => $part, 'color' => $color, 'quantity' => max(0, (int) ($p['quantity'] ?? 0))];
         }
         return ['status' => $r['status'], 'rows' => $rows, 'error' => $r['error']];
     }

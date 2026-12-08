@@ -7,8 +7,8 @@
  * @var array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool} $options
  * @var array<string, string> $tagOptions "group=value" => label, for "only the parts of the sets with a tag" (#104)
  * @var ?array{results: list<array<string, mixed>>, checked: int, skipped: int, seconds: float, cached: bool, index: bool} $search
- * @var ?array{search: array<string, mixed>, info: array<string, array{designer: string, url: string}>, todo: array{sets: list<string>, mocs: list<string>, known: int}, state: array<string, string>} $rebrickable
- *   the MOCs from Rebrickable (#144), null without an API key
+ * @var ?array{mocs: list<array<string, mixed>>, todo: array{sets: list<string>, known: int}, state: array<string, string>} $rebrickable
+ *   the alternate builds from Rebrickable (#144, #178), null without an API key
  * @var array<string, string> $owners set id (or loose lot, figure) => title, for the sets that supply the parts
  * @var list<array<string, mixed>> $mocs with their missing rows
  * @var array<string, string> $names
@@ -126,33 +126,30 @@ $noPicture = '<span class="build-img build-img--none" aria-hidden="true"><svg vi
         <h3 id="rebrickable-title"><?= $t('build.rb_title') ?></h3>
     <?php if ($rebrickable === null): ?>
         <p class="parts-intro"><?= $t('build.rb_no_key') ?> <a href="https://rebrickable.com/api/" rel="noopener noreferrer"><?= $t('build.rb_get_key') ?></a> · <a href="settings.php#section-rebrickable"><?= $t('build.rb_settings') ?></a></p>
-    <?php else: $rb = $rebrickable['search']; $todo = $rebrickable['todo']; ?>
-        <p class="parts-intro"><?= $t('build.rb_intro') ?></p>
+    <?php else: $todo = $rebrickable['todo']; $designs = $rebrickable['mocs']; ?>
+        <p class="parts-intro" id="rebrickable-explain"><?= $t('build.rb_intro') ?></p>
         <?php if ($rebrickable['state']['error'] === 'unauthorized'): ?>
         <p class="form-status err" id="rebrickable-error"><?= $t('build.rb_refused') ?></p>
         <?php elseif ($rebrickable['state']['error'] !== ''): ?>
         <p class="form-status err" id="rebrickable-error"><?= $t('build.rb_failed', [$rebrickable['state']['message']]) ?></p>
         <?php endif; ?>
-        <?php if ($todo['sets'] !== [] || $todo['mocs'] !== []): ?>
-        <p class="count" id="rebrickable-progress"><?= $t('build.rb_fetching', [count($todo['sets']), count($todo['mocs'])]) ?></p>
+        <?php if ($todo['sets'] !== []): ?>
+        <p class="count" id="rebrickable-progress"><?= $t('build.rb_fetching', [count($todo['sets'])]) ?></p>
         <?php endif; ?>
-        <p class="count" id="rebrickable-summary"><?= $t('build.rb_summary', [count($rb['results']), $rb['checked']]) ?></p>
+        <p class="count" id="rebrickable-summary"><?= $t('build.rb_summary', [count($designs)]) ?></p>
         <ul class="build-list" data-list-reveal>
-        <?php foreach ($rb['results'] as $r): $info = $rebrickable['info'][$r['set_num']] ?? ['designer' => '', 'url' => '']; ?>
-            <li class="build-card build-card--moc<?= $r['missing'] === 0 ? ' build-card--complete' : '' ?>">
+        <?php foreach ($designs as $r): ?>
+            <li class="build-card build-card--moc<?= $r['complete'] ? ' build-card--complete' : '' ?>">
                 <?= $noPicture ?>
                 <div class="build-info">
-                    <h3 class="build-name"><?= $e($r['name']) ?> <span class="part-num"><?= $e($r['set_num']) ?></span></h3>
-                    <p class="build-facts"><?= $e(implode(' · ', array_filter([$info['designer'] !== '' ? $i18n->t('build.rb_by', [$info['designer']]) : '', $r['year'], $i18n->t('bins.pieces', [$r['pieces']])]))) ?></p>
-                    <p class="build-badge"><?= $r['missing'] === 0 ? $t('build.complete') : $t('missing.n', [$r['missing']]) ?></p>
-                    <?php if (($r['sources'] ?? []) !== []): ?>
-                    <p class="build-sources"><?= $t('build.sources', [implode(', ', array_map(fn (array $s): string => ($owners[$s[0]] ?? $s[0]) . ' ×' . $s[1], $r['sources']))]) ?></p>
-                    <?php endif; ?>
-                    <?php if (preg_match('#^https://#', $info['url'])): ?>
-                    <p class="build-link"><a href="<?= $e($info['url']) ?>" rel="noopener noreferrer"><?= $t('build.rb_open') ?></a></p>
+                    <h3 class="build-name"><?= $e($r['name']) ?></h3>
+                    <p class="build-facts"><?= $e(implode(' · ', array_filter([$r['designer'] !== '' ? $i18n->t('build.rb_by', [$r['designer']]) : '', $r['year'], $r['pieces'] > 0 ? $i18n->t('bins.pieces', [$r['pieces']]) : '']))) ?></p>
+                    <p class="build-badge"><?= $r['complete'] ? $t('build.rb_buildable') : $t('build.rb_not_yet') ?></p>
+                    <p class="build-sources"><?= $t('build.rb_from', [implode(', ', array_map(fn (array $s): string => trim($s['num'] . ' ' . $s['name']), $r['from']))]) ?></p>
+                    <?php if (preg_match('#^https://#', $r['url'])): ?>
+                    <p class="build-link"><a href="<?= $e($r['url']) ?>" rel="noopener noreferrer"><?= $t('build.rb_open') ?></a></p>
                     <?php endif; ?>
                 </div>
-                <?php if ($r['rows'] !== []): ?><?= $missingList($r['rows'], ['rb' => $r['set_num']]) ?><?php endif; ?>
             </li>
         <?php endforeach; ?>
         </ul>

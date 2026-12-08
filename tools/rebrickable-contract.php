@@ -1,7 +1,9 @@
 <?php
 
-// The weekly contract check of Rebrickable's API (#144): do the two calls the Build tab uses still
-// answer in the shape RebrickableApi reads? Uses the key in STUDSTASH_REBRICKABLE_API_KEY (the
+// The weekly contract check of Rebrickable's API (#144, #178): does the one call the Build tab uses
+// (the alternates of a set) still answer in the shape RebrickableApi reads? A MOC's parts list is not
+// checked: ordinary keys get 403 for it, and the app does not ask for it. Uses the key in
+// STUDSTASH_REBRICKABLE_API_KEY (the
 // repository secret REBRICKABLE_API_KEY in .github/workflows/rebrickable-contract.yml) and never
 // prints it. Writes results in the format of bin/source-check.php, so tools/source-check-report.sh
 // opens or closes "Source check failed: Rebrickable API".
@@ -43,24 +45,6 @@ if ($alt['status'] === 'ok') {
     }
 }
 $check('31099-1', 'lego/sets/{set}/alternates/ lists MOCs with name, size, designer and page', $problems);
-
-// some MOCs' lists are not shared (403, e.g. premium MOCs): the first of up to five that answers
-$problems = [];
-$moc = '';
-foreach (array_slice(array_column($alt['rows'], 'moc'), 0, 5) as $num) {
-    $parts = $api->mocParts($num);
-    echo "      $num: {$parts['status']}" . ($parts['error'] !== '' ? " ({$parts['error']})" : '') . ', ' . count($parts['rows']) . " parts\n";
-    if ($parts['status'] === 'ok' && $parts['rows'] !== []) {
-        $moc = $num;
-        $problems = [];
-        break;
-    }
-    $problems[] = "$num: status {$parts['status']}" . ($parts['error'] !== '' ? ": {$parts['error']}" : ', no parts');
-    if ($parts['status'] === 'unauthorized') {
-        break;
-    }
-}
-$check($moc !== '' ? $moc : 'MOC', 'lego/mocs/{moc}/parts/ lists the parts of a MOC (one of the first five)', $moc !== '' ? [] : ($problems ?: ['no MOC from the first call']));
 
 // a wrong key must be refused, not answered
 $wrong = (new RebrickableApi($base, 'studstash-contract-check-wrong-key', 1500))->alternates('31099-1');

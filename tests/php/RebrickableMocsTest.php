@@ -66,16 +66,13 @@ final class RebrickableMocsTest extends TestCase
         $this->assertSame('ok', $alt['status']);
         $this->assertSame(['MOC-1003', 'MOC-1004'], array_column($alt['rows'], 'moc'), 'both pages');
         $this->assertSame(['moc' => 'MOC-1003', 'name' => 'Little Robot', 'year' => '2019', 'pieces' => 4, 'designer' => 'Sim Designer', 'url' => 'https://rebrickable.com/mocs/MOC-1003/'], $alt['rows'][0]);
-        $this->assertSame([['part' => '3001', 'color' => '14', 'quantity' => 2], ['part' => '3023', 'color' => '1', 'quantity' => 4]], $api->mocParts('MOC-1001')['rows'], 'spare parts left out');
         $this->assertSame('not_found', $api->alternates('99999-1')['status']);
-        // a valid key, but a list Rebrickable does not share
-        $this->assertSame(['forbidden', 'Rebrickable does not share this list (HTTP 403: You do not have permission to perform this action.)'], [($r = $api->mocParts('MOC-403'))['status'], $r['error']]);
         $this->assertSame(['error', 'Rebrickable answered HTTP 500: Server error'], [($r = $api->alternates('error-1'))['status'], $r['error']]);
         // 429: waits the seconds named, then answers
-        $this->assertSame('ok', $api->mocParts('MOC-429')['status']);
+        $this->assertSame('ok', $api->alternates('429-1')['status']);
         $this->assertContains(2.0, $this->slept);
         @unlink((new RebrickableApiSim())->marker());
-        $this->assertSame(['throttled', 'Rebrickable asks to wait 2 s'], [($r = $this->api(maxWait: 1)->mocParts('MOC-429'))['status'], $r['error']]);
+        $this->assertSame(['throttled', 'Rebrickable asks to wait 2 s'], [($r = $this->api(maxWait: 1)->alternates('429-1'))['status'], $r['error']]);
         $bad = $this->api('wrong')->alternates('31099-1');
         $this->assertSame(['unauthorized', 'Rebrickable refused the API key'], [$bad['status'], $bad['error']]);
         $this->assertStringNotContainsString('wrong', json_encode($bad));
@@ -92,7 +89,7 @@ final class RebrickableMocsTest extends TestCase
         $this->assertInstanceOf(RebrickableApi::class, RebrickableApi::fromConfig($config));
     }
 
-    public function testSyncFilesIndexAndErrors(): void
+    public function testSyncFilesAndErrors(): void
     {
         $mocs = $this->mocs();
         $this->assertTrue($mocs->enabled());
@@ -101,22 +98,19 @@ final class RebrickableMocsTest extends TestCase
         $this->assertTrue($mocs->pending(self::SETS));
         // a small budget: two lists per call
         $this->assertSame(2, $mocs->sync(self::SETS, 2)['fetched']);
-        $this->assertSame(['sets' => ['7696-1', '99999-1'], 'mocs' => ['MOC-1001', 'MOC-1002', 'MOC-429', 'MOC-403', 'MOC-1003', 'MOC-1004'], 'known' => 6], $mocs->todo(self::SETS));
+        $this->assertSame(['sets' => ['7696-1', '99999-1'], 'known' => 4], $mocs->todo(self::SETS));
         $r = $mocs->sync(self::SETS, 50);
-        $this->assertSame([8, ''], [$r['fetched'], $r['error']]);
+        $this->assertSame([2, ''], [$r['fetched'], $r['error']]);
         $this->assertFalse($mocs->pending(self::SETS));
         $this->assertFileExists("{$this->dir}/mocs/rebrickable/alternates/99999-1.tsv", 'an unknown set is not asked again');
-        $this->assertFileExists("{$this->dir}/mocs/rebrickable/parts/MOC-403.tsv", 'nor a list that is not shared');
+        $this->assertDirectoryDoesNotExist("{$this->dir}/mocs/rebrickable/parts", 'no MOC parts lists are fetched (#178)');
         $this->assertStringStartsWith("# fetched: ", (string) file_get_contents("{$this->dir}/mocs/rebrickable/alternates/31099-1.tsv"));
         $this->assertStringContainsString("MOC-1001\tTiny Tower\t2020\t6\tSim Designer\thttps://rebrickable.com/mocs/MOC-1001/", (string) file_get_contents("{$this->dir}/mocs/rebrickable/alternates/31099-1.tsv"));
-        $parts = PartsInventory::read("{$this->dir}/mocs/rebrickable/parts/MOC-1001.tsv");
-        $this->assertSame(['Tiny Tower', 'Sim Designer'], [$parts['meta']['name'], $parts['meta']['designer']]);
-        $index = file("{$this->dir}/mocs/rebrickable/index.tsv", FILE_IGNORE_NEW_LINES);
-        $this->assertCount(5, $index);
-        $this->assertContains("MOC-1001\tTiny Tower\t2020\t6\t3001,14=2;3023,1=4\t3001=2;3023=4\t\t0\tSim Designer\thttps://rebrickable.com/mocs/MOC-1001/", $index);
-        $this->assertSame(['designer' => 'Sim Designer', 'url' => 'https://rebrickable.com/mocs/MOC-1001/'], $mocs->info()['MOC-1001']);
+        $builds = $mocs->builds(['31099-1', '30640-1', '6080-1', '10001-1', '99999-1']);
+        $this->assertSame(['MOC-1001', 'MOC-1002', 'MOC-1003', 'MOC-1004'], array_column($builds, 'moc'), 'each MOC once');
+        $this->assertSame(['moc' => 'MOC-1001', 'name' => 'Tiny Tower', 'year' => '2020', 'pieces' => 6, 'designer' => 'Sim Designer', 'url' => 'https://rebrickable.com/mocs/MOC-1001/', 'sets' => ['31099-1']], $builds[0]);
         $this->assertSame('', $mocs->state()['error']);
-        $this->assertStringContainsString('[rebrickable] MOCs: 8 lists in', (string) file_get_contents("{$this->dir}/log"));
+        $this->assertStringContainsString('[rebrickable] MOCs: 2 sets in', (string) file_get_contents("{$this->dir}/log"));
         // a list older than REFRESH_DAYS is fetched again
         touch("{$this->dir}/mocs/rebrickable/alternates/7696-1.tsv", time() - 31 * 86400);
         $this->assertSame(['7696-1'], $mocs->todo(self::SETS)['sets']);
@@ -130,8 +124,8 @@ final class RebrickableMocsTest extends TestCase
         $this->assertTrue($this->mocs(keyHash: 'k2')->pending(self::SETS), 'a new key');
         $this->assertStringNotContainsString('wrong', (string) file_get_contents("{$this->dir}/log"));
         $this->assertStringNotContainsString('wrong', (string) file_get_contents("{$this->dir}/mocs/rebrickable/state.txt"));
-        // a server error while fetching parts stops the run
-        unlink("{$this->dir}/mocs/rebrickable/parts/MOC-1002.tsv");
+        // a network error stops the run
+        touch("{$this->dir}/mocs/rebrickable/alternates/7696-1.tsv", time() - 40 * 86400);
         $this->assertSame('error', $this->mocs($this->api(base: 'http://127.0.0.1:9'), 'k3')->sync(self::SETS, 50, time())['error']);
         $this->assertSame('error', $this->mocs(null, 'k4')->sync(['error-1'])['error']);
 
@@ -166,30 +160,40 @@ final class RebrickableMocsTest extends TestCase
             return (bool) ++$woken;
         });
         $this->assertSame(1, $woken);
-        $this->assertStringContainsString('Still fetching from Rebrickable: the MOCs of 3 sets and the parts of 0 MOCs.', $html);
-        $this->assertStringContainsString('0 MOCs found among 0.', $html);
+        $this->assertStringContainsString('Still fetching from Rebrickable: the designs of 3 sets.', $html);
+        $this->assertStringContainsString('0 designs found.', $html);
 
         // the queue worker fetches them while no set waits
         $config = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_REBRICKABLE_API_KEY' => RebrickableApiSim::KEY, 'STUDSTASH_REBRICKABLE_BASE_URL' => SimServer::url(), 'STUDSTASH_HTTP_DELAY_MS' => '0', 'STUDSTASH_LOG_FILE' => "{$this->dir}/log"]);
         touch((new RebrickableApiSim())->marker());
         $this->assertTrue(QueueWorker::fromConfig($config, new Log("{$this->dir}/log"))->run()['ran']);
-        $this->assertFileExists("{$this->dir}/mocs/rebrickable/parts/MOC-1004.tsv");
         $mocs = RebrickableMocs::fromConfig($config);
-        $html = $render(['min' => '0', 'missing' => '5'], $mocs);
-        $this->assertStringContainsString('4 MOCs found among 5.', $html);
+        $html = $render(['min' => '0'], $mocs);
+        $this->assertStringContainsString('4 designs found.', $html);
         $this->assertStringNotContainsString('Still fetching', $html);
-        $this->assertStringContainsString('Tiny Tower <span class="part-num">MOC-1001</span>', $html);
+        $this->assertStringContainsString('Tiny Tower</h3>', $html);
         $this->assertStringContainsString('by Sim Designer · 2020 · 6 pieces', $html);
         $this->assertStringContainsString('<a href="https://rebrickable.com/mocs/MOC-1001/" rel="noopener noreferrer">Open on Rebrickable</a>', $html);
         $this->assertStringContainsString('MOC data from <a href="https://rebrickable.com/"', $html);
-        $this->assertMatchesRegularExpression('/Most parts from Set \d+ ×\d+/', $html);
-        $this->assertStringContainsString('parts-export.php?rb=MOC-', $html);
+        $this->assertStringContainsString('Built from the parts of 31099-1', $html);
+        $this->assertStringContainsString('Buildable: the set is complete', $html);
+        $this->assertStringNotContainsString('Not yet: the set has missing parts', $html);
+        $this->assertStringContainsString('does not know their exact parts', $html, 'the page says what it can and cannot tell');
+        $this->assertStringNotContainsString('parts-export.php?rb=', $html, 'no parts comparison for these');
         $this->assertStringNotContainsString('<img class="build-img" loading="lazy" src="part-image.php?set=MOC', $html, 'MOC pictures may not be used');
-        // the wanted list of a MOC
+        $this->assertStringContainsString('build-img--none', $html);
+        // the size filter applies to the designs too (Tiny Tower has 6 pieces)
+        $this->assertStringNotContainsString('Tiny Tower</h3>', $render(['min' => '10'], $mocs));
+        // a set with missing parts makes its designs not buildable yet
+        PartsInventory::write("{$this->dir}/sets/lego/30640/missing.tsv", [], [['part' => '3001', 'color' => '4', 'quantity' => 1, 'spare' => false, 'kind' => 'part', 'note' => '', 'date' => '']], true);
+        $status = BuildPage::ownedStatus($library);
+        $this->assertSame(['31099-1' => true, '30640-1' => false, '7696-1' => true], array_replace(['31099-1' => 0, '30640-1' => 0, '7696-1' => 0], $status));
+        $html = $render(['min' => '0'], $mocs);
+        $this->assertStringContainsString('Not yet: the set has missing parts', $html);
+        $this->assertMatchesRegularExpression('/Big Castle.*?Not yet: the set has missing parts/s', $html);
+        // no wanted list: imported parts lists keep the exact comparison
         $parts = new PartsLibrary($library, $catalog);
-        $this->assertSame([['part' => '3001', 'color' => '4', 'quantity' => 4]], BuildPage::wanted(['rb' => 'MOC-1002'], $parts, $library, $catalog));
-        $this->assertNull(BuildPage::wanted(['rb' => '../x'], $parts, $library, $catalog));
-        $this->assertNull(BuildPage::wanted(['rb' => 'MOC-9'], $parts, $library, $catalog));
+        $this->assertNull(BuildPage::wanted(['moc' => 'nothing'], $parts, $library, $catalog));
 
         // errors are named
         $this->mocs($this->api('wrong'))->sync(['10002-1']);
@@ -247,10 +251,9 @@ final class RebrickableMocsTest extends TestCase
         $this->assertSame(401, $sim->handle('/api/v3/lego/sets/31099-1/alternates/', 'http://sim', [])[0]);
         $page = json_decode($sim->handle('/api/v3/lego/sets/30640-1/alternates/?page=2', 'http://sim', $auth)[2], true);
         $this->assertSame([2, null, 'http://sim/api/v3/lego/sets/30640-1/alternates/?page=1'], [$page['count'], $page['next'], $page['previous']]);
-        $this->assertSame(429, $sim->handle('/api/v3/lego/mocs/MOC-429/parts/', 'http://sim', $auth)[0]);
-        $this->assertSame(200, $sim->handle('/api/v3/lego/mocs/MOC-429/parts/', 'http://sim', $auth)[0]);
-        $this->assertSame(404, $sim->handle('/api/v3/lego/mocs/MOC-1/parts/', 'http://sim', $auth)[0]);
+        $this->assertSame(429, $sim->handle('/api/v3/lego/sets/429-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(200, $sim->handle('/api/v3/lego/sets/429-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(404, $sim->handle('/api/v3/lego/mocs/MOC-1/parts/', 'http://sim', $auth)[0], 'MOC parts lists are not simulated');
         $this->assertSame(500, $sim->handle('/api/v3/lego/sets/error-1/alternates/', 'http://sim', $auth)[0]);
-        $this->assertSame(403, $sim->handle('/api/v3/lego/mocs/MOC-403/parts/', 'http://sim', $auth)[0]);
     }
 }

@@ -45,13 +45,23 @@ final class BuildPage
     /** @return list<string> the catalog numbers of the sets owned and not sold, from their parts lists */
     public static function ownedSets(Library $library): array
     {
+        return array_keys(self::ownedStatus($library));
+    }
+
+    /**
+     * The owned sets (not sold) by catalog number, and whether one copy of it has no missing parts recorded (#178).
+     *
+     * @return array<string, bool> catalog number => complete
+     */
+    public static function ownedStatus(Library $library): array
+    {
         $out = [];
         foreach ($library->list() as $set) {
             $id = SetId::parse($set['id']);
             $dir = $id === null || $set['sold'] ? null : $library->dirOf($id);
             $num = $dir === null ? '' : (PartsInventory::read("$dir/parts.tsv")['meta']['set'] ?? '');
             if ($num !== '') {
-                $out[] = $num;
+                $out[$num] = ($out[$num] ?? false) || MissingParts::count((string) $dir) === 0;
             }
         }
         return $out;
@@ -61,7 +71,7 @@ final class BuildPage
      * The wanted list of one catalog set (set=) or imported MOC (moc=) for parts-export.php:
      * what it misses from the parts library; null when there is no such set or MOC.
      *
-     * @param array<string, mixed> $get set, moc or rb (a MOC from Rebrickable), color=any, tag, subs=1 (#104)
+     * @param array<string, mixed> $get set or moc, color=any, tag, subs=1 (#104)
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
     public static function wanted(array $get, PartsLibrary $parts, Library $library, Catalog $catalog): ?array
@@ -70,11 +80,6 @@ final class BuildPage
         $any = ($get['color'] ?? '') === 'any';
         $subs = ($get['subs'] ?? '') === '1';
         $buildable = new Buildable($library->dataDir, $catalog);
-        if (isset($get['rb'])) {
-            // a MOC from Rebrickable (#144)
-            $num = (string) $get['rb'];
-            return preg_match(RebrickableMocs::NUM, $num) ? $buildable->missingFor($num, $owned, $any, (new RebrickableMocs($library->dataDir))->index(), $subs) : null;
-        }
         if (isset($get['moc'])) {
             $moc = (new Mocs($library->dataDir))->all()[(string) $get['moc']] ?? null;
             return $moc === null ? null : $buildable->missingOf($moc['rows'], $owned, $any, PHP_INT_MAX, $subs);
@@ -114,13 +119,13 @@ final class BuildPage
             ]);
             $vars['owners'] = $totals['sets'];
             if ($rebrickable !== null && $rebrickable->enabled()) {
-                $vars['rebrickable'] = self::rebrickable($rebrickable, $buildable, $owned, $options, $totals['rows'], self::ownedSets($library), $wake);
+                $vars['rebrickable'] = self::rebrickable($rebrickable, $catalog, self::ownedStatus($library), $options, $wake);
             }
             foreach ((new Mocs($library->dataDir))->all() as $moc) {
                 $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any'], PHP_INT_MAX, $options['subs']) ?? [];
                 $vars['mocs'][] = $moc;
             }
-            $rows = array_merge([], ...array_column($vars['search']['results'], 'rows'), ...array_column($vars['mocs'], 'missing'), ...array_column($vars['rebrickable']['search']['results'] ?? [], 'rows'));
+            $rows = array_merge([], ...array_column($vars['search']['results'], 'rows'), ...array_column($vars['mocs'], 'missing'));
             $vars['names'] = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
             $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
             foreach ($vars['search']['results'] as $r) {
@@ -132,33 +137,31 @@ final class BuildPage
     }
 
     /**
-     * The MOCs from Rebrickable that the parts make (#144): searched like the sets in the MOC index,
-     * with what is still being fetched and the last error. Starts the worker when lists are missing.
+     * The alternate builds of the owned sets from Rebrickable (#178): each is built from the parts of
+     * one or more owned sets and buildable when one of them is complete. No parts comparison.
+     * Starts the worker when lists are missing.
      *
-     * @param array<string, int> $owned
+     * @param array<string, bool> $status owned catalog number => complete
      * @param array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool} $options
-     * @param list<array<string, mixed>> $rows the parts library's rows, for the owned sets that supply the parts
-     * @param list<string> $sets catalog numbers of the owned sets
-     * @return array{search: array<string, mixed>, info: array<string, array{designer: string, url: string}>, todo: array{sets: list<string>, mocs: list<string>, known: int}, state: array<string, string>}
+     * @return array{mocs: list<array<string, mixed>>, todo: array{sets: list<string>, known: int}, state: array<string, string>}
      */
-    private static function rebrickable(RebrickableMocs $mocs, Buildable $buildable, array $owned, array $options, array $rows, array $sets, ?\Closure $wake): array
+    private static function rebrickable(RebrickableMocs $mocs, Catalog $catalog, array $status, array $options, ?\Closure $wake): array
     {
+        $sets = array_keys($status);
         if ($wake !== null && $mocs->pending($sets)) {
             $wake();
         }
-        return [
-            'search' => $buildable->find($owned, [
-                'missing' => $options['missing'],
-                'any' => $options['any'],
-                'min' => $options['min'],
-                'sort' => $options['sort'],
-                'subs' => $options['subs'],
-                'sources' => Buildable::owners($rows),
-                'file' => $mocs->index(),
-            ]),
-            'info' => $mocs->info(),
-            'todo' => $mocs->todo($sets),
-            'state' => $mocs->state(),
-        ];
+        $list = [];
+        foreach ($mocs->builds($sets) as $moc) {
+            if ($moc['pieces'] < $options['min']) {
+                continue;
+            }
+            $moc['from'] = array_map(fn (string $num): array => ['num' => $num, 'name' => (string) ($catalog->set($num)['name'] ?? ''), 'complete' => $status[$num] ?? false], $moc['sets']);
+            $moc['complete'] = in_array(true, array_column($moc['from'], 'complete'), true);
+            $list[] = $moc;
+        }
+        // buildable first, then the larger designs (the sort choices are for the set search)
+        usort($list, fn (array $a, array $b): int => [$b['complete'], $b['pieces'], $a['name']] <=> [$a['complete'], $a['pieces'], $b['name']]);
+        return ['mocs' => $list, 'todo' => $mocs->todo($sets), 'state' => $mocs->state()];
     }
 }

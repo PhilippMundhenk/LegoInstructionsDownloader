@@ -34,13 +34,16 @@
   "build.rb_no_key": "使用你自己的免费 Rebrickable API 密钥，这里会显示可以用你拥有的套装拼出的 MOC（粉丝作品）。在 Rebrickable 注册账号，从其 API 页面复制密钥，然后填入设置。",
   "build.rb_get_key": "获取密钥",
   "build.rb_settings": "设置",
-  "build.rb_intro": "使用你拥有的套装零件的粉丝作品，用你的密钥从 Rebrickable 获取。拼装说明在 Rebrickable 上，许多免费，部分付费。",
+  "build.rb_intro": "其他搭建者用你某套积木的零件做出的粉丝作品（MOC），由 Rebrickable 列出。Studstash 不知道它们的确切零件：当作品所基于的套装完整、没有记录缺失零件时，就算可以搭建。若要精确比较，请在下方导入某个 MOC 的零件清单。搭建说明在 Rebrickable 上，很多免费，部分收费。",
   "build.rb_refused": "Rebrickable 拒绝了该 API 密钥。请在设置中检查。",
   "build.rb_failed": "无法查询 Rebrickable：%s。Studstash 稍后会重试。",
-  "build.rb_fetching": "仍在从 Rebrickable 获取：%d 个套装的 MOC 和 %d 个 MOC 的零件。几分钟后再来看看。",
-  "build.rb_summary": "找到 %d 个 MOC（共 %d 个）。",
+  "build.rb_fetching": "仍在从 Rebrickable 获取：%d 套积木的作品。请几分钟后再来看。",
+  "build.rb_summary": "找到 %d 个作品。",
   "build.rb_by": "作者 %s",
   "build.rb_open": "在 Rebrickable 上打开",
   "build.rb_credit": "MOC 数据来自",
-  "build.subs": "允许替代零件（其他模具、印刷件、替代件）"
+  "build.subs": "允许替代零件（其他模具、印刷件、替代件）",
+  "build.rb_from": "用 %s 的零件搭建",
+  "build.rb_buildable": "可以搭建：套装完整",
+  "build.rb_not_yet": "还不行：套装有缺失零件"
 }
