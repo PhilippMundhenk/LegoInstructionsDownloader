@@ -107,6 +107,16 @@ came from; search, filter by source, and mark the lost ones.
 | --- | --- |
 | ![Minifigures, light](screenshots/minifigs-light.png) | ![Minifigures, dark](screenshots/minifigs-dark.png) |
 
+### Parts from a photo
+
+Opt-in (#142): the photo of a loose figure with one box per region, and the parts Brickognize
+suggests for each, ready to add with one tap; the photo is a synthetic drawing.
+
+| Light | Dark |
+| --- | --- |
+| ![Part suggestions, light](screenshots/photo-parts-light.png) | ![Part suggestions, dark](screenshots/photo-parts-dark.png) |
+| ![Part suggestions on a phone, light](screenshots/photo-parts-phone-light.png) | ![Part suggestions on a phone, dark](screenshots/photo-parts-phone-dark.png) |
+
 ## Bins
 
 Find a part and see its bin, the sorting scheme Studstash suggests for the collection with the

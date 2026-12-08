@@ -7,7 +7,7 @@
 // artifact; SHOTS_OUT writes them elsewhere.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -151,6 +151,9 @@ const SCREENS = [
     await page.goto(BASE + '/minifigs.php');
     await page.waitForLoadState('networkidle');
   }],
+  // part suggestions from a figure's photo (#142): the regions, then Brickognize's answers
+  ['photo-parts', 'desktop', async (page) => photoParts(page)],
+  ['photo-parts-phone', 'phone', async (page) => photoParts(page)],
   ['bins', 'desktop', async (page) => {
     await page.goto(BASE + '/bins.php');
     await page.locator('#bins-find').fill('plate');
@@ -335,11 +338,23 @@ async function waitFor(url) {
   throw new Error(`${url} did not come up`);
 }
 
+async function photoParts(page) {
+  await advanced(page);
+  await page.goto(BASE + '/minifigs.php');
+  const card = page.locator('#fig-station-figure');
+  await card.locator('details.photo-parts > summary').click();
+  await card.locator('.photo-box').first().waitFor();
+  await card.locator('[data-photo-send]').click();
+  await card.locator('.photo-parts-panel > .form-status', { hasText: '.' }).waitFor();
+  await page.waitForLoadState('networkidle');
+  await card.locator('details.photo-parts').scrollIntoViewIfNeeded();
+}
+
 async function seed() {
   // the catalog comes from the simulator's synthetic Rebrickable dumps
   mkdirSync(resolve(run, 'data'), { recursive: true });
   // labels (#35) through the simulator's fake Labeler
-  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, labeler: { enabled: true, url: `http://127.0.0.1:${SIM_PORT}/labeler` }, rebrickable: { api_key: 'sim-key', base_url: `http://127.0.0.1:${SIM_PORT}` } }));
+  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, labeler: { enabled: true, url: `http://127.0.0.1:${SIM_PORT}/labeler` }, rebrickable: { api_key: 'sim-key', base_url: `http://127.0.0.1:${SIM_PORT}` }, photo_parts: { enabled: true, base_url: `http://127.0.0.1:${SIM_PORT}`, delay_ms: 0 } }));
   const res = await fetch(`${BASE}/api.php?action=download`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN },
@@ -362,6 +377,12 @@ async function seed() {
   await parts('missing', { set_id: 'lego/6080', part: '4073', color: '14', spare: '1', kind: 'part', quantity: '1' });
   // a custom figure and a lost knight for the minifigures screen
   await parts('fig_add', { name: 'Astronaut', source: 'LEGOLAND Minifigure Factory', date: '2026-07-02' });
+  // a figure with a (synthetic) photo for the part suggestions (#142)
+  const fig = new FormData();
+  fig.append('name', 'Station figure');
+  fig.append('source', 'Minifigure station');
+  fig.append('photo', new Blob([readFileSync(resolve(root, 'tests/e2e/assets/minifig.png'))], { type: 'image/png' }), 'figure.png');
+  await fetch(`${BASE}/parts-api.php?action=fig_add`, { method: 'POST', headers: ADMIN, body: fig });
   // the suggested bins plus an own one, for the bins screen and the bin per part on the set page
   await parts('bins_apply', {});
   // a MOC's parts list for the build screen

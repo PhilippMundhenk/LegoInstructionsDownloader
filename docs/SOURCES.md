@@ -180,6 +180,21 @@ already complete is not looked up again unless the user asks.
   lists are not checked: the app does not use them). Without the secret (forks) it says so and passes; on a failure it opens
   "Source check failed: Rebrickable API" with `tools/source-check-report.sh` and closes it when green.
 
+### Brickognize (part suggestions from a minifigure photo, #142, opt-in)
+
+- Only when `photo_parts.enabled` is on (off by default), in advanced mode, after the user presses
+  *Send* in the panel of a loose minifigure's photo. The browser cuts the regions; each crop (at most
+  512 px, JPEG) goes through `parts-api.php?action=photo_suggest` to
+  `POST https://api.brickognize.com/predict/parts/` as the `query_image` file. No key; no other data.
+- At most one request per `photo_parts.delay_ms` (1000) for the whole installation, `timeout` 20 s.
+  No documented rate limit and no rate-limit headers (checked 2026-12-08); a 429 is shown as "busy".
+- Answers carry BrickLink numbers and categories, a score, no colour. The same number in the catalog
+  is used directly; other numbers go through Rebrickable's `lego/parts/?bricklink_id=…` when a
+  Rebrickable key is set (cached in `photo-parts/bricklink.tsv`). Research and numbers: ADR 0007.
+- **Terms** (brickognize.com/terms-of-service, read 2026-12-08): no API-specific terms. Uploaded
+  content gives Brickognize a perpetual, irrevocable licence to store it and to train models with it;
+  time and IP address may be logged. The panel says so before anything is sent.
+
 ## Not used, and why
 
 | Site | Why not |

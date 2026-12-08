@@ -11,6 +11,7 @@ consequences; superseded records stay here with a note.
 | [0004](0004-pwa-caching.md) | PWA: network first, a saved copy only as fallback |
 | [0005](0005-buildable.md) | What can be built: a precomputed build index, one pass per search, cached results |
 | [0006](0006-3d-viewer.md) | 3D models: bundled three.js, LDraw OMR models and an on-demand parts library read from its zip |
+| [0007](0007-photo-part-suggestions.md) | Part suggestions from a minifigure photo: Brickognize per region, opt-in, mapped to the catalog |
 
 Adding a record: copy the template into `NNNN-short-title.md` and add a row here.
 
