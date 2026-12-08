@@ -24,6 +24,7 @@ final class SecretsTest extends TestCase
             'rebrickable' => ['api_key' => implode('', ['RB', 'KEY', 'fake0001', 'abcd'])],
             'labeler' => ['token' => implode('', ['LBL', 'tok', 'fake0002', 'wxyz'])],
             'admin' => ['pin' => '90817263'],
+            'integrations' => ['studbench_token' => implode('', ['STB', 'tok', 'fake0003', 'qrst'])],
         ];
     }
 
@@ -60,7 +61,7 @@ final class SecretsTest extends TestCase
         $log = new Log("{$this->dir}/log");
         $api = new SettingsApi($config, $mode, $log);
         $server = ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.local'];
-        foreach (['rebrickable' => 'api_key', 'labeler' => 'token'] as $section => $key) {
+        foreach (['rebrickable' => 'api_key', 'labeler' => 'token', 'integrations' => 'studbench_token'] as $section => $key) {
             $response = $api->handle('POST', 'set', ['section' => $section, 'key' => $key, 'value' => self::values()[$section][$key]], $server, [Mode::COOKIE => $mode->cookieValue()]);
             $outputs[] = (string) json_encode($response->data());
         }

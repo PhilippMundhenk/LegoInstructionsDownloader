@@ -32,8 +32,9 @@ final class SettingsPage
                     continue;
                 }
                 $secret = Secrets::isSecret($section, $key);
+                $value = $config->get($section, $key);
                 $rows[$section][$key] = [
-                    'value' => $secret ? self::tail((string) $config->get($section, $key)) : $config->get($section, $key),
+                    'value' => $secret ? self::tail((string) $value) : (is_array($value) ? implode(', ', $value) : $value),
                     'secret' => $secret,
                     'type' => get_debug_type($default),
                     'environment' => $config->overridden($section, $key),

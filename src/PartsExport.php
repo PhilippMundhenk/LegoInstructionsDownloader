@@ -60,14 +60,28 @@ final class PartsExport
      */
     public static function respond(PartsLibrary $library, Catalog $catalog, string $format, ?MissingParts $missing = null, ?array $rows = null, string $tag = ''): Response
     {
-        if (!in_array($format, ['rebrickable', 'bricklink'], true)) {
-            return new Response(400, 'format must be rebrickable or bricklink', 'text/plain');
+        if (!in_array($format, ['rebrickable', 'bricklink', 'json'], true)) {
+            return new Response(400, 'format must be rebrickable, bricklink or json', 'text/plain');
         }
         // $rows: a list given by the caller, the parts a set or MOC misses (#22)
         $rows ??= $missing !== null ? $missing->wanted($catalog, $tag) : $library->totals($tag)['rows'];
+        if ($format === 'json') {
+            return Response::json(200, ['ok' => true, 'tag' => $tag, 'parts' => self::jsonRows($rows)]);
+        }
         return $format === 'rebrickable'
             ? new Response(200, self::rebrickableCsv($rows), 'text/csv; charset=utf-8')
             : new Response(200, self::bricklinkXml($rows, $catalog->colors()), 'application/xml; charset=utf-8');
+    }
+
+    /**
+     * The rows for Studbench (#197): part, colour (Rebrickable numbers), quantity and how many of them are missing.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array{part: string, color: string, quantity: int, missing: int}>
+     */
+    public static function jsonRows(array $rows): array
+    {
+        return array_map(static fn (array $r): array => ['part' => (string) $r['part'], 'color' => (string) $r['color'], 'quantity' => (int) $r['quantity'], 'missing' => (int) ($r['missing'] ?? 0)], $rows);
     }
 
     private static function csv(string $value): string

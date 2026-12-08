@@ -8,6 +8,7 @@ require __DIR__ . '/../src/bootstrap.php';
 
 use Studstash\Catalog;
 use Studstash\Config;
+use Studstash\Integration;
 use Studstash\Library;
 use Studstash\Log;
 use Studstash\Mode;
@@ -22,7 +23,7 @@ $response = Studstash\ApiGuard::run(function (): Studstash\Response {
     $log = new Log($config->logFile());
     $catalog = new Catalog($config->dataDir);
     $wake = $config->get('queue', 'autostart') === true ? fn (): bool => Queue::spawnWorker($config->dataDir) : null;
-    return (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, $log, null, Mode::fromConfig($config), PhotoParts::fromConfig($config, $catalog), PartNumbers::fromConfig($config, $log), $wake))->handle(
+    return (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, $log, null, Mode::fromConfig($config), PhotoParts::fromConfig($config, $catalog), PartNumbers::fromConfig($config, $log), $wake, Integration::fromConfig($config)))->handle(
         (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
         (string) ($_GET['action'] ?? ''),
         $_GET,

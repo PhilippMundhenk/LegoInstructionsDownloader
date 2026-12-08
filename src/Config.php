@@ -56,6 +56,9 @@ final class Config
         // part suggestions from a minifigure photo (#142, docs/adr/0007): off by default; when on, only
         // the crops the user sends go to Brickognize, one request per delay_ms at most
         'photo_parts' => ['enabled' => false, 'base_url' => 'https://api.brickognize.com', 'timeout' => 20, 'delay_ms' => 1000],
+        // Studbench by URL (#197, docs/adr/0008): origins (http://host:port, exact) that may read the parts export and
+        // send a MOC parts list; empty = off. The token is a secret that the import needs (env: comma-separated list)
+        'integrations' => ['studbench_origins' => [], 'studbench_token' => ''],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
@@ -233,6 +236,7 @@ final class Config
         return match (true) {
             is_int($default) => (int) $value,
             is_bool($default) => in_array(strtolower($value), ['1', 'true', 'yes', 'on'], true),
+            is_array($default) => array_values(array_filter(preg_split('/[\s,]+/', $value) ?: [], fn (string $s): bool => $s !== '')),
             default => $value,
         };
     }

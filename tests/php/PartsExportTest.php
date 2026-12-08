@@ -49,6 +49,9 @@ final class PartsExportTest extends TestCase
         $this->assertSame([200, 'text/csv; charset=utf-8', "Part,Color,Quantity\n3001,4,3\n"], [$csv->status, $csv->contentType, $csv->body]);
         $xml = PartsExport::respond($library, new Catalog($this->dir), 'bricklink');
         $this->assertStringContainsString('<COLOR>5</COLOR>', $xml->body);
+        $json = PartsExport::respond($library, new Catalog($this->dir), 'json', null, null, '');
+        $this->assertSame([200, 'application/json'], [$json->status, $json->contentType]);
+        $this->assertSame(['ok' => true, 'tag' => '', 'parts' => [['part' => '3001', 'color' => '4', 'quantity' => 3, 'missing' => 0]]], $json->data());
         $this->assertSame(400, PartsExport::respond($library, new Catalog($this->dir), 'nope')->status);
     }
 }
