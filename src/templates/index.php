@@ -128,6 +128,7 @@
             <span class="spinner" aria-hidden="true"></span>
             <span id="add-progress-text"></span>
         </div>
+        <ul id="add-jobs" class="add-jobs"></ul>
         <div id="add-error" class="add-error" role="alert"></div>
         <div id="add-choices" class="add-choices" role="group" aria-label="<?= $t('add.choose_label') ?>" hidden></div>
         <div id="add-copies" class="add-choices" hidden></div>

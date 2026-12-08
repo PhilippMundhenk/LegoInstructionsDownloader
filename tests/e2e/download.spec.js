@@ -78,7 +78,8 @@ test('several numbers with commas or spaces, and a variant', async ({ page }) =>
   const seen = [];
   page.on('request', (r) => { if (r.url().includes('action=download')) seen.push(r.postData()); });
   await addAndReload(page, '10002 6080-1,  10011', { enter: true });
-  expect(seen).toEqual(['set_id=10002&only_new=1', 'set_id=6080-1&only_new=1', 'set_id=10011&only_new=1']);
+  // one request puts all three in the download queue (#116)
+  expect(seen).toEqual(['set_id=10002%2C6080-1%2C10011&only_new=1&queue=1']);
   for (const id of ['10002', '6080-1', '10011']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
   await expect(page.locator('.card[data-id="lego/6080-1"] .card-id')).toHaveText('#6080-1');
   await expect(page.locator('.card[data-id="lego/6080-1"] a.card-menu-item[target="_blank"]').nth(3)).toHaveAttribute('href', 'https://brickset.com/sets/6080-1');
@@ -92,7 +93,7 @@ test('the page is locked while the download runs, with what is happening', async
   await page.route('**/api.php?action=download', async (route) => { await gate; await route.continue(); });
   await add(page, '10002, 10013');
   await expect(page.locator('#add-progress')).toBeVisible();
-  await expect(page.locator('#add-progress-text')).toHaveText('Set 1 of 2: looking up 10002…');
+  await expect(page.locator('#add-progress-text')).toHaveText('Downloading 2 sets one after the other. Keep this window open.');
   await expect(dialog(page)).toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('#add-submit')).toBeDisabled();
   await expect(page.locator('#add-cancel')).toBeDisabled();
@@ -114,8 +115,49 @@ test('the page is locked while the download runs, with what is happening', async
   await expect(page.locator('#status')).toHaveText('Added: 10002, 10013');
 });
 
+test('several numbers: each set shows its own progress until all are finished', async ({ page }) => {
+  await page.goto('/');
+  // the first two answers of the queue are made up, so each state can be seen; the real worker does the rest
+  let polls = 0;
+  await page.route(/api\.php\?action=queue$/, (route) => {
+    polls += 1;
+    if (polls > 2) return route.continue();
+    const job = (set, state, phase, done, total) => ({ id: set, set, number: set.slice(5), state, phase, done, total, attempts: 0, next_at: 0, error: '', reason: state });
+    return route.fulfill({ json: { ok: true, running: true, counts: {}, jobs: polls === 1 ? [job('lego/10002', 'running', 'files', 2, 5), job('lego/10013', 'queued', '', 0, 0)] : [job('lego/10002', 'done', 'storing', 5, 5), job('lego/10013', 'running', 'lookup', 0, 0)] } });
+  });
+  const reloaded = page.waitForEvent('load');
+  await add(page, '10002, 10013');
+  await expect(page.locator('#add-jobs li')).toHaveText(['Set 10002: 2 of 5 files', 'Set 10013: waiting']);
+  await expect(page.locator('#add-jobs li[data-state="running"]')).toHaveCount(1);
+  await expect(page.locator('#add-jobs li')).toHaveText(['Set 10002: done', 'Set 10013: looking up']);
+  await reloaded;
+  await expect(page.locator('#status')).toHaveText('Added: 10002, 10013');
+  for (const id of ['10002', '10013']) await expect(page.locator(`.card[data-id="lego/${id}"]`)).toHaveClass(/is-new/);
+});
+
+test('several numbers: a set the queue lost, and a queue that does not answer, are said in plain words', async ({ page }) => {
+  await page.goto('/');
+  await page.route(/api\.php\?action=queue$/, (route) => route.fulfill({ json: { ok: true, running: false, counts: {}, jobs: [] } }));
+  await add(page, '10002, 10013');
+  await expect(errors(page).locator('p')).toHaveText(['Set 10002 could not be downloaded right now. Try again later.', 'Set 10013 could not be downloaded right now. Try again later.'], { timeout: 20000 });
+  await expect(page.locator('#add-number')).toHaveValue('10002, 10013');
+  await expect(dialog(page)).toHaveAttribute('aria-busy', 'false');
+  await page.unroute(/api\.php\?action=queue$/);
+  await page.route(/api\.php\?action=queue$/, (route) => route.abort());
+  await add(page, '10001, 10011');
+  await expect(errors(page)).toContainText('Studstash did not answer');
+  await expect(dialog(page)).toHaveAttribute('aria-busy', 'false');
+  // the download request itself fails too
+  await page.unroute(/api\.php\?action=queue$/);
+  await page.route('**/api.php?action=download', (route) => route.abort());
+  await add(page, '10003, 10004');
+  await expect(errors(page)).toContainText('Studstash did not answer');
+});
+
 test('one set: the progress names it', async ({ page }) => {
   await page.goto('/');
+  const seen = [];
+  page.on('request', (r) => { if (r.url().includes('action=download')) seen.push(r.postData()); });
   let release;
   const gate = new Promise((r) => { release = r; });
   await page.route('**/api.php?action=download', async (route) => { await gate; await route.continue(); });
@@ -124,6 +166,8 @@ test('one set: the progress names it', async ({ page }) => {
   const reloaded = page.waitForEvent('load');
   release();
   await reloaded;
+  // a single number keeps the direct flow, no queue
+  expect(seen).toEqual(['set_id=10013&only_new=1']);
 });
 
 test('a set already in the collection is named, not downloaded again', async ({ page }) => {
@@ -234,9 +278,10 @@ test('a number with several variants is not guessed: the dialog asks which one',
   await expect(choices.locator('.choice')).toHaveText(['Old Castle#6080-1 · 1984 · 600 pieces', 'Old Castle Reissue#6080-2 · 1990']);
   await expect(choices.locator('.choice').first()).toBeFocused();
   await expect(errors(page)).toBeEmpty();
-  await expect(page.locator('#add-number')).toHaveValue('6080');
+  // nothing is queued until the choice is made; the box keeps both numbers
+  await expect(page.locator('#add-number')).toHaveValue('10002, 6080');
   expect(exists('sets/lego/6080')).toBe(false);
-  expect(exists('sets/lego/10002/set.txt')).toBe(true);
+  expect(exists('sets/lego/10002/set.txt')).toBe(false);
   await axe(page, 'variant choice');
   const reloaded = page.waitForEvent('load');
   await choices.locator('.choice', { hasText: 'Reissue' }).click();

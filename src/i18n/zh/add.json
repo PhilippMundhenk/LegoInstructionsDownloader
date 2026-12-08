@@ -7,7 +7,6 @@
   "add.cancel": "取消",
   "add.close": "关闭",
   "add.looking_up": "正在查找 %s 并下载说明书…",
-  "add.looking_up_n": "第 %d 个，共 %d 个：正在查找 %s…",
   "add.done": "完成。正在打开你的收藏…",
   "add.added": "已添加：%s",
   "add.no_instructions": "未找到 %s 的说明书；套装已保存其名称和图片。",
@@ -38,5 +37,6 @@
   "add.search_none": "没有找到“%s”。换个词试试，或输入盒子上的编号。",
   "add.search_no_catalog": "按名称搜索需要目录，目录还没有下载。请输入盒子上的编号。",
   "add.search_year": "年份",
-  "add.search_all_years": "所有年份"
+  "add.search_all_years": "所有年份",
+  "add.queue_working": "正在依次下载 %d 套组。请保持此窗口打开。"
 }
