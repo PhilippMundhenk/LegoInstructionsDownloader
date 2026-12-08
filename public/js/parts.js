@@ -80,7 +80,8 @@
         event.preventDefault();
         load(0);
     });
-    form.addEventListener('change', () => load(0));
+    // the tag loads the page again (above); the other filters ask for the matching rows
+    form.addEventListener('change', (event) => { if (event.target !== tagFilter) load(0); });
     // typing: wait until the typing pauses
     document.getElementById('parts-search').addEventListener('input', () => {
         clearTimeout(timer);
