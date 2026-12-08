@@ -19,11 +19,13 @@ const PAGES = [
   ['/minifigs.php', { intro: true }],
   ['/missing.php', { intro: true }],
   ['/bins.php', { intro: true }],
+  ['/build.php', { intro: true }],
   ['/loose.php', { intro: true }],
   ['/catalog.php', { intro: true }],
   ['/import.php', { intro: true }],
   ['/backup.php', { intro: true }],
   ['/status.php', { intro: true }],
+  ['/settings.php', { intro: true }],
   ['/log.php', { intro: true, log: true }],
   ['/ldraw.php', { intro: true }],
 ];

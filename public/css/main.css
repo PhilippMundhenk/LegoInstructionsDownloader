@@ -23,7 +23,6 @@
   --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.18);
   --radius: 12px;
   --target: 44px;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
@@ -1131,7 +1130,6 @@ input.big-input {
 .settings-section .section-title { margin: 0; }
 .setting { display: grid; gap: 4px; }
 .setting-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
-.setting-key { color: var(--muted); font-size: 12px; font-weight: 400; }
 .setting-badge {
   padding: 0 8px;
   border: 1px solid var(--muted);

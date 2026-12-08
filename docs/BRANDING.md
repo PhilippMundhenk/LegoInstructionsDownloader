@@ -74,8 +74,8 @@ always comes with a word or a mark.
 ## 3. Typography
 
 System font stack (`system-ui`), 15 px / 1.5. Section titles 13 px, muted, all caps, 0.04 em
-spacing. Set numbers in the body font with tabular figures (`font-variant-numeric: tabular-nums`); monospace
-only for paths and the log. Simple mode (children) uses larger text
+spacing. Set numbers in the body font with tabular figures (`font-variant-numeric: tabular-nums`); no
+monospace anywhere, paths and the log included (docs/UX.md, rule 9, #157). Simple mode (children) uses larger text
 and targets of at least 48 px.
 
 ## 4. Components
