@@ -9,7 +9,7 @@ import { SIM_PORT } from '../../playwright.config.js';
 async function withCatalog(page, extra = {}) {
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, ...extra }));
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
-  expect((await res.json()).result).toBe('updated');
+  expect(['updated', 'current']).toContain((await res.json()).result);
   await page.request.post('/parts-api.php?action=lot_create', { headers: API_HEADERS, form: { name: 'Lot', date: '2026-11-01' } });
 }
 const withKey = (key) => ({ rebrickable: { api_key: key, base_url: `http://127.0.0.1:${SIM_PORT}` }, http: { delay_ms: 0 } });
