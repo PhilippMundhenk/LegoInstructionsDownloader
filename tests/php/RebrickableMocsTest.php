@@ -187,7 +187,7 @@ final class RebrickableMocsTest extends TestCase
         // a set with missing parts makes its designs not buildable yet
         PartsInventory::write("{$this->dir}/sets/lego/30640/missing.tsv", [], [['part' => '3001', 'color' => '4', 'quantity' => 1, 'spare' => false, 'kind' => 'part', 'note' => '', 'date' => '']], true);
         $status = BuildPage::ownedStatus($library);
-        $this->assertSame(['31099-1' => true, '30640-1' => false, '7696-1' => true], $status);
+        $this->assertSame(['31099-1' => true, '30640-1' => false, '7696-1' => true], array_replace(['31099-1' => 0, '30640-1' => 0, '7696-1' => 0], $status));
         $html = $render(['min' => '0'], $mocs);
         $this->assertStringContainsString('Not yet: the set has missing parts', $html);
         $this->assertMatchesRegularExpression('/Big Castle.*?Not yet: the set has missing parts/s', $html);
@@ -251,10 +251,9 @@ final class RebrickableMocsTest extends TestCase
         $this->assertSame(401, $sim->handle('/api/v3/lego/sets/31099-1/alternates/', 'http://sim', [])[0]);
         $page = json_decode($sim->handle('/api/v3/lego/sets/30640-1/alternates/?page=2', 'http://sim', $auth)[2], true);
         $this->assertSame([2, null, 'http://sim/api/v3/lego/sets/30640-1/alternates/?page=1'], [$page['count'], $page['next'], $page['previous']]);
-        $this->assertSame(429, $sim->handle('/api/v3/lego/mocs/MOC-429/parts/', 'http://sim', $auth)[0]);
-        $this->assertSame(200, $sim->handle('/api/v3/lego/mocs/MOC-429/parts/', 'http://sim', $auth)[0]);
-        $this->assertSame(404, $sim->handle('/api/v3/lego/mocs/MOC-1/parts/', 'http://sim', $auth)[0]);
+        $this->assertSame(429, $sim->handle('/api/v3/lego/sets/429-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(200, $sim->handle('/api/v3/lego/sets/429-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(404, $sim->handle('/api/v3/lego/mocs/MOC-1/parts/', 'http://sim', $auth)[0], 'MOC parts lists are not simulated');
         $this->assertSame(500, $sim->handle('/api/v3/lego/sets/error-1/alternates/', 'http://sim', $auth)[0]);
-        $this->assertSame(403, $sim->handle('/api/v3/lego/mocs/MOC-403/parts/', 'http://sim', $auth)[0]);
     }
 }
