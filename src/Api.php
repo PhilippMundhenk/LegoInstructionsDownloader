@@ -608,6 +608,7 @@ final class Api
             : null;
         $status = match ($r['result']) {
             'busy' => 409,
+            'wait' => 429,
             'failed' => 502,
             default => 200,
         };

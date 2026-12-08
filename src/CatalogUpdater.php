@@ -12,15 +12,49 @@ namespace Studstash;
  */
 final class CatalogUpdater
 {
+    /** Rebrickable's terms: automated downloads of the dumps at most once a day (docs/SOURCES.md). */
+    public const MIN_SECONDS_BETWEEN_DOWNLOADS = 86400;
+
     public readonly Catalog $catalog;
 
+    /** @var \Closure(): int */
+    private readonly \Closure $clock;
+    private readonly bool $limited;
+
+    /**
+     * @param ?\Closure(): int $clock  the time source (tests simulate the clock), default time()
+     * @param ?bool $limit  enforce the once-a-day limit; null: only when $baseUrl is on rebrickable.com
+     *                      (a mirror or the test simulator is not covered by their terms)
+     */
     public function __construct(
         private readonly string $dataDir,
         private readonly HttpClient $http,
         private readonly string $baseUrl,
         private readonly Log $log,
+        ?\Closure $clock = null,
+        ?bool $limit = null,
     ) {
         $this->catalog = new Catalog($dataDir);
+        $this->clock = $clock ?? static fn (): int => time();
+        $host = strtolower((string) parse_url($baseUrl, PHP_URL_HOST));
+        $this->limited = $limit ?? ($host === 'rebrickable.com' || str_ends_with($host, '.rebrickable.com'));
+    }
+
+    /**
+     * Seconds until the next download of the dumps is allowed (0: now). Counts every attempt, also a
+     * failed one, and the last download recorded in the catalog's meta.txt.
+     */
+    public function waitSeconds(): int
+    {
+        if (!$this->limited) {
+            return 0;
+        }
+        $last = 0;
+        $meta = $this->catalog->available() ? $this->catalog->meta() : null;
+        $last = max($last, (int) strtotime((string) ($meta?->get('downloaded') ?? '')));
+        $attempt = Meta::read(dirname($this->catalog->dir()) . '/last-download.txt');
+        $last = max($last, (int) strtotime((string) ($attempt?->get('time') ?? '')));
+        return max(0, $last + self::MIN_SECONDS_BETWEEN_DOWNLOADS - ($this->clock)());
     }
 
     /** The configured dump URL, or the default when it is not an http(s) URL. */
@@ -59,7 +93,7 @@ final class CatalogUpdater
      * Downloads the dumps unless they are unchanged since the last refresh (HEAD, Last-Modified)
      * and $force is false.
      *
-     * @return array{ok: bool, result: 'updated'|'current'|'busy'|'failed', error: ?string}
+     * @return array{ok: bool, result: 'updated'|'current'|'busy'|'failed'|'wait', error: ?string, next?: string}
      */
     public function refresh(bool $force = false): array
     {
@@ -120,7 +154,7 @@ final class CatalogUpdater
         return $checked === false || ($now ?? time()) - $checked >= $days * 86400;
     }
 
-    /** @return array{ok: bool, result: string, error: ?string} */
+    /** @return array{ok: bool, result: string, error: ?string, next?: string} */
     private function locked(bool $force, string $parent): array
     {
         $tables = array_keys(CatalogIndex::TABLES);
@@ -143,6 +177,15 @@ final class CatalogUpdater
             $this->log->line('catalog', 'dumps unchanged since ' . $old->get('downloaded') . ', nothing to do');
             return ['ok' => true, 'result' => 'current', 'error' => null];
         }
+        $wait = $this->waitSeconds();
+        if ($wait > 0) {
+            // Rebrickable's terms: at most one download a day, also when forced or after a failure
+            $when = gmdate('Y-m-d H:i', ($this->clock)() + $wait) . ' UTC';
+            $this->log->line('catalog', "download skipped: Rebrickable allows one a day, next possible $when");
+            $this->progress('done', 'wait');
+            return ['ok' => false, 'result' => 'wait', 'error' => "Rebrickable allows downloading the dumps once a day. The next download is possible at $when.", 'next' => gmdate('Y-m-d\TH:i:s\Z', ($this->clock)() + $wait)];
+        }
+        AtomicFile::write("$parent/last-download.txt", "time: " . gmdate('Y-m-d\TH:i:s\Z', ($this->clock)()) . "\n");
         $tmp = "$parent/.tmp-rebrickable-" . bin2hex(random_bytes(4));
         $result = $this->build($tmp, $tables, $modified);
         if ($result !== null) {
@@ -201,7 +244,7 @@ final class CatalogUpdater
         } catch (\RuntimeException $e) {
             return $e->getMessage();
         }
-        $now = gmdate('Y-m-d\TH:i:s\Z');
+        $now = gmdate('Y-m-d\TH:i:s\Z', ($this->clock)());
         $meta = Meta::parse("# Rebrickable CSV dumps, see index/README.txt and docs/adr/0002-catalog-index.md\n");
         $meta->set('downloaded', $now);
         $meta->set('checked', $now);

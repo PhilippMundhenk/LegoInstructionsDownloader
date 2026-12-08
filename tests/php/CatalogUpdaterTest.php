@@ -138,6 +138,61 @@ final class CatalogUpdaterTest extends TestCase
         $this->assertSame([], glob("{$this->dir}/catalog/.*-rebrickable-*") ?: []);
     }
 
+    public function testDownloadsAtMostOnceEvery24HoursOnASimulatedClock(): void
+    {
+        $now = (int) strtotime('2026-12-08T10:00:00Z');
+        $clock = static function () use (&$now): int {
+            return $now;
+        };
+        $updater = new CatalogUpdater($this->dir, new HttpClient(5, 0), SimServer::url() . '/media/downloads', new Log("{$this->dir}/test.log"), $clock, true);
+        $this->assertSame(0, $updater->waitSeconds(), 'no download yet');
+        $this->assertSame('updated', $updater->refresh()['result']);
+        $this->assertSame('2026-12-08T10:00:00Z', Meta::read("{$this->dir}/" . Catalog::DIR . '/meta.txt')->get('downloaded'));
+        $now += 3600;
+        $this->assertSame(23 * 3600, $updater->waitSeconds());
+        $this->assertSame('current', $updater->refresh()['result'], 'unchanged dumps: no download needed anyway');
+        $r = $updater->refresh(true);
+        $this->assertSame('wait', $r['result'], 'force inside the window does not download');
+        $this->assertFalse($r['ok']);
+        $this->assertSame('2026-12-09T10:00:00Z', $r['next']);
+        $this->assertStringContainsString('2026-12-09 10:00 UTC', $r['error']);
+        $this->assertTrue($updater->catalog->available());
+        $now += 23 * 3600 - 1;
+        $this->assertSame('wait', $updater->refresh(true)['result']);
+        $now += 1;
+        $this->assertSame(0, $updater->waitSeconds());
+        $this->assertSame('updated', $updater->refresh(true)['result']);
+        $this->assertStringContainsString('download skipped', $this->log());
+    }
+
+    public function testAFailedDownloadAlsoCountsAndTheScheduleHonoursTheLimit(): void
+    {
+        $now = (int) strtotime('2026-12-08T10:00:00Z');
+        $clock = static function () use (&$now): int {
+            return $now;
+        };
+        $bad = new CatalogUpdater($this->dir, new HttpClient(5, 0), SimServer::url() . '/corrupt/media/downloads', new Log("{$this->dir}/test.log"), $clock, true);
+        $this->assertSame('failed', $bad->refresh()['result']);
+        $now += 600;
+        $this->assertSame('wait', $bad->refresh()['result'], 'retrying a failure is a download attempt too');
+        $env = ['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_CATALOG_REFRESH_DAYS' => '1'];
+        $config = Config::load($env);
+        $this->file('sets/lego/6080/set.txt', "name: Set 6080\n");
+        $r = $bad->scheduled($config, new Library($this->dir));
+        $this->assertSame('wait', $r['refresh']['result']);
+        $now += 86400;
+        $this->assertSame(0, $bad->waitSeconds());
+    }
+
+    public function testTheLimitIsOnlyForRebrickableHosts(): void
+    {
+        $default = new CatalogUpdater($this->dir, new HttpClient(5, 0), 'https://cdn.rebrickable.com/media/downloads', new Log("{$this->dir}/test.log"), static fn (): int => 1000);
+        $this->installCatalog(gmdate('Y-m-d\TH:i:s\Z', 900));
+        $this->assertGreaterThan(0, $default->waitSeconds());
+        $mirror = new CatalogUpdater($this->dir, new HttpClient(5, 0), 'http://mirror.example/dumps', new Log("{$this->dir}/test.log"), static fn (): int => 1000);
+        $this->assertSame(0, $mirror->waitSeconds());
+    }
+
     public function testDue(): void
     {
         $updater = $this->updater();

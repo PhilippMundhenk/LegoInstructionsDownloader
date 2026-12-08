@@ -252,3 +252,28 @@ test it, and describe what it fetches here.
 `<data>/source-check.txt`: a `checked:` line and one tab-separated line per reference
 (`ok|FAIL`, source, set, label, problems). The status page shows it; the app never runs the check
 itself. The weekly workflow does not write it (it runs outside your server).
+
+## Rebrickable's terms for the CSV dumps (#192)
+
+Checked 2026-12-08 on Rebrickable's downloads page (https://rebrickable.com/downloads/; the page
+blocks scripted access, so it was read by hand and is not fetched by any code or workflow):
+
+> You can use these files for any purpose, including commercial, provided you acknowledge Rebrickable as your source of data.
+
+Automated downloads of the zipped CSV files are allowed **at most once a day**. Scraping their web pages is prohibited.
+
+What Studstash does about it:
+
+- **App**: every download of the dumps (the Catalog page's button, `bin/catalog.php scheduled|refresh`, the backfill
+  that follows a refresh, `--force`) goes through `CatalogUpdater`, which downloads at most once per 24 hours per
+  install. A failed attempt counts too. The time of the last download is `downloaded:` in the catalog's
+  `meta.txt` (and `last-download.txt` next to it for attempts). A click inside the window answers HTTP 429 and says
+  when the next download is possible. The "only when changed" check (HEAD) stays. A mirror or the test simulator
+  (`catalog.base_url` not on rebrickable.com) is not limited.
+- **CI**: `catalog-bench.yml` is the only workflow that downloads the real dumps. It runs once a day on a schedule
+  and on manual dispatch (not on pull requests), caches the catalog by date with `actions/cache`, and the
+  Arm job restores that cache instead of downloading again.
+- **Acknowledgement**: the footer, the Catalog page, the Build tab, the README and `meta.txt` credit Rebrickable.
+- **No scraping**: only the CSV dumps and pictures on `cdn.rebrickable.com`, and the API under `/api/v3/` with
+  the user's own key are fetched. Pages of rebrickable.com are only links the user clicks.
+  `tests/php/NoScrapingTest.php` fails when code mentions a rebrickable.com address in any other way.
