@@ -33,7 +33,7 @@ test('sets that can be built, in any colour, with the sets owned, and their want
   await expect(page.locator('.build-card--complete')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#build-summary')).toContainText('(saved result)');
-  await expect(page.locator('.build-sources').first()).toContainText(/^Most parts from Set /);
+  await expect(page.locator('.build-sources').first()).toContainText(/^Most parts from .+ ×\d+/);
   await page.goto('/build.php?missing=0&min=0');
   await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces, any colour or smaller sets.');
   expect((await page.request.get('/parts-export.php?format=bricklink&list=build&set=99999-1')).status()).toBe(404);
