@@ -264,6 +264,7 @@ final class PartNumbers
                 $this->record($bl, '-', 'api', $now);
             }
             foreach ($r['parts'] as $part => $ids) {
+                $part = (string) $part;
                 $this->record($bl, $part, 'api', $now);
                 foreach ($ids as $id) {
                     $this->record($id, $part, 'api', $now);

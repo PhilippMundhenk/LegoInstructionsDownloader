@@ -94,9 +94,9 @@ final class PartNumbersTest extends TestCase
         $this->installCatalog();
         $catalog = new Catalog($this->dir);
         $xml = "<INVENTORY>\n<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>973px5</ITEMID><COLOR>11</COLOR><MINQTY>2</MINQTY><REMARKS>Rebrickable part 973c01</REMARKS></ITEM>\n"
-            . "<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>3001</ITEMID><REMARKS>Rebrickable part 3001</REMARKS></ITEM>\n"
-            . "<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>zz1</ITEMID><REMARKS>Rebrickable part 000none</REMARKS></ITEM>\n"
-            . "<ITEM><ITEMTYPE>S</ITEMTYPE><ITEMID>aa1</ITEMID><REMARKS>Rebrickable part 3001</REMARKS></ITEM></INVENTORY>";
+            . "<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>3001</ITEMID><MINQTY>1</MINQTY><REMARKS>Rebrickable part 3001</REMARKS></ITEM>\n"
+            . "<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>zz1</ITEMID><MINQTY>1</MINQTY><REMARKS>Rebrickable part 000none</REMARKS></ITEM>\n"
+            . "<ITEM><ITEMTYPE>S</ITEMTYPE><ITEMID>aa1</ITEMID><MINQTY>1</MINQTY><REMARKS>Rebrickable part 3001</REMARKS></ITEM></INVENTORY>";
         $n = $this->numbers();
         $this->assertSame(1, $n->learnFromXml($xml, $catalog));
         $this->assertSame(0, $n->learnFromXml($xml, $catalog), 'known pairs are not new');

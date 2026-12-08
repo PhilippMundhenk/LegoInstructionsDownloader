@@ -94,7 +94,7 @@ final class RebrickableApiSim
                 return self::json(500, ['detail' => 'Server error']);
             }
             $part = self::BRICKLINK[$bl] ?? null;
-            $results = $part === null ? [] : [['part_num' => $part, 'name' => "Part $part", 'external_ids' => ['BrickLink' => array_keys(array_filter(self::BRICKLINK, fn (string $p): bool => $p === $part))]]];
+            $results = $part === null ? [] : [['part_num' => $part, 'name' => "Part $part", 'external_ids' => ['BrickLink' => array_map('strval', array_keys(array_filter(self::BRICKLINK, fn (string $p): bool => $p === $part)))]]];
             return self::json(200, ['count' => count($results), 'next' => null, 'previous' => null, 'results' => $results]);
         }
         return self::json(404, ['detail' => 'Not found.']);
