@@ -192,7 +192,10 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('<span class="brand-badge">Acme &lt;Bricks&gt;</span>', $html);
         $this->assertStringContainsString('data-brand="acme"', $html);
         $this->assertStringContainsString('id="brand-filter"', $html);
-        $this->assertStringNotContainsString('manual-form', $this->render([Mode::COOKIE => 'simple']));
+        $simpleHtml = $this->render([Mode::COOKIE => 'simple']);
+        $this->assertStringContainsString('<form id="manual-form"', $simpleHtml, 'other brands are added by hand in simple mode too (#147)');
+        $this->assertStringNotContainsString('<select id="manual-brand"', $simpleHtml, 'no new brands in simple mode');
+        $this->assertStringContainsString('class="btn brand-chip" data-brand="custom"', $simpleHtml);
     }
 
     public function testTagsOnCardsAndTheTagDialog(): void

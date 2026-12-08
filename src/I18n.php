@@ -34,7 +34,7 @@ final class I18n
         'pin.wrong', 'mode.failed',
         'add.error.source', 'add.another_copy', 'add.copy_added',
         'tags.where', 'tags.for', 'tags.selected',
-        'add.files', 'add.storing', 'add.queue_working',
+        'add.files', 'add.storing', 'add.queue_working', 'add.label', 'add.hint', 'add.label_cobi', 'add.hint_cobi', 'add.error.name_lego_only',
         'queue.set_number', 'queue.state.queued', 'queue.state.done', 'queue.files', 'queue.phase.lookup', 'queue.phase.files', 'queue.phase.storing',
         'add.searching', 'add.search_question', 'add.search_none', 'add.search_no_catalog', 'add.search_year', 'add.search_all_years',
         'manual.error.name', 'manual.error.brand_name', 'manual.error.exists', 'manual.error.failed', 'manual.saving',
