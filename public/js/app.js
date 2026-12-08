@@ -292,8 +292,8 @@
                 if (outcome !== null) outcomes[id] = outcome;
                 rows.push({
                     number: number(id),
-                    state: outcome === null ? job.state : (outcome.ok ? 'done' : 'failed'),
-                    text: outcome === null ? jobText(job) : (outcome.ok ? outcome.text : tr(outcome.key, number(id))),
+                    state: outcome === null ? (job ? job.state : 'queued') : (outcome.ok ? 'done' : 'failed'),
+                    text: outcome === null ? jobText(job || { state: 'queued' }) : (outcome.ok ? outcome.text : tr(outcome.key, number(id))),
                 });
             }
             showJobs(rows);
