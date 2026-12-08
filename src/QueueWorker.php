@@ -63,7 +63,12 @@ final class QueueWorker
         };
         // the MOCs of the owned sets from Rebrickable, when a key is set (#144): a few lists at a time
         $mocs = RebrickableMocs::fromConfig($config, $log);
-        $idle = function () use ($mocs, $library): bool {
+        // BrickLink numbers a search asked for (#162) come first: somebody is waiting for them
+        $numbers = PartNumbers::fromConfig($config, $log);
+        $idle = function () use ($mocs, $library, $numbers): bool {
+            if ($numbers->pending() && $numbers->sync(5)['fetched'] > 0) {
+                return true;
+            }
             $sets = BuildPage::ownedSets($library);
             return $mocs->sync($sets, 5)['fetched'] > 0 && $mocs->pending($sets);
         };

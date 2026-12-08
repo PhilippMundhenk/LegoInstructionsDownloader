@@ -6,5 +6,10 @@
   "picker.no_results": "没有找到零件。",
   "picker.chosen": "已选择：%s %s",
   "picker.element": "元素 ID %s",
-  "picker.unknown": "未知零件"
+  "picker.unknown": "未知零件",
+  "picker.bricklink": "BrickLink 编号 %s",
+  "picker.lookup_queued": "暂时没有这个编号的零件。正在询问 Rebrickable 它是否是 BrickLink 编号……",
+  "picker.lookup_nokey": "没有零件使用这个编号。如果它是与 Rebrickable 不同的 BrickLink 编号，只有用 Rebrickable API 密钥（设置）或导入同时写明两个编号的 BrickLink 清单才能找到。",
+  "picker.lookup_unknown": "你的目录和 Rebrickable 都不知道这个编号的零件。请在零件的 BrickLink 页面核对，或用文字搜索。",
+  "picker.lookup_failed": "暂时无法询问 Rebrickable，所以这个编号没有核对。请稍后再试。"
 }

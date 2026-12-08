@@ -84,7 +84,7 @@ final class SetPage
     public static function correctionStrings(I18n $i18n): array
     {
         $out = [];
-        foreach (['corrections.saving', 'corrections.failed', 'status.network_error', 'picker.no_results', 'picker.chosen', 'picker.element'] as $key) {
+        foreach (['corrections.saving', 'corrections.failed', 'status.network_error', 'picker.no_results', 'picker.chosen', 'picker.element', 'picker.bricklink', 'picker.lookup_queued', 'picker.lookup_nokey', 'picker.lookup_unknown', 'picker.lookup_failed'] as $key) {
             $out[$key] = $i18n->t($key);
         }
         return $out;

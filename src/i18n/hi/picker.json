@@ -6,5 +6,10 @@
   "picker.no_results": "कोई पार्ट नहीं मिला।",
   "picker.chosen": "चुना गया: %s %s",
   "picker.element": "एलिमेंट ID %s",
-  "picker.unknown": "अज्ञात पार्ट"
+  "picker.unknown": "अज्ञात पार्ट",
+  "picker.bricklink": "BrickLink नंबर %s",
+  "picker.lookup_queued": "इस नंबर का कोई पार्ट अभी नहीं मिला। Rebrickable से पूछा जा रहा है कि क्या यह BrickLink नंबर है…",
+  "picker.lookup_nokey": "इस नंबर का कोई पार्ट नहीं है। अगर यह Rebrickable से अलग BrickLink नंबर है, तो वह सिर्फ Rebrickable API कुंजी (सेटिंग) से, या दोनों नंबर बताने वाली आयात की हुई BrickLink सूची से मिलता है।",
+  "picker.lookup_unknown": "न आपके कैटलॉग में और न Rebrickable में इस नंबर का कोई पार्ट है। पार्ट के BrickLink पेज पर इसे जाँचें, या शब्दों से खोजें।",
+  "picker.lookup_failed": "अभी Rebrickable से पूछा नहीं जा सका, इसलिए नंबर की जाँच नहीं हुई। बाद में फिर कोशिश करें।"
 }

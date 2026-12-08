@@ -11,15 +11,18 @@ use Studstash\Config;
 use Studstash\Library;
 use Studstash\Log;
 use Studstash\Mode;
+use Studstash\PartNumbers;
 use Studstash\PartsApi;
 use Studstash\PhotoParts;
+use Studstash\Queue;
 
 // any failure becomes a JSON answer with a message, never an empty HTTP 500 (#117)
 $response = Studstash\ApiGuard::run(function (): Studstash\Response {
     $config = Config::load();
     $log = new Log($config->logFile());
     $catalog = new Catalog($config->dataDir);
-    return (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, $log, null, Mode::fromConfig($config), PhotoParts::fromConfig($config, $catalog)))->handle(
+    $wake = $config->get('queue', 'autostart') === true ? fn (): bool => Queue::spawnWorker($config->dataDir) : null;
+    return (new PartsApi(new Library($config->dataDir, $config->publicPrefix(), $log), $catalog, $log, null, Mode::fromConfig($config), PhotoParts::fromConfig($config, $catalog), PartNumbers::fromConfig($config, $log), $wake))->handle(
         (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
         (string) ($_GET['action'] ?? ''),
         $_GET,

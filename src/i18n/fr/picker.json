@@ -6,5 +6,10 @@
   "picker.no_results": "Aucune pièce trouvée.",
   "picker.chosen": "Choisie : %s %s",
   "picker.element": "ID d'élément %s",
-  "picker.unknown": "pièce inconnue"
+  "picker.unknown": "pièce inconnue",
+  "picker.bricklink": "Numéro BrickLink %s",
+  "picker.lookup_queued": "Aucune pièce avec ce numéro pour l'instant. On demande à Rebrickable si c'est un numéro BrickLink…",
+  "picker.lookup_nokey": "Aucune pièce n'a ce numéro. S'il s'agit d'un numéro BrickLink différent de celui de Rebrickable, on ne le trouve qu'avec une clé API Rebrickable (Réglages) ou depuis une liste BrickLink importée qui donne les deux numéros.",
+  "picker.lookup_unknown": "Ni ton catalogue ni Rebrickable ne connaissent une pièce avec ce numéro. Vérifie-le sur la page BrickLink de la pièce ou cherche avec des mots.",
+  "picker.lookup_failed": "Rebrickable n'a pas pu être interrogé à l'instant, le numéro n'a donc pas été vérifié. Réessaie plus tard."
 }

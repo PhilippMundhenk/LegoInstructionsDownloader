@@ -31,3 +31,12 @@ dialog does.
 download queue (docs/queue.md, origin `import`); rows that are owned, ambiguous or invalid are
 skipped and counted. The copies are written to `set.txt` when the set has arrived, unless it already
 has a `quantity`. Both calls need POST with `X-Studstash`, the same origin and advanced mode.
+
+## BrickLink numbers that differ from Rebrickable's (#162)
+
+BrickLink XML lists use BrickLink's part numbers; Rebrickable's catalog has no BrickLink column. An item
+that names both, with `<REMARKS>Rebrickable part 973c01</REMARKS>` next to its `<ITEMID>`, is imported as the
+Rebrickable part and teaches Studstash the pair (`part-numbers.tsv`); the part picker then finds the part by
+the BrickLink number. With a Rebrickable API key in the settings, a number that matches nothing is asked at
+Rebrickable in the background and the answer is kept. Without a key, or when nobody knows the number, the
+picker says so in plain words.

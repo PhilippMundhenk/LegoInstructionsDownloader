@@ -6,5 +6,10 @@
   "picker.no_results": "No part found.",
   "picker.chosen": "Chosen: %s %s",
   "picker.element": "Element ID %s",
-  "picker.unknown": "unknown part"
+  "picker.unknown": "unknown part",
+  "picker.bricklink": "BrickLink number %s",
+  "picker.lookup_queued": "No part with this number yet. Asking Rebrickable whether it is a BrickLink number…",
+  "picker.lookup_nokey": "No part has this number. If it is a BrickLink number that differs from Rebrickable's, it can only be found with a Rebrickable API key (Settings) or from an imported BrickLink list that names both numbers.",
+  "picker.lookup_unknown": "Neither your catalog nor Rebrickable knows a part with this number. Check it on the part's BrickLink page, or search by words.",
+  "picker.lookup_failed": "Rebrickable could not be asked just now, so this number could not be checked. Try again later."
 }
