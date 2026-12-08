@@ -5,6 +5,8 @@ vendor
 coverage
 test-results
 playwright-report
+blob-report
+shards
 tests
 docs
 tools

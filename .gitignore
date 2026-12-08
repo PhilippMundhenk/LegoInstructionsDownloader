@@ -3,4 +3,6 @@
 /coverage/
 /test-results/
 /playwright-report/
+/blob-report/
+/shards/
 /node_modules

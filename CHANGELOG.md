@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- CI runs PHPUnit, the Playwright suite (4 shards) and the screenshots as parallel jobs with cached dev image and dependencies; the gates are unchanged (#198).
 - BrickLink part-number lookups are batched (`part_nums=`), strictly respect 429 and send the key only in the header (#194).
 
 ### Added
