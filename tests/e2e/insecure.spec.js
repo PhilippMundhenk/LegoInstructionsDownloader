@@ -1,0 +1,78 @@
+// Plain http on a LAN-like address (#196): the page is not a secure context there (no crypto.subtle,
+// no service worker, no clipboard), so every base function must work without them. Runs in the
+// "insecure-origin" project: http://studstash.test:PORT mapped to 127.0.0.1 by Chromium.
+// The fixture fails a test on any script error of the page.
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test, expect, DATA, API_HEADERS, axe } from './fixtures.js';
+import { SIM_PORT, INSECURE_HOST } from '../../playwright.config.js';
+
+/** A request from inside the page: Playwright's own request client does not use the browser's host mapping. */
+const fetched = (page, url, init = {}) => page.evaluate(async ([u, i]) => {
+  const r = await fetch(u, i);
+  return { status: r.status, type: r.headers.get('content-type'), text: r.headers.get('content-type') === 'application/zip' ? '' : await r.text() };
+}, [url, init]);
+
+const consoleErrors = [];
+test.beforeEach(async ({ page }) => {
+  consoleErrors.length = 0;
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+});
+test.afterEach(() => {
+  expect(consoleErrors, 'no console errors').toEqual([]);
+});
+
+test('the origin really is insecure', async ({ page }) => {
+  await page.goto('/');
+  expect(new URL(page.url()).hostname).toBe(INSECURE_HOST);
+  const secure = await page.evaluate(() => ({ secure: window.isSecureContext, subtle: typeof crypto.subtle, worker: 'serviceWorker' in navigator, caches: 'caches' in window, uuid: typeof crypto.randomUUID, clipboard: typeof navigator.clipboard, wake: 'wakeLock' in navigator }));
+  expect(secure.secure).toBe(false);
+  expect(secure.subtle).toBe('undefined');
+  expect(secure.worker).toBe(false);
+});
+
+test('adds a set, opens its page and the viewer', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#add-open').click();
+  await page.locator('#add-number').fill('10001');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#add-submit').click();
+  await reloaded;
+  await expect(page.locator('.card', { hasText: '10001' }).first()).toBeVisible();
+  await axe(page, 'the sets page on plain http');
+  await page.goto(`/viewer.php?id=${encodeURIComponent('lego/10001')}`);
+  await expect(page.locator('#viewer-canvas')).toBeVisible();
+  await expect(page.locator('#viewer-message')).toBeHidden();
+  // full screen and wake lock are not there or refused: the buttons must not throw
+  await page.mouse.move(10, 300);
+  await page.locator('#viewer-menu-btn').click();
+  await expect(page.locator('#viewer-menu-panel')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#viewer-canvas')).toBeVisible();
+});
+
+test('the parts library, the exports and the backup', async ({ page }) => {
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
+  await page.goto('/');
+  const res = await fetched(page, '/api.php?action=catalog_refresh', { method: 'POST', headers: API_HEADERS });
+  expect(JSON.parse(res.text).result).toBe('updated');
+  await page.goto('/parts.php');
+  await expect(page).toHaveTitle('Parts · Studstash');
+  await expect(page.locator('#parts-summary')).toHaveText('6 different parts, 17 pieces');
+  await axe(page, 'the parts page on plain http');
+  const csv = await fetched(page, '/parts-export.php?format=rebrickable');
+  expect(csv.text).toContain('Part,Color,Quantity');
+  const backup = await fetched(page, '/backup-download.php');
+  expect([backup.status, backup.type]).toEqual([200, 'application/zip']);
+  await page.goto('/backup.php');
+  await expect(page.locator('main')).toBeVisible();
+});
+
+test('the settings are saved', async ({ page }) => {
+  await page.goto('/settings.php');
+  await axe(page, 'settings on plain http');
+  const days = page.locator('#setting-backfill-retry_days');
+  await days.fill('14');
+  await days.press('Tab');
+  await expect(days.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
+});

@@ -42,7 +42,8 @@ more) are planned, see below.
   works too.
 - **Install it on a phone or tablet** (a web app, no store): add Studstash to the home screen and
   the pages and instructions you opened before keep working without a network at home. Installing
-  needs HTTPS, so put a reverse proxy in front for phones; see [docs/pwa.md](docs/pwa.md).
+  needs HTTPS, so put a reverse proxy in front for phones; see [docs/pwa.md](docs/pwa.md). Everything else works over plain http on your home network
+  (a CI test opens the app on an insecure address, not only on localhost).
 - **Browse and search.** A grid of cards with live search by number or name.
 - **Rename a set** (saved in `name.txt`) and **mark it as sold** (saved in `sold.txt`). Sold sets
   are hidden unless you switch on *Show sold sets*.

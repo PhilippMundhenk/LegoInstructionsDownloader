@@ -127,10 +127,10 @@ export const test = base.extend({
   // Most tests use advanced mode (card menus, delete, rename, sold); test.use({ mode: 'simple' })
   // starts in the default simple mode (#14). Without an admin PIN the cookie is just "advanced".
   mode: ['advanced', { option: true }],
-  page: async ({ page, mode }, use) => {
+  page: async ({ page, mode, baseURL }, use) => {
     resetData();
     if (mode === 'advanced') {
-      await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
+      await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: `${baseURL}/` }]);
     }
     const errors = [];
     page.on('pageerror', (err) => errors.push(err));
