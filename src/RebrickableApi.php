@@ -46,7 +46,7 @@ class RebrickableApi
      * The MOCs built from a set's parts.
      *
      * @return array{status: string, rows: list<array{moc: string, name: string, year: string, pieces: int, designer: string, url: string}>, error: string}
-     *   status ok, unauthorized, not_found, throttled or error
+     *   status ok, unauthorized, forbidden, not_found, throttled or error
      */
     public function alternates(string $setNum): array
     {
@@ -148,12 +148,16 @@ class RebrickableApi
                 ($this->sleep ?? static fn (float $s) => usleep((int) ($s * 1e6)))((float) $seconds);
                 continue;
             }
+            // Rebrickable's own words (never the key), for the log and the contract check
+            $detail = is_string($data['detail'] ?? null) ? ': ' . mb_substr(Meta::clean($data['detail']), 0, 120) : '';
             return match (true) {
                 $code === 200 => ['ok', $data, ''],
-                $code === 401 || $code === 403 => ['unauthorized', [], 'Rebrickable refused the API key'],
+                $code === 401 => ['unauthorized', [], 'Rebrickable refused the API key'],
+                // a valid key, but this list is not shared (seen for MOC parts lists, #144)
+                $code === 403 => ['forbidden', [], "Rebrickable does not share this list (HTTP 403$detail)"],
                 $code === 404 => ['not_found', [], 'Not found on Rebrickable'],
                 $code === 0 => ['error', [], 'Rebrickable did not answer: ' . $curlError],
-                default => ['error', [], "Rebrickable answered HTTP $code"],
+                default => ['error', [], "Rebrickable answered HTTP $code$detail"],
             };
         }
     }

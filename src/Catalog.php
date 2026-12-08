@@ -15,6 +15,9 @@ final class Catalog
     /** @var array<string, array<string, list<string>>> small tables, read once */
     private array $tables = [];
 
+    /** @var ?array<string, string> */
+    private ?array $substitutes = null;
+
     public function __construct(public readonly string $dataDir)
     {
     }
@@ -96,6 +99,46 @@ final class Catalog
     {
         $f = $this->table('themes')[$id] ?? null;
         return $f === null ? null : ['id' => $f[0], 'name' => $f[1], 'parent_id' => $f[2] ?? ''];
+    }
+
+    /**
+     * Parts that can stand in for each other (#104), from Rebrickable's part_relationships: prints
+     * (P), moulds (M), patterns (T) and alternates (A) form groups; pairs (R) and sub-parts (B) do not.
+     * Every part of a group maps to one of them (the first by name), so a set's part and an owned
+     * substitute meet at the same key. Empty for a catalog downloaded before #104.
+     *
+     * @return array<string, string> part => the group's part, only for parts in a group
+     */
+    public function substitutes(): array
+    {
+        if ($this->substitutes !== null) {
+            return $this->substitutes;
+        }
+        $parent = [];
+        $find = function (string $p) use (&$parent): string {
+            while (($parent[$p] ?? $p) !== $p) {
+                $parent[$p] = $parent[$parent[$p]] ?? $parent[$p];
+                $p = $parent[$p];
+            }
+            return $p;
+        };
+        foreach (@file($this->dir() . '/index/part_relationships.tsv', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+            [$type, $child, $of] = explode("\t", $line) + ['', '', ''];
+            if (in_array($type, ['P', 'M', 'T', 'A'], true) && $child !== '' && $of !== '') {
+                [$a, $b] = [$find($child), $find($of)];
+                if ($a !== $b) {
+                    // the root is the smaller name, so the result does not depend on the order of the lines
+                    [$keep, $drop] = strcmp($a, $b) < 0 ? [$a, $b] : [$b, $a];
+                    $parent[$drop] = $keep;
+                    $parent[$keep] ??= $keep;
+                }
+            }
+        }
+        $out = [];
+        foreach (array_keys($parent) as $p) {
+            $out[(string) $p] = $find((string) $p);
+        }
+        return $this->substitutes = $out;
     }
 
     /** @return array<string, array{0: string, 1: string}> every theme: id => name, parent id */

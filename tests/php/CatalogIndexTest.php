@@ -15,7 +15,7 @@ final class CatalogIndexTest extends TestCase
         $dir = $this->installCatalog();
         $rows = CatalogIndex::build($dir);
         $this->assertSame([
-            'themes' => 4, 'colors' => 8, 'part_categories' => 7, 'parts' => 11, 'sets' => 11, 'minifigs' => 2,
+            'themes' => 4, 'colors' => 8, 'part_categories' => 7, 'part_relationships' => 5, 'parts' => 11, 'sets' => 11, 'minifigs' => 2,
             'inventories' => 13, 'elements' => 4, 'inventory_parts' => 32, 'inventory_minifigs' => 3, 'inventory_sets' => 2,
         ], $rows);
         $this->assertStringContainsString("47\tTrans-Clear\tFCFCFC\t1\n", (string) file_get_contents("$dir/index/colors.tsv"));

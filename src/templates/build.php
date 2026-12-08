@@ -4,7 +4,8 @@
  * BuildPage::render(); every value is escaped with $e or $t.
  *
  * @var bool $available
- * @var array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string} $options
+ * @var array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool} $options
+ * @var array<string, string> $tagOptions "group=value" => label, for "only the parts of the sets with a tag" (#104)
  * @var ?array{results: list<array<string, mixed>>, checked: int, skipped: int, seconds: float, cached: bool, index: bool} $search
  * @var ?array{search: array<string, mixed>, info: array<string, array{designer: string, url: string}>, todo: array{sets: list<string>, mocs: list<string>, known: int}, state: array<string, string>} $rebrickable
  *   the MOCs from Rebrickable (#144), null without an API key
@@ -20,7 +21,7 @@
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
-$query = static fn (array $extra): string => http_build_query($extra + ['format' => 'bricklink', 'list' => 'build'] + ($options['any'] ? ['color' => 'any'] : []), '', '&amp;');
+$query = static fn (array $extra): string => http_build_query($extra + ['format' => 'bricklink', 'list' => 'build'] + ($options['any'] ? ['color' => 'any'] : []) + ($options['tag'] !== '' ? ['tag' => $options['tag']] : []) + ($options['subs'] ? ['subs' => '1'] : []), '', '&amp;');
 $missingList = function (array $rows, array $target) use ($e, $t, $names, $images, $colors, $query): string {
     $out = '<details class="build-missing"><summary>' . $t('build.show_missing') . '</summary><ul class="parts-list">';
     foreach ($rows as $row) {
@@ -74,8 +75,20 @@ $noPicture = '<span class="build-img build-img--none" aria-hidden="true"><svg vi
             <?php endforeach; ?>
             </select>
         </label>
+        <?php if ($tagOptions !== []): /* only the parts of the sets with a tag (#104); parts.js submits on change */ ?>
+        <label class="parts-field">
+            <span class="section-title"><?= $t('tags.filter') ?></span>
+            <select id="tag-filter" name="tag">
+                <option value=""><?= $t('tags.filter_all') ?></option>
+            <?php foreach ($tagOptions as $key => $label): ?>
+                <option value="<?= $e($key) ?>"<?= $key === $options['tag'] ? ' selected' : '' ?>><?= $e($label) ?></option>
+            <?php endforeach; ?>
+            </select>
+        </label>
+        <?php endif; ?>
         <label class="field--check build-check"><input type="checkbox" name="color" value="any"<?= $options['any'] ? ' checked' : '' ?>> <?= $t('build.any_color') ?></label>
         <label class="field--check build-check"><input type="checkbox" name="owned" value="1"<?= $options['owned'] ? ' checked' : '' ?>> <?= $t('build.include_owned') ?></label>
+        <label class="field--check build-check"><input type="checkbox" name="subs" value="1"<?= $options['subs'] ? ' checked' : '' ?>> <?= $t('build.subs') ?></label>
         <label class="field--check build-check"><input type="checkbox" name="all" value="1"<?= $options['all'] ? ' checked' : '' ?>> <?= $t('build.include_all') ?></label>
         <button class="btn btn-primary" type="submit"><?= $t('build.search') ?></button>
     </form>

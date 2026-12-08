@@ -11,7 +11,7 @@ namespace Studstash\SourceSim;
  *  - GET lego/mocs/{moc_num}/parts/: a MOC's parts list.
  * Every call needs `Authorization: key sim-key`, else 401. MOC-429 answers 429 ("Expected available
  * in 1 seconds.") once per marker file, then its parts. Unknown sets and MOCs answer 404; the
- * alternates of error-1 answer 500.
+ * alternates of error-1 answer 500; the parts of MOC-403 answer 403 (a list Rebrickable does not share).
  */
 final class RebrickableApiSim
 {
@@ -23,6 +23,7 @@ final class RebrickableApiSim
             ['MOC-1001', 'Tiny Tower', 2020, 6, 'Sim Designer'],
             ['MOC-1002', 'Yellow Racer', 2021, 9, 'Another Builder'],
             ['MOC-429', 'Slow Boat', 2022, 3, 'Sim Designer'],
+            ['MOC-403', 'Premium Plane', 2024, 50, 'Paid Designer'],
         ],
         '30640-1' => [
             ['MOC-1003', 'Little Robot', 2019, 4, 'Sim Designer'],
@@ -82,6 +83,9 @@ final class RebrickableApiSim
             // two pages for one set, to follow "next"
             $size = $m[1] === '30640-1' ? 1 : 1000;
             return $this->page($rows, $page, $size, "$base$path");
+        }
+        if ($path === '/api/v3/lego/mocs/MOC-403/parts/') {
+            return self::json(403, ['detail' => 'You do not have permission to perform this action.']);
         }
         if (preg_match('#^/api/v3/lego/mocs/([\w.-]+)/parts/$#', $path, $m) && isset(self::PARTS[$m[1]])) {
             if ($m[1] === 'MOC-429' && !is_file($this->marker())) {

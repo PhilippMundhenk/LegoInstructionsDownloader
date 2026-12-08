@@ -24,6 +24,9 @@ All notable changes to this project are documented here. The format follows
   files in `mocs/rebrickable/`; they are matched like sets, with a wanted list, the designer and a link to the MOC on
   Rebrickable (no MOC pictures, as Rebrickable's terms ask). Weekly contract check of the two API calls with the
   repository secret `REBRICKABLE_API_KEY` (`rebrickable-contract.yml`).
+- The *Build* tab can count only the parts of the sets with a tag, and can allow substitute parts (other moulds,
+  prints, patterns and alternates from Rebrickable's `part_relationships`, now part of the catalog), for the catalog
+  sets and the MOCs alike, with the wanted lists to match (#104).
 - The collection is sorted by set number alone, in natural order (6080 < 10871 < 60370, variants after their number,
   numbers with letters after the numeric ones), not by brand first (#151). Advanced mode has a sort choice next to
   the search box (number, name, brand, year, theme, pieces, recently added), remembered per browser; simple mode

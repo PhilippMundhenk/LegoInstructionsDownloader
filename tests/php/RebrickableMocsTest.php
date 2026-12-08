@@ -68,7 +68,9 @@ final class RebrickableMocsTest extends TestCase
         $this->assertSame(['moc' => 'MOC-1003', 'name' => 'Little Robot', 'year' => '2019', 'pieces' => 4, 'designer' => 'Sim Designer', 'url' => 'https://rebrickable.com/mocs/MOC-1003/'], $alt['rows'][0]);
         $this->assertSame([['part' => '3001', 'color' => '14', 'quantity' => 2], ['part' => '3023', 'color' => '1', 'quantity' => 4]], $api->mocParts('MOC-1001')['rows'], 'spare parts left out');
         $this->assertSame('not_found', $api->alternates('99999-1')['status']);
-        $this->assertSame(['error', 'Rebrickable answered HTTP 500'], [($r = $api->alternates('error-1'))['status'], $r['error']]);
+        // a valid key, but a list Rebrickable does not share
+        $this->assertSame(['forbidden', 'Rebrickable does not share this list (HTTP 403: You do not have permission to perform this action.)'], [($r = $api->mocParts('MOC-403'))['status'], $r['error']]);
+        $this->assertSame(['error', 'Rebrickable answered HTTP 500: Server error'], [($r = $api->alternates('error-1'))['status'], $r['error']]);
         // 429: waits the seconds named, then answers
         $this->assertSame('ok', $api->mocParts('MOC-429')['status']);
         $this->assertContains(2.0, $this->slept);
@@ -99,11 +101,12 @@ final class RebrickableMocsTest extends TestCase
         $this->assertTrue($mocs->pending(self::SETS));
         // a small budget: two lists per call
         $this->assertSame(2, $mocs->sync(self::SETS, 2)['fetched']);
-        $this->assertSame(['sets' => ['7696-1', '99999-1'], 'mocs' => ['MOC-1001', 'MOC-1002', 'MOC-429', 'MOC-1003', 'MOC-1004'], 'known' => 5], $mocs->todo(self::SETS));
+        $this->assertSame(['sets' => ['7696-1', '99999-1'], 'mocs' => ['MOC-1001', 'MOC-1002', 'MOC-429', 'MOC-403', 'MOC-1003', 'MOC-1004'], 'known' => 6], $mocs->todo(self::SETS));
         $r = $mocs->sync(self::SETS, 50);
-        $this->assertSame([7, ''], [$r['fetched'], $r['error']]);
+        $this->assertSame([8, ''], [$r['fetched'], $r['error']]);
         $this->assertFalse($mocs->pending(self::SETS));
         $this->assertFileExists("{$this->dir}/mocs/rebrickable/alternates/99999-1.tsv", 'an unknown set is not asked again');
+        $this->assertFileExists("{$this->dir}/mocs/rebrickable/parts/MOC-403.tsv", 'nor a list that is not shared');
         $this->assertStringStartsWith("# fetched: ", (string) file_get_contents("{$this->dir}/mocs/rebrickable/alternates/31099-1.tsv"));
         $this->assertStringContainsString("MOC-1001\tTiny Tower\t2020\t6\tSim Designer\thttps://rebrickable.com/mocs/MOC-1001/", (string) file_get_contents("{$this->dir}/mocs/rebrickable/alternates/31099-1.tsv"));
         $parts = PartsInventory::read("{$this->dir}/mocs/rebrickable/parts/MOC-1001.tsv");
@@ -113,7 +116,7 @@ final class RebrickableMocsTest extends TestCase
         $this->assertContains("MOC-1001\tTiny Tower\t2020\t6\t3001,14=2;3023,1=4\t3001=2;3023=4\t\t0\tSim Designer\thttps://rebrickable.com/mocs/MOC-1001/", $index);
         $this->assertSame(['designer' => 'Sim Designer', 'url' => 'https://rebrickable.com/mocs/MOC-1001/'], $mocs->info()['MOC-1001']);
         $this->assertSame('', $mocs->state()['error']);
-        $this->assertStringContainsString('[rebrickable] MOCs: 7 lists in', (string) file_get_contents("{$this->dir}/log"));
+        $this->assertStringContainsString('[rebrickable] MOCs: 8 lists in', (string) file_get_contents("{$this->dir}/log"));
         // a list older than REFRESH_DAYS is fetched again
         touch("{$this->dir}/mocs/rebrickable/alternates/7696-1.tsv", time() - 31 * 86400);
         $this->assertSame(['7696-1'], $mocs->todo(self::SETS)['sets']);
@@ -248,5 +251,6 @@ final class RebrickableMocsTest extends TestCase
         $this->assertSame(200, $sim->handle('/api/v3/lego/mocs/MOC-429/parts/', 'http://sim', $auth)[0]);
         $this->assertSame(404, $sim->handle('/api/v3/lego/mocs/MOC-1/parts/', 'http://sim', $auth)[0]);
         $this->assertSame(500, $sim->handle('/api/v3/lego/sets/error-1/alternates/', 'http://sim', $auth)[0]);
+        $this->assertSame(403, $sim->handle('/api/v3/lego/mocs/MOC-403/parts/', 'http://sim', $auth)[0]);
     }
 }

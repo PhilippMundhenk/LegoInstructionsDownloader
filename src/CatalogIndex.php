@@ -28,6 +28,8 @@ final class CatalogIndex
         'inventory_minifigs' => ['inventory_id', 'fig_num', 'quantity'],
         'inventory_sets' => ['inventory_id', 'set_num', 'quantity'],
         'elements' => ['element_id', 'part_num', 'color_id'],
+        // substitutes for "what can I build" (#104): prints, moulds, patterns and alternates of a part
+        'part_relationships' => ['rel_type', 'child_part_num', 'parent_part_num'],
     ];
 
     /** Bucket files per bucketed index; a lookup reads one of them. */
@@ -85,6 +87,7 @@ final class CatalogIndex
         $rows['themes'] = $b->whole($dir, 'themes', fn (array $r): array => [$r['id'], $r['name'], $r['parent_id']]);
         $rows['colors'] = $b->whole($dir, 'colors', fn (array $r): array => [$r['id'], $r['name'], $r['rgb'], self::bool($r['is_trans'])]);
         $rows['part_categories'] = $b->whole($dir, 'part_categories', fn (array $r): array => [$r['id'], $r['name']]);
+        $rows['part_relationships'] = $b->whole($dir, 'part_relationships', fn (array $r): array => [$r['rel_type'], $r['child_part_num'], $r['parent_part_num']]);
         $rows['parts'] = $b->bucketed($dir, 'parts', 'parts', fn (array $r): array => [$r['part_num'], [$r['part_num'], $r['name'], $r['part_cat_id'], $r['part_material']]]);
         $rows['sets'] = $b->bucketed($dir, 'sets', 'sets', fn (array $r): array => [self::base($r['set_num']), [$r['set_num'], $r['name'], $r['year'], $r['theme_id'], $r['num_parts'], $r['img_url']]]);
         $rows['minifigs'] = $b->bucketed($dir, 'minifigs', 'minifigs', fn (array $r): array => [$r['fig_num'], [$r['fig_num'], $r['name'], $r['num_parts'], $r['img_url']]]);
@@ -213,6 +216,7 @@ final class CatalogIndex
         themes.tsv            id, name, parent_id
         colors.tsv            id, name, rgb, is_trans (0/1)
         part_categories.tsv   id, name
+        part_relationships.tsv rel_type (P print, R pair, B sub-part, M mould, T pattern, A alternate), child, parent
         sets/                 set_num, name, year, theme_id, num_parts, img_url   (key: set number without variant)
         minifigs/             fig_num, name, num_parts, img_url                   (key: fig_num)
         parts/                part_num, name, part_cat_id, part_material         (key: part_num)

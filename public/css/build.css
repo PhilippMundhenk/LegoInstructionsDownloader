@@ -1,5 +1,9 @@
 /* What can be built (#22). Colours and components from docs/BRANDING.md (tokens in main.css). */
 .build-options { align-items: end; }
+/* long option texts must not push a select over its neighbour */
+.build-options .parts-field { min-width: 0; }
+.build-options .parts-field select { width: 100%; min-width: 0; }
+.build-options .btn-primary { justify-self: end; }
 .build-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); }
 .build-check input { width: 20px; height: 20px; accent-color: var(--primary); }
 
