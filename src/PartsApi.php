@@ -19,6 +19,8 @@ final class PartsApi
         private readonly ?\Closure $isUpload = null,
         /** simple/advanced mode (#14, #81); null: everything allowed (tests that build it by hand) */
         private readonly ?Mode $mode = null,
+        /** part suggestions from a photo (#142); null: switched off */
+        private readonly ?PhotoParts $photoParts = null,
     ) {
     }
 
@@ -40,7 +42,7 @@ final class PartsApi
                 default => ['parts' => $this->catalog->partsInCategory((string) ($query['cat'] ?? ''))],
             });
         }
-        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'lot_update', 'fig_add', 'fig_update', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete'];
+        $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'lot_update', 'fig_add', 'fig_update', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete', 'photo_suggest'];
         if (!in_array($action, $actions, true)) {
             return Response::json(404, ['ok' => false, 'error' => 'Unknown action']);
         }
@@ -53,6 +55,9 @@ final class PartsApi
         // every correction changes data: simple mode refuses them on the server (#81)
         if ($this->mode !== null && !$this->mode->advanced($cookie)) {
             return Response::json(403, ['ok' => false, 'error' => 'Not allowed in simple mode. Switch to advanced mode in the menu.', 'kind' => 'simple_mode']);
+        }
+        if ($action === 'photo_suggest') {
+            return $this->photoSuggest($post, $files);
         }
         $p = static fn (string $key): string => trim((string) ($post[$key] ?? ''));
         // an element ID typed as the part number becomes part and colour (#134)
@@ -93,6 +98,40 @@ final class PartsApi
         return $r['ok']
             ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
             : Response::json(400, ['ok' => false, 'error' => $r['error']]);
+    }
+
+    /**
+     * Sends one crop of a loose figure's photo to Brickognize and answers with catalog parts (#142),
+     * only when photo_parts.enabled is on.
+     *
+     * @param array<string, mixed> $post fig, region, rgb @param array<string, mixed> $files crop
+     */
+    private function photoSuggest(array $post, array $files): Response
+    {
+        if ($this->photoParts === null || !$this->photoParts->enabled()) {
+            return Response::json(403, ['ok' => false, 'error' => 'Part suggestions from a photo are switched off (photo_parts.enabled in config.json)', 'kind' => 'photo_parts_off']);
+        }
+        $fig = trim((string) ($post['fig'] ?? ''));
+        $region = trim((string) ($post['region'] ?? ''));
+        if (!preg_match(LooseParts::SLUG, $fig) || !is_file($this->library->dataDir . "/loose-minifigs/$fig/minifig.txt")) {
+            return Response::json(400, ['ok' => false, 'error' => 'No such minifigure']);
+        }
+        $file = $this->upload($files['crop'] ?? null);
+        if (!is_array($file)) {
+            return Response::json(400, ['ok' => false, 'error' => $file ?? 'No picture given']);
+        }
+        $r = $this->photoParts->suggest($region, (string) file_get_contents($file['path']), trim((string) ($post['rgb'] ?? '')));
+        $this->log->line('parts', $r['ok'] ? "photo_suggest $fig $region: a crop went to " . $this->photoParts->host() : "photo_suggest $fig $region failed: {$r['error']}");
+        if ($r['ok']) {
+            return Response::json(200, $r);
+        }
+        $status = match ($r['kind'] ?? '') {
+            'invalid' => 400,
+            'timeout' => 504,
+            'busy' => 503,
+            default => 502,
+        };
+        return Response::json($status, $r);
     }
 
     /**

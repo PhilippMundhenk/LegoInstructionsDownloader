@@ -6,6 +6,7 @@ namespace Studstash\SourceSim;
 
 /**
  * A fake Rebrickable API v3 for the MOCs of the Build tab (#144), below /api/v3/:
+ *  - GET lego/parts/?bricklink_id=…: 973pb0001c01 is 973c01, any other number none (#142);
  *  - GET lego/sets/{set_num}/alternates/: the MOCs that use a set's parts, paginated like the real
  *    API ({count, next, previous, results}); 30640-1 has two pages (page_size 1);
  * Every call needs `Authorization: key sim-key`, else 401. The alternates of 429-1 answer 429
@@ -60,6 +61,11 @@ final class RebrickableApiSim
         }
         parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
         $page = max(1, (int) ($query['page'] ?? 1));
+        // BrickLink numbers of the photo suggestions (#142): one printed torso maps to the plain one
+        if ($path === '/api/v3/lego/parts/') {
+            $rows = ($query['bricklink_id'] ?? '') === '973pb0001c01' ? [['part_num' => '973c01', 'name' => 'Minifig Torso', 'part_cat_id' => 60]] : [];
+            return $this->page($rows, 1, 1000, "$base$path");
+        }
         if ($path === '/api/v3/lego/sets/error-1/alternates/') {
             return self::json(500, ['detail' => 'Server error']);
         }

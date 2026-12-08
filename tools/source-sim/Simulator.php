@@ -8,6 +8,7 @@ require_once __DIR__ . '/LdrawSim.php';
 require_once __DIR__ . '/LabelerSim.php';
 require_once __DIR__ . '/CobiSim.php';
 require_once __DIR__ . '/RebrickableApiSim.php';
+require_once __DIR__ . '/BrickognizeSim.php';
 
 /**
  * Imitates the sources of the tests, all on one host under different paths:
@@ -26,6 +27,7 @@ require_once __DIR__ . '/RebrickableApiSim.php';
  *  - a Labeler for the labels (#35), see LabelerSim.php.
  *  - COBI's manuals catalog and manuals (#62), see CobiSim.php.
  *  - Rebrickable's API for the MOCs of the Build tab (#144), see RebrickableApiSim.php.
+ *  - Brickognize for the part suggestions from a photo (#142), see BrickognizeSim.php.
  */
 final class Simulator
 {
@@ -69,6 +71,11 @@ final class Simulator
         $labeler = (new LabelerSim())->handle($method, $uri, $body, $headers);
         if ($labeler !== null) {
             return $labeler;
+        }
+        // Brickognize takes POST requests too (#142)
+        $brickognize = (new BrickognizeSim())->handle($method, $uri, $body);
+        if ($brickognize !== null) {
+            return $brickognize;
         }
         if ($method !== 'GET' && $method !== 'HEAD') {
             return [405, 'text/plain', 'method not allowed'];

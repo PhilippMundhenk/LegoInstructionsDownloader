@@ -18,6 +18,8 @@
  * @var string $tag
  * @var string $assetVersion
  * @var bool $advanced simple mode shows the lost ones but cannot mark them (#14)
+ * @var string $photoParts the host photo crops go to when part suggestions are on (#142), else empty
+ * @var array<string, string> $photoStrings strings of photo-parts.js
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
@@ -110,6 +112,28 @@
                 <span class="loose-meta"><?= $e(implode(' · ', array_filter(['×' . $fig['quantity'], $fig['source'], $fig['date'], $fig['note']]))) ?></span>
                 <?php if ($advanced): ?><button class="btn btn-small btn-danger" type="button" data-action="fig_delete" data-fig="<?= $e($fig['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$fig['name']]) ?>"><?= $t('loose.delete') ?></button><?php endif; ?>
             </header>
+            <?php if ($advanced && $photoParts !== '' && $fig['photo'] !== null): /* opt-in, nothing is sent before "Send" (#142) */ ?>
+            <details class="photo-parts" data-fig="<?= $e($fig['slug']) ?>" data-photo="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>">
+                <summary class="btn btn-small"><?= $t('photoparts.open') ?></summary>
+                <div class="photo-parts-panel">
+                    <p class="hint photo-parts-note"><?= $t('photoparts.note', [$photoParts]) ?></p>
+                    <div class="photo-parts-stage"></div>
+                    <p class="hint"><?= $t('photoparts.boxes_help') ?></p>
+                    <fieldset class="photo-parts-regions">
+                        <legend class="section-title"><?= $t('photoparts.regions') ?></legend>
+                        <?php foreach (\Studstash\PhotoParts::REGIONS as $region): ?>
+                        <label class="field--check"><input type="checkbox" name="region" value="<?= $e($region) ?>"<?= $region !== 'accessory' ? ' checked' : '' ?>> <?= $t('photoparts.region.' . $region) ?></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                    <div class="photo-parts-actions">
+                        <button class="btn" type="button" data-photo-reset><?= $t('photoparts.reset') ?></button>
+                        <button class="btn btn-primary" type="button" data-photo-send><?= $t('photoparts.send') ?></button>
+                    </div>
+                    <p class="form-status" role="status" aria-live="polite"></p>
+                    <ul class="photo-parts-results"></ul>
+                </div>
+            </details>
+            <?php endif; ?>
             <?php if ($advanced): ?>
             <details class="loose-edit">
                 <summary class="btn btn-small"><?= $t('minifigs.edit') ?></summary>
@@ -149,4 +173,5 @@
 <?php endif; ?>
 </main>
 <script id="minifigs-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php if ($photoParts !== ''): ?><script id="photo-parts-i18n" type="application/json"><?= json_encode($photoStrings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script><?php endif; ?>
 <script id="corrections-i18n" type="application/json"><?= json_encode($corrections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

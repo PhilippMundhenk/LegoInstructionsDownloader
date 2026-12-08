@@ -23,3 +23,61 @@
   color: var(--muted);
   vertical-align: middle;
 }
+
+/* Part suggestions from a minifigure's photo (#142): the photo on a white plate, never cropped, with
+   the region boxes over it; the boxes are placed by photo-parts.js (CSSOM, allowed by the CSP). */
+.photo-parts { margin: 8px 0; }
+.photo-parts-panel { display: grid; gap: 10px; margin-top: 10px; }
+.photo-parts-stage {
+  position: relative;
+  width: min(100%, 340px);
+  background: #fff;
+  border-radius: var(--plate-radius, 8px);
+  touch-action: none;
+  user-select: none;
+}
+.photo-parts-stage img { display: block; width: 100%; height: auto; object-fit: contain; }
+.photo-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--primary);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  cursor: move;
+}
+.photo-box:focus-visible { outline: 3px solid var(--link); outline-offset: 1px; }
+.photo-box-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--on-primary);
+  background: var(--primary);
+  white-space: nowrap;
+}
+.photo-box-handle {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #fff;
+  cursor: nwse-resize;
+}
+.photo-parts-regions { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; padding: 0; margin: 0; }
+.photo-parts-regions label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target, 44px); }
+.photo-parts-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-parts-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.photo-region { display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: start; }
+.photo-region h5 { margin: 0; grid-column: 2; font-size: 15px; }
+.photo-region-crop { grid-row: span 3; width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 8px; }
+.photo-region > :not(h5, .photo-region-crop) { grid-column: 2; margin: 0; }
+.photo-suggestion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.photo-suggestion .part-picker-img { background: #fff; border-radius: 6px; object-fit: contain; }
+.photo-suggestion-name { flex: 1 1 160px; }
+.photo-suggestion-score { color: var(--muted); font-variant-numeric: tabular-nums; }
+.photo-region-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

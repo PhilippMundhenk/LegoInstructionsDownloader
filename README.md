@@ -74,6 +74,12 @@ more) are planned, see below.
   MOC or a third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
   With your own free Rebrickable API key (section `rebrickable`), the tab also lists the MOCs (fan
   designs) built from the sets you own, with a link to each MOC on Rebrickable.
+- **Parts from a photo** (opt-in, advanced mode): on a loose minifigure with a photo, *Suggest
+  parts from photo* cuts the picture into hair or headgear, head, torso, legs and accessory (boxes you
+  can move and resize), sends only those pieces to [Brickognize](https://brickognize.com) when you
+  press *Send*, and offers the matching catalog parts in the colour that fits; one tap adds a part.
+  Printed parts need your Rebrickable API key to be found in the catalog; otherwise a region offers a
+  catalog search and Google Lens. Off by default (section `photo_parts`).
 - **Missing parts**: lost a part? Press *Missing* next to it on the set's page. The set shows as
   incomplete, the parts library stops counting the part, and the *Missing* tab of the parts page
   lists every incomplete set with a combined wanted list to download (BrickLink XML or
@@ -200,6 +206,17 @@ MOCs from Rebrickable (section `rebrickable`, or `STUDSTASH_REBRICKABLE_<KEY>` v
 |---|---|---|
 | `api_key` | `""` | Your own free API key from rebrickable.com (your account's API page). Never shown again, logged or put in backups |
 | `base_url` | `https://rebrickable.com` | Rebrickable's address (the tests point it at the simulator) |
+
+Part suggestions from a photo (section `photo_parts`, or `STUDSTASH_PHOTO_PARTS_<KEY>` variables), off by default.
+When on, the pieces of a photo you send go to Brickognize, whose terms let it keep them and train
+with them:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `enabled` | `false` | Show *Suggest parts from photo* on loose minifigures with a photo (advanced mode) |
+| `base_url` | `https://api.brickognize.com` | Brickognize's address (the tests point it at the simulator) |
+| `timeout` | `20` | Seconds to wait for an answer |
+| `delay_ms` | `1000` | Pause between two requests to Brickognize |
 
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,

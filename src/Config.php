@@ -53,6 +53,9 @@ final class Config
         // MOCs on the Build tab (#144): the user's own free Rebrickable API key; empty = off.
         // A secret: never shown again, logged or exported (Secrets)
         'rebrickable' => ['api_key' => '', 'base_url' => 'https://rebrickable.com'],
+        // part suggestions from a minifigure photo (#142, docs/adr/0007): off by default; when on, only
+        // the crops the user sends go to Brickognize, one request per delay_ms at most
+        'photo_parts' => ['enabled' => false, 'base_url' => 'https://api.brickognize.com', 'timeout' => 20, 'delay_ms' => 1000],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */
