@@ -55,6 +55,19 @@
     const sourceSelect = document.getElementById('add-source');
     let busy = false;
     let added = [];
+    // brand first (#147): LEGO and COBI download by number; every other brand goes to the by-hand form
+    const BRAND_KEY = 'studstash.addBrand';
+    const brandPick = document.getElementById('brand-pick');
+    const brandButtons = Array.from(brandPick.querySelectorAll('button'));
+    const AUTO_BRANDS = JSON.parse(brandPick.dataset.auto);
+    // the colour chip of each brand (set here: the page's policy does not allow inline styles)
+    for (const b of brandButtons) b.style.setProperty('--chip', 'hsl(' + Number(b.dataset.hue) + ' 65% 45%)');
+    const addLabel = document.querySelector('label[for="add-number"]');
+    const addHint = document.getElementById('add-hint');
+    let brand = 'lego';
+    const shown = (n) => n.replace(/^cobi\//, '');
+    // COBI numbers go to the COBI source as cobi/<number>
+    const withBrand = (n) => (brand === 'cobi' && !n.includes('/') ? 'cobi/' + n : n);
 
     function lock(on) {
         busy = on;
@@ -62,6 +75,7 @@
         dialog.classList.toggle('is-busy', on);
         // visibly locked: the box and both buttons are disabled until the download has finished
         addInput.disabled = on;
+        for (const b of brandButtons) b.disabled = on;
         addSubmit.disabled = on;
         addCancel.disabled = on;
         progress.hidden = !on;
@@ -108,11 +122,45 @@
         addCancel.textContent = tr('add.cancel');
         showErrors([]);
         showChoices(null);
-        showManual(false);
+        let remembered = 'lego';
+        try {
+            remembered = window.localStorage.getItem(BRAND_KEY) || 'lego';
+        } catch (err) {
+            // no storage: LEGO
+        }
+        chooseBrand(brandButtons.some((b) => b.dataset.brand === remembered) ? remembered : 'lego', false);
         dialog.showModal();
-        addInput.focus();
-        addInput.select();
+        if (AUTO_BRANDS.includes(brand)) {
+            addInput.focus();
+            addInput.select();
+        } else {
+            document.getElementById('manual-name').focus();
+        }
     }
+
+    function chooseBrand(slug, remember) {
+        brand = slug;
+        for (const b of brandButtons) b.setAttribute('aria-pressed', b.dataset.brand === slug ? 'true' : 'false');
+        if (remember) {
+            try {
+                window.localStorage.setItem(BRAND_KEY, slug);
+            } catch (err) {
+                // not remembered
+            }
+        }
+        const auto = AUTO_BRANDS.includes(slug);
+        if (auto) {
+            const cobi = slug === 'cobi';
+            addLabel.textContent = tr(cobi ? 'add.label_cobi' : 'add.label');
+            addHint.textContent = tr(cobi ? 'add.hint_cobi' : 'add.hint');
+        } else {
+            const select = document.getElementById('manual-brand');
+            if (select) select.value = slug;
+        }
+        showManual(!auto, remember);
+    }
+
+    for (const b of brandButtons) b.addEventListener('click', () => { if (!busy) chooseBrand(b.dataset.brand, true); });
 
     function finish() {
         // something was added: show the collection with the new cards highlighted
@@ -173,12 +221,12 @@
             added.push({ id: id, number: number, missing: data.no_instructions.includes(id) });
             return null;
         }
-        if (data.kind === 'invalid') return tr('add.error.invalid', data.invalid);
+        if (data.kind === 'invalid') return tr('add.error.invalid', shown(data.invalid));
         if (data.kind === 'source') return tr('add.error.source', sourceSelect.value);
         const kind = Object.values(data.kinds || {})[0] || 'failed';
         if (kind === 'partial') added.push({ id: Object.keys(data.results)[0], number: number, missing: false });
         const keys = { not_found: 'add.error.not_found', partial: 'add.error.partial' };
-        return tr(keys[kind] || 'add.error.failed', number);
+        return tr(keys[kind] || 'add.error.failed', shown(number));
     }
 
     // Several numbers (#116): one request puts them in the download queue (docs/queue.md); then the
@@ -251,14 +299,14 @@
             } else if (data.ok && data.queued) {
                 jobs = data.jobs;
             } else {
-                out.messages.push(data.kind === 'source' ? tr('add.error.source', sourceSelect.value) : tr('add.error.failed', list.join(', ')));
+                out.messages.push(data.kind === 'source' ? tr('add.error.source', sourceSelect.value) : tr('add.error.failed', list.map(shown).join(', ')));
                 out.failed.push(...list);
                 return out;
             }
         }
         if (jobs === null) return out;
         const ids = Object.keys(jobs);
-        const number = (id) => list.find((n) => key(n) === id) || id.split('/').pop();
+        const number = (id) => shown(list.find((n) => key(n) === id) || id.split('/').pop());
         progressText.textContent = tr('add.queue_working', ids.length);
         const outcomes = {};
         const absent = {};
@@ -314,14 +362,19 @@
     addForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (busy) return;
-        const numbers = addInput.value.split(/[\s,]+/).filter((n) => n !== '');
+        const numbers = addInput.value.split(/[\s,]+/).filter((n) => n !== '').map(withBrand);
         if (numbers.length === 0) {
             showErrors([tr('add.error.empty')]);
             addInput.focus();
             return;
         }
         // words without any number ("fire station"): search the catalog by name (#24)
-        if (numbers.every((n) => !/^[0-9]/.test(n)) && /\p{L}/u.test(addInput.value)) {
+        if (numbers.every((n) => !/^[0-9]/.test(shown(n))) && /\p{L}/u.test(addInput.value)) {
+            if (brand !== 'lego') {
+                showErrors([tr('add.error.name_lego_only')]);
+                addInput.focus();
+                return;
+            }
             await searchByName(addInput.value.trim());
             return;
         }
@@ -338,7 +391,7 @@
             ({ failed, messages, copies, pending } = await addQueued(numbers));
         } else {
             // a single number keeps the direct flow: the request itself downloads the set
-            progressText.textContent = tr('add.looking_up', numbers[0]);
+            progressText.textContent = tr('add.looking_up', shown(numbers[0]));
             const answer = await addOne(numbers[0]);
             if (answer !== null) {
                 failed.push(numbers[0]);
@@ -359,7 +412,7 @@
         }
         lock(false);
         // the box keeps what did not work, so a typo is fixed in place
-        addInput.value = failed.join(', ');
+        addInput.value = failed.map(shown).join(', ');
         if (added.length > 0) addCancel.textContent = tr('add.close');
         showErrors(messages);
         addInput.focus();
@@ -537,16 +590,15 @@
     // ---- adding a set by hand (#61, advanced mode): brand, name, number, PDFs or booklet photos, cover ----
     const manualForm = document.getElementById('manual-form');
 
-    function showManual(on) {
-        if (!manualForm) return;
+    function showManual(on, focus) {
         addForm.hidden = on;
         manualForm.hidden = !on;
-        (on ? document.getElementById('manual-name') : addInput).focus();
+        if (focus) (on ? document.getElementById('manual-name') : addInput).focus();
     }
 
-    if (manualForm) {
+    {
         const fields = document.getElementById('manual-fields');
-        const brand = document.getElementById('manual-brand');
+        const brandSelect = document.getElementById('manual-brand');
         const newBrand = document.getElementById('manual-new-brand');
         const brandName = document.getElementById('manual-brand-name');
         const name = document.getElementById('manual-name');
@@ -556,7 +608,7 @@
         const manualError = document.getElementById('manual-error');
         const manualProgress = document.getElementById('manual-progress');
         const manualSubmit = document.getElementById('manual-submit');
-        const manualBack = document.getElementById('manual-back');
+        const manualBack = document.getElementById('manual-cancel');
 
         const manualLock = (on) => {
             busy = on;
@@ -565,6 +617,7 @@
             fields.disabled = on;
             manualSubmit.disabled = on;
             manualBack.disabled = on;
+            for (const b of brandButtons) b.disabled = on;
             manualProgress.hidden = !on;
         };
         const fail = (message, field) => {
@@ -577,23 +630,23 @@
             return { status: res.status, data: await res.json() };
         };
 
-        document.getElementById('manual-open').addEventListener('click', () => showManual(true));
-        manualBack.addEventListener('click', () => showManual(false));
-        brand.addEventListener('change', () => {
-            newBrand.hidden = brand.value !== '__new';
+        manualBack.addEventListener('click', () => dialog.close());
+        brandSelect.addEventListener('change', () => {
+            newBrand.hidden = brandSelect.value !== '__new';
             if (!newBrand.hidden) brandName.focus();
+            for (const b of brandButtons) b.setAttribute('aria-pressed', b.dataset.brand === brandSelect.value ? 'true' : 'false');
         });
 
         manualForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             manualError.textContent = '';
             if (name.value.trim() === '') return fail(tr('manual.error.name'), name);
-            if (brand.value === '__new' && brandName.value.trim() === '') return fail(tr('manual.error.brand_name'), brandName);
+            if (brandSelect.value === '__new' && brandName.value.trim() === '') return fail(tr('manual.error.brand_name'), brandName);
             manualLock(true);
             document.getElementById('manual-progress-text').textContent = tr('manual.saving', name.value.trim());
             let message;
             try {
-                let slug = brand.value;
+                let slug = brandSelect.value;
                 if (slug === '__new') {
                     const made = await send('brand', new URLSearchParams({ name: brandName.value.trim() }));
                     if (!made.data.ok) throw new Error(made.data.error);

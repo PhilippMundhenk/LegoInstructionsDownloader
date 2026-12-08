@@ -8,7 +8,7 @@ const file = (name, buffer, mimeType) => ({ name, mimeType, buffer });
 
 async function openManual(page) {
   await page.locator('#add-open').click();
-  await page.locator('#manual-open').click();
+  await page.locator('.brand-chip[data-brand="custom"]').click();
   await expect(page.locator('#manual-form')).toBeVisible();
   await expect(page.locator('#add-form')).toBeHidden();
   await expect(page.locator('#manual-name')).toBeFocused();
@@ -44,13 +44,13 @@ test('a Nanoblock set with a PDF and booklet photos, then the brand filter', asy
   await expect(page.locator('#cards > .card:visible .card-title')).toHaveText('Cute Pug');
 });
 
-test('a new brand, a number made from the name, and Back', async ({ page }) => {
+test('a new brand, a number made from the name, and back to LEGO', async ({ page }) => {
   await page.goto('/');
   await openManual(page);
-  await page.locator('#manual-back').click();
+  await page.locator('.brand-chip[data-brand="lego"]').click();
   await expect(page.locator('#add-form')).toBeVisible();
   await expect(page.locator('#add-number')).toBeFocused();
-  await page.locator('#manual-open').click();
+  await page.locator('.brand-chip[data-brand="custom"]').click();
   await page.locator('#manual-brand').selectOption('__new');
   await expect(page.locator('#manual-brand-name')).toBeFocused();
   await page.locator('#manual-name').fill('Garden Shed');
@@ -64,7 +64,7 @@ test('a new brand, a number made from the name, and Back', async ({ page }) => {
   await expect(card.locator('.instructions-empty')).toBeVisible();
   // the new brand is offered next time
   await page.locator('#add-open').click();
-  await page.locator('#manual-open').click();
+  await page.locator('.brand-chip[data-brand="custom"]').click();
   await expect(page.locator('#manual-brand option[value="acme-bricks"]')).toHaveText('Acme Bricks');
 });
 
@@ -112,10 +112,13 @@ test('refusals and failures keep the form with a plain message', async ({ page }
 test.describe('simple mode', () => {
   test.use({ mode: 'simple' });
 
-  test('offers no adding by hand', async ({ page }) => {
+  test('adding by hand works for a child, without making brands', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#add-open').click();
-    await expect(page.locator('#manual-open')).toHaveCount(0);
-    await expect(page.locator('#manual-form')).toHaveCount(0);
+    await openManual(page);
+    await expect(page.locator('select#manual-brand')).toHaveCount(0);
+    await page.locator('#manual-name').fill('Paper Boat');
+    await page.locator('#manual-files').setInputFiles(file('book.pdf', PDF, 'application/pdf'));
+    await reloadedBy(page, () => page.locator('#manual-submit').click());
+    await expect(page.locator('.card[data-brand="custom"] .card-title')).toHaveText('Paper Boat');
   });
 });

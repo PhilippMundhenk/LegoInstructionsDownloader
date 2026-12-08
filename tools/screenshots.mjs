@@ -88,7 +88,7 @@ const SCREENS = [
     await advanced(page);
     await page.reload();
     await page.locator('#add-open').click();
-    await page.locator('#manual-open').click();
+    await page.locator('.brand-chip[data-brand="nanoblock"]').click();
     await page.locator('#manual-brand').selectOption('nanoblock');
     await page.locator('#manual-name').fill('Sample Bird');
   }],
