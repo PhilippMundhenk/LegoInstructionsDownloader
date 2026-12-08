@@ -170,18 +170,6 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
     await page.locator('.build-card .build-missing summary').first().click();
   }],
-  // the MOCs from Rebrickable (#144): the worker fetches them from the simulated API after the first visit
-  ['build-mocs', 'desktop', async (page) => {
-    for (let i = 0; i < 60; i++) {
-      await page.goto(BASE + '/build.php?missing=20&color=any&min=0');
-      if (await page.locator('#rebrickable-progress').count() === 0 && await page.locator('.build-card--moc').count() > 0) break;
-      await page.waitForTimeout(1000);
-    }
-    await page.waitForLoadState('networkidle');
-    await page.locator('#build-rebrickable').scrollIntoViewIfNeeded();
-    const summary = page.locator('.build-card--moc .build-missing summary').first();
-    if (await summary.count() > 0) await summary.click();
-  }],
   ['missing', 'desktop', async (page) => {
     await page.goto(BASE + '/missing.php');
     await page.waitForLoadState('networkidle');

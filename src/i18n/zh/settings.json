@@ -44,9 +44,9 @@
   "settings.pin_format": "PIN 为 4 到 12 位数字。",
   "settings.on": "开",
   "settings.off": "关",
-  "settings.section.rebrickable": "Rebrickable（MOC）",
+  "settings.section.rebrickable": "Rebrickable（零件编号）",
   "settings.rebrickable.api_key": "你的 Rebrickable API 密钥",
-  "settings.rebrickable.api_key.help": "可选。使用 rebrickable.com（你账户的 API 页面）的免费密钥后，“拼装”标签页会显示可以用你的套装拼出的 MOC。密钥只保存在 config.json 中，不会再显示、记录到日志或放入备份。清空即可关闭 MOC。",
+  "settings.rebrickable.api_key.help": "可选。使用 rebrickable.com（你账户的 API 页面）的免费密钥，Studstash 会查询 BrickLink 零件编号，每次少量。绝不会从 Rebrickable 获取 MOC。仅保存在 config.json 中，不再显示，不写入日志或备份。清空即可关闭查询。",
   "settings.rebrickable.base_url": "Rebrickable 的地址",
   "settings.key_saved": "已保存一个密钥（以 %s 结尾）。输入新密钥即可替换。",
   "settings.key_none": "未保存密钥。"

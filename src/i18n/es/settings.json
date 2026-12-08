@@ -44,9 +44,9 @@
   "settings.pin_format": "Un PIN tiene de 4 a 12 cifras.",
   "settings.on": "Activado",
   "settings.off": "Desactivado",
-  "settings.section.rebrickable": "Rebrickable (MOCs)",
+  "settings.section.rebrickable": "Rebrickable (números de pieza)",
   "settings.rebrickable.api_key": "Tu clave de la API de Rebrickable",
-  "settings.rebrickable.api_key.help": "Opcional. Con una clave gratuita de rebrickable.com (página API de tu cuenta), la pestaña Construir muestra los MOCs que se construyen con tus sets. Solo se guarda en config.json y nunca se vuelve a mostrar, registrar ni copiar en las copias de seguridad. Vacíala para desactivar los MOCs.",
+  "settings.rebrickable.api_key.help": "Opcional. Con una clave gratuita de rebrickable.com (página API de tu cuenta), Studstash busca números de pieza de BrickLink, unos pocos cada vez. Nunca se obtienen MOC de Rebrickable. Se guarda solo en config.json, no se vuelve a mostrar, registrar ni incluir en copias de seguridad. Vacíala para desactivar las búsquedas.",
   "settings.rebrickable.base_url": "Dirección de Rebrickable",
   "settings.key_saved": "Hay una clave guardada (termina en %s). Escribe una nueva para reemplazarla.",
   "settings.key_none": "No hay ninguna clave guardada."

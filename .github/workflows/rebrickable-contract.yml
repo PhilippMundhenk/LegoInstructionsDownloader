@@ -1,7 +1,8 @@
 name: Rebrickable API contract
 
-# Checks every week that Rebrickable's API still answers the call of the Build tab's MOCs (the
-# alternates of a set, #144/#178; MOC parts lists are not used) in the shape Studstash reads, with a dedicated CI key in the repository secret
+# Checks every week that Rebrickable's API still answers the part lookups of Studstash (a batched
+# `part_nums=` call and a wrong key, #194; never a MOC endpoint: their terms forbid automating MOC data)
+# in the shape Studstash reads, with a dedicated CI key in the repository secret
 # REBRICKABLE_API_KEY. Without the secret (forks, or not set up) the job says so and passes.
 # The key never appears in the log: it goes into the container as an environment variable only.
 # Opens "Source check failed: Rebrickable API" on a failure and closes it again when green.
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   contract:
-    name: Alternates against the real API
+    name: Part lookups against the real API
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

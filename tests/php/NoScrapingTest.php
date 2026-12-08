@@ -58,4 +58,17 @@ final class NoScrapingTest extends TestCase
             $this->assertStringStartsWith('/api/v3/', $path);
         }
     }
+
+    public function testNothingPrefetchesPicturesAndNoMocDataIsRequested(): void
+    {
+        foreach ($this->files() as $file) {
+            $source = (string) file_get_contents($file);
+            if (!in_array(basename($file), ['part-image.php', 'PartImages.php'], true)) {
+                $this->assertStringNotContainsString('new PartImages(', $source, basename($file) . ' must not fetch pictures in the background (Rebrickable terms 5.2)');
+            }
+            $code = (string) preg_replace('#^\s*(//|\*|/\*).*$#m', '', $source);
+            $this->assertDoesNotMatchRegularExpression('#/alternates/|api/v3/lego/(?:sets|mocs)/#', $code, basename($file) . ' must not request MOC data (Rebrickable terms 5.1)');
+        }
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/src/RebrickableMocs.php');
+    }
 }

@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Studstash;
 
 /**
- * Rebrickable's API v3 with the user's own key (#144): the MOCs that use a set's parts
- * (`lego/sets/{set}/alternates/`; a MOC's parts list is not open to ordinary keys, #178). The key goes in
+ * Rebrickable's API v3 with the user's own key: part lookups only (BrickLink numbers, #142, #162).
+ * Never MOC data: Rebrickable's terms forbid automating it (docs/SOURCES.md, #194). The key goes in
  * the `Authorization: key …` header, never in a URL, a log line or an error message. Rebrickable
  * allows about one request per second: calls are spaced by $intervalMs, and a 429 waits the seconds
- * it names ("Expected available in N seconds") before trying again, at most MAX_WAIT in total.
+ * it names ("Expected available in N seconds"), longer each time it repeats, and ends the call after
+ * MAX_THROTTLED answers or MAX_WAIT seconds in total.
  */
 class RebrickableApi
 {
     /** The longest a 429 is waited out within one call, in seconds; longer waits end the call. */
     public const MAX_WAIT = 120;
+
+    /** 429 answers within one call before it gives up. */
+    public const MAX_THROTTLED = 3;
 
     /** Requests made so far (each page and each retry counts). */
     public int $requests = 0;
@@ -43,34 +47,6 @@ class RebrickableApi
     }
 
     /**
-     * The MOCs built from a set's parts.
-     *
-     * @return array{status: string, rows: list<array{moc: string, name: string, year: string, pieces: int, designer: string, url: string}>, error: string}
-     *   status ok, unauthorized, forbidden, not_found, throttled or error
-     */
-    public function alternates(string $setNum): array
-    {
-        $r = $this->all('/api/v3/lego/sets/' . rawurlencode($setNum) . '/alternates/');
-        $rows = [];
-        foreach ($r['results'] as $m) {
-            $num = (string) ($m['set_num'] ?? '');
-            if (!preg_match(RebrickableMocs::NUM, $num)) {
-                continue;
-            }
-            $url = (string) ($m['moc_url'] ?? '');
-            $rows[] = [
-                'moc' => $num,
-                'name' => Meta::clean((string) ($m['name'] ?? '')),
-                'year' => preg_match('/^\d{4}$/', (string) ($m['year'] ?? '')) ? (string) $m['year'] : '',
-                'pieces' => (int) ($m['num_parts'] ?? 0),
-                'designer' => Meta::clean((string) ($m['designer_name'] ?? '')),
-                'url' => preg_match('#^https://[^\s"<>]+$#', $url) ? $url : '',
-            ];
-        }
-        return ['status' => $r['status'], 'rows' => $rows, 'error' => $r['error']];
-    }
-
-    /**
      * Rebrickable's parts for a BrickLink number (#142): `lego/parts/?bricklink_id=…`.
      *
      * @return array{status: string, parts: list<string>, error: string}
@@ -95,10 +71,19 @@ class RebrickableApi
      */
     public function partsByBricklink(string $bricklink): array
     {
-        [$status, $data, $error] = $this->get($this->baseUrl . '/api/v3/lego/parts/?inc_part_details=1&page_size=20&bricklink_id=' . rawurlencode($bricklink));
+        [$status, $data, $error] = $this->get($this->baseUrl . '/api/v3/lego/parts/?inc_part_details=1&inc_color_details=0&page_size=20&bricklink_id=' . rawurlencode($bricklink));
         if ($status !== 'ok') {
             return ['status' => $status, 'parts' => [], 'error' => $error];
         }
+        return ['status' => 'ok', 'parts' => self::partsWithIds($data), 'error' => ''];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, list<string>> Rebrickable part => its BrickLink numbers
+     */
+    private static function partsWithIds(array $data): array
+    {
         $parts = [];
         foreach ((array) ($data['results'] ?? []) as $row) {
             $num = is_array($row) ? (string) ($row['part_num'] ?? '') : '';
@@ -113,39 +98,31 @@ class RebrickableApi
             }
             $parts[$num] = $ids;
         }
-        return ['status' => 'ok', 'parts' => $parts, 'error' => ''];
+        return $parts;
     }
 
     /**
-     * Every page of a list.
+     * Several parts in one request (#194): `lego/parts/?part_nums=3001,3002`, with the part details whose
+     * `external_ids` give every BrickLink number. Numbers Rebrickable does not know are missing from the answer.
      *
-     * @return array{status: string, results: list<array<string, mixed>>, error: string}
+     * @param list<string> $partNums at most 100
+     * @return array{status: string, parts: array<string, list<string>>, error: string}
      */
-    private function all(string $path): array
+    public function partsByNumbers(array $partNums): array
     {
-        $results = [];
-        $url = $this->baseUrl . $path . '?page_size=1000';
-        for ($pages = 0; $url !== null && $pages < 50; $pages++) {
-            [$status, $data, $error] = $this->get($url);
-            if ($status !== 'ok') {
-                return ['status' => $status, 'results' => [], 'error' => $error];
-            }
-            foreach ((array) ($data['results'] ?? []) as $row) {
-                if (is_array($row)) {
-                    $results[] = $row;
-                }
-            }
-            // "next" is followed on our own base only: its path and query
-            $next = is_string($data['next'] ?? null) ? $data['next'] : '';
-            $url = preg_match('#^https?://[^/]+(/api/v3/[^\s]*)$#', $next, $m) ? $this->baseUrl . $m[1] : null;
+        $partNums = array_values(array_filter(array_slice($partNums, 0, 100), static fn (string $n): bool => preg_match(PartNumbers::NUMBER, $n) === 1));
+        if ($partNums === []) {
+            return ['status' => 'ok', 'parts' => [], 'error' => ''];
         }
-        return ['status' => 'ok', 'results' => $results, 'error' => ''];
+        [$status, $data, $error] = $this->get($this->baseUrl . '/api/v3/lego/parts/?inc_part_details=1&inc_color_details=0&page_size=100&part_nums=' . rawurlencode(implode(',', $partNums)));
+        return $status === 'ok' ? ['status' => 'ok', 'parts' => self::partsWithIds($data), 'error' => ''] : ['status' => $status, 'parts' => [], 'error' => $error];
     }
 
     /** @return array{0: string, 1: array<string, mixed>, 2: string} status, data, error */
     private function get(string $url): array
     {
         $waited = 0;
+        $throttled = 0;
         while (true) {
             $this->pace();
             $this->requests++;
@@ -166,8 +143,8 @@ class RebrickableApi
             $data = json_decode(is_string($body) ? $body : '', true);
             $data = is_array($data) ? $data : [];
             if ($code === 429) {
-                $seconds = preg_match('/available in (\d+) second/', (string) ($data['detail'] ?? ''), $m) ? (int) $m[1] + 1 : 60;
-                if ($waited + $seconds > $this->maxWait) {
+                $seconds = (preg_match('/available in (\d+) second/', (string) ($data['detail'] ?? ''), $m) ? (int) $m[1] + 1 : 60) * (2 ** $throttled);
+                if (++$throttled > self::MAX_THROTTLED || $waited + $seconds > $this->maxWait) {
                     return ['throttled', [], "Rebrickable asks to wait $seconds s"];
                 }
                 $waited += $seconds;

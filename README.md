@@ -72,8 +72,7 @@ more) are planned, see below.
   packs and sets under 30 pieces are left out unless you ask for them. Count only the parts of the sets
   with a tag, or allow substitute parts (other moulds, prints, alternates). Import the parts list of a
   MOC or a third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
-  With your own free Rebrickable API key (section `rebrickable`), the tab also lists the MOCs (fan
-  designs) built from the sets you own, with a link to each MOC on Rebrickable.
+  Studstash never fetches MOC data from Rebrickable (their terms forbid automating it).
 - **Parts from a photo** (opt-in, advanced mode): on a loose minifigure with a photo, *Suggest
   parts from photo* cuts the picture into hair or headgear, head, torso, legs and accessory (boxes you
   can move and resize), sends only those pieces to [Brickognize](https://brickognize.com) when you
@@ -219,7 +218,7 @@ Labels (section `labeler`, or `STUDSTASH_LABELER_<KEY>` variables), off by defau
 | `token` | `""` | The Labeler's access token, if it has one (never in backups) |
 | `printer` | `""` | The id of one of several printers of that Labeler |
 
-MOCs from Rebrickable (section `rebrickable`, or `STUDSTASH_REBRICKABLE_<KEY>` variables), off by default:
+BrickLink part numbers from Rebrickable's API (section `rebrickable`, or `STUDSTASH_REBRICKABLE_<KEY>` variables), off by default; no MOC data is ever requested:
 
 | Key | Default | Purpose |
 |---|---|---|

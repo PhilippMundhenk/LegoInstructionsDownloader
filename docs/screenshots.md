@@ -137,13 +137,6 @@ wanted list; size, sort, tag and substitute options (#144, #104).
 | --- | --- |
 | ![Buildable sets, light](screenshots/build-light.png) | ![Buildable sets, dark](screenshots/build-dark.png) |
 
-MOCs from Rebrickable with the user's own API key (#144, simulated API): designer, link to the MOC,
-a neutral picture (Rebrickable's terms allow no MOC pictures), and the wanted list.
-
-| Light | Dark |
-| --- | --- |
-| ![MOCs from Rebrickable, light](screenshots/build-mocs-light.png) | ![MOCs from Rebrickable, dark](screenshots/build-mocs-dark.png) |
-
 ## Missing parts
 
 Parts marked as missing on a set's page: the incomplete sets with what each misses, and the

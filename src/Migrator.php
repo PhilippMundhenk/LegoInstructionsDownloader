@@ -36,6 +36,11 @@ final class Migrator
             $migrated += $result === true ? 1 : 0;
             $failed += $result === false ? 1 : 0;
         }
+        // Rebrickable's terms forbid automating MOC data (#194): the alternates of earlier versions are deleted
+        if (is_dir("$data/mocs/rebrickable")) {
+            Files::removeTree("$data/mocs/rebrickable");
+            $this->log->line('migrate', 'removed mocs/rebrickable (MOC data from Rebrickable is no longer fetched, #194)');
+        }
         $this->log->line('migrate', "done — $migrated migrated, $failed failed");
         $lock?->release();
         return ['migrated' => $migrated, 'failed' => $failed];

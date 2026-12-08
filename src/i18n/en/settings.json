@@ -44,9 +44,9 @@
   "settings.pin_format": "A PIN has 4 to 12 digits.",
   "settings.on": "On",
   "settings.off": "Off",
-  "settings.section.rebrickable": "Rebrickable (MOCs)",
+  "settings.section.rebrickable": "Rebrickable (part numbers)",
   "settings.rebrickable.api_key": "Your Rebrickable API key",
-  "settings.rebrickable.api_key.help": "Optional. With a free key from rebrickable.com (API page of your account), the Build tab shows the MOCs built from your sets. Stored only in config.json, never shown again, logged or put in backups. Empty it to switch MOCs off.",
+  "settings.rebrickable.api_key.help": "Optional. With a free key from rebrickable.com (API page of your account), Studstash looks up BrickLink part numbers, a few at a time. MOCs are never fetched from Rebrickable. Stored only in config.json, never shown again, logged or put in backups. Empty it to switch lookups off.",
   "settings.rebrickable.base_url": "Address of Rebrickable",
   "settings.key_saved": "A key is saved (ends in %s). Type a new one to replace it.",
   "settings.key_none": "No key saved."

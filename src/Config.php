@@ -50,7 +50,7 @@ final class Config
         // labels for bins and set boxes (#35), off by default: printed through a Labeler
         // (github.com/PhilippMundhenk/labeler) at url, else only as a PDF sheet
         'labeler' => ['enabled' => false, 'url' => '', 'token' => '', 'printer' => ''],
-        // MOCs on the Build tab (#144): the user's own free Rebrickable API key; empty = off.
+        // BrickLink part numbers (#162): the user's own free Rebrickable API key; empty = off. Never MOC data (#194).
         // A secret: never shown again, logged or exported (Secrets)
         'rebrickable' => ['api_key' => '', 'base_url' => 'https://rebrickable.com'],
         // part suggestions from a minifigure photo (#142, docs/adr/0007): off by default; when on, only

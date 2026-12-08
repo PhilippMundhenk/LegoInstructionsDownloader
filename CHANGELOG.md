@@ -12,6 +12,14 @@ All notable changes to this project are documented here. The format follows
   alias of the same image, until version 0.3.0 is released, two minor releases after the first release 0.1.0 (the old name then receives no new versions; this date is corrected here if the version numbers differ). A container
   started from the old name prints a notice in its log.
 
+### Removed
+
+- The MOCs from Rebrickable's API (alternates of owned sets, #144, #178): Rebrickable's terms forbid automating MOC data (§5.1). Their stored data is deleted at start; imported parts lists stay (#194).
+
+### Changed
+
+- BrickLink part-number lookups are batched (`part_nums=`), strictly respect 429 and send the key only in the header (#194).
+
 ### Added
 
 - The catalog downloads Rebrickable's CSV dumps at most once every 24 hours (button, schedule, force), as their terms ask; CI downloads them once a day (#192).
