@@ -150,13 +150,12 @@ final class CatalogUpdaterTest extends TestCase
         $this->assertSame('2026-12-08T10:00:00Z', Meta::read("{$this->dir}/" . Catalog::DIR . '/meta.txt')->get('downloaded'));
         $now += 3600;
         $this->assertSame(23 * 3600, $updater->waitSeconds());
-        foreach ([false, true] as $force) {
-            $r = $updater->refresh($force);
-            $this->assertSame('wait', $r['result'], 'a click or force inside the window does not download');
-            $this->assertFalse($r['ok']);
-            $this->assertSame('2026-12-09T10:00:00Z', $r['next']);
-            $this->assertStringContainsString('2026-12-09 10:00 UTC', $r['error']);
-        }
+        $this->assertSame('current', $updater->refresh()['result'], 'unchanged dumps: no download needed anyway');
+        $r = $updater->refresh(true);
+        $this->assertSame('wait', $r['result'], 'force inside the window does not download');
+        $this->assertFalse($r['ok']);
+        $this->assertSame('2026-12-09T10:00:00Z', $r['next']);
+        $this->assertStringContainsString('2026-12-09 10:00 UTC', $r['error']);
         $this->assertTrue($updater->catalog->available());
         $now += 23 * 3600 - 1;
         $this->assertSame('wait', $updater->refresh(true)['result']);
