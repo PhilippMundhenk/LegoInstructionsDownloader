@@ -14,12 +14,12 @@ final class SettingsPage
      * Keys whose value is a secret (#144): the page never shows it again, only its last four
      * characters; the field starts empty and a new value replaces the old one.
      */
-    public const SECRETS = ['rebrickable.api_key'];
+    public const SECRETS = Secrets::KEYS;
 
     /** The last four characters of a secret, or '' when none is set. */
     public static function tail(string $secret): string
     {
-        return strlen($secret) > 4 ? substr($secret, -4) : '';
+        return Secrets::tail($secret);
     }
 
     /** @param array<string, string> $cookie */
@@ -31,7 +31,7 @@ final class SettingsPage
                 if ("$section.$key" === 'admin.pin') {
                     continue;
                 }
-                $secret = in_array("$section.$key", self::SECRETS, true);
+                $secret = Secrets::isSecret($section, $key);
                 $rows[$section][$key] = [
                     'value' => $secret ? self::tail((string) $config->get($section, $key)) : $config->get($section, $key),
                     'secret' => $secret,

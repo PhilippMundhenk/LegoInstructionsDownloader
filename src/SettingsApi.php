@@ -70,7 +70,7 @@ final class SettingsApi
         }
         // a secret's value is never logged or sent back, only its last four characters (#144)
         $this->log->line('settings', "$section.$key changed");
-        if (in_array("$section.$key", SettingsPage::SECRETS, true)) {
+        if (Secrets::isSecret($section, $key)) {
             return Response::json(200, ['ok' => true, 'value' => '', 'tail' => SettingsPage::tail((string) $parsed)]);
         }
         return Response::json(200, ['ok' => true, 'value' => $parsed]);
