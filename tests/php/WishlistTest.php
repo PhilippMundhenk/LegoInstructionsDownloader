@@ -262,6 +262,7 @@ final class WishlistTest extends TestCase
         $this->assertSame('list', substr((string) $w->create('???')['slug'], 0, 4), 'a name without letters gets a plain slug');
         $this->assertSame('list-2', $w->create('!!!')['slug']);
         $this->assertFalse($w->create('  ')['ok']);
+        $this->assertSame('gruesse-aus-cafe', $w->create('Grüße aus Café')['slug']);
         $this->assertFalse($w->create('sam\'s <b>birthday</b>')['ok'], 'two lists with one name would confuse');
         $this->assertFalse($w->create('wishlist')['ok'], 'the first list is called Wishlist until renamed');
         $christmas = $w->create('Christmas')['slug'] ?? $this->fail();
@@ -404,7 +405,7 @@ final class WishlistTest extends TestCase
         $this->assertStringNotContainsString('id="wish-simple"', $simple);
         $this->assertStringNotContainsString('wish-got', $simple, 'no buttons that change the collection in simple mode');
         $this->assertStringNotContainsString('wish-remove', $simple);
-        $this->assertStringContainsString('href="wishlist-share.php"', $simple);
+        $this->assertStringContainsString('href="wishlist-share.php?list=default"', $simple);
         $this->assertStringContainsString('<script src="js/wishlist.js?v=7"></script>', $simple);
         $advanced = $this->render(self::ADMIN);
         $this->assertSame(1, substr_count($advanced, 'class="btn btn-primary wish-got"'), 'not for the one that is downloading');

@@ -91,7 +91,7 @@ final class Wishlist
         $out = [];
         foreach (@file($this->listsFile(), FILE_IGNORE_NEW_LINES) ?: [] as $line) {
             $cols = explode("\t", $line);
-            if (self::validSlug($cols[0]) && !isset($out[$cols[0]])) {
+            if ($cols[0] !== 'slug' && self::validSlug($cols[0]) && !isset($out[$cols[0]])) {
                 $out[$cols[0]] = ['slug' => $cols[0], 'name' => $cols[1] ?? '', 'created' => $cols[2] ?? '', 'count' => count($this->parse("{$this->dataDir}/wishlists/{$cols[0]}.tsv"))];
             }
         }
@@ -119,7 +119,7 @@ final class Wishlist
                 return ['ok' => false, 'error' => "There is a list called $name already", 'slug' => null];
             }
         }
-        $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: ''))), '-');
+        $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtr(mb_strtolower($name), ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'á' => 'a', 'à' => 'a', 'â' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'í' => 'i', 'î' => 'i', 'ó' => 'o', 'ô' => 'o', 'ú' => 'u', 'û' => 'u', 'ñ' => 'n', 'ç' => 'c'])), '-');
         $base = $base === '' ? 'list' : substr($base, 0, 30);
         $taken = array_column($lists, 'slug');
         $slug = $base;
