@@ -107,6 +107,12 @@ final class PageTest extends TestCase
         }
     }
 
+    public function testTimeStampsAsPeopleReadThem(): void
+    {
+        $this->assertSame('2026-12-08 01:31', Page::when('2026-12-08T01:31:30Z'));
+        $this->assertSame('yesterday', Page::when('yesterday'));
+    }
+
     public function testThemeComesFromTheCookie(): void
     {
         $html = $this->render();

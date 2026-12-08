@@ -31,5 +31,7 @@
   "tags.keep": "(unverändert)",
   "tags.no_tag": "Kein Tag",
   "tags.save": "Speichern",
-  "tags.where": "Wähle: %s"
+  "tags.where": "Wähle: %s",
+  "tags.group_label": "Name",
+  "tags.group_help": "Zum Beispiel Ort oder Zustand."
 }

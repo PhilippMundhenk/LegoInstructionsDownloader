@@ -1,6 +1,6 @@
 /* Storage bins (#45). Colours and components from docs/BRANDING.md (tokens in main.css). */
 .bins-find, .bins-suggestion, .bins-mine { margin: 0 0 28px; }
-.bins-find .parts-field { max-width: 480px; margin-bottom: 12px; }
+.bins-find .parts-field { margin-bottom: 12px; }
 
 .bins-suggested { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .bins-suggested li {
@@ -8,10 +8,11 @@
   grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) 120px 96px;
   align-items: center;
   gap: 4px 12px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 .bin-name { font-weight: 600; }
 .bin-rules { color: var(--muted); font-size: 14px; }

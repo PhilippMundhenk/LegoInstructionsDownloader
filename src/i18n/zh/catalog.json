@@ -8,7 +8,7 @@
   "catalog.minifigs": "人仔",
   "catalog.inventory_lines": "清单行数",
   "catalog.schedule": "自动更新",
-  "catalog.schedule_off": "关闭（config.json 中的 catalog.refresh_days）",
+  "catalog.schedule_off": "关闭（可在设置中开启）",
   "catalog.schedule_days": "每 %d 天",
   "catalog.download": "下载目录",
   "catalog.update": "更新目录",

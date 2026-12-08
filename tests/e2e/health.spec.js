@@ -38,8 +38,8 @@ test('the status page shows the facts and the sets with problems', async ({ page
   await expect(facts.locator('[data-field="version"]')).toHaveText('dev');
   await expect(facts.locator('[data-field="folder"]')).toContainText('writable');
   await expect(facts.locator('[data-field="disk"]')).toContainText('sets');
-  await expect(facts.locator('[data-field="catalog"]')).toHaveText('not downloaded');
-  await expect(page.locator('[data-field="backfill"]')).toContainText('not running');
+  await expect(facts.locator('[data-field="catalog"]')).toHaveText('Not downloaded');
+  await expect(page.locator('[data-field="backfill"]')).toContainText('Not running');
   await expect(page.locator('#health-checks li')).toHaveCount(2);
   await expect(page.locator('#health-checks li.err')).toContainText('archive.org 6080: fails (first PDF is not a real file of its kind)');
   await expect(row(page, 'lego/30699', 'no_instructions')).toContainText('No instructions yet.');
@@ -54,7 +54,7 @@ test('repair downloads a broken set again and keeps its name', async ({ page }) 
   await openStatus(page);
   const item = row(page, 'lego/10002', 'broken');
   await item.getByRole('button', { name: 'Download again' }).click();
-  await expect(item.locator('.health-result')).toHaveText('Repaired lego/10002', { timeout: 20000 });
+  await expect(item.locator('.health-result')).toHaveText('Repaired 10002', { timeout: 20000 });
   await expect(item.getByRole('button', { name: 'Download again' })).toBeHidden();
   expect(readFileSync(resolve(DATA, 'sets/lego/10002/6000011.pdf'), 'utf8').startsWith('%PDF')).toBe(true);
   expect(readData('sets/lego/10002/set.txt')).toContain('name: My Name\n');
@@ -127,7 +127,7 @@ test('the backfill button starts it and reports a refusal or a network error', a
   await page.unroute(/action=backfill/);
   await page.route(/action=backfill/, (route) => route.fulfill({ json: { ok: true, started: false } }));
   await button.click();
-  await expect(note).toHaveText('running');
+  await expect(note).toHaveText('Running');
   await page.unroute(/action=backfill/);
   await page.route(/action=backfill/, (route) => route.fulfill({ status: 500, json: { ok: false, error: 'boom' } }));
   await button.click();

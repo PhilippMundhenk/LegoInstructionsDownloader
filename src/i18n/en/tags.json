@@ -31,5 +31,7 @@
   "tags.keep": "(unchanged)",
   "tags.no_tag": "No tag",
   "tags.save": "Save",
-  "tags.where": "Choose the %s"
+  "tags.where": "Choose the %s",
+  "tags.group_label": "Name",
+  "tags.group_help": "For example Location or Status."
 }

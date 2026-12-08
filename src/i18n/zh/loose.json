@@ -27,5 +27,6 @@
   "loose.catalog_parts": "在列出零件之前，按目录中该人仔的零件计算。",
   "loose.note": "备注",
   "loose.edit": "编辑",
-  "loose.save": "保存"
+  "loose.save": "保存",
+  "loose.example": "例如：%s"
 }

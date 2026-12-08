@@ -95,14 +95,6 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
         <?php if ($bins === []): ?>
             <p class="empty"><?= $t('bins.none') ?></p>
         <?php endif; ?>
-        <?php if ($advanced): ?>
-        <form class="corrections-form loose-card" data-action="bin_create">
-            <label class="field"><span class="section-title"><?= $t('bins.name') ?></span><input name="name" required maxlength="100"></label>
-            <label class="field"><span class="section-title"><?= $t('bins.location') ?></span><input name="location" maxlength="100" placeholder="<?= $t('bins.location_example') ?>"></label>
-            <button class="btn btn-primary" type="submit"><?= $t('bins.create') ?></button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <?php endif; ?>
         <?php foreach ($bins as $bin): ?>
         <article class="loose-card bin-card" data-bin="<?= $e($bin['slug']) ?>">
             <header class="loose-card-head">
@@ -151,6 +143,14 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
             <?php endif; ?>
         </article>
         <?php endforeach; ?>
+        <?php if ($advanced): ?>
+        <form class="corrections-form loose-card" data-action="bin_create">
+            <label class="field"><span class="section-title"><?= $t('bins.name') ?></span><input name="name" required maxlength="100"></label>
+            <div class="field"><label class="section-title" for="bin-location"><?= $t('bins.location') ?></label><input id="bin-location" name="location" maxlength="100" aria-describedby="bin-location-help"><span id="bin-location-help" class="hint"><?= $t('loose.example', [$i18n->t('bins.location_example')]) ?></span></div>
+            <button class="btn btn-primary" type="submit"><?= $t('bins.create') ?></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <?php endif; ?>
     </section>
     </div>
 <?php endif; ?>

@@ -163,6 +163,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Lists and words follow docs/UX.md (#157): set pictures in a 3:2 plate with a thin margin (less white around small
+  pictures), quantities read ×N, the suggested bins use the row style of every other list, forms that add something come
+  after the list (wishlist, lots, bins, figures), visible labels and help text instead of placeholders (tags, lots,
+  bins, import), minifigure numbers only as a tooltip, catalog times as 2026-12-08 01:31, plain words for the
+  automatic catalog update.
 - Every page starts the same way (#157): title, one sentence what it is for, then the filter bar, at one page width; the
   sets page gains its title and intro, the parts area shows the tag filter in the filter bar after the intro, the log is
   a page of the app (*View log*), and the status, import and backup pages no longer use a monospace font.

@@ -40,7 +40,7 @@ final class CatalogPageTest extends TestCase
         $html = $this->render([], 'en', [Mode::COOKIE => 'advanced']);
         $this->assertStringContainsString('<dd data-field="downloaded">Not downloaded yet</dd>', $html);
         $this->assertStringContainsString('>Download catalog</button>', $html);
-        $this->assertStringContainsString('Off (catalog.refresh_days in config.json)', $html);
+        $this->assertStringContainsString('Off (can be switched on in the settings)', $html);
         $this->assertStringContainsString('href="https://rebrickable.com/"', $html);
         $this->assertStringContainsString('<script src="js/catalog.js?v=7"></script>', $html);
         $this->assertStringContainsString('<link rel="stylesheet" href="css/catalog.css?v=7">', $html);
@@ -57,7 +57,7 @@ final class CatalogPageTest extends TestCase
         $dir = $this->installCatalog();
         file_put_contents("$dir/meta.txt", "rows_inventory_parts: 1576250\n", FILE_APPEND);
         $html = $this->render(['STUDSTASH_CATALOG_REFRESH_DAYS' => '7'], 'de', [Mode::COOKIE => 'advanced']);
-        $this->assertStringContainsString('<dd data-field="downloaded">' . self::CATALOG_DATE . '</dd>', $html);
+        $this->assertStringContainsString('<dd data-field="downloaded">2026-12-05 07:12</dd>', $html);
         $this->assertStringContainsString("<dd data-field=\"inventory_parts\">1\u{202F}576\u{202F}250</dd>", $html);
         $this->assertStringContainsString('Alle 7 Tage', $html);
         $this->assertStringContainsString('>Katalog aktualisieren</button>', $html);

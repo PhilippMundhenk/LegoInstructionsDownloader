@@ -30,7 +30,7 @@
         const data = await post('repair', 'set_id=' + encodeURIComponent(id));
         if (data.ok) {
           result.classList.add('ok');
-          result.textContent = tr('health.repaired', id);
+          result.textContent = tr('health.repaired', id.split('/').pop());  // the set number, not the internal id (#157)
           button.hidden = true;
         } else {
           result.classList.add('err');

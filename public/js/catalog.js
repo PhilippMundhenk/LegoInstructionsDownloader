@@ -24,7 +24,8 @@
         const set = (field, value) => {
             facts.querySelector('[data-field="' + field + '"]').textContent = value;
         };
-        set('downloaded', s.downloaded || tr('catalog.never'));
+        // the time stamp as people read it, like the page itself (Page::when, #157)
+        set('downloaded', s.downloaded ? String(s.downloaded).replace(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}).*$/, '$1 $2') : tr('catalog.never'));
         for (const field of ['sets', 'parts', 'minifigs', 'inventory_parts']) {
             set(field, number.format(s.rows[field]));
         }

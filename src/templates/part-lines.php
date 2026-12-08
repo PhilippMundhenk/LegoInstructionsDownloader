@@ -24,7 +24,7 @@
         <?php else: ?>
             <span class="part-line-img part-line-img--none" aria-hidden="true"></span>
         <?php endif; ?>
-        <span class="correction-qty"><?= $signed && $row['quantity'] > 0 ? '+' : '' ?><?= (int) $row['quantity'] ?></span>
+        <span class="correction-qty<?= $signed ? '' : ' correction-qty--count' ?>"><?= $signed && $row['quantity'] > 0 ? '+' : '' ?><?= (int) $row['quantity'] ?></span>
         <span class="part-num"><?= $e($row['part']) ?></span>
         <span class="part-line-name"><?= $e($name) ?><?php if ($name === '' && $catalogReady): ?><span class="part-line-unknown"><?= $t('picker.unknown') ?></span><?php endif; ?></span>
         <span class="part-color"><?php if ($color !== null): ?><span class="swatch" data-rgb="<?= $e($color['rgb'] ?? '') ?>"></span><?php endif; ?><?= $e($color['name'] ?? ($row['color'] === '-' ? '' : $row['color'])) ?><?= ($row['spare'] ?? false) ? ' · ' . $t('setpage.spare') : '' ?></span>

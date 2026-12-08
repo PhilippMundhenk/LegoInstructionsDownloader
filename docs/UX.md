@@ -16,6 +16,9 @@ then the content. Same spacing and widths on every page.
 The filter/action bar keeps its order everywhere: search (widest) · filters · sort · primary action
 on the right. Filters live in the address (GET), so a reload or a shared link shows the same view.
 
+Content first: forms that add something (a tag group, a wish, a list, a lot, a bin, a figure) come
+after the things they add to.
+
 ## 2. Navigation
 
 - Top bar on wide screens, the side drawer (menu button) everywhere else, current page marked (#125).
@@ -27,8 +30,12 @@ on the right. Filters live in the address (GET), so a reload or a shared link sh
 
 - One component per kind of thing: set card, part row, minifigure row, MOC card. Do not invent a
   new layout for the same kind of thing on another page.
-- Rows use one grid: picture · quantity · number · name (wraps in its column) · colour · note ·
-  actions. Actions are always right-aligned and vertically centred.
+- Parts have two row components, each used for one job:
+  - the *part row* of lists (library, missing, bins, minifigures, Build): picture · number and name
+    (wraps) · colour · where from, the quantity right;
+  - the *part line* of lists you edit (lots, figures, corrections): one grid of picture · quantity ·
+    number · name (wraps in its column) · colour · note · actions.
+  Actions are always right-aligned and vertically centred.
 - Badges (brand, incomplete, sold, loose) have one style; they never cover the picture.
 - Cards in a row have the same height; long names wrap, they do not stretch the card.
 
