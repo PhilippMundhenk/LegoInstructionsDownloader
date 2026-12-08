@@ -100,6 +100,19 @@ const SCREENS = [
     await page.locator('#add-submit').click();
     await page.locator('#add-dialog[aria-busy="true"]').waitFor();
   }],
+  // several numbers go through the download queue (#116): each set's progress in the dialog
+  ['add-queue', 'phone', async (page) => {
+    const jobs = { 'lego/10020': 'a', 'lego/10021': 'b', 'lego/10022': 'c' };
+    await page.route('**/api.php?action=download', (route) => route.fulfill({ json: { ok: true, queued: true, jobs } }));
+    const job = (set, state, phase, done, total) => ({ set, state, phase, done, total, attempts: 0, next_at: 0, error: '', result: state === 'done' ? 'ok' : '' });
+    await page.route(/api\.php\?action=queue$/, (route) => route.fulfill({ json: { ok: true, running: true, counts: {}, jobs: [
+      job('lego/10020', 'done', 'storing', 4, 4), job('lego/10021', 'running', 'files', 2, 5), job('lego/10022', 'queued', '', 0, 0),
+    ] } }));
+    await page.locator('#add-open').click();
+    await page.locator('#add-number').fill('10020 10021 10022');
+    await page.locator('#add-submit').click();
+    await page.locator('#add-jobs li').nth(2).waitFor();
+  }],
   ['parts', 'desktop', async (page) => {
     await page.goto(BASE + '/parts.php');
     await page.waitForLoadState('networkidle');
@@ -142,6 +155,12 @@ const SCREENS = [
     await page.goto(BASE + '/bins.php');
     await page.locator('#bins-find').fill('plate');
     await page.waitForLoadState('networkidle');
+  }],
+  // the suggested bins and your own bins below the finder (#45, #129)
+  ['bins-suggested', 'desktop', async (page) => {
+    await page.goto(BASE + '/bins.php');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.bins-suggestion').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   }],
   ['build', 'desktop', async (page) => {
     await page.goto(BASE + '/build.php?missing=5&color=any&min=0');
