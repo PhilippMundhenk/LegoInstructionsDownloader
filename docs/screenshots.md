@@ -45,6 +45,13 @@ download runs, the dialog shows what is happening and the page behind it is lock
 | ![The add dialog on a phone](screenshots/add-light.png) | ![The add dialog while downloading](screenshots/add-busy-light.png) |
 | ![The add dialog on a phone, dark](screenshots/add-dark.png) | ![The add dialog while downloading, dark](screenshots/add-busy-dark.png) |
 
+Several numbers at once go through the download queue; the dialog lists each set with what it is
+doing until all are finished (#116).
+
+| Light | Dark |
+| --- | --- |
+| ![Several sets in the add dialog](screenshots/add-queue-light.png) | ![Several sets in the add dialog, dark](screenshots/add-queue-dark.png) |
+
 ## Parts
 
 The parts of all owned sets, per part and colour, with picture, colour, the sets they come from and
@@ -108,6 +115,7 @@ pieces per bin, and your own bins with what goes in them.
 | Light | Dark |
 | --- | --- |
 | ![Bins, light](screenshots/bins-light.png) | ![Bins, dark](screenshots/bins-dark.png) |
+| ![Suggested and own bins, light](screenshots/bins-suggested-light.png) | ![Suggested and own bins, dark](screenshots/bins-suggested-dark.png) |
 
 ## What can I build?
 
