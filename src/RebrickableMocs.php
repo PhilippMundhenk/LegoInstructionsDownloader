@@ -140,7 +140,8 @@ final class RebrickableMocs
                 break;
             }
             $r = $this->api->alternates($set);
-            if ($r['status'] !== 'ok' && $r['status'] !== 'not_found') {
+            // not found or not shared: an empty list, not asked again
+            if (!in_array($r['status'], ['ok', 'not_found', 'forbidden'], true)) {
                 [$error, $message] = [$r['status'], $r['error']];
                 break;
             }
@@ -159,7 +160,8 @@ final class RebrickableMocs
                 break;
             }
             $r = $this->api->mocParts($moc);
-            if ($r['status'] !== 'ok' && $r['status'] !== 'not_found') {
+            // not found or not shared: an empty list, not asked again
+            if (!in_array($r['status'], ['ok', 'not_found', 'forbidden'], true)) {
                 [$error, $message] = [$r['status'], $r['error']];
                 break;
             }

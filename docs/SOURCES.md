@@ -161,7 +161,8 @@ already complete is not looked up again unless the user asks.
   description; both answer 401 without a key.
 - Run by the queue worker while no set download waits, a few lists at a time, at most one request
   per 1.1 s; a 429 waits the seconds it names ("Expected available in N seconds"). A refused key
-  (401) stops for an hour (at once again with a new key). A set's MOC list is fetched again after
+  (401) stops for an hour (at once again with a new key). A list Rebrickable does not share with a
+  valid key (403, seen for some MOCs' parts in the first contract run) is kept as an empty list. A set's MOC list is fetched again after
   30 days, a MOC's parts once. Stored as text files in `mocs/rebrickable/` (alternates, parts,
   `index.tsv`, `state.txt`).
 - **Terms** (Terms of Service §5–6, read 2026-12-08 from an archived copy; the live page is behind a

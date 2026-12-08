@@ -44,13 +44,23 @@ if ($alt['status'] === 'ok') {
 }
 $check('31099-1', 'lego/sets/{set}/alternates/ lists MOCs with name, size, designer and page', $problems);
 
-$moc = $alt['rows'][0]['moc'] ?? '';
-$parts = $moc === '' ? ['status' => 'skipped', 'rows' => [], 'error' => 'no MOC from the first call'] : $api->mocParts($moc);
-$problems = $parts['status'] === 'ok' ? [] : ["status {$parts['status']}: {$parts['error']}"];
-if ($parts['status'] === 'ok' && count($parts['rows']) < 1) {
-    $problems[] = 'no parts with part_num, color id and quantity';
+// some MOCs' lists are not shared (403, e.g. premium MOCs): the first of up to five that answers
+$problems = [];
+$moc = '';
+foreach (array_slice(array_column($alt['rows'], 'moc'), 0, 5) as $num) {
+    $parts = $api->mocParts($num);
+    echo "      $num: {$parts['status']}" . ($parts['error'] !== '' ? " ({$parts['error']})" : '') . ', ' . count($parts['rows']) . " parts\n";
+    if ($parts['status'] === 'ok' && $parts['rows'] !== []) {
+        $moc = $num;
+        $problems = [];
+        break;
+    }
+    $problems[] = "$num: status {$parts['status']}" . ($parts['error'] !== '' ? ": {$parts['error']}" : ', no parts');
+    if ($parts['status'] === 'unauthorized') {
+        break;
+    }
 }
-$check($moc !== '' ? $moc : 'MOC', 'lego/mocs/{moc}/parts/ lists the parts of a MOC', $problems);
+$check($moc !== '' ? $moc : 'MOC', 'lego/mocs/{moc}/parts/ lists the parts of a MOC (one of the first five)', $moc !== '' ? [] : ($problems ?: ['no MOC from the first call']));
 
 // a wrong key must be refused, not answered
 $wrong = (new RebrickableApi($base, 'studstash-contract-check-wrong-key', 1500))->alternates('31099-1');
