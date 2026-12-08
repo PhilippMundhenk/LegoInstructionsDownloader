@@ -38,5 +38,11 @@
   "add.search_no_catalog": "Searching by name needs the catalog, which is not downloaded yet. Type the number on the box instead.",
   "add.search_year": "Year",
   "add.search_all_years": "All years",
-  "add.queue_working": "Downloading %d sets one after the other. Keep this window open."
+  "add.queue_working": "Downloading %d sets one after the other. Keep this window open.",
+  "add.brand": "Which brand?",
+  "add.brand_hint_one": "Automatic download for %s. For other brands you add the booklet yourself.",
+  "add.brand_hint_two": "Automatic download for %s and %s. For other brands you add the booklet yourself.",
+  "add.label_cobi": "COBI set number",
+  "add.hint_cobi": "It is on the box, for example 2149. Searching by name works for LEGO only.",
+  "add.error.name_lego_only": "Searching by name works for LEGO only. Choose LEGO, or type the number from the box."
 }

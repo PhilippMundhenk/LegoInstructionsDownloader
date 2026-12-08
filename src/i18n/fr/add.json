@@ -38,5 +38,11 @@
   "add.search_no_catalog": "La recherche par nom a besoin du catalogue, qui n'est pas encore téléchargé. Tape plutôt le numéro sur la boîte.",
   "add.search_year": "Année",
   "add.search_all_years": "Toutes les années",
-  "add.queue_working": "Téléchargement de %d sets l'un après l'autre. Laissez cette fenêtre ouverte."
+  "add.queue_working": "Téléchargement de %d sets l'un après l'autre. Laissez cette fenêtre ouverte.",
+  "add.brand": "Quelle marque ?",
+  "add.brand_hint_one": "Téléchargement automatique pour %s. Pour les autres marques, tu ajoutes la notice toi-même.",
+  "add.brand_hint_two": "Téléchargement automatique pour %s et %s. Pour les autres marques, tu ajoutes la notice toi-même.",
+  "add.label_cobi": "Numéro du set COBI",
+  "add.hint_cobi": "Il est sur la boîte, par exemple 2149. La recherche par nom ne marche que pour LEGO.",
+  "add.error.name_lego_only": "La recherche par nom ne marche que pour LEGO. Choisis LEGO ou tape le numéro de la boîte."
 }
