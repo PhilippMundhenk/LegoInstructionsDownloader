@@ -6,10 +6,25 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname);
 export const RUN = resolve(root, 'test-results/e2e-run');
 export const PORT = 8864;
+// a name that is not localhost: browsers treat only localhost and https as secure contexts (#196)
+export const INSECURE_HOST = 'studstash.test';
 export const SIM_PORT = 8865;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // two projects against the same server: localhost (a secure context) and, for tests/e2e/insecure.spec.js,
+  // plain http on a non-localhost name that Chromium maps to 127.0.0.1 (--host-resolver-rules), as on a LAN address (#196)
+  projects: [
+    { name: 'localhost', testIgnore: /insecure\.spec\.js/ },
+    {
+      name: 'insecure-origin',
+      testMatch: /insecure\.spec\.js/,
+      use: {
+        baseURL: `http://${INSECURE_HOST}:${PORT}`,
+        launchOptions: { args: [`--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`] },
+      },
+    },
+  ],
   timeout: 30000,
   fullyParallel: false,
   workers: 1, // one data folder per run: every CI shard has its own runner, so its own data folder
