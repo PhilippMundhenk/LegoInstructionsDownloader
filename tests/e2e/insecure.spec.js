@@ -7,6 +7,12 @@ import { resolve } from 'node:path';
 import { test, expect, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT, INSECURE_HOST } from '../../playwright.config.js';
 
+/** A request from inside the page: Playwright's own request client does not use the browser's host mapping. */
+const fetched = (page, url, init = {}) => page.evaluate(async ([u, i]) => {
+  const r = await fetch(u, i);
+  return { status: r.status, type: r.headers.get('content-type'), text: r.headers.get('content-type') === 'application/zip' ? '' : await r.text() };
+}, [url, init]);
+
 const consoleErrors = [];
 test.beforeEach(async ({ page }) => {
   consoleErrors.length = 0;
@@ -47,17 +53,17 @@ test('adds a set, opens its page and the viewer', async ({ page }) => {
 
 test('the parts library, the exports and the backup', async ({ page }) => {
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
-  const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
-  expect((await res.json()).result).toBe('updated');
+  await page.goto('/');
+  const res = await fetched(page, '/api.php?action=catalog_refresh', { method: 'POST', headers: API_HEADERS });
+  expect(JSON.parse(res.text).result).toBe('updated');
   await page.goto('/parts.php');
   await expect(page).toHaveTitle('Parts · Studstash');
   await expect(page.locator('#parts-summary')).toHaveText('6 different parts, 17 pieces');
   await axe(page, 'the parts page on plain http');
-  const csv = await page.request.get('/parts-export.php?format=rebrickable');
-  expect(await csv.text()).toContain('Part,Color,Quantity');
-  const backup = await page.request.get('/backup-download.php');
-  expect(backup.status()).toBe(200);
-  expect(backup.headers()['content-type']).toBe('application/zip');
+  const csv = await fetched(page, '/parts-export.php?format=rebrickable');
+  expect(csv.text).toContain('Part,Color,Quantity');
+  const backup = await fetched(page, '/backup-download.php');
+  expect([backup.status, backup.type]).toEqual([200, 'application/zip']);
   await page.goto('/backup.php');
   await expect(page.locator('main')).toBeVisible();
 });
