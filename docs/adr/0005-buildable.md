@@ -22,11 +22,13 @@ imports.
 set with parts:
 
 ```
-set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;...
+set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;... <TAB> theme_id <TAB> figs
 ```
 
 The latest inventory version, minifigures as their parts, the sets of a multipack added in, spare
-parts left out; the last column adds up each part over its colours for searches in any colour.
+parts left out; the `part=qty` column adds up each part over its colours for searches in any colour;
+`figs` is 1 for a set made of nothing but minifigures (format version 2, #144; an index of version 1
+is rebuilt on the next visit).
 It is built from the index files of ADR 0002, one bucket at a time in two passes (minifigures and
 multipack contents first, then the sets), so memory stays small. It is built with every catalog
 update (in the temporary folder, swapped in with the rest) and, for a catalog downloaded by an
@@ -45,8 +47,14 @@ figures) as a map `part,color => pieces` (or `part => pieces` in any colour). Pe
 2. compare its items one by one (each key appears once per line) and stop at the first item that
    pushes the missing pieces above N.
 
-Most sets fail within their first items, so the time is spent mostly on reading the file. The
-best 60 results are kept (fewest missing, then largest). In any colour, a missing part is named
+Before step 1, sets that are not real builds are left out unless the user asks for them (#144):
+books, gear (key chains, magnets, storage), bulk bricks, supplementary and service packs and
+collectible minifigures (by Rebrickable theme id, and by theme name for the sub-themes of the same
+kind under many parents), minifigure packs (`figs`), and sets under a minimum size (default 30
+pieces). Most sets fail within their first items, so the time is spent mostly on reading the file.
+The best 60 results are kept (fewest missing, then largest; or largest, newest, by name). For those
+60, the owned sets (or loose lots) that supply most of their parts are named: each item takes what
+the house has of it from the owners with the most of that part first. In any colour, a missing part is named
 in the first colour the set uses it in, for its picture and the wanted list.
 
 MOCs (`mocs/<slug>.tsv`, imported from a Rebrickable CSV or BrickLink XML file) are compared the

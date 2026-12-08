@@ -9,9 +9,10 @@ namespace Studstash;
  * <catalog>/build/sets.tsv, one line per set with its latest inventory, the minifigures and the
  * sets of a multipack expanded into their parts, spare parts left out:
  *
- *   set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;...
+ *   set_num <TAB> name <TAB> year <TAB> pieces <TAB> part,color=qty;... <TAB> part=qty;... <TAB> theme_id <TAB> figs
  *
- * The last column adds up each part over its colours, for searches in any colour.
+ * The part=qty column adds up each part over its colours, for searches in any colour; figs is 1 for
+ * a set made of nothing but minifigures (a minifigure pack, #144), so the search can leave it out.
  *
  * It is built from the bucketed index files (ADR 0002), one bucket at a time, so memory stays
  * small: two passes over contents/ (the minifigures and the multipacks' sets first, then the sets).
@@ -20,7 +21,7 @@ namespace Studstash;
 final class BuildIndex
 {
     /** Changes when the format above changes; an index of another version is rebuilt. */
-    public const VERSION = '1';
+    public const VERSION = '2';
 
     public const FILE = 'build/sets.tsv';
 
@@ -111,14 +112,14 @@ final class BuildIndex
         // pass 2: every set's parts; multipacks wait until their sets are known
         $packs = [];
         $count = 0;
-        $write = static function (string $num, array $items) use ($fh, $info, &$count): void {
+        $write = static function (string $num, array $items, bool $figs = false) use ($fh, $info, &$count): void {
             $pieces = array_sum($items);
             if ($pieces <= 0) {
                 return;
             }
             [$list, $byPart] = self::encode($items);
-            [$name, $year] = $info[$num] ?? ['', ''];
-            fwrite($fh, "$num\t" . str_replace("\t", ' ', $name) . "\t$year\t$pieces\t$list\t$byPart\n");
+            [$name, $year, $theme] = $info[$num] ?? ['', '', ''];
+            fwrite($fh, "$num\t" . str_replace("\t", ' ', $name) . "\t$year\t$pieces\t$list\t$byPart\t$theme\t" . ($figs ? '1' : '0') . "\n");
             $count++;
         };
         self::eachBucket($dir, function (array $rows) use ($setOf, $figParts, &$subsets, &$packs, $write): void {
@@ -129,6 +130,7 @@ final class BuildIndex
                 }
                 $items = [];
                 $inside = [];
+                $own = false;
                 foreach ($lines as $f) {
                     $qty = (int) $f[4];
                     if (($f[5] ?? '0') === '1') {
@@ -136,6 +138,7 @@ final class BuildIndex
                     }
                     if ($f[1] === 'part') {
                         $items["{$f[2]},{$f[3]}"] = ($items["{$f[2]},{$f[3]}"] ?? 0) + $qty;
+                        $own = true;
                     } elseif ($f[1] === 'minifig') {
                         foreach ($figParts[$f[2]] ?? [] as $key => $n) {
                             $items[$key] = ($items[$key] ?? 0) + $n * $qty;
@@ -151,7 +154,8 @@ final class BuildIndex
                     $packs[$num] = [$items, $inside];
                     continue;
                 }
-                $write($num, $items);
+                // nothing but minifigures: a minifigure pack (#144)
+                $write($num, $items, !$own);
             }
         });
         foreach ($packs as $num => [$items, $inside]) {
@@ -210,14 +214,14 @@ final class BuildIndex
         }
     }
 
-    /** @return array<string, array{0: string, 1: string}> set number => name, year */
+    /** @return array<string, array{0: string, 1: string, 2: string}> set number => name, year, theme id */
     private static function setInfo(string $dir): array
     {
         $out = [];
         foreach (glob("$dir/index/sets/*.tsv") ?: [] as $file) {
             foreach (@file($file, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
                 $f = explode("\t", $line);
-                $out[$f[0]] = [$f[1] ?? '', $f[2] ?? ''];
+                $out[$f[0]] = [$f[1] ?? '', $f[2] ?? '', $f[3] ?? ''];
             }
         }
         return $out;

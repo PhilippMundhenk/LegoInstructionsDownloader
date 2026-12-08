@@ -51,9 +51,9 @@ final class BuildableTest extends TestCase
             $lines[explode("\t", $line)[0]] = $line;
         }
         // minifigures as their parts, spare parts left out
-        $this->assertSame("6080-1\tOld Castle\t1984\t29\t3001,4=10;3023,0=6;3062b,47=4;4073,14=3;3626c,14=2;973c01,1=2;970c00,0=2\t3001=10;3023=6;3062b=4;4073=3;3626c=2;973c01=2;970c00=2", $lines['6080-1']);
+        $this->assertSame("6080-1\tOld Castle\t1984\t29\t3001,4=10;3023,0=6;3062b,47=4;4073,14=3;3626c,14=2;973c01,1=2;970c00,0=2\t3001=10;3023=6;3062b=4;4073=3;3626c=2;973c01=2;970c00=2\t2\t0", $lines['6080-1']);
         // a multipack holds its sets; the latest inventory version counts
-        $this->assertSame("66001-1\tSample Value Pack\t2021\t15\t3003,4=4;3024,0=8;3003,15=3\t3003=7;3024=8", $lines['66001-1']);
+        $this->assertSame("66001-1\tSample Value Pack\t2021\t15\t3003,4=4;3024,0=8;3003,15=3\t3003=7;3024=8\t1\t0", $lines['66001-1']);
         $this->assertStringStartsWith("31099-1\tPropeller Plane\t2019\t8\t", $lines['31099-1']);
         $this->assertArrayNotHasKey('fig-000001', $lines);
         $this->assertArrayNotHasKey('10006-1', $lines);
@@ -91,25 +91,25 @@ final class BuildableTest extends TestCase
     {
         $this->installCatalog();
         $b = new Buildable($this->dir, new Catalog($this->dir));
-        $this->assertSame(['results' => [], 'checked' => 0, 'seconds' => 0.0, 'cached' => false, 'index' => false], $b->find(self::OWNED, 3, false, []));
+        $this->assertSame(['results' => [], 'checked' => 0, 'skipped' => 0, 'seconds' => 0.0, 'cached' => false, 'index' => false], $b->find(self::OWNED, ['missing' => 3]));
         BuildIndex::ensure(new Catalog($this->dir));
         $owned = ['31099-1', '30640-1', '7696-1'];
-        $r = $b->find(self::OWNED, 3, false, $owned);
+        $r = $b->find(self::OWNED, ['missing' => 3, 'exclude' => $owned]);
         $this->assertSame([false, true, 10], [$r['cached'], $r['index'], $r['checked']]);
-        $this->assertSame([['set_num' => '30699-1', 'name' => 'Hedgehog Habitat', 'year' => '2020', 'pieces' => 2, 'missing' => 2, 'rows' => [['part' => '3001', 'color' => '71', 'quantity' => 2]]]], $r['results']);
-        $this->assertTrue($b->find(self::OWNED, 3, false, $owned)['cached']);
+        $this->assertSame([['set_num' => '30699-1', 'name' => 'Hedgehog Habitat', 'year' => '2020', 'pieces' => 2, 'missing' => 2, 'rows' => [['part' => '3001', 'color' => '71', 'quantity' => 2]], 'sources' => []]], $r['results']);
+        $this->assertTrue($b->find(self::OWNED, ['missing' => 3, 'exclude' => $owned])['cached']);
         // any colour: the part counts in every colour; the set's first colour names it
-        $any = $b->find(self::OWNED, 3, true, $owned)['results'];
+        $any = $b->find(self::OWNED, ['missing' => 3, 'any' => true, 'exclude' => $owned])['results'];
         $this->assertSame(['30699-1' => 0, '10002-1' => 2], array_column($any, 'missing', 'set_num'));
         $this->assertSame([['part' => '3024', 'color' => '0', 'quantity' => 2]], $any[1]['rows']);
         // the owned sets themselves, complete, biggest first
-        $all = $b->find(self::OWNED, 0, true, []);
+        $all = $b->find(self::OWNED, ['missing' => 0, 'any' => true]);
         $this->assertSame(['31099-1', '7696-1', '30640-1', '30699-1'], array_column($all['results'], 'set_num'));
         // old cache files go
         for ($i = 0; $i < 25; $i++) {
             touch("{$this->dir}/cache/buildable/old-$i.json", time() - 1000 + $i);
         }
-        $b->find(self::OWNED, 1, false, []);
+        $b->find(self::OWNED, ['missing' => 1]);
         $this->assertCount(20, glob("{$this->dir}/cache/buildable/*.json") ?: []);
         $this->assertFileDoesNotExist("{$this->dir}/cache/buildable/old-0.json");
     }
@@ -178,9 +178,9 @@ final class BuildableTest extends TestCase
 
     public function testPageExportAndPictures(): void
     {
-        $this->assertSame(['missing' => 3, 'any' => false, 'owned' => false], BuildPage::options([]));
-        $this->assertSame(['missing' => 10, 'any' => true, 'owned' => true], BuildPage::options(['missing' => '10', 'color' => 'any', 'owned' => '1']));
-        $this->assertSame(3, BuildPage::options(['missing' => '7'])['missing']);
+        $this->assertSame(['missing' => 3, 'any' => false, 'owned' => false, 'min' => 30, 'all' => false, 'sort' => 'match'], BuildPage::options([]));
+        $this->assertSame(['missing' => 10, 'any' => true, 'owned' => true, 'min' => 0, 'all' => true, 'sort' => 'size'], BuildPage::options(['missing' => '10', 'color' => 'any', 'owned' => '1', 'min' => '0', 'all' => '1', 'sort' => 'size']));
+        $this->assertSame([3, 30, 'match'], array_values(array_intersect_key(BuildPage::options(['missing' => '7', 'min' => '7', 'sort' => 'x']), ['missing' => 1, 'min' => 1, 'sort' => 1])));
         $library = new Library($this->dir);
         $render = fn (array $get, array $cookie = [Mode::COOKIE => 'advanced'], string $locale = 'en'): string => BuildPage::render(new PartsLibrary($library, new Catalog($this->dir)), $library, new Catalog($this->dir), new I18n($locale), $cookie, $get, '5', new Mode(''));
         $this->assertStringContainsString('Parts lists come from the local catalog.', $render([]));
@@ -193,8 +193,9 @@ final class BuildableTest extends TestCase
         (new Mocs($this->dir))->import("Part,Color,Quantity\n3001,14,3\n", 'tower.csv', '', 'Shop', ['14' => ['name' => 'Yellow']]);
         (new Mocs($this->dir))->import("Part,Color,Quantity\n3001,14,1\n", 'small.csv', '', '', ['14' => ['name' => 'Yellow']]);
         $this->assertSame(['7696-1', '30640-1', '31099-1'], BuildPage::ownedSets($library), 'the sold set does not count');
-        $html = $render([]);
+        $this->assertStringContainsString('No set fits.', $render([]), 'by default sets under 30 pieces are left out');
         $this->assertFileExists($this->dir . '/' . Catalog::DIR . '/' . BuildIndex::FILE, 'the page builds the index of an older catalog');
+        $html = $render(['min' => '0']);
         $this->assertStringContainsString('<a href="build.php" aria-current="page">Build</a>', $html);
         $this->assertStringContainsString('1 sets found among 10.', $html);
         $this->assertMatchesRegularExpression('/\(\d+\.\d s\)/', $html);
@@ -206,21 +207,23 @@ final class BuildableTest extends TestCase
         $this->assertStringContainsString('data-action="moc_delete" data-moc="tower"', $html);
         $this->assertStringContainsString('href="parts-export.php?moc=tower&amp;format=rebrickable&amp;list=build"', $html);
         $this->assertStringContainsString('<span class="build-badge">Complete</span>', $html, 'the small MOC');
-        $html = $render(['missing' => '5', 'color' => 'any', 'owned' => '1'], [], 'de');
-        $this->assertStringContainsString('(gespeichertes Ergebnis)', $render(['missing' => '5', 'color' => 'any', 'owned' => '1'], [], 'de'));
+        $html = $render(['missing' => '5', 'color' => 'any', 'owned' => '1', 'min' => '0'], [], 'de');
+        $this->assertStringContainsString('(gespeichertes Ergebnis)', $render(['missing' => '5', 'color' => 'any', 'owned' => '1', 'min' => '0'], [], 'de'));
+        $this->assertMatchesRegularExpression('/<p class="build-sources">Die meisten Teile aus Set \d+ ×\d+/', $html, 'the owned sets that supply the parts');
+        $this->assertStringContainsString('<option value="0" selected>Jede Größe</option>', $html);
         $this->assertStringContainsString('parts-export.php?set=10002-1&amp;format=bricklink&amp;list=build&amp;color=any', $html);
         $this->assertStringNotContainsString('data-action="moc_import"', $html, 'simple mode');
         $this->assertStringNotContainsString('data-action="moc_delete"', $html);
         $this->assertStringContainsString('<option value="5" selected>Bis zu 5</option>', $html);
         $this->assertStringContainsString('<option value="0">Keine (nur vollständige Sets)</option>', $html);
-        $none = $render(['missing' => '0']);
+        $none = $render(['missing' => '0', 'min' => '0']);
         $this->assertStringContainsString('No set fits.', $none);
 
         // a line the catalog does not know gets an empty picture tile
         $index = $this->dir . '/' . Catalog::DIR . '/' . BuildIndex::FILE;
         file_put_contents($index, "99999-1\tHand made\t2026\t1\t3001,14=1\t3001=1\n", FILE_APPEND);
         touch($index, time() + 5);
-        $this->assertStringContainsString('<span class="build-img part-img--none" aria-hidden="true"></span>', $render(['missing' => '0']));
+        $this->assertStringContainsString('<span class="build-img build-img--none" aria-hidden="true"><svg', $render(['missing' => '0', 'min' => '0']));
         // while another process builds the index, the page says so
         unlink(dirname($index) . '/version.txt');
         $held = Lock::acquire($this->dir, 'build-index');
@@ -243,6 +246,42 @@ final class BuildableTest extends TestCase
         $this->assertSame([200, 'image/png'], [($r = $images->respond(['set' => '6080-1']))->status, $r->contentType]);
         $this->assertSame(404, $images->respond(['set' => '10006-1'])->status, 'no picture in the catalog');
         $this->assertSame(400, $images->respond(['set' => '../x'])->status);
+    }
+
+    public function testRealBuildsOnlySortsAndSources(): void
+    {
+        $dir = $this->installCatalog();
+        $catalog = new Catalog($this->dir);
+        BuildIndex::ensure($catalog);
+        // books, a key chain under gear, a supplementary pack below a town theme, a minifigure pack
+        file_put_contents("$dir/index/themes.tsv", "497\tBooks\t\n501\tGear\t\n503\tKey Chain\t501\n610\tSupplemental\t1\n611\tBricks\t610\n", FILE_APPEND);
+        $line = fn (string $num, string $name, string $year, int $pieces, string $theme, string $figs): string => "$num\t$name\t$year\t$pieces\t3001,14=1;3023,1=" . ($pieces - 1) . "\t3001=1;3023=" . ($pieces - 1) . "\t$theme\t$figs\n";
+        $index = "$dir/" . BuildIndex::FILE;
+        file_put_contents($index, $line('90001-1', 'A Book', '2020', 40, '497', '0') . $line('90002-1', 'Key Chain', '2021', 40, '503', '0')
+            . $line('90003-1', 'Pack of Bricks', '2022', 40, '611', '0') . $line('90004-1', 'Figure Pack', '2023', 40, '1', '1')
+            . $line('90005-1', 'Big Truck', '2019', 50, '1', '0') . $line('90006-1', 'Apple Cart', '2024', 30, '1', '0'), FILE_APPEND);
+        touch($index, time() + 5);
+        $b = new Buildable($this->dir, $catalog);
+        $this->assertSame(['497' => true, '501' => true, '503' => true, '610' => true, '611' => true], $b->skippedThemes());
+        $owned = ['3001,14' => 2, '3023,1' => 60];
+        $sources = ['3001,14' => ['lego/1' => 1, 'lego/2' => 1], '3023,1' => ['lego/1' => 10, '@lot/cup' => 50]];
+        $real = $b->find($owned, ['missing' => 0, 'all' => false, 'min' => 30, 'sources' => $sources]);
+        $this->assertSame(['90005-1', '90006-1'], array_column($real['results'], 'set_num'), 'biggest first, the rest left out');
+        $this->assertSame(4, $real['skipped']);
+        // the lot with most of the plates first; ties by name
+        $this->assertSame([['@lot/cup', 49], ['lego/1', 1]], $real['results'][0]['sources']);
+        $this->assertSame([['@lot/cup', 29], ['lego/1', 1]], $real['results'][1]['sources']);
+        $this->assertSame(['90006-1', '90005-1'], array_column($b->find($owned, ['missing' => 0, 'all' => false, 'min' => 30, 'sort' => 'year'])['results'], 'set_num'));
+        $this->assertSame(['90005-1'], array_column($b->find($owned, ['missing' => 0, 'all' => false, 'min' => 50])['results'], 'set_num'));
+        $all = $b->find($owned, ['missing' => 0, 'min' => 30, 'sort' => 'name']);
+        $this->assertSame(['A Book', 'Apple Cart', 'Big Truck', 'Figure Pack', 'Key Chain', 'Pack of Bricks'], array_column($all['results'], 'name'));
+        $this->assertSame(0, $all['skipped']);
+        $size = $b->find($owned, ['missing' => 0, 'min' => 30, 'sort' => 'size']);
+        $this->assertSame('90005-1', $size['results'][0]['set_num']);
+        // in any colour, a part's owners add up over its colours
+        $any = $b->find($owned + ['3001,4' => 1], ['missing' => 0, 'any' => true, 'all' => false, 'min' => 50, 'sources' => $sources + ['3001,4' => ['lego/3' => 1]]]);
+        $this->assertSame([['@lot/cup', 49], ['lego/1', 1]], $any['results'][0]['sources']);
+        $this->assertSame(['3001,14' => ['lego/1' => 2]], Buildable::owners([['part' => '3001', 'color' => '14', 'sets' => ['lego/1' => 2]], ['part' => '3002', 'color' => '1', 'sets' => []]]));
     }
 
     public function testScheduledBuildsTheIndexOfAnOlderCatalog(): void

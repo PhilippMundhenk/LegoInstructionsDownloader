@@ -17,7 +17,10 @@
 }
 .build-card--complete { border-color: var(--ok); }
 .build-img { display: block; width: 120px; height: 90px; object-fit: contain; border-radius: 8px; background: #FFFFFF; }
+.build-img--none { display: flex; align-items: center; justify-content: center; background: var(--field); border: 1px dashed var(--line); box-sizing: border-box; }
+.build-img--none svg { fill: none; stroke: var(--muted); stroke-width: 2; }
 .build-info { min-width: 0; }
+.build-sources { margin: 4px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .build-name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .build-facts { margin: 2px 0; color: var(--muted); font-size: 14px; }
 .build-badge { margin: 0; font-weight: 600; color: var(--bad); }

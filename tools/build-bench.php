@@ -59,10 +59,10 @@ foreach ($collections as $n => [$owned, $picked]) {
         $b = new Buildable(sys_get_temp_dir() . '/bench-' . getmypid(), $catalog);
         memory_reset_peak_usage();
         $t = microtime(true);
-        $r = $b->find($owned, $max, $ignore, $picked);
+        $r = $b->find($owned, ['missing' => $max, 'any' => $ignore, 'exclude' => $picked]);
         $s = microtime(true) - $t;
         $t = microtime(true);
-        $b->find($owned, $max, $ignore, $picked);
+        $b->find($owned, ['missing' => $max, 'any' => $ignore, 'exclude' => $picked]);
         $row(
             sprintf('%d sets owned (%s pieces, %s part/colour pairs), up to %d missing%s', $n, number_format($pieces), number_format(count($owned)), $max, $ignore ? ', any colour' : ''),
             sprintf('%.2f s, %d found, %.1f MB memory; cached %.1f ms', $s, count($r['results']), (memory_get_peak_usage(true) - $base) / 1e6, (microtime(true) - $t) * 1000),

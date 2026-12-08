@@ -14,7 +14,7 @@ async function withCatalog(page) {
 test('sets that can be built, in any colour, with the sets owned, and their wanted lists', async ({ page }) => {
   await withCatalog(page);
   expect(exists('catalog/rebrickable/build/sets.tsv')).toBe(true);
-  await page.goto('/build.php');
+  await page.goto('/build.php?min=0');
   await expect(page.locator('#build-summary')).toContainText('1 sets found among 10.');
   const card = page.locator('.build-card', { hasText: 'Hedgehog Habitat' });
   await expect(card.locator('.build-badge')).toHaveText('2 missing');
@@ -33,9 +33,27 @@ test('sets that can be built, in any colour, with the sets owned, and their want
   await expect(page.locator('.build-card--complete')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#build-summary')).toContainText('(saved result)');
-  await page.goto('/build.php?missing=0');
-  await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces or any colour.');
+  await expect(page.locator('.build-sources').first()).toContainText(/^Most parts from Set /);
+  await page.goto('/build.php?missing=0&min=0');
+  await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces, any colour or smaller sets.');
   expect((await page.request.get('/parts-export.php?format=bricklink&list=build&set=99999-1')).status()).toBe(404);
+});
+
+test('real builds only by default, size and sort choices, a brick for a missing picture', async ({ page }) => {
+  await withCatalog(page);
+  await page.goto('/build.php');
+  // the sample catalog's sets are all small: none is a real build by default
+  await expect(page.locator('main > .empty')).toHaveText('No set fits. Allow more missing pieces, any colour or smaller sets.');
+  await page.getByLabel('Size').selectOption('0');
+  await page.getByLabel('Sort').selectOption('name');
+  await page.getByLabel('Include books, gear, packs and minifigure packs').check();
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/min=0&sort=name.*all=1/);
+  await expect(page.locator('.build-card')).toHaveCount(1);
+  await page.route('**/part-image.php?set=*', (route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'no picture' }));
+  await page.goto('/build.php?min=0&missing=5&color=any&owned=1&sort=size');
+  await expect(page.locator('.build-img--none svg')).toHaveCount(5);
+  await expect(page.locator('img.build-img')).toHaveCount(0);
 });
 
 test('a MOC from a parts list file, its wanted list, and its removal', async ({ page }) => {
@@ -74,7 +92,7 @@ test.describe('simple mode', () => {
     await page.context().addCookies([{ name: 'studstash_mode', value: 'advanced', url: 'http://127.0.0.1:8864/' }]);
     await withCatalog(page);
     await page.context().clearCookies();
-    await page.goto('/build.php');
+    await page.goto('/build.php?min=0');
     await expect(page.locator('.build-card')).toHaveCount(1);
     await expect(page.locator('form[data-action]')).toHaveCount(0);
     const res = await page.request.post('/parts-api.php?action=moc_delete', { headers: API_HEADERS, form: { moc: 'x' } });
@@ -86,7 +104,7 @@ for (const theme of ['light', 'dark']) {
   test(`build page is accessible: ${theme}`, async ({ page }) => {
     await withCatalog(page);
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto('/build.php?missing=5&color=any');
+    await page.goto('/build.php?missing=5&color=any&min=0');
     await page.locator('.build-missing summary').first().click();
     await axe(page, `build ${theme}`);
   });
