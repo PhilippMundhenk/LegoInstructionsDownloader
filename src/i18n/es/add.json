@@ -7,7 +7,6 @@
   "add.cancel": "Cancelar",
   "add.close": "Cerrar",
   "add.looking_up": "Buscando %s y descargando sus instrucciones…",
-  "add.looking_up_n": "Set %d de %d: buscando %s…",
   "add.done": "Listo. Abriendo tu colección…",
   "add.added": "Añadido: %s",
   "add.no_instructions": "No se encontraron instrucciones para %s; el set se guarda con su nombre e imagen.",
@@ -38,5 +37,6 @@
   "add.search_none": "No se encontró nada para «%s». Prueba otra palabra o el número de la caja.",
   "add.search_no_catalog": "Buscar por nombre necesita el catálogo, que aún no está descargado. Escribe el número de la caja.",
   "add.search_year": "Año",
-  "add.search_all_years": "Todos los años"
+  "add.search_all_years": "Todos los años",
+  "add.queue_working": "Descargando %d sets uno tras otro. Deja esta ventana abierta."
 }

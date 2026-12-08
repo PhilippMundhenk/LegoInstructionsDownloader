@@ -908,6 +908,11 @@ input.big-input {
   font-weight: 600;
 }
 
+.add-jobs { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.add-jobs:empty { display: none; }
+.add-jobs li[data-state="done"] { color: var(--ok); }
+.add-jobs li[data-state="failed"] { color: var(--bad); }
+
 .add-error:not(:empty) {
   margin-top: 16px;
   padding: 10px 14px;
