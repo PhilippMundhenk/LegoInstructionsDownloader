@@ -60,6 +60,8 @@
     const brandPick = document.getElementById('brand-pick');
     const brandButtons = Array.from(brandPick.querySelectorAll('button'));
     const AUTO_BRANDS = JSON.parse(brandPick.dataset.auto);
+    // the colour chip of each brand (set here: the page's policy does not allow inline styles)
+    for (const b of brandButtons) b.style.setProperty('--chip', 'hsl(' + Number(b.dataset.hue) + ' 65% 45%)');
     const addLabel = document.querySelector('label[for="add-number"]');
     const addHint = document.getElementById('add-hint');
     let brand = 'lego';

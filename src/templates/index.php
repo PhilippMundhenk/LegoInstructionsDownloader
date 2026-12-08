@@ -122,7 +122,7 @@ $autoNames = array_map(static fn (string $slug): string => $brandLabel($slug, $b
     <p id="brand-pick-label" class="field-label"><?= $t('add.brand') ?></p>
     <div id="brand-pick" class="brand-pick" role="group" aria-labelledby="brand-pick-label" data-auto="<?= $e(json_encode($autoBrands)) ?>">
         <?php foreach ($brands as $slug => $name): ?>
-        <button type="button" class="btn brand-chip" data-brand="<?= $e($slug) ?>" aria-pressed="false" style="--chip: hsl(<?= $slug === 'lego' ? 0 : crc32($slug) % 360 ?> 65% 45%)">
+        <button type="button" class="btn brand-chip" data-brand="<?= $e($slug) ?>" aria-pressed="false" data-hue="<?= $slug === 'lego' ? 0 : crc32($slug) % 360 ?>">
             <span class="chip-dot" aria-hidden="true"></span><?= $e($brandLabel($slug, $name)) ?>
         </button>
         <?php endforeach; ?>
