@@ -139,7 +139,7 @@ $themeColors = ['light' => '#2A6FDB', 'dark' => '#1E1E1E'];
 
 <footer class="footer">
     <p class="footer-links">
-        <a href="api.php?action=log"><?= $t('footer.view_log') ?></a>
+        <a href="log.php"><?= $t('footer.view_log') ?></a>
         <span aria-hidden="true">·</span>
         <a href="backup.php"><?= $t('footer.backup') ?></a>
         <span aria-hidden="true">·</span>

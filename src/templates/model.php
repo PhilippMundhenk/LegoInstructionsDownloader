@@ -19,7 +19,7 @@
     <p class="empty"><?= $t($set === null ? 'model.not_found' : 'model.none') ?></p>
 <?php else: ?>
     <p><a href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('model.back') ?></a></p>
-    <h2 class="model-title"><?= $t('model.title', [$set['title']]) ?></h2>
+    <h2 class="page-title"><?= $t('model.title', [$set['title']]) ?></h2>
     <div id="model" class="model-stage" data-src="model-api.php?action=model&amp;id=<?= $e(rawurlencode($set['id'])) ?>" data-colours="model-api.php?action=colours" data-label="<?= $t('model.stage', [$set['title']]) ?>">
         <p id="model-message" class="model-message" role="status"><?= $t('model.loading') ?></p>
     </div>

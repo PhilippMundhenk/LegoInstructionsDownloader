@@ -38,5 +38,7 @@
   "card.no_instructions_found": "No se encontraron instrucciones",
   "card.where_to_look": "Búscalas en:",
   "card.incomplete": "Incompleto: faltan %d",
-  "card.more_booklets": "%d cuadernillos más"
+  "card.more_booklets": "%d cuadernillos más",
+  "sets.title": "Sets",
+  "sets.intro": "Todos los sets de la casa con sus instrucciones. Busca, filtra por etiqueta, abre un set o sus cuadernillos."
 }

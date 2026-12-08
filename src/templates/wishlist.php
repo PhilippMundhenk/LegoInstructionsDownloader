@@ -15,9 +15,9 @@
  * @var \Closure(string, array): string $t
  */
 ?><link rel="stylesheet" href="css/wishlist.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page wish-page" data-list="<?= $e($current) ?>" data-label="<?= $e($label) ?>"<?= $busy ? ' data-busy="1"' : '' ?>>
-    <h2 class="wish-title"><?= $t('wishlist.title') ?></h2>
-    <p class="wish-intro"><?= $t('wishlist.intro') ?></p>
+<main id="main" class="page page--text wish-page" data-list="<?= $e($current) ?>" data-label="<?= $e($label) ?>"<?= $busy ? ' data-busy="1"' : '' ?>>
+    <h2 class="page-title"><?= $t('wishlist.title') ?></h2>
+    <p class="page-intro"><?= $t('wishlist.intro') ?></p>
 
     <nav class="wish-lists" id="wish-lists" aria-label="<?= $t('wishlist.lists_label') ?>">
 <?php foreach ($lists as $l): ?>

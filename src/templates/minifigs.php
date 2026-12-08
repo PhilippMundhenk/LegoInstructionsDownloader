@@ -26,23 +26,19 @@
 <link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/picker.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page minifigs-page">
-    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <h2 class="page-title"><?= $t('parts.title') ?></h2>
     <?php $tab = 'minifigs'; include __DIR__ . '/parts-tabs.php'; ?>
-    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
-    <p class="parts-intro"><?= $t('minifigs.intro') ?></p>
-    <section class="minifigs-how" aria-labelledby="minifigs-how-title">
-        <h3 id="minifigs-how-title"><?= $t('minifigs.how_title') ?></h3>
-        <p><?= $t('minifigs.how_auto') ?></p>
-        <?php if ($advanced): ?><p><?= $t('minifigs.how_add') ?></p><?php endif; ?>
-    </section>
+    <p class="page-intro"><?= $t('minifigs.intro') ?></p>
 <?php if ($figs === []): ?>
+    <?php if ($tagOptions !== []): ?><div class="parts-toolbar page-bar"><?php include __DIR__ . '/parts-tag-filter.php'; ?></div><?php endif; ?>
     <p class="empty"><?= $t('minifigs.empty') ?></p>
 <?php else: ?>
-    <div class="parts-toolbar">
+    <div class="parts-toolbar page-bar">
         <label class="parts-field">
             <span class="section-title"><?= $t('parts.search_label') ?></span>
             <input id="minifigs-search" type="search" placeholder="<?= $t('minifigs.search_placeholder') ?>" autocomplete="off">
         </label>
+        <?php include __DIR__ . '/parts-tag-filter.php'; ?>
         <label class="parts-field">
             <span class="section-title"><?= $t('minifigs.source_label') ?></span>
             <select id="minifigs-source">
@@ -94,6 +90,11 @@
     </ul>
     </div>
 <?php endif; ?>
+    <section class="minifigs-how" aria-labelledby="minifigs-how-title">
+        <h3 id="minifigs-how-title"><?= $t('minifigs.how_title') ?></h3>
+        <p><?= $t('minifigs.how_auto') ?></p>
+        <?php if ($advanced): ?><p><?= $t('minifigs.how_add') ?></p><?php endif; ?>
+    </section>
 <?php if ($advanced || $loose !== []): ?>
     <section id="minifigs-manage" class="minifigs-manage" data-refresh="reload" aria-labelledby="minifigs-manage-title">
         <h3 id="minifigs-manage-title"><?= $t('minifigs.manage_title') ?></h3>

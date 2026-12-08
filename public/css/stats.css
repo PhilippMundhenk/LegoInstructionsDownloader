@@ -1,7 +1,5 @@
 /* The statistics page (#30): stat tiles and bar charts in one hue. Colours from the tokens in main.css. */
-.stats-page { max-width: 860px; }
-.stats-title { margin: 0 0 8px; font-size: 22px; }
-.stats-intro, .stats-note, .stats-muted { color: var(--muted); }
+.stats-note, .stats-muted { color: var(--muted); }
 .stats-note { margin: 6px 0 0; font-size: 14px; }
 .stats-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 24px; }
 .stats-tile { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }

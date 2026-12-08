@@ -20,5 +20,6 @@
   "backup.result": "Se restauraron %d archivos; %d archivos distintos se dejaron como estaban.",
   "backup.failed": "No se pudo restaurar: %s",
   "backup.checking": "Comprobando la copia …",
-  "backup.no_file": "Elige primero el zip de la copia."
+  "backup.no_file": "Elige primero el zip de la copia.",
+  "backup.intro": "Guarda una copia de tu colección en otro lugar y recupérala tras una nueva instalación."
 }

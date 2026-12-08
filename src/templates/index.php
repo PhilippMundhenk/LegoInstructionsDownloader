@@ -22,7 +22,9 @@
  * @var \Closure(string, array): string $t
  */
 ?><main id="main" class="page">
-<div class="toolbar">
+<h2 class="page-title"><?= $t('sets.title') ?></h2>
+<p class="page-intro"><?= $t('sets.intro') ?></p>
+<div class="toolbar page-bar">
     <div class="search-row">
         <label class="visually-hidden" for="search"><?= $t('search.label') ?></label>
         <input id="search" type="search" placeholder="<?= $t('search.placeholder') ?>" autocomplete="off">

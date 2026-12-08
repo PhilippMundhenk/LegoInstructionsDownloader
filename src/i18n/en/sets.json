@@ -38,5 +38,7 @@
   "card.no_instructions_found": "No instructions found",
   "card.where_to_look": "Look for them on:",
   "card.incomplete": "Incomplete: %d missing",
-  "card.more_booklets": "%d more booklets"
+  "card.more_booklets": "%d more booklets",
+  "sets.title": "Sets",
+  "sets.intro": "Every set in the house with its building instructions. Search, filter by tag, open a set or its booklets."
 }

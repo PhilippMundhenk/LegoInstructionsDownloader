@@ -16,12 +16,12 @@ $title = fn (string $label, int $count): string => $i18n->t('stats.bar', [$label
 $chart = fn (array $rows, string $caption, string $blank = ''): string => StatsPage::chart($rows, $e, $n, $title, $blank, $caption);
 $unknown = $stats['unknown'];
 ?><link rel="stylesheet" href="css/stats.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page stats-page">
-    <h2 class="stats-title"><?= $t('stats.title') ?></h2>
+<main id="main" class="page page--text stats-page">
+    <h2 class="page-title"><?= $t('stats.title') ?></h2>
+    <p class="page-intro"><?= $t('stats.intro') ?><?= $stats['sold'] > 0 ? ' ' . $t('stats.sold_note', [$stats['sold']]) : '' ?></p>
 <?php if ($stats['sets'] === 0): ?>
     <p class="empty" id="stats-empty"><?= $t('stats.empty') ?></p>
 <?php else: ?>
-    <p class="stats-intro"><?= $t('stats.intro') ?><?= $stats['sold'] > 0 ? ' ' . $t('stats.sold_note', [$stats['sold']]) : '' ?></p>
     <dl class="stats-tiles" id="stats-tiles">
         <div class="stats-tile"><dt><?= $t('stats.sets') ?></dt><dd data-stat="sets"><?= $n($stats['sets']) ?></dd></div>
         <div class="stats-tile"><dt><?= $t('stats.copies') ?></dt><dd data-stat="copies"><?= $n($stats['copies']) ?></dd></div>

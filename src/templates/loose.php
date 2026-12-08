@@ -25,8 +25,8 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
 <link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/picker.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page loose-page" data-refresh>
-    <h2 class="loose-heading"><?= $t('loose.title') ?></h2>
-    <p class="loose-intro"><?= $t('loose.intro') ?></p>
+    <h2 class="page-title"><?= $t('loose.title') ?></h2>
+    <p class="page-intro"><?= $t('loose.intro') ?></p>
     <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
 
     <section aria-labelledby="lots-title">

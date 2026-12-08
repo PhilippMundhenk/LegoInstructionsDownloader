@@ -16,10 +16,10 @@
  */
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page missing-page">
-    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <h2 class="page-title"><?= $t('parts.title') ?></h2>
     <?php $tab = 'missing'; include __DIR__ . '/parts-tabs.php'; ?>
-    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
-    <p class="parts-intro"><?= $t('missing.intro') ?></p>
+    <p class="page-intro"><?= $t('missing.intro') ?></p>
+    <?php if ($tagOptions !== []): ?><div class="parts-toolbar page-bar"><?php include __DIR__ . '/parts-tag-filter.php'; ?></div><?php endif; ?>
 <?php if ($sets === []): ?>
     <p class="empty"><?= $t('missing.empty') ?></p>
 <?php else: ?>

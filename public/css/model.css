@@ -1,7 +1,5 @@
 /* 3D models (#42): the viewer, the 3D block of the set page and the parts library page.
    Colours and components from docs/BRANDING.md (tokens in main.css). */
-.model-page { max-width: 1100px; }
-.model-title { margin: 0 0 12px; font-size: 22px; }
 
 .model-stage {
   position: relative;
@@ -37,7 +35,7 @@
 .model-upload .field { display: grid; gap: 4px; }
 
 /* ldraw.php */
-.ldraw-page { max-width: 900px; }
+
 .ldraw-block { padding: 16px; margin: 0 0 16px; }
 .ldraw-block .section-title { margin-top: 0; }
 .model-page .form-status, .ldraw-page .form-status { min-height: 1.4em; margin: 0; }

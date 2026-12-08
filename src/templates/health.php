@@ -13,8 +13,9 @@
  * @var \Closure(int): string $size
  */
 ?><link rel="stylesheet" href="css/health.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page health-page">
-    <h2 class="health-title"><?= $t('health.title') ?></h2>
+<main id="main" class="page page--text health-page">
+    <h2 class="page-title"><?= $t('health.title') ?></h2>
+    <p class="page-intro"><?= $t('health.intro') ?></p>
 <?php if ($report === null): ?>
     <p class="empty" id="health-simple"><?= $t('health.simple_only') ?></p>
 <?php else:
@@ -39,7 +40,6 @@
         return $out;
     };
 ?>
-    <p class="health-intro"><?= $t('health.intro') ?></p>
     <p id="health-measured" class="health-note" role="status" data-measuring="<?= $measuring ? '1' : '0' ?>" data-run="<?= $e((string) ($report['run'] ?? '')) ?>">
         <?= $report['measured'] !== null ? $t('statusmeasure.measured', [(string) $report['measured']]) : $t('statusmeasure.none') ?>
         <?= $measuring ? $t('statusmeasure.measuring') : '' ?>
@@ -51,7 +51,7 @@
             <dt><?= $t('health.version') ?></dt>
             <dd data-field="version"><?= $e($report['version']) ?></dd>
             <dt><?= $t('health.folder') ?></dt>
-            <dd data-field="folder"><code><?= $e($data['dir']) ?></code>, <span class="<?= $data['status'] === 'ok' ? 'ok' : 'err' ?>"><?= $t('health.folder_' . $data['status']) ?></span></dd>
+            <dd data-field="folder"><span class="health-path"><?= $e($data['dir']) ?></span>, <span class="<?= $data['status'] === 'ok' ? 'ok' : 'err' ?>"><?= $t('health.folder_' . $data['status']) ?></span></dd>
             <dt><?= $t('health.disk_label') ?></dt>
             <dd data-field="disk"><?= $data['sets'] !== null ? $t('health.sets_count', [$data['sets']]) . ', ' . $t('health.disk', [$size($data['bytes'])]) : $t('statusmeasure.pending') ?><?= $data['free'] !== null && $data['total'] !== null ? ', ' . $t('health.disk_free', [$size($data['free']), $size($data['total'])]) : '' ?></dd>
             <dt><?= $t('health.largest') ?></dt>

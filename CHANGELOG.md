@@ -163,6 +163,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Every page starts the same way (#157): title, one sentence what it is for, then the filter bar, at one page width; the
+  sets page gains its title and intro, the parts area shows the tag filter in the filter bar after the intro, the log is
+  a page of the app (*View log*), and the status, import and backup pages no longer use a monospace font.
 - The Rebrickable credit says where the data comes from (their CSV downloads) instead of calling it a courtesy: footer,
   Catalog page (links to their downloads page) and README (#135). Their terms could not be read automatically and still
   need a human check.

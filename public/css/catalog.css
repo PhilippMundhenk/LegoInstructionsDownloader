@@ -1,9 +1,4 @@
 /* The catalog page. Colours and components from docs/BRANDING.md (tokens in main.css). */
-.catalog-page { max-width: 760px; }
-
-.catalog-heading { margin: 0 0 8px; font-size: 22px; }
-
-.catalog-intro,
 .catalog-hint,
 .catalog-credit { color: var(--muted); line-height: 1.5; }
 

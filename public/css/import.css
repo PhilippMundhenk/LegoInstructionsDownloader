@@ -1,10 +1,7 @@
 /* Import page (#28). Colours and components from docs/BRANDING.md (tokens in main.css). */
-.import-page { max-width: 860px; }
-.import-title { margin: 0 0 8px; font-size: 22px; }
-.import-intro { color: var(--muted); line-height: 1.5; }
 .import-form { display: grid; gap: 8px; margin: 16px 0; }
 .import-file, .import-text, .import-format { padding: 10px; border: 1px solid var(--muted); border-radius: 10px; background: var(--field); color: var(--fg); font: inherit; }
-.import-text { font-family: var(--mono); font-size: 14px; resize: vertical; }
+.import-text { font-variant-numeric: tabular-nums; resize: vertical; }
 .import-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .import-actions .btn { text-decoration: none; }
 .import-result { min-height: 1.5em; margin: 8px 0; font-weight: 600; overflow-wrap: anywhere; }

@@ -1,5 +1,4 @@
 /* One set's page. Colours and components from docs/BRANDING.md (tokens in main.css). */
-.set-page { max-width: 1100px; }
 
 .set-head {
   display: flex;

@@ -103,9 +103,13 @@ test('the language follows the browser, the switcher and the cookie', async ({ b
 
 test('the log view shows the migration and the actions', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.footer a[href="api.php?action=log"]').click();
-  await expect(page.locator('body')).toContainText('lego/30640');
-  const res = await page.request.get('/api.php?action=log');
+  await page.locator('.footer a[href="log.php"]').click();
+  // the log is a page of the app (#157): title, intro, the text in the body font
+  await expect(page.locator('.page-title')).toHaveText('Log');
+  await expect(page.locator('#log-text')).toContainText('lego/30640');
+  expect(await page.locator('#log-text').evaluate((el) => getComputedStyle(el).fontFamily)).not.toContain('monospace');
+  await axe(page, 'log page');
+  const res = await page.request.get(await page.locator('#log-download').getAttribute('href'));
   expect(res.headers()['content-type']).toContain('text/plain');
 });
 

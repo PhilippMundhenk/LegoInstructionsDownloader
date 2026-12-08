@@ -33,6 +33,8 @@ test('parts library: only the parts of the sets with a tag', async ({ page }) =>
   const csv = await (await page.request.get(await page.locator('a', { hasText: 'Rebrickable CSV' }).getAttribute('href'))).text();
   expect(csv.trim().split('\n')).toHaveLength(3);
   await axe(page, 'parts library with a tag');
+  // the search is one more filter of the same form (#157): empty it before going back to all tags
+  await page.locator('#parts-search').fill('');
   await navigatedBy(page, () => tagFilter(page).selectOption(''));
   await expect(rows(page)).toHaveCount(6);
   // a tag nobody carries is ignored

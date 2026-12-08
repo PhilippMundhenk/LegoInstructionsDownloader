@@ -54,7 +54,7 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('https://www.bricklink.com/v2/catalog/catalogitem.page?S=31099-1', $html);
         $this->assertStringContainsString('<option value="en" selected>English</option>', $html);
         $this->assertMatchesRegularExpression('#<script id="i18n" type="application/json">\{"rename.save":"Save".*\}</script>#', $html);
-        $this->assertStringContainsString('<a href="api.php?action=log">View log</a>', $html);
+        $this->assertStringContainsString('<a href="log.php">View log</a>', $html);
         $this->assertStringContainsString('<script src="js/chrome.js?v=42"></script>', $html);
         // the app version for the service worker (#33): the same on every page, and a number
         $this->assertMatchesRegularExpression('/<meta name="app-version" content="\d{9,}">/', $html);

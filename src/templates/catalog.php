@@ -13,9 +13,9 @@
  * @var \Closure(int): string $n
  */
 ?><link rel="stylesheet" href="css/catalog.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page catalog-page">
-    <h2 class="catalog-heading"><?= $t('catalog.title') ?></h2>
-    <p class="catalog-intro"><?= $t('catalog.intro') ?></p>
+<main id="main" class="page page--text catalog-page">
+    <h2 class="page-title"><?= $t('catalog.title') ?></h2>
+    <p class="page-intro"><?= $t('catalog.intro') ?></p>
     <dl class="catalog-facts" id="catalog-facts">
         <dt><?= $t('catalog.downloaded') ?></dt>
         <dd data-field="downloaded"><?= $status['downloaded'] === null ? $t('catalog.never') : $e((string) $status['downloaded']) ?></dd>

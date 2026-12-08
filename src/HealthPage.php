@@ -45,4 +45,18 @@ final class HealthPage
             'size' => BackupPage::size(...),
         ], $i18n, $cookie, $assetVersion, 'status', ['js/health.js'], $i18n->t('health.title'), $mode);
     }
+
+    /**
+     * The log page (#157): the end of the log file in the shared layout, newest at the bottom; the
+     * plain text stays at api.php?action=log.
+     *
+     * @param array<string, string> $cookie
+     */
+    public static function renderLog(Log $log, I18n $i18n, array $cookie, string $assetVersion, Mode $mode): string
+    {
+        return Page::render('log', [
+            'text' => $log->tail(),
+            'assetVersion' => $assetVersion,
+        ], $i18n, $cookie, $assetVersion, 'status', [], $i18n->t('logpage.title'), $mode);
+    }
 }
