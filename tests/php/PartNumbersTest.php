@@ -54,7 +54,7 @@ final class PartNumbersTest extends TestCase
         $this->assertSame(['3001'], $n->lookup('nobody1'), 'a real part replaces none');
         $n->record('973px5', '-', 'api');
         $this->assertSame(['973c01'], $n->lookup('973px5'), 'none never replaces a part');
-        $this->assertStringContainsString("973px5\t973c01\timport\t2026-12-", (string) file_get_contents("{$this->dir}/part-numbers.tsv"));
+        $this->assertStringContainsString("973px5\t973c01\timport\t2026-11-30", (string) file_get_contents("{$this->dir}/part-numbers.tsv"));
     }
 
     public function testSyncThroughTheWantedList(): void
