@@ -41,11 +41,15 @@ $mb = static fn (int $b): string => sprintf('%.1f MB', $b / 1e6);
 $updater = new CatalogUpdater($data, new HttpClient(60), $base, new Log('php://stderr'));
 $t = microtime(true);
 $r = $updater->refresh(true);
-if (!$r['ok']) {
+if ($r['result'] === 'wait') {
+    // Rebrickable allows one download a day (#192): use the catalog of today's earlier run
+    $row('Refresh: download, unpack, index (11 tables)', 'skipped, downloaded less than 24 h ago (Rebrickable terms)');
+} elseif ($r['ok']) {
+    $row('Refresh: download, unpack, index (11 tables)', sprintf('%.1f s', microtime(true) - $t));
+} else {
     fwrite(STDERR, "refresh failed: {$r['error']}\n");
     exit(1);
 }
-$row('Refresh: download, unpack, index (11 tables)', sprintf('%.1f s', microtime(true) - $t));
 $dir = "$data/" . Catalog::DIR;
 memory_reset_peak_usage();
 $t = microtime(true);

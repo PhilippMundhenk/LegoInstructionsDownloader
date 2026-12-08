@@ -57,6 +57,7 @@
             if (data.status) fill(data.status);
             if (data.result === 'updated') show(tr('catalog.updated', data.backfill ? data.backfill.filled : 0), 'ok');
             else if (data.result === 'current') show(tr('catalog.current'), 'ok');
+            else if (data.result === 'wait') show(data.error, 'err');
             else if (data.result === 'busy') show(tr('catalog.busy'), 'err');
             else show(tr('catalog.failed', data.error || res.status), 'err');
         } catch {

@@ -2,15 +2,15 @@ name: Catalog benchmark
 
 # Measures the local catalog on the full Rebrickable dumps (tools/catalog-bench.php); the numbers
 # go into docs/adr/0002-catalog-index.md and docs/adr/0005-buildable.md. Not a gate: the CDN may be slow or refuse a runner.
+#
+# Rebrickable's terms allow automated downloads of the dumps at most once a day (docs/SOURCES.md, #192).
+# So: no pull_request trigger (every push would download), a daily schedule plus manual runs, and the
+# unpacked catalog is cached by date. The first job of a day downloads, the others (the Arm job, a manual
+# re-run) restore the cache; CatalogUpdater itself also refuses a second download within 24 hours.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - src/Catalog*.php
-      - src/Build*.php
-      - tools/catalog-bench.php
-      - tools/build-bench.php
-      - .github/workflows/catalog-bench.yml
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -21,6 +21,7 @@ jobs:
     # x86 like most servers, and Arm like a Raspberry Pi or many small NAS boxes (#22)
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
@@ -30,6 +31,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: PHP (the Arm image may not have it)
         run: command -v php || (sudo apt-get update -q && sudo apt-get install -y -q php-cli)
+      - name: Date of today (the cache key)
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Dumps of today, if already downloaded
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/data
+          key: rebrickable-dumps-${{ steps.day.outputs.day }}
       - name: Benchmark
         run: |
           php -v | head -1

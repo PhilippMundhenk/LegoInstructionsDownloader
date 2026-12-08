@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The catalog downloads Rebrickable's CSV dumps at most once every 24 hours (button, schedule, force), as their terms ask; CI downloads them once a day (#192).
+
 - Part suggestions from a loose minifigure's photo (#142, ADR 0007), opt-in (`photo_parts.enabled`, off by default)
   and in advanced mode: *Suggest parts from photo* cuts the photo into hair or headgear, head, torso, legs and
   accessory (movable, resizable boxes), sends only those pieces to Brickognize after *Send*, keeps the answers of each

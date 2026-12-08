@@ -33,7 +33,7 @@ switch ($argv[1] ?? '') {
         if ($r['ok']) {
             (new CatalogBackfill($library, $updater->catalog, $log))->run();
         }
-        exit($r['ok'] ? 0 : 1);
+        exit($r['ok'] || $r['result'] === 'wait' ? 0 : 1);
     case 'backfill':
         (new CatalogBackfill($library, $updater->catalog, $log))->run($flag);
         break;
