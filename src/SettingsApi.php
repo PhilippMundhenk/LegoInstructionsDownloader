@@ -50,6 +50,7 @@ final class SettingsApi
             is_bool($default) => in_array($value, ['0', '1'], true) ? [true, $value === '1'] : [false, 'Must be on or off'],
             is_int($default) => preg_match('/^[0-9]{1,7}$/', $value) ? [true, (int) $value] : [false, 'Must be a whole number'],
             str_ends_with($key, 'base_url') => preg_match('#^https?://[^\s/]+(/\S*)?$#', $value) ? [true, rtrim($value, '/')] : [false, 'Must be a web address (http:// or https://)'],
+            "$section.$key" === 'rebrickable.api_key' => preg_match('/^[A-Za-z0-9]{0,64}$/', $value) ? [true, $value] : [false, 'An API key has letters and digits only'],
             $key === 'locale' => preg_match('/^[a-z]{2}-[a-z]{2}$/', strtolower($value)) ? [true, strtolower($value)] : [false, 'Must look like de-de or en-us'],
             default => [true, mb_substr($value, 0, 300)],
         };
@@ -67,7 +68,11 @@ final class SettingsApi
         if (!$this->config->set($section, $key, $parsed)) {
             return Response::json(500, ['ok' => false, 'error' => 'Could not write config.json']);
         }
+        // a secret's value is never logged or sent back, only its last four characters (#144)
         $this->log->line('settings', "$section.$key changed");
+        if (in_array("$section.$key", SettingsPage::SECRETS, true)) {
+            return Response::json(200, ['ok' => true, 'value' => '', 'tail' => SettingsPage::tail((string) $parsed)]);
+        }
         return Response::json(200, ['ok' => true, 'value' => $parsed]);
     }
 

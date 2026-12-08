@@ -7,6 +7,7 @@ namespace Studstash\SourceSim;
 require_once __DIR__ . '/LdrawSim.php';
 require_once __DIR__ . '/LabelerSim.php';
 require_once __DIR__ . '/CobiSim.php';
+require_once __DIR__ . '/RebrickableApiSim.php';
 
 /**
  * Imitates the sources of the tests, all on one host under different paths:
@@ -24,6 +25,7 @@ require_once __DIR__ . '/CobiSim.php';
  *  - LDraw's OMR and parts library for the 3D models (#42), see LdrawSim.php.
  *  - a Labeler for the labels (#35), see LabelerSim.php.
  *  - COBI's manuals catalog and manuals (#62), see CobiSim.php.
+ *  - Rebrickable's API for the MOCs of the Build tab (#144), see RebrickableApiSim.php.
  */
 final class Simulator
 {
@@ -70,6 +72,11 @@ final class Simulator
         }
         if ($method !== 'GET' && $method !== 'HEAD') {
             return [405, 'text/plain', 'method not allowed'];
+        }
+        // Rebrickable's API: MOCs and their parts (#144)
+        $api = (new RebrickableApiSim())->handle($uri, $base, $headers);
+        if ($api !== null) {
+            return $api;
         }
         // LDraw: the OMR and the parts library (#42)
         $ldraw = (new LdrawSim())->handle($path, $uri, $base);

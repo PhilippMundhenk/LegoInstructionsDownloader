@@ -16,6 +16,8 @@ final class QueueWorker
      * @param \Closure(?string): ?Downloader $downloader the downloader for one source (null: the whole chain), null for a source that is off
      * @param ?\Closure(SetId, array<string, mixed>): void $after called after a set was downloaded with its job (the catalog fills in what it knows, an import sets the copies)
      * @param \Closure(int): void $sleep waits that many seconds
+     * @param ?\Closure(): bool $idle work done while no set waits (the MOCs from Rebrickable, #144): a
+     *   small batch per call, true when it did something and more is left
      */
     public function __construct(
         private readonly Queue $queue,
@@ -28,6 +30,7 @@ final class QueueWorker
         private readonly int $lockWaitMs = 3000,
         /** the longest pause between two looks at a job that waits for its backoff */
         private readonly int $maxSleep = 30,
+        private readonly ?\Closure $idle = null,
     ) {
     }
 
@@ -58,7 +61,13 @@ final class QueueWorker
                 (new CatalogBackfill($library, $catalog, $log))->one($id);
             }
         };
-        return new self(new Queue($config->dataDir, $log), $downloader, $log, Backfill::fromConfig($config, $log), $after);
+        // the MOCs of the owned sets from Rebrickable, when a key is set (#144): a few lists at a time
+        $mocs = RebrickableMocs::fromConfig($config, $log);
+        $idle = function () use ($mocs, $library): bool {
+            $sets = BuildPage::ownedSets($library);
+            return $mocs->sync($sets, 5)['fetched'] > 0 && $mocs->pending($sets);
+        };
+        return new self(new Queue($config->dataDir, $log), $downloader, $log, Backfill::fromConfig($config, $log), $after, idle: $mocs->enabled() ? $idle : null);
     }
 
     /** @return array{ran: bool, done: int, failed: int, retried: int} ran false when another worker holds the lock */
@@ -75,6 +84,10 @@ final class QueueWorker
         while (true) {
             $job = $this->queue->claim();
             if ($job === null) {
+                // nothing to download now: other work in small batches, then look at the queue again
+                if ($this->idle !== null && ($this->idle)()) {
+                    continue;
+                }
                 $wait = $this->queue->waitSeconds();
                 if ($wait === null) {
                     break;

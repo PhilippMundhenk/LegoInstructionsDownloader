@@ -50,6 +50,9 @@ final class Config
         // labels for bins and set boxes (#35), off by default: printed through a Labeler
         // (github.com/PhilippMundhenk/labeler) at url, else only as a PDF sheet
         'labeler' => ['enabled' => false, 'url' => '', 'token' => '', 'printer' => ''],
+        // MOCs on the Build tab (#144): the user's own free Rebrickable API key; empty = off.
+        // A secret: never shown again, logged or exported (Backup::SECRET)
+        'rebrickable' => ['api_key' => '', 'base_url' => 'https://rebrickable.com'],
     ];
 
     /** Environment names of earlier versions, used when STUDSTASH_<SECTION>_<KEY> is not set. */

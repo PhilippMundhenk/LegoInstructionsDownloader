@@ -58,7 +58,7 @@ final class BuildPage
      * The wanted list of one catalog set (set=) or imported MOC (moc=) for parts-export.php:
      * what it misses from the parts library; null when there is no such set or MOC.
      *
-     * @param array<string, mixed> $get set or moc, color=any
+     * @param array<string, mixed> $get set, moc or rb (a MOC from Rebrickable), color=any
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
     public static function wanted(array $get, PartsLibrary $parts, Library $library, Catalog $catalog): ?array
@@ -66,6 +66,11 @@ final class BuildPage
         $owned = Buildable::owned($parts->totals()['rows']);
         $any = ($get['color'] ?? '') === 'any';
         $buildable = new Buildable($library->dataDir, $catalog);
+        if (isset($get['rb'])) {
+            // a MOC from Rebrickable (#144)
+            $num = (string) $get['rb'];
+            return preg_match(RebrickableMocs::NUM, $num) ? $buildable->missingFor($num, $owned, $any, (new RebrickableMocs($library->dataDir))->index()) : null;
+        }
         if (isset($get['moc'])) {
             $moc = (new Mocs($library->dataDir))->all()[(string) $get['moc']] ?? null;
             return $moc === null ? null : $buildable->missingOf($moc['rows'], $owned, $any);
@@ -76,12 +81,14 @@ final class BuildPage
     /**
      * @param array<string, string> $cookie
      * @param array<string, mixed> $get
+     * @param ?RebrickableMocs $rebrickable the MOCs from Rebrickable (#144); null or without a key: off
+     * @param ?\Closure(): bool $wake starts the queue worker, which fetches the MOCs still missing
      */
-    public static function render(PartsLibrary $parts, Library $library, Catalog $catalog, I18n $i18n, array $cookie, array $get, string $assetVersion, ?Mode $mode = null): string
+    public static function render(PartsLibrary $parts, Library $library, Catalog $catalog, I18n $i18n, array $cookie, array $get, string $assetVersion, ?Mode $mode = null, ?RebrickableMocs $rebrickable = null, ?\Closure $wake = null): string
     {
         $options = self::options($get);
         $available = $catalog->available();
-        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
+        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'rebrickable' => null, 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
         if ($available) {
             BuildIndex::ensure($catalog);
             $totals = $parts->totals();
@@ -97,11 +104,14 @@ final class BuildPage
                 'sources' => Buildable::owners($totals['rows']),
             ]);
             $vars['owners'] = $totals['sets'];
+            if ($rebrickable !== null && $rebrickable->enabled()) {
+                $vars['rebrickable'] = self::rebrickable($rebrickable, $buildable, $owned, $options, $totals['rows'], self::ownedSets($library), $wake);
+            }
             foreach ((new Mocs($library->dataDir))->all() as $moc) {
                 $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any']) ?? [];
                 $vars['mocs'][] = $moc;
             }
-            $rows = array_merge([], ...array_column($vars['search']['results'], 'rows'), ...array_column($vars['mocs'], 'missing'));
+            $rows = array_merge([], ...array_column($vars['search']['results'], 'rows'), ...array_column($vars['mocs'], 'missing'), ...array_column($vars['rebrickable']['search']['results'] ?? [], 'rows'));
             $vars['names'] = array_map(fn (array $p): string => $p['name'], $catalog->parts(array_column($rows, 'part')));
             $vars['images'] = $catalog->partImages(array_map(fn (array $r): array => [$r['part'], $r['color']], $rows));
             foreach ($vars['search']['results'] as $r) {
@@ -110,5 +120,35 @@ final class BuildPage
             $vars['colors'] = $catalog->colors();
         }
         return Page::render('build', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/corrections.js'], $i18n->t('build.title'), $mode);
+    }
+
+    /**
+     * The MOCs from Rebrickable that the parts make (#144): searched like the sets in the MOC index,
+     * with what is still being fetched and the last error. Starts the worker when lists are missing.
+     *
+     * @param array<string, int> $owned
+     * @param array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string} $options
+     * @param list<array<string, mixed>> $rows the parts library's rows, for the owned sets that supply the parts
+     * @param list<string> $sets catalog numbers of the owned sets
+     * @return array{search: array<string, mixed>, info: array<string, array{designer: string, url: string}>, todo: array{sets: list<string>, mocs: list<string>, known: int}, state: array<string, string>}
+     */
+    private static function rebrickable(RebrickableMocs $mocs, Buildable $buildable, array $owned, array $options, array $rows, array $sets, ?\Closure $wake): array
+    {
+        if ($wake !== null && $mocs->pending($sets)) {
+            $wake();
+        }
+        return [
+            'search' => $buildable->find($owned, [
+                'missing' => $options['missing'],
+                'any' => $options['any'],
+                'min' => $options['min'],
+                'sort' => $options['sort'],
+                'sources' => Buildable::owners($rows),
+                'file' => $mocs->index(),
+            ]),
+            'info' => $mocs->info(),
+            'todo' => $mocs->todo($sets),
+            'state' => $mocs->state(),
+        ];
     }
 }

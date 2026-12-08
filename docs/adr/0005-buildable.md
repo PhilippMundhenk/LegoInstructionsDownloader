@@ -10,9 +10,9 @@ for MOCs whose parts lists the user imports. The catalog (ADR 0002) has about 21
 parts and 1.6 million inventory lines; their parts are spread over 256 bucket files by inventory,
 and a set's minifigures and a multipack's sets are separate inventories. Reading all of that per
 search would take seconds; the search must stay fast on a small home server (a Raspberry Pi, a
-NAS) and needs no database (ADR 0001). There is no MOC data to download: the Rebrickable API has
-no MOC endpoints and scraping is not allowed (research in #22), so MOCs come from files the user
-imports.
+NAS) and needs no database (ADR 0001). MOCs come from files the user imports and, since #144, from
+Rebrickable's API with the user's own key: `lego/sets/{set}/alternates/` and `lego/mocs/{moc}/parts/`
+exist although the public OpenAPI description does not list them (the research in #22 missed them).
 
 ## Decision
 
@@ -59,6 +59,11 @@ in the first colour the set uses it in, for its picture and the wanted list.
 
 MOCs (`mocs/<slug>.tsv`, imported from a Rebrickable CSV or BrickLink XML file) are compared the
 same way on every page view; there are few of them.
+
+MOCs from Rebrickable (#144) can be thousands (every owned set has up to a few hundred). The worker
+writes their parts to `mocs/rebrickable/parts/<MOC>.tsv` and, after each batch, one file
+`mocs/rebrickable/index.tsv` in the format of `sets.tsv` plus designer and page; `Buildable::find()`
+reads it with the same code, options and cache as the sets (`file` option).
 
 ### Cache instead of a background job
 

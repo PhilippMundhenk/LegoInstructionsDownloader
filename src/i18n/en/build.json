@@ -29,5 +29,17 @@
   "build.sort_name": "By name",
   "build.include_all": "Include books, gear, packs and minifigure packs",
   "build.skipped": "%d books, gear and packs left out.",
-  "build.sources": "Most parts from %s"
+  "build.sources": "Most parts from %s",
+  "build.rb_title": "MOCs from Rebrickable",
+  "build.rb_no_key": "With your own free Rebrickable API key, the MOCs (fan designs) built from the sets you own appear here. Create an account on Rebrickable, copy the key from its API page, and enter it in the settings.",
+  "build.rb_get_key": "Get a key",
+  "build.rb_settings": "Settings",
+  "build.rb_intro": "Fan designs that use the parts of the sets you own, fetched from Rebrickable with your key. The building instructions are on Rebrickable, many free, some paid.",
+  "build.rb_refused": "Rebrickable refused the API key. Check it in the settings.",
+  "build.rb_failed": "Rebrickable could not be asked: %s. Studstash tries again later.",
+  "build.rb_fetching": "Still fetching from Rebrickable: the MOCs of %d sets and the parts of %d MOCs. Look again in a few minutes.",
+  "build.rb_summary": "%d MOCs found among %d.",
+  "build.rb_by": "by %s",
+  "build.rb_open": "Open on Rebrickable",
+  "build.rb_credit": "MOC data from"
 }

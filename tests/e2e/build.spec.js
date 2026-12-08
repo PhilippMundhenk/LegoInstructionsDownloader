@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { test, expect, exists, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
 
-async function withCatalog(page) {
-  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` } }));
+async function withCatalog(page, extra = {}) {
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, ...extra }));
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
   expect((await res.json()).result).toBe('updated');
 }
@@ -78,6 +78,54 @@ test('a MOC from a parts list file, its wanted list, and its removal', async ({ 
   await moc.getByRole('button', { name: 'Delete' }).click();
   await expect(page.locator('#build-mocs .empty')).toHaveText('No MOCs imported yet.');
   expect(exists('mocs/tower.tsv')).toBe(false);
+});
+
+// the MOCs from Rebrickable (#144) against the simulated API; the queue worker fetches them
+const rebrickable = (key) => ({ rebrickable: { api_key: key, base_url: `http://127.0.0.1:${SIM_PORT}` }, http: { delay_ms: 0 } });
+
+test('MOCs from Rebrickable with the own API key: matched like sets, with a wanted list and a link', async ({ page }) => {
+  await withCatalog(page, rebrickable('sim-key'));
+  await page.goto('/build.php?min=0&missing=5');
+  await expect(async () => {
+    await page.reload();
+    await expect(page.locator('#rebrickable-summary')).toHaveText('4 MOCs found among 5.', { timeout: 1000 });
+  }).toPass({ timeout: 45000 });
+  await expect(page.locator('#rebrickable-progress')).toHaveCount(0);
+  const moc = page.locator('.build-card--moc', { hasText: 'Yellow Racer' });
+  await expect(moc.locator('.build-facts')).toHaveText('by Another Builder · 2021 · 9 pieces');
+  await expect(moc.locator('.build-badge')).toHaveText('4 missing');
+  await expect(moc.locator('.build-img--none')).toHaveCount(1);
+  await expect(moc.getByRole('link', { name: 'Open on Rebrickable' })).toHaveAttribute('href', 'https://rebrickable.com/mocs/MOC-1002/');
+  await moc.getByText('What is missing').click();
+  const csv = await page.request.get(await moc.getByRole('link', { name: 'Rebrickable CSV' }).getAttribute('href'));
+  expect(await csv.text()).toBe('Part,Color,Quantity\n3001,4,4\n');
+  await expect(page.locator('#build-rebrickable .catalog-credit')).toContainText('MOC data from Rebrickable');
+  expect(exists('mocs/rebrickable/index.tsv')).toBe(true);
+});
+
+test('a key Rebrickable refuses is named; without a key the page says how to get one', async ({ page }) => {
+  await withCatalog(page);
+  await page.goto('/build.php');
+  await expect(page.locator('#build-rebrickable')).toContainText('With your own free Rebrickable API key');
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, ...rebrickable('wrong-key') }));
+  await expect(async () => {
+    await page.goto('/build.php');
+    await expect(page.locator('#rebrickable-error')).toHaveText('Rebrickable refused the API key. Check it in the settings.', { timeout: 1000 });
+  }).toPass({ timeout: 45000 });
+});
+
+test('the API key is typed once and never shown again', async ({ page }) => {
+  await page.goto('/settings.php');
+  const field = page.locator('#setting-rebrickable-api_key');
+  await expect(field).toHaveAttribute('type', 'password');
+  await field.fill('abcd1234efgh5678');
+  await field.press('Tab');
+  await expect(page.locator('#setting-rebrickable-api_key-saved')).toHaveText('A key is saved (ends in 5678). Type a new one to replace it.');
+  await expect(field).toHaveValue('');
+  for (const url of ['/settings.php', '/status.php', '/build.php']) {
+    await page.goto(url);
+    expect(await page.content()).not.toContain('abcd1234efgh5678');
+  }
 });
 
 test('without a catalog there is nothing to compare', async ({ page }) => {

@@ -1,0 +1,41 @@
+name: Rebrickable API contract
+
+# Checks every week that Rebrickable's API still answers the two calls of the Build tab's MOCs
+# (#144) in the shape Studstash reads, with a dedicated CI key in the repository secret
+# REBRICKABLE_API_KEY. Without the secret (forks, or not set up) the job says so and passes.
+# The key never appears in the log: it goes into the container as an environment variable only.
+# Opens "Source check failed: Rebrickable API" on a failure and closes it again when green.
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  contract:
+    name: Alternates and MOC parts against the real API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the API
+        id: check
+        env:
+          STUDSTASH_REBRICKABLE_API_KEY: ${{ secrets.REBRICKABLE_API_KEY }}
+        run: |
+          if [ -z "$STUDSTASH_REBRICKABLE_API_KEY" ]; then
+            echo "The secret REBRICKABLE_API_KEY is not available here: nothing to check."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set -o pipefail
+          docker run --rm --user "$(id -u):$(id -g)" -e STUDSTASH_REBRICKABLE_API_KEY -v "$PWD:/work" -w /work php:8.2-cli \
+            php tools/rebrickable-contract.php --json rebrickable-results.json | tee rebrickable.log || true
+      - name: Open, update or close the issue
+        if: steps.check.outputs.skipped != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/source-check-report.sh rebrickable-results.json rebrickable.log

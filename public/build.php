@@ -14,6 +14,8 @@ use Studstash\Library;
 use Studstash\Log;
 use Studstash\Mode;
 use Studstash\PartsLibrary;
+use Studstash\Queue;
+use Studstash\RebrickableMocs;
 
 $config = Config::load();
 $log = new Log($config->logFile());
@@ -31,4 +33,6 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; objec
 $version = (string) max(array_map(fn (string $f): int => @filemtime(__DIR__ . "/$f") ?: 1, ['js/chrome.js', 'js/parts.js', 'js/corrections.js', 'css/main.css', 'css/parts.css', 'css/corrections.css', 'css/loose.css', 'css/build.css']));
 $catalog = new Catalog($config->dataDir);
 $sets = new Library($config->dataDir, $config->publicPrefix(), $log);
-echo BuildPage::render(new PartsLibrary($sets, $catalog), $sets, $catalog, new I18n($locale), $_COOKIE, $_GET, $version, Mode::fromConfig($config));
+// the MOCs from Rebrickable with the user's key (#144): the queue worker fetches what is missing
+$wake = $config->get('queue', 'autostart') === true ? fn (): bool => Queue::spawnWorker($config->dataDir) : null;
+echo BuildPage::render(new PartsLibrary($sets, $catalog), $sets, $catalog, new I18n($locale), $_COOKIE, $_GET, $version, Mode::fromConfig($config), RebrickableMocs::fromConfig($config, $log), $wake);
