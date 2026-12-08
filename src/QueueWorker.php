@@ -43,8 +43,8 @@ final class QueueWorker
         };
         $after = function (SetId $id, array $job) use ($config, $library, $catalog, $log): void {
             if ($job['origin'] === 'wishlist') {
-                // it arrived: it is owned now, not wanted
-                (new Wishlist($config->dataDir, $log))->remove($id->id());
+                // it arrived: it is owned now, not wanted on any list
+                (new Wishlist($config->dataDir, $log))->removeEverywhere($id->id());
             }
             if ($job['quantity'] > 1) {
                 // the copies of an import; never replaces a number somebody set

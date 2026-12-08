@@ -34,6 +34,7 @@ $response = Studstash\ApiGuard::run(function (): Studstash\Response {
         $_POST,
         $_SERVER,
         $_COOKIE,
+        $_GET,
     );
 });
 Studstash\ApiGuard::send($response);

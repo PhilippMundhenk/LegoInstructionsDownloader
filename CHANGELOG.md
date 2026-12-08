@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   an option to include them again); sorting by best match, size, year or name; a neutral brick picture instead of
   an empty box; each set names the owned sets that supply most of its parts. The build index gains the theme and a
   minifigure-pack flag (format 2, rebuilt once).
+- Several named wishlists, for example per child, birthday or Christmas (#133). Every list has its own page, share/print
+  page and "Got it"; a new list can be made in simple mode, renaming and deleting is advanced mode. Lists live in
+  `wishlists/<name>.tsv` with `wishlists/lists.tsv`; the single `wishlist.tsv` of earlier versions moves unchanged into
+  the first list on first use (a restored old backup is merged in). Backups include all lists.
 - The collection is sorted by set number alone, in natural order (6080 < 10871 < 60370, variants after their number,
   numbers with letters after the numeric ones), not by brand first (#151). Advanced mode has a sort choice next to
   the search box (number, name, brand, year, theme, pieces, recently added), remembered per browser; simple mode

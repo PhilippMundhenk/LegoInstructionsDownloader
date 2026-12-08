@@ -17,7 +17,7 @@
 | `src/Queue.php`, `QueueWorker.php`, `Progress.php`, `bin/queue.php` | the persistent download queue and the progress of a download (#32, #57), see [queue.md](queue.md) |
 | `public/import.php`, `import-api.php`, `public/js/import.js`, `src/Import*.php` | import of an existing collection (#28): `ImportParser` reads the four formats, `Import` plans and queues, `ImportApi` serves preview and apply (advanced mode), see [import.md](import.md) |
 | `public/stats.php`, `src/Stats.php`, `StatsPage.php`, `public/css/stats.css` | the statistics page (#30): counts from the sets, charts as tables with one inline SVG bar per row (no script, no CDN; the table is the text view); `api.php?action=stats` gives the numbers as JSON |
-| `public/wishlist.php`, `wishlist-share.php`, `wishlist-api.php`, `public/js/wishlist.js`, `src/Wishlist*.php` | the wishlist (#27): wanted sets in `wishlist.tsv`, "got it" through the download queue (origin `wishlist`), a read-only share page |
+| `public/wishlist.php`, `wishlist-share.php`, `wishlist-api.php`, `public/js/wishlist.js`, `src/Wishlist*.php` | the wishlist (#27, #133): wanted sets in several named lists, `wishlists/<slug>.tsv` plus `wishlists/lists.tsv` (the single `wishlist.tsv` of earlier versions moves into the list `default` on first use), "got it" through the download queue (origin `wishlist`), a read-only share page |
 | `public/sw.js`, `public/js/pwa.js`, `public/offline.html` | the service worker and its registration ([docs/pwa.md](pwa.md), [ADR 0004](adr/0004-pwa-caching.md)) |
 | `bin/migrate.php` | moves set folders of earlier versions into `sets/lego/` (run at container start) |
 | `bin/catalog.php` | local catalog: `scheduled` (hourly from `start.sh`), `refresh [--force]`, `backfill [--all]` |

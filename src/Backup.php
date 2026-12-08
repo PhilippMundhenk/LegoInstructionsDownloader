@@ -60,6 +60,7 @@ final class Backup
         $known = match ($parts[0] ?? '') {
             'loose-parts' => count($parts) === 1 && preg_match(self::SLUG, (string) pathinfo($file, PATHINFO_FILENAME)) === 1 && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'tsv',
             'loose-minifigs' => count($parts) === 2 && preg_match(self::SLUG, $parts[1]) === 1,
+            'wishlists' => count($parts) === 1 && preg_match(self::SLUG, (string) pathinfo($file, PATHINFO_FILENAME)) === 1 && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'tsv',
             'tags', 'brands' => count($parts) === 1 && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'txt',
             default => $inSet || $legacy,
         };
@@ -92,7 +93,7 @@ final class Backup
             }
         };
         $add('config.json');
-        $add('wishlist.tsv');
+        $add('wishlist.tsv'); // before it is moved into wishlists/ (#133)
         foreach ($this->list('') as $top) {
             if (is_link($this->dataDir . '/' . $top)) {
                 continue;
@@ -100,7 +101,7 @@ final class Backup
             $depth = match (true) {
                 $top === 'sets' => 3,
                 $top === 'loose-minifigs' => 2,
-                in_array($top, ['loose-parts', 'tags', 'brands'], true) || preg_match('/^[0-9]{1,8}$/', $top) === 1 => 1,
+                in_array($top, ['loose-parts', 'tags', 'brands', 'wishlists'], true) || preg_match('/^[0-9]{1,8}$/', $top) === 1 => 1,
                 default => 0,
             };
             if ($depth > 0) {

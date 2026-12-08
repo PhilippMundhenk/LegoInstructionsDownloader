@@ -234,6 +234,7 @@ const SCREENS = [
     const add = (set, name, note) => fetch(`${BASE}/wishlist-api.php?action=add`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN }, body: new URLSearchParams({ set_id: set, name, note }).toString() });
     await add('10020', 'Sample Rescue Boat', 'for the birthday');
     await add('10021', 'Sample Dragon', 'from Grandma');
+    await fetch(`${BASE}/wishlist-api.php?action=create`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN }, body: new URLSearchParams({ name: 'Christmas' }).toString() });
     await page.goto(BASE + '/wishlist.php');
     await page.waitForLoadState('networkidle');
   }],
