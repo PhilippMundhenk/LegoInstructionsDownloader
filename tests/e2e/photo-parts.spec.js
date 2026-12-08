@@ -16,7 +16,8 @@ async function setup(page, photo = {}, extra = {}) {
   }));
   // the catalog is loaded in advanced mode, also for the simple mode test
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: { ...API_HEADERS, Cookie: 'studstash_mode=advanced' } });
-  expect((await res.json()).result).toBe('updated');
+  // a second setup in the same test finds the catalog current
+  expect(['updated', 'current']).toContain((await res.json()).result);
   mkdirSync(resolve(DATA, 'loose-minifigs/knight'), { recursive: true });
   writeFileSync(resolve(DATA, 'loose-minifigs/knight/minifig.txt'), 'name: Knight\nquantity: 1\nphoto: photo.png\n');
   copyFileSync(resolve(import.meta.dirname, 'assets/minifig.png'), resolve(DATA, 'loose-minifigs/knight/photo.png'));
