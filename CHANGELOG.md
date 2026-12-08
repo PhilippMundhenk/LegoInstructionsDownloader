@@ -166,6 +166,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- All documentation screenshots refreshed after the UX review (#157), with the add dialog's queue progress and the
+  suggested bins added.
 - Settings and Build follow docs/UX.md too (#157): the config key of a setting is a tooltip instead of monospace text,
   the settings page has the width of the other form pages, and Build uses the shared title, intro and filter bar.
 - Lists and words follow docs/UX.md (#157): set pictures in a 3:2 plate with a thin margin (less white around small
