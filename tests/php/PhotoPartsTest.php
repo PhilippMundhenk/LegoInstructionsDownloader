@@ -59,7 +59,8 @@ final class PhotoPartsTest extends TestCase
         // the colour comes from the ones the part exists in
         $this->assertSame('71', $photo->suggest('legs', $this->png, 'b0b0b0')['suggestions'][0]['color']);
         $this->assertSame('0', $photo->suggest('legs', $this->png, '101010')['suggestions'][0]['color']);
-        $this->assertNull($photo->suggest('head', $this->png, '')['suggestions'][0]['color'], 'no colour without the crop colour');
+        $this->assertNull($photo->suggest('legs', $this->png, '')['suggestions'][0]['color'], 'no choice of colour without the crop colour');
+        $this->assertSame('14', $photo->suggest('head', $this->png, '')['suggestions'][0]['color'], 'a part in one colour has that colour');
         // a printed torso needs Rebrickable's lookup: without a key, only the name and the fallback
         $torso = $photo->suggest('torso', $this->png, '');
         $this->assertSame([[], true], [$torso['suggestions'], $torso['poor']]);
