@@ -31,11 +31,11 @@ const PAGES = [
 // a set id (brand/number) or a Rebrickable figure number shown as text
 const INTERNAL_ID = /\b(?:lego|cobi|nanoblock|blocki|manual|bluebrixx)\/[\w-]+|\bfig-\d{6}\b/i;
 
-/** The text people read in <main>: without form fields, help texts with format examples and the log. */
+/** The text people read in <main>: without form fields, help texts with format examples and log lines (technical by design). */
 async function readableText(page) {
   return page.locator('main').evaluate((main) => {
     const copy = main.cloneNode(true);
-    copy.querySelectorAll('input, textarea, select, script, [hidden], .field-help, .hint, #log-text, .visually-hidden').forEach((el) => el.remove());
+    copy.querySelectorAll('input, textarea, select, script, [hidden], .field-help, .hint, #log-text, .health-log, .visually-hidden').forEach((el) => el.remove());
     return copy.textContent.replace(/\s+/g, ' ');
   });
 }
