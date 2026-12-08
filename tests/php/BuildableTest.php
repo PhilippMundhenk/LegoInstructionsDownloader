@@ -284,6 +284,60 @@ final class BuildableTest extends TestCase
         $this->assertSame(['3001,14' => ['lego/1' => 2]], Buildable::owners([['part' => '3001', 'color' => '14', 'sets' => ['lego/1' => 2]], ['part' => '3002', 'color' => '1', 'sets' => []]]));
     }
 
+    public function testSubstitutesAndTags(): void
+    {
+        $dir = $this->installCatalog();
+        $catalog = new Catalog($this->dir);
+        $map = $catalog->substitutes();
+        ksort($map);
+        // prints, moulds and alternates form groups under their first name; pairs do not
+        $this->assertSame(['3062a' => '3062a', '3062b' => '3062a', '3626c' => '3626c', '3626cpr0001' => '3626c', '3794a' => '3794a', '3794b' => '3794a', '973c01' => '973c01', '973pr0001c01' => '973c01'], $map);
+        $this->assertSame([], (new Catalog("{$this->dir}/none"))->substitutes(), 'a catalog from before #104');
+        BuildIndex::ensure($catalog);
+        file_put_contents("$dir/index/part_relationships.tsv", "P\t3001pr0001\t3001\nT\t3001pat1\t3001pr0001\n", FILE_APPEND);
+        $index = "$dir/" . BuildIndex::FILE;
+        file_put_contents($index, "90007-1\tPrinted\t2024\t2\t3001pr0001,14=2\t3001pr0001=2\t1\t0\n90008-1\tTwo of a group\t2024\t3\t3001,14=2;3001pat1,14=1\t3001=2;3001pat1=1\t1\t0\n", FILE_APPEND);
+        touch($index, time() + 5);
+        $catalog = new Catalog($this->dir);
+        $b = new Buildable($this->dir, $catalog);
+        $owned = ['3001,14' => 2];
+        $plain = $b->find($owned, ['missing' => 1]);
+        $this->assertNotContains('90007-1', array_column($plain['results'], 'set_num'));
+        $subs = $b->find($owned, ['missing' => 1, 'subs' => true, 'sources' => ['3001,14' => ['lego/1' => 2]]])['results'];
+        $found = array_column($subs, null, 'set_num');
+        $this->assertSame([0, [['lego/1', 2]]], [$found['90007-1']['missing'], $found['90007-1']['sources']], 'a print stands in for the plain brick');
+        // two parts of one group share the owned pieces: one is still missing, named as the set has it
+        $this->assertSame([['part' => '3001', 'color' => '14', 'quantity' => 1]], $found['90008-1']['rows']);
+        $this->assertNotContains('90008-1', array_column($b->find($owned, ['missing' => 0, 'subs' => true])['results'], 'set_num'));
+        $any = array_column($b->find(['3001,4' => 2], ['missing' => 0, 'subs' => true, 'any' => true])['results'], 'set_num');
+        $this->assertContains('90007-1', $any);
+        $this->assertSame([], $b->missingFor('90007-1', $owned, false, '', true));
+        $this->assertSame([['part' => '3001pr0001', 'color' => '14', 'quantity' => 2]], $b->missingFor('90007-1', $owned, false));
+        $this->assertSame([], $b->missingFor('90007-1', ['3001,0' => 2], true, '', true));
+        $moc = [['part' => '3001pat1', 'color' => '14', 'quantity' => 2, 'spare' => false, 'kind' => 'part']];
+        $this->assertSame([], $b->missingOf($moc, $owned, false, PHP_INT_MAX, true));
+        $this->assertSame([], $b->missingOf($moc, ['3001,1' => 2], true, PHP_INT_MAX, true));
+        $this->assertNull($b->missingOf($moc, [], false, 1, true));
+
+        // only the parts of the sets with a tag; the export keeps the tag and the substitutes
+        foreach (['31099', '30640', '7696'] as $set) {
+            $this->owned($set);
+        }
+        $this->file('tags/location.txt', "name: Location\nmandatory: no\nvalue: Attic\n");
+        file_put_contents("{$this->dir}/sets/lego/7696/set.txt", "tag: location=Attic\n", FILE_APPEND);
+        $library = new Library($this->dir);
+        $render = fn (array $get): string => BuildPage::render(new PartsLibrary($library, $catalog), $library, $catalog, new I18n('en'), [Mode::COOKIE => 'advanced'], $get, '5', new Mode(''));
+        $all = $render(['min' => '0', 'missing' => '20', 'owned' => '1', 'subs' => '1']);
+        $tagged = $render(['min' => '0', 'missing' => '20', 'owned' => '1', 'subs' => '1', 'tag' => 'location=Attic']);
+        $this->assertStringContainsString('<option value="location=Attic" selected>Location: Attic</option>', $tagged);
+        $this->assertStringContainsString('<input type="checkbox" name="subs" value="1" checked>', $tagged);
+        $this->assertStringContainsString('&amp;tag=location%3DAttic&amp;subs=1', $tagged);
+        $this->assertNotSame(substr_count($all, 'build-card--complete'), substr_count($tagged, 'build-card--complete'), 'fewer parts, fewer complete sets');
+        $this->assertStringNotContainsString('selected>Location: Attic', $render(['min' => '0', 'tag' => 'location=Nowhere']));
+        $parts = new PartsLibrary($library, $catalog);
+        $this->assertNotSame(BuildPage::wanted(['set' => '31099-1'], $parts, $library, $catalog), BuildPage::wanted(['set' => '31099-1', 'tag' => 'location=Attic'], $parts, $library, $catalog));
+    }
+
     public function testScheduledBuildsTheIndexOfAnOlderCatalog(): void
     {
         $dir = $this->installCatalog();

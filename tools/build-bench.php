@@ -86,7 +86,14 @@ foreach ($collections as $n => [$owned, $picked]) {
     foreach ($owned as $key => $qty) {
         $sources[$key] = ['set-a' => intdiv($qty + 1, 2), 'set-b' => intdiv($qty, 2)];
     }
-    foreach ([['sets', ['all' => false, 'min' => 30, 'exclude' => $picked]], ['5,000 MOCs', ['file' => $mocFile, 'min' => 30]], ['5,000 MOCs, any colour', ['file' => $mocFile, 'min' => 30, 'any' => true]]] as [$what, $options]) {
+    $cases = [
+        ['sets', ['all' => false, 'min' => 30, 'exclude' => $picked]],
+        ['sets with substitutes', ['all' => false, 'min' => 30, 'exclude' => $picked, 'subs' => true]],
+        ['5,000 MOCs', ['file' => $mocFile, 'min' => 30]],
+        ['5,000 MOCs, any colour', ['file' => $mocFile, 'min' => 30, 'any' => true]],
+        ['5,000 MOCs with substitutes', ['file' => $mocFile, 'min' => 30, 'subs' => true]],
+    ];
+    foreach ($cases as [$what, $options]) {
         $b = new Buildable(sys_get_temp_dir() . '/bench-' . getmypid(), $catalog);
         memory_reset_peak_usage();
         $t = microtime(true);
@@ -99,3 +106,6 @@ foreach ($collections as $n => [$owned, $picked]) {
     }
 }
 @unlink($mocFile);
+$t = microtime(true);
+$groups = (new Catalog($data))->substitutes();
+$row('Substitute groups from part_relationships (once per search with substitutes)', sprintf('%s parts in %s groups, %.2f s', number_format(count($groups)), number_format(count(array_unique($groups))), microtime(true) - $t));

@@ -41,5 +41,6 @@
   "build.rb_summary": "%d MOC मिले, कुल %d में से।",
   "build.rb_by": "%s द्वारा",
   "build.rb_open": "Rebrickable पर खोलें",
-  "build.rb_credit": "MOC डेटा का स्रोत:"
+  "build.rb_credit": "MOC डेटा का स्रोत:",
+  "build.subs": "विकल्प पुर्ज़े स्वीकारें (दूसरे साँचे, छपे हुए, विकल्प)"
 }

@@ -1,6 +1,6 @@
 // What can be built (#22): catalog sets from the parts in the house, options, wanted lists and
 // imported MOCs; simple mode only looks.
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, exists, DATA, API_HEADERS, axe } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
@@ -54,6 +54,25 @@ test('real builds only by default, size and sort choices, a brick for a missing 
   await page.goto('/build.php?min=0&missing=5&color=any&owned=1&sort=size');
   await expect(page.locator('.build-img--none svg')).toHaveCount(5);
   await expect(page.locator('img.build-img')).toHaveCount(0);
+});
+
+test('only the parts of the sets with a tag, and substitute parts (#104)', async ({ page }) => {
+  await withCatalog(page);
+  mkdirSync(resolve(DATA, 'tags'), { recursive: true });
+  writeFileSync(resolve(DATA, 'tags/location.txt'), 'name: Location\nmandatory: no\nvalue: Attic\n');
+  appendFileSync(resolve(DATA, 'sets/lego/7696/set.txt'), 'tag: location=Attic\n');
+  await page.goto('/build.php?min=0&missing=20&color=any&owned=1');
+  const complete = await page.locator('.build-card--complete').count();
+  await page.getByLabel('Allow substitutes (other moulds, prints, alternates)').check();
+  await page.locator('#tag-filter').selectOption('location=Attic');
+  await expect(page).toHaveURL(/tag=location%3DAttic/);
+  await expect(page).toHaveURL(/subs=1/);
+  await expect(page.locator('#tag-filter')).toHaveValue('location=Attic');
+  await expect(page.getByLabel('Allow substitutes (other moulds, prints, alternates)')).toBeChecked();
+  expect(await page.locator('.build-card--complete').count()).toBeLessThan(complete);
+  const link = await page.locator('.build-missing a', { hasText: 'Rebrickable CSV' }).first().getAttribute('href');
+  expect(link).toContain('tag=location%3DAttic&subs=1');
+  expect((await page.request.get(link)).status()).toBe(200);
 });
 
 test('a MOC from a parts list file, its wanted list, and its removal', async ({ page }) => {

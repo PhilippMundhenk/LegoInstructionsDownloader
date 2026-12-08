@@ -111,6 +111,12 @@ search above takes about 2 s there the first time and milliseconds after that.
   disk) and is rebuilt with the catalog.
 - A search reads the whole file once; when the catalog grows a lot, a pre-filter (for example by
   the rarest part of each set) can be added without changing the format.
-- "Limit to tags" waits for tags (#20); the owned map is the only thing it would change.
-- Substitutes (`part_relationships`: alternates, prints, moulds) are not used yet; they would map
-  part numbers before the comparison.
+- "Only the parts of the sets with a tag" (#104) changes only the owned map (the parts library's
+  totals for that tag; loose parts and figures carry no tags).
+- Substitutes (#104): the catalog downloads Rebrickable's `part_relationships` too; prints (P),
+  moulds (M), patterns (T) and alternates (A) form groups (union-find, named after their first part
+  number), pairs and sub-parts do not. With the option on, owned pieces are added up per group and
+  every item is looked up under its group, keeping the early stop; a set that passes is compared once
+  more with the items of one group added up, so two parts of a group never share the same owned
+  pieces. A catalog downloaded before #104 has no relationships until its next update (the new table
+  changes the catalog's fingerprint, so the next check downloads it).

@@ -30,7 +30,7 @@ final class Buildable
     public const SKIP_NAMES = ['books', 'gear', 'bulk bricks', 'supplemental', 'service packs', 'collectible minifigures', 'key chain', 'magnets'];
 
     /** The default options of find(). */
-    public const OPTIONS = ['missing' => 3, 'any' => false, 'exclude' => [], 'min' => 0, 'all' => true, 'sort' => 'match', 'sources' => [], 'file' => ''];
+    public const OPTIONS = ['missing' => 3, 'any' => false, 'exclude' => [], 'min' => 0, 'all' => true, 'sort' => 'match', 'sources' => [], 'file' => '', 'subs' => false];
 
     /** Sort orders of find(): best match, largest, newest, by name. */
     public const SORTS = ['match', 'size', 'year', 'name'];
@@ -49,7 +49,8 @@ final class Buildable
      *   out (the sets owned); min: fewer pieces are left out; all: false leaves out SKIP_THEMES and
      *   minifigure packs; sort: one of SORTS; sources: "part,color" => owner => pieces, to name the
      *   owned sets that supply most of each result's parts; file: another file in the build index
-     *   format to search instead (the MOCs from Rebrickable, RebrickableMocs::index())
+     *   format to search instead (the MOCs from Rebrickable, RebrickableMocs::index()); subs: a part
+     *   counts for its prints, moulds, patterns and alternates (#104, Catalog::substitutes())
      * @return array{results: list<array{set_num: string, name: string, year: string, pieces: int, missing: int, rows: list<array{part: string, color: string, quantity: int}>, sources: list<array{0: string, 1: int}>}>,
      *   checked: int, skipped: int, seconds: float, cached: bool, index: bool}
      */
@@ -67,14 +68,15 @@ final class Buildable
         sort($exclude);
         $sources = $o['sources'];
         ksort($sources);
-        $key = sha1((string) json_encode([BuildIndex::VERSION, $file, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude, (int) $o['min'], (bool) $o['all'], (string) $o['sort'], md5((string) json_encode($sources))]));
+        $key = sha1((string) json_encode([BuildIndex::VERSION, $file, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude, (int) $o['min'], (bool) $o['all'], (string) $o['sort'], (bool) $o['subs'], md5((string) json_encode($sources))]));
         $cache = $this->dataDir . "/cache/buildable/$key.json";
         $hit = is_file($cache) ? json_decode((string) file_get_contents($cache), true) : null;
         if (is_array($hit)) {
             return ['cached' => true] + $hit;
         }
         $start = microtime(true);
-        $have = $ignoreColor ? self::byPart($owned) : $owned;
+        $map = $o['subs'] ? $this->catalog->substitutes() : [];
+        $have = self::canonical($ignoreColor ? self::byPart($owned) : $owned, $map);
         $total = array_sum($have);
         $skip = array_flip($exclude);
         $themes = $o['all'] ? [] : $this->skippedThemes();
@@ -93,7 +95,7 @@ final class Buildable
             if (isset($skip[$num]) || (int) $pieces < $o['min'] || (int) $pieces - $total > $maxMissing) {
                 continue;
             }
-            $rows = self::missing($ignoreColor ? $byPart : $items, $have, $maxMissing);
+            $rows = self::compare($ignoreColor ? $byPart : $items, $have, $maxMissing, $map);
             if ($rows !== null) {
                 $rows = $ignoreColor ? self::withColors($rows, $items) : $rows;
                 $results[] = ['set_num' => $num, 'name' => $name, 'year' => $year, 'pieces' => (int) $pieces, 'missing' => array_sum(array_column($rows, 'quantity')), 'rows' => $rows, 'items' => $ignoreColor ? $byPart : $items];
@@ -110,9 +112,9 @@ final class Buildable
         };
         usort($results, fn (array $a, array $b): int => $order($a) <=> $order($b));
         $results = array_slice($results, 0, self::LIMIT);
-        $by = $ignoreColor ? self::sourcesByPart($sources) : $sources;
+        $by = self::canonicalSources($ignoreColor ? self::sourcesByPart($sources) : $sources, $map);
         foreach ($results as &$r) {
-            $r['sources'] = self::sources($r['items'], $have, $by);
+            $r['sources'] = self::sources($r['items'], $have, $by, $map);
             unset($r['items']);
         }
         unset($r);
@@ -152,12 +154,12 @@ final class Buildable
      * @param array<string, array<string, int>> $sources
      * @return list<array{0: string, 1: int}> owner, pieces; the largest first
      */
-    private static function sources(string $items, array $have, array $sources): array
+    private static function sources(string $items, array $have, array $sources, array $map = []): array
     {
         $supply = [];
         foreach ($items === '' ? [] : explode(';', $items) as $item) {
             $eq = (int) strrpos($item, '=');
-            $key = substr($item, 0, $eq);
+            $key = self::canon(substr($item, 0, $eq), $map);
             $left = min((int) substr($item, $eq + 1), $have[$key] ?? 0);
             $from = $sources[$key] ?? [];
             arsort($from);
@@ -217,14 +219,17 @@ final class Buildable
      * @param array<string, int> $owned
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
-    public function missingFor(string $setNum, array $owned, bool $ignoreColor, string $file = ''): ?array
+    public function missingFor(string $setNum, array $owned, bool $ignoreColor, string $file = '', bool $subs = false): ?array
     {
         $fh = $file !== '' ? (is_file($file) ? fopen($file, 'rb') : false) : (BuildIndex::current($this->catalog->dir()) ? fopen($this->catalog->dir() . '/' . BuildIndex::FILE, 'rb') : false);
         $rows = null;
         while ($fh !== false && ($line = fgets($fh)) !== false) {
             if (str_starts_with($line, "$setNum\t")) {
                 $f = explode("\t", rtrim($line, "\n"), 8) + ['', '', '', '', '', ''];
-                $rows = $ignoreColor ? self::withColors((array) self::missing($f[5], self::byPart($owned), PHP_INT_MAX), $f[4]) : self::missing($f[4], $owned, PHP_INT_MAX);
+                $map = $subs ? $this->catalog->substitutes() : [];
+                $rows = $ignoreColor
+                    ? self::withColors((array) self::compare($f[5], self::canonical(self::byPart($owned), $map), PHP_INT_MAX, $map), $f[4])
+                    : self::compare($f[4], self::canonical($owned, $map), PHP_INT_MAX, $map);
                 break;
             }
         }
@@ -241,7 +246,7 @@ final class Buildable
      * @param array<string, int> $owned
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
-    public function missingOf(array $rows, array $owned, bool $ignoreColor, int $maxMissing = PHP_INT_MAX): ?array
+    public function missingOf(array $rows, array $owned, bool $ignoreColor, int $maxMissing = PHP_INT_MAX, bool $subs = false): ?array
     {
         $items = [];
         foreach ($rows as $r) {
@@ -256,10 +261,11 @@ final class Buildable
             $items["{$r['part']},{$r['color']}"] = ($items["{$r['part']},{$r['color']}"] ?? 0) + $r['quantity'];
         }
         [$list, $byPart] = BuildIndex::encode($items);
+        $map = $subs ? $this->catalog->substitutes() : [];
         if (!$ignoreColor) {
-            return self::missing($list, $owned, $maxMissing);
+            return self::compare($list, self::canonical($owned, $map), $maxMissing, $map);
         }
-        $rows = self::missing($byPart, self::byPart($owned), $maxMissing);
+        $rows = self::compare($byPart, self::canonical(self::byPart($owned), $map), $maxMissing, $map);
         return $rows === null ? null : self::withColors($rows, $list);
     }
 
@@ -286,14 +292,14 @@ final class Buildable
      * @param array<string, int> $have
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
-    private static function missing(string $items, array $have, int $max): ?array
+    private static function missing(string $items, array $have, int $max, array $map = []): ?array
     {
         $rows = [];
         $missing = 0;
         foreach ($items === '' ? [] : explode(';', $items) as $item) {
             $eq = (int) strrpos($item, '=');
             $key = substr($item, 0, $eq);
-            $short = (int) substr($item, $eq + 1) - ($have[$key] ?? 0);
+            $short = (int) substr($item, $eq + 1) - ($have[$map === [] ? $key : self::canon($key, $map)] ?? 0);
             if ($short <= 0) {
                 continue;
             }
@@ -305,6 +311,97 @@ final class Buildable
             $rows[] = ['part' => $part, 'color' => $color, 'quantity' => $short];
         }
         return $rows;
+    }
+
+    /**
+     * missing() with substitutes (#104): the quick pass with its early stop looks up each item under
+     * its group's key; a set with two parts of one group could count the same owned pieces twice
+     * there, so the sets that pass are compared once more with the items of a group added up. The
+     * missing rows keep the set's own part numbers.
+     *
+     * @param array<string, int> $have keyed by the group's part (canonical())
+     * @param array<string, string> $map Catalog::substitutes(); empty: no substitutes
+     * @return ?list<array{part: string, color: string, quantity: int}>
+     */
+    private static function compare(string $items, array $have, int $max, array $map): ?array
+    {
+        $rows = self::missing($items, $have, $max, $map);
+        if ($map === [] || $rows === null) {
+            return $rows;
+        }
+        $need = [];
+        $first = [];
+        foreach ($items === '' ? [] : explode(';', $items) as $item) {
+            $eq = (int) strrpos($item, '=');
+            $key = substr($item, 0, $eq);
+            $look = self::canon($key, $map);
+            $need[$look] = ($need[$look] ?? 0) + (int) substr($item, $eq + 1);
+            $first[$look] ??= $key;
+        }
+        $rows = [];
+        $missing = 0;
+        foreach ($need as $look => $qty) {
+            $short = $qty - ($have[$look] ?? 0);
+            if ($short <= 0) {
+                continue;
+            }
+            $missing += $short;
+            if ($missing > $max) {
+                return null;
+            }
+            [$part, $color] = explode(',', $first[$look], 2) + ['', ''];
+            $rows[] = ['part' => $part, 'color' => $color, 'quantity' => $short];
+        }
+        return $rows;
+    }
+
+    /** A key ("part,color" or "part") under its substitute group's part. @param array<string, string> $map */
+    private static function canon(string $key, array $map): string
+    {
+        $comma = strrpos($key, ',');
+        if ($comma === false) {
+            return $map[$key] ?? $key;
+        }
+        $part = substr($key, 0, $comma);
+        return isset($map[$part]) ? $map[$part] . substr($key, $comma) : $key;
+    }
+
+    /**
+     * Owned pieces added up by substitute group.
+     *
+     * @param array<string, int> $have @param array<string, string> $map
+     * @return array<string, int>
+     */
+    private static function canonical(array $have, array $map): array
+    {
+        if ($map === []) {
+            return $have;
+        }
+        $out = [];
+        foreach ($have as $key => $qty) {
+            $look = self::canon((string) $key, $map);
+            $out[$look] = ($out[$look] ?? 0) + $qty;
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<string, array<string, int>> $sources @param array<string, string> $map
+     * @return array<string, array<string, int>> by substitute group
+     */
+    private static function canonicalSources(array $sources, array $map): array
+    {
+        if ($map === []) {
+            return $sources;
+        }
+        $out = [];
+        foreach ($sources as $key => $owners) {
+            $look = self::canon((string) $key, $map);
+            foreach ($owners as $owner => $qty) {
+                $out[$look][$owner] = ($out[$look][$owner] ?? 0) + $qty;
+            }
+        }
+        return $out;
     }
 
     /**

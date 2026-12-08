@@ -41,5 +41,6 @@
   "build.rb_summary": "%d MOCs encontrados entre %d.",
   "build.rb_by": "de %s",
   "build.rb_open": "Abrir en Rebrickable",
-  "build.rb_credit": "Datos de MOCs de"
+  "build.rb_credit": "Datos de MOCs de",
+  "build.subs": "Permitir sustitutos (otros moldes, impresos, alternativas)"
 }

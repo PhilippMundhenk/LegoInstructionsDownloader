@@ -69,7 +69,8 @@ more) are planned, see below.
 - **What can I build?** (*Build* tab of the parts page): the sets of the catalog that your parts
   make, complete or with up to N pieces missing, optionally in any colour and including the sets
   you own, with what is missing and a wanted list per set. Books, gear, parts packs, minifigure
-  packs and sets under 30 pieces are left out unless you ask for them. Import the parts list of a
+  packs and sets under 30 pieces are left out unless you ask for them. Count only the parts of the sets
+  with a tag, or allow substitute parts (other moulds, prints, alternates). Import the parts list of a
   MOC or a third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
   With your own free Rebrickable API key (section `rebrickable`), the tab also lists the MOCs (fan
   designs) built from the sets you own, with a link to each MOC on Rebrickable.

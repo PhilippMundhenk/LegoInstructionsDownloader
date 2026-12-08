@@ -41,5 +41,6 @@
   "build.rb_summary": "%d MOC trouvés parmi %d.",
   "build.rb_by": "par %s",
   "build.rb_open": "Ouvrir sur Rebrickable",
-  "build.rb_credit": "Données des MOC :"
+  "build.rb_credit": "Données des MOC :",
+  "build.subs": "Autoriser les substituts (autres moules, imprimés, alternatives)"
 }

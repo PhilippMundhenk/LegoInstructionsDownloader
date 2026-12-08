@@ -41,5 +41,6 @@
   "build.rb_summary": "找到 %d 个 MOC（共 %d 个）。",
   "build.rb_by": "作者 %s",
   "build.rb_open": "在 Rebrickable 上打开",
-  "build.rb_credit": "MOC 数据来自"
+  "build.rb_credit": "MOC 数据来自",
+  "build.subs": "允许替代零件（其他模具、印刷件、替代件）"
 }

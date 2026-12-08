@@ -41,5 +41,6 @@
   "build.rb_summary": "%d MOCs gefunden unter %d.",
   "build.rb_by": "von %s",
   "build.rb_open": "Bei Rebrickable öffnen",
-  "build.rb_credit": "MOC-Daten von"
+  "build.rb_credit": "MOC-Daten von",
+  "build.subs": "Ersatzteile erlauben (andere Formen, Drucke, Alternativen)"
 }

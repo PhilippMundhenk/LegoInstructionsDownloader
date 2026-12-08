@@ -19,10 +19,11 @@ final class BuildPage
     /**
      * The search options from the query: missing (one of MISSING, default 3), color=any to ignore
      * colours, owned=1 to include the sets already owned, min (one of MIN, default 30), all=1 to
-     * include books, gear, packs and minifigure packs, sort (one of Buildable::SORTS).
+     * include books, gear, packs and minifigure packs, sort (one of Buildable::SORTS); #104: tag
+     * ("group=value", checked against the tags in render()) and subs=1 for substitute parts.
      *
      * @param array<string, mixed> $get
-     * @return array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string}
+     * @return array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool}
      */
     public static function options(array $get): array
     {
@@ -36,6 +37,8 @@ final class BuildPage
             'min' => in_array($min, self::MIN, true) ? $min : 30,
             'all' => ($get['all'] ?? '') === '1',
             'sort' => in_array($sort, Buildable::SORTS, true) ? $sort : 'match',
+            'tag' => is_string($get['tag'] ?? null) ? mb_substr($get['tag'], 0, 200) : '',
+            'subs' => ($get['subs'] ?? '') === '1',
         ];
     }
 
@@ -58,24 +61,25 @@ final class BuildPage
      * The wanted list of one catalog set (set=) or imported MOC (moc=) for parts-export.php:
      * what it misses from the parts library; null when there is no such set or MOC.
      *
-     * @param array<string, mixed> $get set, moc or rb (a MOC from Rebrickable), color=any
+     * @param array<string, mixed> $get set, moc or rb (a MOC from Rebrickable), color=any, tag, subs=1 (#104)
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
     public static function wanted(array $get, PartsLibrary $parts, Library $library, Catalog $catalog): ?array
     {
-        $owned = Buildable::owned($parts->totals()['rows']);
+        $owned = Buildable::owned($parts->totals($parts->tags()->filter($get['tag'] ?? ''))['rows']);
         $any = ($get['color'] ?? '') === 'any';
+        $subs = ($get['subs'] ?? '') === '1';
         $buildable = new Buildable($library->dataDir, $catalog);
         if (isset($get['rb'])) {
             // a MOC from Rebrickable (#144)
             $num = (string) $get['rb'];
-            return preg_match(RebrickableMocs::NUM, $num) ? $buildable->missingFor($num, $owned, $any, (new RebrickableMocs($library->dataDir))->index()) : null;
+            return preg_match(RebrickableMocs::NUM, $num) ? $buildable->missingFor($num, $owned, $any, (new RebrickableMocs($library->dataDir))->index(), $subs) : null;
         }
         if (isset($get['moc'])) {
             $moc = (new Mocs($library->dataDir))->all()[(string) $get['moc']] ?? null;
-            return $moc === null ? null : $buildable->missingOf($moc['rows'], $owned, $any);
+            return $moc === null ? null : $buildable->missingOf($moc['rows'], $owned, $any, PHP_INT_MAX, $subs);
         }
-        return $buildable->missingFor((string) ($get['set'] ?? ''), $owned, $any);
+        return $buildable->missingFor((string) ($get['set'] ?? ''), $owned, $any, '', $subs);
     }
 
     /**
@@ -88,10 +92,14 @@ final class BuildPage
     {
         $options = self::options($get);
         $available = $catalog->available();
-        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'rebrickable' => null, 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
+        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'tagOptions' => [], 'rebrickable' => null, 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
         if ($available) {
             BuildIndex::ensure($catalog);
-            $totals = $parts->totals();
+            // only the parts of the sets with a tag (#104); loose parts and figures carry no tags
+            $options['tag'] = $parts->tags()->filter($options['tag']);
+            $vars['options'] = $options;
+            $vars['tagOptions'] = $parts->tagOptions();
+            $totals = $parts->totals($options['tag']);
             $owned = Buildable::owned($totals['rows']);
             $buildable = new Buildable($library->dataDir, $catalog);
             $vars['search'] = $buildable->find($owned, [
@@ -101,6 +109,7 @@ final class BuildPage
                 'min' => $options['min'],
                 'all' => $options['all'],
                 'sort' => $options['sort'],
+                'subs' => $options['subs'],
                 'sources' => Buildable::owners($totals['rows']),
             ]);
             $vars['owners'] = $totals['sets'];
@@ -108,7 +117,7 @@ final class BuildPage
                 $vars['rebrickable'] = self::rebrickable($rebrickable, $buildable, $owned, $options, $totals['rows'], self::ownedSets($library), $wake);
             }
             foreach ((new Mocs($library->dataDir))->all() as $moc) {
-                $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any']) ?? [];
+                $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any'], PHP_INT_MAX, $options['subs']) ?? [];
                 $vars['mocs'][] = $moc;
             }
             $rows = array_merge([], ...array_column($vars['search']['results'], 'rows'), ...array_column($vars['mocs'], 'missing'), ...array_column($vars['rebrickable']['search']['results'] ?? [], 'rows'));
@@ -127,7 +136,7 @@ final class BuildPage
      * with what is still being fetched and the last error. Starts the worker when lists are missing.
      *
      * @param array<string, int> $owned
-     * @param array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string} $options
+     * @param array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool} $options
      * @param list<array<string, mixed>> $rows the parts library's rows, for the owned sets that supply the parts
      * @param list<string> $sets catalog numbers of the owned sets
      * @return array{search: array<string, mixed>, info: array<string, array{designer: string, url: string}>, todo: array{sets: list<string>, mocs: list<string>, known: int}, state: array<string, string>}
@@ -143,6 +152,7 @@ final class BuildPage
                 'any' => $options['any'],
                 'min' => $options['min'],
                 'sort' => $options['sort'],
+                'subs' => $options['subs'],
                 'sources' => Buildable::owners($rows),
                 'file' => $mocs->index(),
             ]),
