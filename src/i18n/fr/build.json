@@ -29,5 +29,17 @@
   "build.sort_name": "Par nom",
   "build.include_all": "Inclure livres, objets dérivés, packs de pièces et packs de minifigurines",
   "build.skipped": "%d livres, objets dérivés et packs écartés.",
-  "build.sources": "La plupart des pièces viennent de %s"
+  "build.sources": "La plupart des pièces viennent de %s",
+  "build.rb_title": "MOC de Rebrickable",
+  "build.rb_no_key": "Avec votre propre clé d’API Rebrickable gratuite, les MOC (créations de fans) réalisables avec vos sets apparaissent ici. Créez un compte sur Rebrickable, copiez la clé de sa page API et saisissez-la dans les réglages.",
+  "build.rb_get_key": "Obtenir une clé",
+  "build.rb_settings": "Réglages",
+  "build.rb_intro": "Créations de fans qui utilisent les pièces de vos sets, récupérées sur Rebrickable avec votre clé. Les instructions sont sur Rebrickable, beaucoup gratuites, certaines payantes.",
+  "build.rb_refused": "Rebrickable a refusé la clé d’API. Vérifiez-la dans les réglages.",
+  "build.rb_failed": "Impossible d’interroger Rebrickable : %s. Studstash réessaiera plus tard.",
+  "build.rb_fetching": "Récupération en cours sur Rebrickable : les MOC de %d sets et les pièces de %d MOC. Revenez dans quelques minutes.",
+  "build.rb_summary": "%d MOC trouvés parmi %d.",
+  "build.rb_by": "par %s",
+  "build.rb_open": "Ouvrir sur Rebrickable",
+  "build.rb_credit": "Données des MOC :"
 }

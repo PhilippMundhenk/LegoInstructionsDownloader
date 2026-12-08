@@ -30,7 +30,7 @@ final class Buildable
     public const SKIP_NAMES = ['books', 'gear', 'bulk bricks', 'supplemental', 'service packs', 'collectible minifigures', 'key chain', 'magnets'];
 
     /** The default options of find(). */
-    public const OPTIONS = ['missing' => 3, 'any' => false, 'exclude' => [], 'min' => 0, 'all' => true, 'sort' => 'match', 'sources' => []];
+    public const OPTIONS = ['missing' => 3, 'any' => false, 'exclude' => [], 'min' => 0, 'all' => true, 'sort' => 'match', 'sources' => [], 'file' => ''];
 
     /** Sort orders of find(): best match, largest, newest, by name. */
     public const SORTS = ['match', 'size', 'year', 'name'];
@@ -48,7 +48,8 @@ final class Buildable
      *   missing: up to this many pieces missing; any: in any colour; exclude: catalog set numbers left
      *   out (the sets owned); min: fewer pieces are left out; all: false leaves out SKIP_THEMES and
      *   minifigure packs; sort: one of SORTS; sources: "part,color" => owner => pieces, to name the
-     *   owned sets that supply most of each result's parts
+     *   owned sets that supply most of each result's parts; file: another file in the build index
+     *   format to search instead (the MOCs from Rebrickable, RebrickableMocs::index())
      * @return array{results: list<array{set_num: string, name: string, year: string, pieces: int, missing: int, rows: list<array{part: string, color: string, quantity: int}>, sources: list<array{0: string, 1: int}>}>,
      *   checked: int, skipped: int, seconds: float, cached: bool, index: bool}
      */
@@ -58,15 +59,15 @@ final class Buildable
         $maxMissing = (int) $o['missing'];
         $ignoreColor = (bool) $o['any'];
         $exclude = $o['exclude'];
-        $file = $this->catalog->dir() . '/' . BuildIndex::FILE;
-        if (!BuildIndex::current($this->catalog->dir())) {
+        $file = $o['file'] !== '' ? (string) $o['file'] : $this->catalog->dir() . '/' . BuildIndex::FILE;
+        if ($o['file'] !== '' ? !is_file($file) : !BuildIndex::current($this->catalog->dir())) {
             return ['results' => [], 'checked' => 0, 'skipped' => 0, 'seconds' => 0.0, 'cached' => false, 'index' => false];
         }
         ksort($owned);
         sort($exclude);
         $sources = $o['sources'];
         ksort($sources);
-        $key = sha1((string) json_encode([BuildIndex::VERSION, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude, (int) $o['min'], (bool) $o['all'], (string) $o['sort'], md5((string) json_encode($sources))]));
+        $key = sha1((string) json_encode([BuildIndex::VERSION, $file, (string) filemtime($file), $owned, $maxMissing, $ignoreColor, $exclude, (int) $o['min'], (bool) $o['all'], (string) $o['sort'], md5((string) json_encode($sources))]));
         $cache = $this->dataDir . "/cache/buildable/$key.json";
         $hit = is_file($cache) ? json_decode((string) file_get_contents($cache), true) : null;
         if (is_array($hit)) {
@@ -211,14 +212,14 @@ final class Buildable
     }
 
     /**
-     * What one catalog set misses, from its line in the build index; null when it is not there.
+     * What one catalog set (or a MOC of $file) misses, from its line in the build index; null when it is not there.
      *
      * @param array<string, int> $owned
      * @return ?list<array{part: string, color: string, quantity: int}>
      */
-    public function missingFor(string $setNum, array $owned, bool $ignoreColor): ?array
+    public function missingFor(string $setNum, array $owned, bool $ignoreColor, string $file = ''): ?array
     {
-        $fh = BuildIndex::current($this->catalog->dir()) ? fopen($this->catalog->dir() . '/' . BuildIndex::FILE, 'rb') : false;
+        $fh = $file !== '' ? (is_file($file) ? fopen($file, 'rb') : false) : (BuildIndex::current($this->catalog->dir()) ? fopen($this->catalog->dir() . '/' . BuildIndex::FILE, 'rb') : false);
         $rows = null;
         while ($fh !== false && ($line = fgets($fh)) !== false) {
             if (str_starts_with($line, "$setNum\t")) {

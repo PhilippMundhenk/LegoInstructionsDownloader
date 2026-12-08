@@ -43,5 +43,11 @@
   "settings.pin_save": "PIN speichern",
   "settings.pin_format": "Eine PIN hat 4 bis 12 Ziffern.",
   "settings.on": "An",
-  "settings.off": "Aus"
+  "settings.off": "Aus",
+  "settings.section.rebrickable": "Rebrickable (MOCs)",
+  "settings.rebrickable.api_key": "Dein Rebrickable-API-Schlüssel",
+  "settings.rebrickable.api_key.help": "Optional. Mit einem kostenlosen Schlüssel von rebrickable.com (API-Seite deines Kontos) zeigt der Reiter Bauen die MOCs, die sich aus deinen Sets bauen lassen. Er steht nur in config.json und wird nie wieder angezeigt, protokolliert oder gesichert. Leere das Feld, um MOCs auszuschalten.",
+  "settings.rebrickable.base_url": "Adresse von Rebrickable",
+  "settings.key_saved": "Ein Schlüssel ist gespeichert (endet auf %s). Gib einen neuen ein, um ihn zu ersetzen.",
+  "settings.key_none": "Kein Schlüssel gespeichert."
 }

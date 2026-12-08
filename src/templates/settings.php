@@ -2,7 +2,8 @@
 /**
  * The settings page (#90). Variables come from SettingsPage::render(); every value is escaped.
  *
- * @var array<string, array<string, array{value: mixed, type: string, environment: bool, locked: bool}>> $rows
+ * @var array<string, array<string, array{value: mixed, secret: bool, type: string, environment: bool, locked: bool}>> $rows
+ *   a secret's value is only its last four characters (#144)
  * @var bool $hasPin
  * @var bool $pinFromEnv
  * @var array<string, string> $strings strings of settings.js
@@ -32,7 +33,12 @@
             <?php if ($row['environment']): ?><span class="setting-badge"><?= $t('settings.environment') ?></span><?php endif; ?>
             <?php if ($row['locked'] && !$row['environment']): ?><span class="setting-badge"><?= $t('settings.container') ?></span><?php endif; ?>
         </label>
-        <?php if (!$advanced): /* simple mode: the value as text, no disabled inputs (#130) */ ?>
+        <?php if ($row['secret']): /* a secret is never shown again: only whether one is set (#144) */ ?>
+            <?php if ($advanced && !$readonly): ?>
+            <input id="<?= $e($id) ?>" type="password" value="" autocomplete="off" spellcheck="false" data-section="<?= $e($section) ?>" data-key="<?= $e($key) ?>" data-secret aria-describedby="<?= $e($id) ?>-saved">
+            <?php endif; ?>
+            <p class="hint" id="<?= $e($id) ?>-saved"><?= $row['value'] !== '' ? $t('settings.key_saved', [$row['value']]) : $t('settings.key_none') ?></p>
+        <?php elseif (!$advanced): /* simple mode: the value as text, no disabled inputs (#130) */ ?>
             <p class="setting-value" id="<?= $e($id) ?>"><?= $row['type'] === 'bool' ? $t($row['value'] ? 'settings.on' : 'settings.off') : $e((string) $row['value']) ?></p>
         <?php elseif ($row['type'] === 'bool'): ?>
             <input id="<?= $e($id) ?>" type="checkbox" data-section="<?= $e($section) ?>" data-key="<?= $e($key) ?>"<?= $row['value'] ? ' checked' : '' ?><?= $readonly ? ' disabled' : '' ?>>

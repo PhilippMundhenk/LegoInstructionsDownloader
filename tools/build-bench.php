@@ -49,6 +49,15 @@ foreach ([10, 50, 300] as $n) {
     }
     $collections[$n] = [$owned, $picked];
 }
+// MOCs from Rebrickable (#144): 5,000 synthetic MOCs in the MOC index format, made of catalog sets' parts
+$mocFile = sys_get_temp_dir() . '/bench-mocs-' . getmypid() . '.tsv';
+$mocLines = '';
+for ($i = 1; $i <= 5000; $i++) {
+    $f = explode("\t", $lines[mt_rand(0, count($lines) - 1)]);
+    $mocLines .= "MOC-$i\tMOC $i\t2024\t{$f[3]}\t{$f[4]}\t{$f[5]}\t\t0\tDesigner\thttps://rebrickable.com/mocs/MOC-$i/\n";
+}
+file_put_contents($mocFile, $mocLines);
+unset($mocLines);
 // the samples are drawn: the index is no longer held, so the peak below is the search's
 unset($lines, $f);
 gc_collect_cycles();
@@ -69,3 +78,24 @@ foreach ($collections as $n => [$owned, $picked]) {
         );
     }
 }
+
+// the page's default since #144: real builds only (no books, gear, packs; at least 30 pieces), the
+// owned sets that supply the parts named; and the MOC index with 5,000 MOCs
+foreach ($collections as $n => [$owned, $picked]) {
+    $sources = [];
+    foreach ($owned as $key => $qty) {
+        $sources[$key] = ['set-a' => intdiv($qty + 1, 2), 'set-b' => intdiv($qty, 2)];
+    }
+    foreach ([['sets', ['all' => false, 'min' => 30, 'exclude' => $picked]], ['5,000 MOCs', ['file' => $mocFile, 'min' => 30]], ['5,000 MOCs, any colour', ['file' => $mocFile, 'min' => 30, 'any' => true]]] as [$what, $options]) {
+        $b = new Buildable(sys_get_temp_dir() . '/bench-' . getmypid(), $catalog);
+        memory_reset_peak_usage();
+        $t = microtime(true);
+        $r = $b->find($owned, ['missing' => 5, 'sources' => $sources] + $options);
+        $s = microtime(true) - $t;
+        $row(
+            sprintf('%d sets owned, up to 5 missing, real builds only: %s', $n, $what),
+            sprintf('%.2f s, %d found (%d left out), %.1f MB memory', $s, count($r['results']), $r['skipped'], (memory_get_peak_usage(true) - $base) / 1e6),
+        );
+    }
+}
+@unlink($mocFile);

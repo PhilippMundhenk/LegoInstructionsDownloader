@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Studstash;
+
+/**
+ * Rebrickable's API v3 with the user's own key (#144): the MOCs that use a set's parts
+ * (`lego/sets/{set}/alternates/`) and a MOC's parts list (`lego/mocs/{moc}/parts/`). The key goes in
+ * the `Authorization: key …` header, never in a URL, a log line or an error message. Rebrickable
+ * allows about one request per second: calls are spaced by $intervalMs, and a 429 waits the seconds
+ * it names ("Expected available in N seconds") before trying again, at most MAX_WAIT in total.
+ */
+class RebrickableApi
+{
+    /** The longest a 429 is waited out within one call, in seconds; longer waits end the call. */
+    public const MAX_WAIT = 120;
+
+    /** Requests made so far (each page and each retry counts). */
+    public int $requests = 0;
+
+    private float $last = 0.0;
+
+    /**
+     * @param ?\Closure(float): void $sleep waits that many seconds (tests pass a fake)
+     */
+    public function __construct(
+        private readonly string $baseUrl,
+        #[\SensitiveParameter] private readonly string $key,
+        private readonly int $intervalMs = 1100,
+        private readonly int $timeout = 30,
+        private readonly ?\Closure $sleep = null,
+        private readonly int $maxWait = self::MAX_WAIT,
+    ) {
+    }
+
+    public static function fromConfig(Config $config): self
+    {
+        $base = $config->baseUrl('rebrickable', 'base_url');
+        // the real Rebrickable gets at most one request per second; a mirror or the simulator the pause of http.delay_ms
+        $interval = str_ends_with((string) parse_url($base, PHP_URL_HOST), 'rebrickable.com') ? max(1100, $config->httpDelayMs()) : $config->httpDelayMs();
+        return new self($base, (string) $config->get('rebrickable', 'api_key'), $interval, $config->httpTimeout());
+    }
+
+    /**
+     * The MOCs built from a set's parts.
+     *
+     * @return array{status: string, rows: list<array{moc: string, name: string, year: string, pieces: int, designer: string, url: string}>, error: string}
+     *   status ok, unauthorized, not_found, throttled or error
+     */
+    public function alternates(string $setNum): array
+    {
+        $r = $this->all('/api/v3/lego/sets/' . rawurlencode($setNum) . '/alternates/');
+        $rows = [];
+        foreach ($r['results'] as $m) {
+            $num = (string) ($m['set_num'] ?? '');
+            if (!preg_match(RebrickableMocs::NUM, $num)) {
+                continue;
+            }
+            $url = (string) ($m['moc_url'] ?? '');
+            $rows[] = [
+                'moc' => $num,
+                'name' => Meta::clean((string) ($m['name'] ?? '')),
+                'year' => preg_match('/^\d{4}$/', (string) ($m['year'] ?? '')) ? (string) $m['year'] : '',
+                'pieces' => (int) ($m['num_parts'] ?? 0),
+                'designer' => Meta::clean((string) ($m['designer_name'] ?? '')),
+                'url' => preg_match('#^https://[^\s"<>]+$#', $url) ? $url : '',
+            ];
+        }
+        return ['status' => $r['status'], 'rows' => $rows, 'error' => $r['error']];
+    }
+
+    /**
+     * A MOC's parts, spare parts left out.
+     *
+     * @return array{status: string, rows: list<array{part: string, color: string, quantity: int}>, error: string}
+     */
+    public function mocParts(string $mocNum): array
+    {
+        $r = $this->all('/api/v3/lego/mocs/' . rawurlencode($mocNum) . '/parts/');
+        $rows = [];
+        foreach ($r['results'] as $p) {
+            $part = (string) ($p['part']['part_num'] ?? '');
+            $color = (string) ($p['color']['id'] ?? '');
+            if (($p['is_spare'] ?? false) === true || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $part) || !preg_match('/^-?\d{1,6}$/', $color)) {
+                continue;
+            }
+            $rows[] = ['part' => $part, 'color' => $color, 'quantity' => max(0, (int) ($p['quantity'] ?? 0))];
+        }
+        return ['status' => $r['status'], 'rows' => $rows, 'error' => $r['error']];
+    }
+
+    /**
+     * Every page of a list.
+     *
+     * @return array{status: string, results: list<array<string, mixed>>, error: string}
+     */
+    private function all(string $path): array
+    {
+        $results = [];
+        $url = $this->baseUrl . $path . '?page_size=1000';
+        for ($pages = 0; $url !== null && $pages < 50; $pages++) {
+            [$status, $data, $error] = $this->get($url);
+            if ($status !== 'ok') {
+                return ['status' => $status, 'results' => [], 'error' => $error];
+            }
+            foreach ((array) ($data['results'] ?? []) as $row) {
+                if (is_array($row)) {
+                    $results[] = $row;
+                }
+            }
+            // "next" is followed on our own base only: its path and query
+            $next = is_string($data['next'] ?? null) ? $data['next'] : '';
+            $url = preg_match('#^https?://[^/]+(/api/v3/[^\s]*)$#', $next, $m) ? $this->baseUrl . $m[1] : null;
+        }
+        return ['status' => 'ok', 'results' => $results, 'error' => ''];
+    }
+
+    /** @return array{0: string, 1: array<string, mixed>, 2: string} status, data, error */
+    private function get(string $url): array
+    {
+        $waited = 0;
+        while (true) {
+            $this->pace();
+            $this->requests++;
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                CURLOPT_CONNECTTIMEOUT => $this->timeout,
+                CURLOPT_TIMEOUT => $this->timeout * 2,
+                CURLOPT_USERAGENT => 'Studstash (+' . Config::PROJECT_URL . ')',
+                CURLOPT_HTTPHEADER => ['Authorization: key ' . $this->key, 'Accept: application/json'],
+            ]);
+            $body = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+            $data = json_decode(is_string($body) ? $body : '', true);
+            $data = is_array($data) ? $data : [];
+            if ($code === 429) {
+                $seconds = preg_match('/available in (\d+) second/', (string) ($data['detail'] ?? ''), $m) ? (int) $m[1] + 1 : 60;
+                if ($waited + $seconds > $this->maxWait) {
+                    return ['throttled', [], "Rebrickable asks to wait $seconds s"];
+                }
+                $waited += $seconds;
+                ($this->sleep ?? static fn (float $s) => usleep((int) ($s * 1e6)))((float) $seconds);
+                continue;
+            }
+            return match (true) {
+                $code === 200 => ['ok', $data, ''],
+                $code === 401 || $code === 403 => ['unauthorized', [], 'Rebrickable refused the API key'],
+                $code === 404 => ['not_found', [], 'Not found on Rebrickable'],
+                $code === 0 => ['error', [], 'Rebrickable did not answer: ' . $curlError],
+                default => ['error', [], "Rebrickable answered HTTP $code"],
+            };
+        }
+    }
+
+    /** Keeps $intervalMs between two requests. */
+    private function pace(): void
+    {
+        $wait = $this->last + $this->intervalMs / 1000 - microtime(true);
+        if ($wait > 0) {
+            ($this->sleep ?? static fn (float $s) => usleep((int) ($s * 1e6)))($wait);
+        }
+        $this->last = microtime(true);
+    }
+}

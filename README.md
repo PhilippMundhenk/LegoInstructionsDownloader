@@ -68,8 +68,11 @@ more) are planned, see below.
   set's parts list shows the bin of every part.
 - **What can I build?** (*Build* tab of the parts page): the sets of the catalog that your parts
   make, complete or with up to N pieces missing, optionally in any colour and including the sets
-  you own, with what is missing and a wanted list per set. Import the parts list of a MOC or a
-  third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
+  you own, with what is missing and a wanted list per set. Books, gear, parts packs, minifigure
+  packs and sets under 30 pieces are left out unless you ask for them. Import the parts list of a
+  MOC or a third-party set (Rebrickable CSV or BrickLink XML) to compare it the same way. All offline.
+  With your own free Rebrickable API key (section `rebrickable`), the tab also lists the MOCs (fan
+  designs) built from the sets you own, with a link to each MOC on Rebrickable.
 - **Missing parts**: lost a part? Press *Missing* next to it on the set's page. The set shows as
   incomplete, the parts library stops counting the part, and the *Missing* tab of the parts page
   lists every incomplete set with a combined wanted list to download (BrickLink XML or
@@ -189,6 +192,13 @@ Labels (section `labeler`, or `STUDSTASH_LABELER_<KEY>` variables), off by defau
 | `url` | `""` | The Labeler that prints, e.g. `http://192.168.1.20:8631`; empty: PDF sheet only |
 | `token` | `""` | The Labeler's access token, if it has one (never in backups) |
 | `printer` | `""` | The id of one of several printers of that Labeler |
+
+MOCs from Rebrickable (section `rebrickable`, or `STUDSTASH_REBRICKABLE_<KEY>` variables), off by default:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `api_key` | `""` | Your own free API key from rebrickable.com (your account's API page). Never shown again, logged or put in backups |
+| `base_url` | `https://rebrickable.com` | Rebrickable's address (the tests point it at the simulator) |
 
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,

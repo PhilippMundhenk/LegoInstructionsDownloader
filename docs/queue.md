@@ -42,6 +42,10 @@ start of the worker by the app (run `bin/queue.php` yourself then).
 The backfill puts `queued` in its state file `backfill.tsv` for a set it handed over; the worker writes
 the outcome (`done`, `missing` or `error`) there when the job ends.
 
+While no set waits, the worker fetches the MOCs of the owned sets from Rebrickable when an API key
+is set (#144, `RebrickableMocs::sync()`): five lists at a time, then it looks at the queue again, so a
+set added meanwhile is not held up. The *Build* page starts the worker when lists are missing.
+
 ## API for the add dialog (#57)
 
 - `POST api.php?action=download` with `set_id=10001,10002` and `queue=1` answers at once:

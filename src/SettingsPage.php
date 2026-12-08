@@ -8,7 +8,19 @@ namespace Studstash;
 final class SettingsPage
 {
     /** Keys public/js/settings.js uses; they go into the page's own JSON (#settings-i18n). */
-    public const JS_KEYS = ['settings.saved', 'pin.wrong', 'settings.pin_format', 'status.network_error'];
+    public const JS_KEYS = ['settings.saved', 'pin.wrong', 'settings.pin_format', 'status.network_error', 'settings.key_saved', 'settings.key_none'];
+
+    /**
+     * Keys whose value is a secret (#144): the page never shows it again, only its last four
+     * characters; the field starts empty and a new value replaces the old one.
+     */
+    public const SECRETS = ['rebrickable.api_key'];
+
+    /** The last four characters of a secret, or '' when none is set. */
+    public static function tail(string $secret): string
+    {
+        return strlen($secret) > 4 ? substr($secret, -4) : '';
+    }
 
     /** @param array<string, string> $cookie */
     public static function render(Config $config, I18n $i18n, array $cookie, string $assetVersion, Mode $mode): string
@@ -19,8 +31,10 @@ final class SettingsPage
                 if ("$section.$key" === 'admin.pin') {
                     continue;
                 }
+                $secret = in_array("$section.$key", self::SECRETS, true);
                 $rows[$section][$key] = [
-                    'value' => $config->get($section, $key),
+                    'value' => $secret ? self::tail((string) $config->get($section, $key)) : $config->get($section, $key),
+                    'secret' => $secret,
                     'type' => get_debug_type($default),
                     'environment' => $config->overridden($section, $key),
                     'locked' => in_array("$section.$key", SettingsApi::LOCKED, true),

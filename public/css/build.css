@@ -30,3 +30,5 @@
 .build-missing .parts-list { margin: 8px 0; grid-template-columns: 1fr; }
 .build-missing .parts-export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .build-mocs { margin-top: 12px; }
+.build-link { margin: 4px 0 0; }
+.build-link a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }

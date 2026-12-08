@@ -17,6 +17,13 @@ All notable changes to this project are documented here. The format follows
   page and "Got it"; a new list can be made in simple mode, renaming and deleting is advanced mode. Lists live in
   `wishlists/<name>.tsv` with `wishlists/lists.tsv`; the single `wishlist.tsv` of earlier versions moves unchanged into
   the first list on first use (a restored old backup is merged in). Backups include all lists.
+- MOCs from Rebrickable on the *Build* tab (#144), with the user's own free API key (`rebrickable.api_key`,
+  `STUDSTASH_REBRICKABLE_API_KEY`; off by default; the settings page shows only its last four characters, and it is
+  never logged, shown on the status page or put in backups): the queue worker fetches the MOCs of every owned set and
+  their parts lists (about one request per second, waiting out 429s, pausing an hour after a refused key) into text
+  files in `mocs/rebrickable/`; they are matched like sets, with a wanted list, the designer and a link to the MOC on
+  Rebrickable (no MOC pictures, as Rebrickable's terms ask). Weekly contract check of the two API calls with the
+  repository secret `REBRICKABLE_API_KEY` (`rebrickable-contract.yml`).
 - The collection is sorted by set number alone, in natural order (6080 < 10871 < 60370, variants after their number,
   numbers with letters after the numeric ones), not by brand first (#151). Advanced mode has a sort choice next to
   the search box (number, name, brand, year, theme, pieces, recently added), remembered per browser; simple mode

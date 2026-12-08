@@ -148,6 +148,18 @@ const SCREENS = [
     await page.waitForLoadState('networkidle');
     await page.locator('.build-card .build-missing summary').first().click();
   }],
+  // the MOCs from Rebrickable (#144): the worker fetches them from the simulated API after the first visit
+  ['build-mocs', 'desktop', async (page) => {
+    for (let i = 0; i < 60; i++) {
+      await page.goto(BASE + '/build.php?missing=20&color=any&min=0');
+      if (await page.locator('#rebrickable-progress').count() === 0 && await page.locator('.build-card--moc').count() > 0) break;
+      await page.waitForTimeout(1000);
+    }
+    await page.waitForLoadState('networkidle');
+    await page.locator('#build-rebrickable').scrollIntoViewIfNeeded();
+    const summary = page.locator('.build-card--moc .build-missing summary').first();
+    if (await summary.count() > 0) await summary.click();
+  }],
   ['missing', 'desktop', async (page) => {
     await page.goto(BASE + '/missing.php');
     await page.waitForLoadState('networkidle');
@@ -308,7 +320,7 @@ async function seed() {
   // the catalog comes from the simulator's synthetic Rebrickable dumps
   mkdirSync(resolve(run, 'data'), { recursive: true });
   // labels (#35) through the simulator's fake Labeler
-  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, labeler: { enabled: true, url: `http://127.0.0.1:${SIM_PORT}/labeler` } }));
+  writeFileSync(resolve(run, 'data/config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, labeler: { enabled: true, url: `http://127.0.0.1:${SIM_PORT}/labeler` }, rebrickable: { api_key: 'sim-key', base_url: `http://127.0.0.1:${SIM_PORT}` } }));
   const res = await fetch(`${BASE}/api.php?action=download`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN },

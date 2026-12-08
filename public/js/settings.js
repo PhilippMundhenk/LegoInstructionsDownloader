@@ -27,6 +27,8 @@
             status.textContent = data.ok ? I18N['settings.saved'] : data.error;
             status.className = 'form-status ' + (data.ok ? 'ok' : 'err');
             if (data.ok && input.type !== 'checkbox') input.value = String(data.value);
+            // a secret is not sent back: the field empties, the hint names its last four characters (#144)
+            if (data.ok && 'tail' in data) document.getElementById(input.id + '-saved').textContent = data.tail ? I18N['settings.key_saved'].replace('%s', data.tail) : I18N['settings.key_none'];
         });
     }
 

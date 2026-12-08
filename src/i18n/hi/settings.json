@@ -43,5 +43,11 @@
   "settings.pin_save": "पिन सहेजें",
   "settings.pin_format": "पिन में 4 से 12 अंक होते हैं।",
   "settings.on": "चालू",
-  "settings.off": "बंद"
+  "settings.off": "बंद",
+  "settings.section.rebrickable": "Rebrickable (MOC)",
+  "settings.rebrickable.api_key": "आपकी Rebrickable API कुंजी",
+  "settings.rebrickable.api_key.help": "वैकल्पिक। rebrickable.com (आपके खाते का API पेज) की मुफ़्त कुंजी से, बनाएँ टैब आपके सेटों से बनने वाले MOC दिखाता है। यह केवल config.json में रहती है, फिर कभी दिखाई, लॉग या बैकअप नहीं की जाती। MOC बंद करने के लिए इसे खाली करें।",
+  "settings.rebrickable.base_url": "Rebrickable का पता",
+  "settings.key_saved": "एक कुंजी सहेजी गई है (अंत में %s)। बदलने के लिए नई कुंजी लिखें।",
+  "settings.key_none": "कोई कुंजी सहेजी नहीं गई।"
 }

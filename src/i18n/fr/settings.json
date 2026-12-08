@@ -43,5 +43,11 @@
   "settings.pin_save": "Enregistrer le code PIN",
   "settings.pin_format": "Un code PIN a 4 à 12 chiffres.",
   "settings.on": "Activé",
-  "settings.off": "Désactivé"
+  "settings.off": "Désactivé",
+  "settings.section.rebrickable": "Rebrickable (MOC)",
+  "settings.rebrickable.api_key": "Votre clé d’API Rebrickable",
+  "settings.rebrickable.api_key.help": "Facultatif. Avec une clé gratuite de rebrickable.com (page API de votre compte), l’onglet Construire montre les MOC réalisables avec vos sets. Elle n’est enregistrée que dans config.json et n’est plus jamais affichée, journalisée ni sauvegardée. Videz le champ pour désactiver les MOC.",
+  "settings.rebrickable.base_url": "Adresse de Rebrickable",
+  "settings.key_saved": "Une clé est enregistrée (se termine par %s). Saisissez-en une nouvelle pour la remplacer.",
+  "settings.key_none": "Aucune clé enregistrée."
 }
