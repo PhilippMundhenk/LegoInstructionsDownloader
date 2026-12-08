@@ -38,5 +38,11 @@
   "add.search_no_catalog": "按名称搜索需要目录，目录还没有下载。请输入盒子上的编号。",
   "add.search_year": "年份",
   "add.search_all_years": "所有年份",
-  "add.queue_working": "正在依次下载 %d 套组。请保持此窗口打开。"
+  "add.queue_working": "正在依次下载 %d 套组。请保持此窗口打开。",
+  "add.brand": "哪个品牌？",
+  "add.brand_hint_one": "%s 会自动下载。其他品牌需要你自己添加说明书。",
+  "add.brand_hint_two": "%s 和 %s 会自动下载。其他品牌需要你自己添加说明书。",
+  "add.label_cobi": "COBI 套装编号",
+  "add.hint_cobi": "编号印在盒子上，例如 2149。按名称搜索只适用于 LEGO。",
+  "add.error.name_lego_only": "按名称搜索只适用于 LEGO。请选择 LEGO，或输入盒子上的编号。"
 }

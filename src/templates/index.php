@@ -108,15 +108,29 @@
     <span class="visually-hidden"><?= $t('add.open') ?></span>
 </button>
 
+<?php
+// brands whose sets download automatically (docs/SOURCES.md): LEGO always, COBI while its source is on (#62)
+$autoBrands = ['lego'];
+if (in_array('cobi.eu', $sources, true)) {
+    $autoBrands[] = 'cobi';
+}
+$autoNames = array_map(static fn (string $slug): string => $brands[$slug] ?? $slug, $autoBrands);
+?>
 <dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">
+    <h2 id="add-title" class="dialog-title"><?= $t('add.title') ?></h2>
+    <p id="brand-pick-label" class="field-label"><?= $t('add.brand') ?></p>
+    <div id="brand-pick" class="brand-pick" role="group" aria-labelledby="brand-pick-label" data-auto="<?= $e(json_encode($autoBrands)) ?>">
+        <?php foreach ($brands as $slug => $name): ?>
+        <button type="button" class="btn brand-chip" data-brand="<?= $e($slug) ?>" aria-pressed="false" style="--chip: hsl(<?= $slug === 'lego' ? 0 : crc32($slug) % 360 ?> 65% 45%)">
+            <span class="chip-dot" aria-hidden="true"></span><?= $e($name) ?>
+        </button>
+        <?php endforeach; ?>
+    </div>
+    <p id="brand-hint" class="hint"><?= count($autoNames) > 1 ? $t('add.brand_hint_two', [$autoNames[0], $autoNames[1]]) : $t('add.brand_hint_one', [$autoNames[0]]) ?></p>
     <form id="add-form" class="add-form" method="dialog" autocomplete="off" novalidate>
-        <h2 id="add-title" class="dialog-title"><?= $t('add.title') ?></h2>
         <label class="field-label" for="add-number"><?= $t('add.label') ?></label>
         <input id="add-number" class="big-input" name="set_id" type="text" inputmode="numeric" enterkeyhint="go" spellcheck="false" aria-describedby="add-hint add-error">
         <p id="add-hint" class="hint"><?= $t('add.hint') ?></p>
-        <?php if ($advanced): ?>
-        <button id="manual-open" class="btn btn-link" type="button"><?= $t('manual.open') ?></button>
-        <?php endif; ?>
         <?php if ($advanced && count($sources) > 1): ?>
         <label class="field-label add-source-label" for="add-source"><?= $t('add.source') ?></label>
         <select id="add-source" name="source">
@@ -140,10 +154,9 @@
             <button id="add-submit" class="btn btn-primary btn-big" type="submit"><?= $t('add.submit') ?></button>
         </div>
     </form>
-    <?php if ($advanced): ?>
     <form id="manual-form" class="add-form" autocomplete="off" novalidate hidden>
-        <h2 class="dialog-title"><?= $t('manual.title') ?></h2>
         <fieldset id="manual-fields" class="manual-fields">
+            <?php if ($advanced): ?>
             <label class="field-label" for="manual-brand"><?= $t('manual.brand') ?></label>
             <select id="manual-brand" name="brand">
             <?php foreach ($brands as $slug => $name): ?>
@@ -151,6 +164,9 @@
             <?php endforeach; ?>
                 <option value="__new"><?= $t('manual.new_brand') ?></option>
             </select>
+            <?php else: ?>
+            <input id="manual-brand" name="brand" type="hidden" value="custom">
+            <?php endif; ?>
             <div id="manual-new-brand" hidden>
                 <label class="field-label" for="manual-brand-name"><?= $t('manual.brand_name') ?></label>
                 <input id="manual-brand-name" type="text" maxlength="60">
@@ -172,11 +188,10 @@
         </div>
         <div id="manual-error" class="add-error" role="alert"></div>
         <div class="dialog-actions">
-            <button id="manual-back" class="btn btn-big" type="button"><?= $t('manual.back') ?></button>
+            <button id="manual-cancel" class="btn btn-big" type="button"><?= $t('add.cancel') ?></button>
             <button id="manual-submit" class="btn btn-primary btn-big" type="submit"><?= $t('manual.submit') ?></button>
         </div>
     </form>
-    <?php endif; ?>
 </dialog>
 <?php if ($advanced): ?>
 <div id="select-bar" class="select-bar" hidden>

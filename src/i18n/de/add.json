@@ -38,5 +38,11 @@
   "add.search_no_catalog": "Für die Suche nach Namen wird der Katalog gebraucht, er ist noch nicht geladen. Tippe stattdessen die Nummer auf der Schachtel.",
   "add.search_year": "Jahr",
   "add.search_all_years": "Alle Jahre",
-  "add.queue_working": "Es werden %d Sets nacheinander geladen. Lass dieses Fenster offen."
+  "add.queue_working": "Es werden %d Sets nacheinander geladen. Lass dieses Fenster offen.",
+  "add.brand": "Welche Marke?",
+  "add.brand_hint_one": "Automatischer Download für %s. Bei anderen Marken fügst du die Anleitung selbst hinzu.",
+  "add.brand_hint_two": "Automatischer Download für %s und %s. Bei anderen Marken fügst du die Anleitung selbst hinzu.",
+  "add.label_cobi": "COBI-Set-Nummer",
+  "add.hint_cobi": "Sie steht auf der Schachtel, zum Beispiel 2149. Die Suche nach dem Namen gibt es nur für LEGO.",
+  "add.error.name_lego_only": "Die Suche nach dem Namen gibt es nur für LEGO. Wähle LEGO oder tippe die Nummer von der Schachtel."
 }
