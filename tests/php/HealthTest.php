@@ -318,7 +318,7 @@ final class HealthTest extends TestCase
         $this->assertStringContainsString('Several variants, choose one in the add dialog', $html);
         $this->assertStringContainsString('This brand has no online source.', $html);
         $this->assertStringNotContainsString('class="btn health-repair"', $html);
-        $this->assertStringContainsString(self::CATALOG_DATE, $html);
+        $this->assertStringContainsString('2026-12-05 07:12', $html, 'the catalog time as people read it (#157)');
     }
 
     public function testScriptKeysAreTranslated(): void
