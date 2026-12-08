@@ -25,6 +25,8 @@ final class PartsApi
         private readonly ?PartNumbers $numbers = null,
         /** starts the queue worker, which asks Rebrickable for wanted numbers */
         private readonly ?\Closure $wake = null,
+        /** Studbench by URL (#197); null: off */
+        private readonly ?Integration $integration = null,
     ) {
     }
 
@@ -45,6 +47,9 @@ final class PartsApi
                 'categories' => ['categories' => $this->catalog->minifigCategories()],
                 default => ['parts' => $this->catalog->partsInCategory((string) ($query['cat'] ?? ''))],
             });
+        }
+        if ($action === 'moc_import' && $this->integration !== null && ($method === 'OPTIONS' || Integration::crossOrigin($server) !== '')) {
+            return $this->studbenchImport($method, $post, $server, $files);
         }
         $actions = ['spares', 'adjust_add', 'adjust_remove', 'lot_create', 'lot_delete', 'lot_add', 'lot_remove', 'lot_import', 'lot_update', 'fig_add', 'fig_update', 'fig_delete', 'fig_part_add', 'fig_part_remove', 'fig_lost', 'missing', 'bin_create', 'bin_update', 'bin_delete', 'bin_rule_add', 'bin_rule_remove', 'bins_apply', 'moc_import', 'moc_delete', 'photo_suggest'];
         if (!in_array($action, $actions, true)) {
@@ -102,6 +107,44 @@ final class PartsApi
         return $r['ok']
             ? Response::json(200, ['ok' => true] + (isset($r['slug']) ? ['slug' => $r['slug']] : []))
             : Response::json(400, ['ok' => false, 'error' => $r['error']]);
+    }
+
+    /**
+     * The MOC import for Studbench (#197, ADR 0008), from another origin: that origin must be on the allowed
+     * list and the integration token must be sent. A browser sends no mode cookie across origins, so the
+     * token takes the place of advanced mode; without a token set the import is refused. The answers carry the
+     * CORS headers of the allowed origin, so the page can read the reason.
+     *
+     * @param array<string, mixed> $post @param array<string, mixed> $server @param array<string, mixed> $files
+     */
+    private function studbenchImport(string $method, array $post, array $server, array $files): Response
+    {
+        $integration = $this->integration;
+        $origin = Integration::crossOrigin($server);
+        if ($integration === null || !$integration->allowed($origin)) {
+            $this->log->line('parts', 'moc_import refused: origin not allowed' . ($origin !== '' ? ' (' . Meta::clean(mb_substr($origin, 0, 100)) . ')' : ''));
+            return Integration::denied();
+        }
+        if ($method === 'OPTIONS') {
+            return $integration->preflight($origin, 'POST');
+        }
+        $headers = $integration->headers($origin, 'POST');
+        $refuse = fn (int $status, string $error, string $kind): Response => Response::json($status, ['ok' => false, 'error' => $error, 'kind' => $kind], $headers);
+        if ($method !== 'POST') {
+            return $refuse(405, 'POST required', 'method');
+        }
+        if (($server['HTTP_X_STUDSTASH'] ?? '') !== '1') {
+            return $refuse(403, 'Cross-site request refused', 'cross_site');
+        }
+        if (!$integration->tokenMatches((string) ($server[Integration::TOKEN_HEADER] ?? ''))) {
+            $this->log->line('parts', 'moc_import refused: integration token missing or wrong');
+            return $refuse(403, 'Not allowed in simple mode without the integration token. Set it in the settings of Studstash and in Studbench.', 'simple_mode');
+        }
+        $r = $this->importMoc($post, $files);
+        $this->log->line('parts', $r['ok'] ? 'moc_import ' . ($r['slug'] ?? '') . ' from Studbench' : "moc_import from Studbench refused: {$r['error']}");
+        return $r['ok']
+            ? Response::json(200, ['ok' => true, 'slug' => $r['slug'] ?? null], $headers)
+            : $refuse(400, (string) $r['error'], 'invalid');
     }
 
     /**

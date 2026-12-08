@@ -12,7 +12,7 @@ namespace Studstash;
 final class Secrets
 {
     /** Keys of Config::DEFAULTS ("section.key") whose value is a secret. */
-    public const KEYS = ['rebrickable.api_key', 'labeler.token', 'admin.pin'];
+    public const KEYS = ['rebrickable.api_key', 'labeler.token', 'admin.pin', 'integrations.studbench_token'];
 
     /** Names of keys that look like a secret, in config.json at any depth (used by the backup). */
     public const NAME_PATTERN = '/pin|secret|token|password|api[_-]?key/i';

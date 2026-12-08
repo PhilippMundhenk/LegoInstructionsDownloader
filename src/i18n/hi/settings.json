@@ -49,5 +49,10 @@
   "settings.rebrickable.api_key.help": "वैकल्पिक। rebrickable.com (आपके खाते का API पेज) की मुफ्त कुंजी से Studstash BrickLink पार्ट नंबर खोजता है, एक बार में कुछ ही। MOC कभी Rebrickable से नहीं लिए जाते। केवल config.json में सहेजी जाती है, दोबारा नहीं दिखती, लॉग या बैकअप में नहीं जाती। खोज बंद करने के लिए खाली करें।",
   "settings.rebrickable.base_url": "Rebrickable का पता",
   "settings.key_saved": "एक कुंजी सहेजी गई है (अंत में %s)। बदलने के लिए नई कुंजी लिखें।",
-  "settings.key_none": "कोई कुंजी सहेजी नहीं गई।"
+  "settings.key_none": "कोई कुंजी सहेजी नहीं गई।",
+  "settings.section.integrations": "पते से Studbench",
+  "settings.integrations.studbench_origins": "जो पते Studstash का उपयोग कर सकते हैं",
+  "settings.integrations.studbench_origins.help": "Studbench के पते (जैसे http://192.168.1.20:8080), अल्पविराम से अलग। खाली: Studbench पते से नहीं जुड़ सकता। वहाँ से केवल पुर्ज़ों की सूची का डाउनलोड और MOC आयात इस्तेमाल हो सकता है।",
+  "settings.integrations.studbench_token": "इंटीग्रेशन टोकन",
+  "settings.integrations.studbench_token.help": "वह पासवर्ड जो Studbench यहाँ MOC सहेजते समय भेजता है। दोबारा नहीं दिखाया जाता; Studbench में भी यही डालें।"
 }

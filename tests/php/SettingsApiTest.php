@@ -42,6 +42,19 @@ final class SettingsApiTest extends TestCase
         $this->assertStringContainsString('[settings] http.delay_ms changed', (string) file_get_contents("{$this->dir}/log"));
     }
 
+    public function testStudbenchAddressesAndToken(): void
+    {
+        $r = $this->post('set', ['section' => 'integrations', 'key' => 'studbench_origins', 'value' => "HTTP://192.168.1.20:8080/, http://bench.lan:3000 http://192.168.1.20:8080"]);
+        $this->assertSame(['ok' => true, 'value' => 'http://192.168.1.20:8080, http://bench.lan:3000'], $r->data());
+        $this->assertSame(['http://192.168.1.20:8080', 'http://bench.lan:3000'], $this->config()['integrations']['studbench_origins']);
+        $this->assertSame(['ok' => true, 'value' => ''], $this->post('set', ['section' => 'integrations', 'key' => 'studbench_origins', 'value' => ''])->data());
+        $this->assertSame([], $this->config()['integrations']['studbench_origins']);
+        $bad = $this->post('set', ['section' => 'integrations', 'key' => 'studbench_origins', 'value' => 'http://x.lan/path']);
+        $this->assertSame([400, 'Each address looks like http://192.168.1.20:8080 (no path)'], [$bad->status, $bad->data()['error']]);
+        $this->assertSame(200, $this->post('set', ['section' => 'integrations', 'key' => 'studbench_token', 'value' => 'abc.DEF-123_x~'])->status);
+        $this->assertSame(400, $this->post('set', ['section' => 'integrations', 'key' => 'studbench_token', 'value' => 'has space'])->status);
+    }
+
     public function testRefusals(): void
     {
         foreach ([

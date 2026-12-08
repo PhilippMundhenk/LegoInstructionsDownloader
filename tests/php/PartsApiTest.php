@@ -39,6 +39,72 @@ final class PartsApiTest extends TestCase
         $this->assertSame(200, $api->handle('GET', 'search', ['q' => 'brick'], [], [])->status, 'searching stays open');
     }
 
+    /** @return array{0: PartsApi, 1: array<string, string>} */
+    private function studbench(string $token = 'secret-tok'): array
+    {
+        file_put_contents("{$this->dir}/config.json", json_encode(['integrations' => ['studbench_origins' => ['http://192.168.1.20:8080'], 'studbench_token' => $token]]));
+        $config = \Studstash\Config::load(['STUDSTASH_DATA_DIR' => $this->dir]);
+        $api = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), fn (string $path): bool => str_starts_with($path, $this->dir), new Mode(''), null, null, null, \Studstash\Integration::fromConfig($config));
+        return [$api, ['HTTP_X_STUDSTASH' => '1', 'HTTP_HOST' => 'studstash.lan', 'HTTP_ORIGIN' => 'http://192.168.1.20:8080', 'HTTP_X_STUDSTASH_TOKEN' => 'secret-tok']];
+    }
+
+    private function csvUpload(string $csv = "Part,Color,Quantity\n3001,4,2\n"): array
+    {
+        $this->file('upload.csv', $csv);
+        return ['file' => ['tmp_name' => "{$this->dir}/upload.csv", 'name' => 'tower.csv', 'error' => UPLOAD_ERR_OK]];
+    }
+
+    public function testStudbenchImportWithTokenInSimpleMode(): void
+    {
+        $this->installCatalog();
+        [$api, $server] = $this->studbench();
+        $r = $api->handle('POST', 'moc_import', [], ['name' => 'Tower'], $server, $this->csvUpload());
+        $this->assertSame([200, true, 'tower'], [$r->status, $r->data()['ok'], $r->data()['slug']]);
+        $this->assertContains('Access-Control-Allow-Origin: http://192.168.1.20:8080', $r->headers);
+        $this->assertFileExists("{$this->dir}/mocs/tower.tsv");
+        $log = (string) file_get_contents("{$this->dir}/log");
+        $this->assertStringContainsString('moc_import tower from Studbench', $log);
+        $this->assertStringNotContainsString('secret-tok', $log);
+    }
+
+    public function testStudbenchImportRefusals(): void
+    {
+        [$api, $server] = $this->studbench();
+        $files = $this->csvUpload();
+        $r = $api->handle('POST', 'moc_import', [], ['name' => 'Tower'], array_diff_key($server, ['HTTP_X_STUDSTASH_TOKEN' => 1]), $files);
+        $this->assertSame([403, 'simple_mode'], [$r->status, $r->data()['kind']]);
+        $this->assertContains('Access-Control-Allow-Origin: http://192.168.1.20:8080', $r->headers, 'the page can read why');
+        $wrong = $api->handle('POST', 'moc_import', [], ['name' => 'Tower'], ['HTTP_X_STUDSTASH_TOKEN' => 'nope'] + $server, $files);
+        $this->assertSame([403, 'simple_mode'], [$wrong->status, $wrong->data()['kind']]);
+        $other = $api->handle('POST', 'moc_import', [], ['name' => 'Tower'], ['HTTP_ORIGIN' => 'http://evil.lan'] + $server, $files);
+        $this->assertSame([403, 'origin_denied', []], [$other->status, $other->data()['kind'], $other->headers]);
+        $this->assertSame('cross_site', $api->handle('POST', 'moc_import', [], [], array_diff_key($server, ['HTTP_X_STUDSTASH' => 1]), $files)->data()['kind']);
+        $this->assertSame(405, $api->handle('GET', 'moc_import', [], [], $server)->status);
+        $bad = $api->handle('POST', 'moc_import', [], ['name' => 'Tower'], $server, $this->csvUpload('nonsense'));
+        $this->assertSame([400, 'invalid'], [$bad->status, $bad->data()['kind']]);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/mocs");
+        // no token set at all: nothing can be sent
+        [$noToken, $server] = $this->studbench('');
+        $this->assertSame('simple_mode', $noToken->handle('POST', 'moc_import', [], ['name' => 'T'], ['HTTP_X_STUDSTASH_TOKEN' => ''] + $server, $files)->data()['kind']);
+        // the other actions never get CORS: a cross-origin change is refused as before
+        $lot = $api->handle('POST', 'lot_create', [], ['name' => 'x'], $server);
+        $this->assertSame([403, []], [$lot->status, $lot->headers]);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/loose-parts");
+    }
+
+    public function testStudbenchPreflight(): void
+    {
+        [$api, $server] = $this->studbench();
+        $ok = $api->handle('OPTIONS', 'moc_import', [], [], $server);
+        $this->assertSame(204, $ok->status);
+        $this->assertContains('Access-Control-Allow-Headers: Content-Type, X-Studstash, X-Studstash-Token', $ok->headers);
+        $this->assertSame(403, $api->handle('OPTIONS', 'moc_import', [], [], ['HTTP_ORIGIN' => 'http://evil.lan'] + $server)->status);
+        $this->assertSame(403, $api->handle('OPTIONS', 'moc_import', [], [], ['HTTP_HOST' => 'studstash.lan'])->status);
+        $this->assertSame(405, $api->handle('OPTIONS', 'lot_create', [], [], $server)->status, 'no preflight for other actions');
+        $off = new PartsApi(new Library($this->dir), new Catalog($this->dir), new Log("{$this->dir}/log"), null, null, null, null, null, new \Studstash\Integration([], ''));
+        $this->assertSame(403, $off->handle('POST', 'moc_import', [], [], $server)->status);
+    }
+
     public function testRefusals(): void
     {
         $this->assertSame(404, $this->api()->handle('GET', 'nope', [], [], [])->status);

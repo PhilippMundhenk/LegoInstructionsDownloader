@@ -236,6 +236,21 @@ with them:
 | `timeout` | `20` | Seconds to wait for an answer |
 | `delay_ms` | `1000` | Pause between two requests to Brickognize |
 
+Studbench by address (section `integrations`, or `STUDSTASH_INTEGRATIONS_<KEY>` variables), off by default. Studbench
+([the 3D building app](https://github.com/PhilippMundhenk/studbench)) runs on its own address; to let it read your parts
+and send a MOC parts list, put its address here and set the same address (`studstashUrl`) and token in Studbench.
+Only your own data moves, between your own two apps; nothing is fetched from other sites:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `studbench_origins` | `[]` | Addresses of Studbench, exactly as the browser shows them (`http://192.168.1.20:8080`; in the environment, separated by commas). Empty: off |
+| `studbench_token` | `""` | A password that Studbench sends with the MOC import. Never shown again, logged or put in backups |
+
+Allowed addresses may read `parts-export.php` (`format=json` gives `part`, `color`, `quantity`, `missing`; `tag=`
+filters; CSV and XML work too) and send `parts-api.php?action=moc_import` (a multipart `file` plus `name`, header
+`X-Studstash-Token`). No other page or action answers them. Plain `http` on the LAN works. See
+[ADR 0008](docs/adr/0008-studbench-integration.md).
+
 The menu in the top bar switches the theme (light, dark, or the system's setting) and the
 language. `?lang=en|de|es|fr|hi|zh` forces the language. Cookies remember the choices: `theme`,
 `lang` and `show_sold` (*Show sold sets*).

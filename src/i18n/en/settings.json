@@ -49,5 +49,10 @@
   "settings.rebrickable.api_key.help": "Optional. With a free key from rebrickable.com (API page of your account), Studstash looks up BrickLink part numbers, a few at a time. MOCs are never fetched from Rebrickable. Stored only in config.json, never shown again, logged or put in backups. Empty it to switch lookups off.",
   "settings.rebrickable.base_url": "Address of Rebrickable",
   "settings.key_saved": "A key is saved (ends in %s). Type a new one to replace it.",
-  "settings.key_none": "No key saved."
+  "settings.key_none": "No key saved.",
+  "settings.section.integrations": "Studbench by address",
+  "settings.integrations.studbench_origins": "Addresses that may use Studstash",
+  "settings.integrations.studbench_origins.help": "Addresses of Studbench (for example http://192.168.1.20:8080), separated by commas. Empty: Studbench cannot connect by address. Only the parts list download and the MOC import can be used from there.",
+  "settings.integrations.studbench_token": "Integration token",
+  "settings.integrations.studbench_token.help": "The password Studbench sends when it saves a MOC here. Never shown again; set the same one in Studbench."
 }

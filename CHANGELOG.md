@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Studbench by address (#197, ADR 0008): `integrations.studbench_origins` (empty = off) lets exactly those origins read the parts export (new `format=json`) and send a MOC parts list; the import needs the secret `integrations.studbench_token`. No other endpoint gets CORS.
 - The catalog downloads Rebrickable's CSV dumps at most once every 24 hours (button, schedule, force), as their terms ask; CI downloads them once a day (#192).
 
 - Part suggestions from a loose minifigure's photo (#142, ADR 0007), opt-in (`photo_parts.enabled`, off by default)
