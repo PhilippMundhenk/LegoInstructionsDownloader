@@ -1,7 +1,7 @@
 # Contributing
 
 Bug reports, fixes and small focused features are welcome. Work is tracked in
-[GitHub issues](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues); open one
+[GitHub issues](https://github.com/PhilippMundhenk/studstash/issues); open one
 before a larger change. The plan is in issue #1.
 
 ## Setup and checks

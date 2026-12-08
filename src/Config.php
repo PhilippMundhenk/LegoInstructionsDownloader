@@ -12,7 +12,7 @@ namespace Studstash;
 final class Config
 {
     /** Where the project lives; the one place that names the repository. */
-    public const PROJECT_URL = 'https://github.com/PhilippMundhenk/LegoInstructionsDownloader';
+    public const PROJECT_URL = 'https://github.com/PhilippMundhenk/studstash';
 
     /** Sections, keys and their defaults. The type of a default is the type of the key. */
     public const DEFAULTS = [

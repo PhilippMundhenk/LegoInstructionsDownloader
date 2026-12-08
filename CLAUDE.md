@@ -11,8 +11,10 @@ Never start a shell command with `cd` and do not use `cd` inside one: use absolu
 
 ## Rules
 
-- Product name **Studstash**, code name `studstash`, env prefix `STUDSTASH_`. The repository name
-  `LegoInstructionsDownloader` and the image name stay as they are. Old environment variables
+- Product name **Studstash**, code name `studstash`, env prefix `STUDSTASH_`. The repository is
+  `PhilippMundhenk/studstash` and the image `ghcr.io/philippmundhenk/studstash` (renamed from
+  `LegoInstructionsDownloader`, #44; the old image name is still published as a deprecated alias, see
+  docs/DEVELOPMENT.md). Old environment variables
   (`DOWNLOADS_DIR`, `LEGO_LOG_FILE`, `LEGO_LOCALE`) stay accepted as fallbacks.
 - Independence disclaimer in the README, the page footer and docs/BRANDING.md; no brand logos in
   the icon (a generic toy-brick silhouette is fine, see docs/BRANDING.md).

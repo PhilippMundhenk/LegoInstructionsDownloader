@@ -43,6 +43,10 @@ ENV TZ=Etc/UTC \
 # (default 1000:1000), so lighttpd and php-cgi never run as root. `--user N:N` skips even that.
 EXPOSE 80
 
+# 1 only in the build published under the deprecated image name (release.yml); start.sh then prints a notice
+ARG DEPRECATED_IMAGE=0
+ENV STUDSTASH_DEPRECATED_IMAGE=$DEPRECATED_IMAGE
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:${STUDSTASH_PORT:-80}/api.php?action=health" || exit 1
 

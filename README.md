@@ -127,7 +127,7 @@ more) are planned, see below.
 Studstash is growing from a downloader into a local collection manager: adding sets from the
 page, simple mode for children, more sources, a local catalog, parts lists, tags and other brick
 brands. None of this is built yet. The plan and its status are in
-[issue #1](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues/1).
+[issue #1](https://github.com/PhilippMundhenk/studstash/issues/1).
 
 ## Quick start
 
@@ -136,7 +136,7 @@ Save as `docker-compose.yml`:
 ```yaml
 services:
   studstash:
-    image: ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
+    image: ghcr.io/philippmundhenk/studstash:latest
     ports:
       - "8080:80"
     environment:
@@ -152,8 +152,27 @@ services:
 docker compose up -d
 ```
 
-Open <http://localhost:8080> (or the address of the machine that runs it). The image name is the
-repository's name; the product is called Studstash.
+Open <http://localhost:8080> (or the address of the machine that runs it). The image is named like
+the repository: `studstash`.
+
+### Switching from the old image name
+
+Until the old name is removed (see the deprecation note in the [CHANGELOG](CHANGELOG.md)), the image is also
+published as `ghcr.io/philippmundhenk/legoinstructionsdownloader`. If your compose file or `docker run`
+still uses it, change only the image line and restart:
+
+```diff
+-    image: ghcr.io/philippmundhenk/legoinstructionsdownloader:latest
++    image: ghcr.io/philippmundhenk/studstash:latest
+```
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+Your data folder, configuration and environment variables stay exactly as they are. The old name stops
+receiving new versions after the deprecation date given in the changelog; a container started from it prints
+a notice in its log until you switch.
 
 Do not expose the page to the internet: it has no login. Use your home network or a VPN, see
 [SECURITY.md](SECURITY.md).
@@ -272,7 +291,7 @@ downloaded files are never changed. You can do the same by hand with `touch` and
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
 
 Status: early; the downloader works, the collection manager is planned. Questions and problems:
-[GitHub issues](https://github.com/PhilippMundhenk/LegoInstructionsDownloader/issues).
+[GitHub issues](https://github.com/PhilippMundhenk/studstash/issues).
 
 ## Credits
 

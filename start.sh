@@ -18,6 +18,10 @@ DATA_DIR=${DATA_DIR%/}
 LOG_FILE=${STUDSTASH_LOG_FILE:-${LEGO_LOG_FILE:-/var/log/studstash/studstash.log}}
 export STUDSTASH_DATA_DIR=$DATA_DIR STUDSTASH_LOG_FILE=$LOG_FILE
 
+if [ "${STUDSTASH_DEPRECATED_IMAGE:-0}" = 1 ] && [ "${1:-}" != "--as-user" ]; then
+    echo "[start] NOTICE: this image name (ghcr.io/philippmundhenk/legoinstructionsdownloader) is deprecated; switch to ghcr.io/philippmundhenk/studstash (same image, data and settings stay). See the README."
+fi
+
 if [ "$(id -u)" = 0 ] && [ "${1:-}" != "--as-user" ]; then
     USER_UID="$(printenv UID 2>/dev/null || true)"
     USER_GID="$(printenv GID 2>/dev/null || true)"

@@ -18,7 +18,7 @@ How pages behave (structure, navigation, lists, pictures, words, forms) is in [U
 | --- | --- |
 | Product (titles, docs, UI) | **Studstash** |
 | Code name (config, env prefix, identifiers) | `studstash`: `STUDSTASH_*` |
-| Repository and image | `PhilippMundhenk/LegoInstructionsDownloader`, `ghcr.io/philippmundhenk/legoinstructionsdownloader` (unchanged, see #1) |
+| Repository and image | `PhilippMundhenk/studstash`, `ghcr.io/philippmundhenk/studstash` (renamed from `LegoInstructionsDownloader`, #44) |
 
 Casing: **Studstash** in prose and titles, `studstash` in identifiers, never "StudStash" or
 "STUDSTASH" except in environment variable names. Do not write "Lego Instructions Downloader" in
