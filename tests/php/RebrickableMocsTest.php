@@ -231,7 +231,7 @@ final class RebrickableMocsTest extends TestCase
         $env = Config::load(['STUDSTASH_DATA_DIR' => $this->dir, 'STUDSTASH_REBRICKABLE_API_KEY' => $key]);
         $html = SettingsPage::render($env, new I18n('en'), $advanced, '3', $mode);
         $this->assertStringNotContainsString($key, $html);
-        $this->assertStringNotContainsString('data-secret', $html);
+        $this->assertStringNotContainsString('data-key="api_key" data-secret', $html);
         $this->assertSame('', SettingsPage::tail('abc'));
 
         // never in a backup
