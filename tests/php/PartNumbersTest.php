@@ -57,6 +57,46 @@ final class PartNumbersTest extends TestCase
         $this->assertStringContainsString("973PX5\t973c01\timport\t2026-11-30", (string) file_get_contents("{$this->dir}/part-numbers.tsv"));
     }
 
+    public function testSeveralPartsInOneRequest(): void
+    {
+        $r = $this->api()->partsByNumbers(['3001', '973c01', 'nobody1', 'no way']);
+        $this->assertSame(['status' => 'ok', 'parts' => ['3001' => ['3001old', '3001'], '973c01' => ['973px5']], 'error' => ''], $r);
+        $this->assertSame(['status' => 'ok', 'parts' => [], 'error' => ''], $this->api()->partsByNumbers(['no way']), 'nothing valid: no request');
+        $this->assertSame('unauthorized', $this->api('wrong')->partsByNumbers(['3001'])['status']);
+        $api = $this->api();
+        $api->partsByNumbers(['3001', '3002']);
+        $this->assertSame(1, $api->requests, 'one request for several numbers');
+    }
+
+    public function testSyncAsksForSeveralNumbersInOneRequest(): void
+    {
+        $api = $this->api();
+        $n = $this->numbers($api);
+        $n->want('3001');
+        $n->want('973c01');
+        $this->assertSame(['fetched' => 2, 'error' => ''], $n->sync(5));
+        $this->assertSame(1, $api->requests, 'not one request per number');
+        $this->assertSame([], $n->wanted());
+        $this->assertSame(['973c01'], $n->lookup('973px5'));
+    }
+
+    public function testRepeatedThrottlingStopsTheCallAndIsReported(): void
+    {
+        $slept = [];
+        $api = new RebrickableApi(SimServer::url(), RebrickableApiSim::KEY, 0, 5, static function (float $s) use (&$slept): void {
+            $slept[] = $s;
+        });
+        @unlink((new RebrickableApiSim())->marker());
+        $this->assertSame('ok', $api->partsByNumbers(['429'])['status'] === 'ok' ? 'ok' : 'x', 'waits the 2 s named, then answers');
+        $this->assertContains(2.0, $slept);
+        @unlink((new RebrickableApiSim())->marker());
+        $short = new RebrickableApi(SimServer::url(), RebrickableApiSim::KEY, 0, 5, static function (float $s): void {
+        }, 1);
+        $r = $short->partsByNumbers(['429']);
+        $this->assertSame(['throttled', 'Rebrickable asks to wait 2 s'], [$r['status'], $r['error']]);
+        $this->assertStringNotContainsString(RebrickableApiSim::KEY, $r['error']);
+    }
+
     public function testSyncThroughTheWantedList(): void
     {
         $n = $this->numbers($this->api());

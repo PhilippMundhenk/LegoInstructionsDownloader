@@ -247,18 +247,28 @@ final class PartNumbers
             return $out;
         }
         $wanted = $this->wanted();
+        // one request for up to 100 numbers (`part_nums=`): most BrickLink numbers are Rebrickable's own too (#194)
+        if (count($wanted) > 1) {
+            $batch = $this->api->partsByNumbers(array_slice($wanted, 0, 100));
+            if ($batch['status'] !== 'ok') {
+                return $this->stop($batch, $wanted, $out, $now);
+            }
+            foreach ($batch['parts'] as $part => $ids) {
+                $part = (string) $part;
+                foreach (array_merge([$part], $ids) as $id) {
+                    $this->record($id, $part, 'api', $now);
+                    $wanted = array_values(array_diff($wanted, [$id]));
+                }
+                $out['fetched']++;
+            }
+        }
         foreach ($wanted as $i => $bl) {
             if ($out['fetched'] >= $budget) {
                 break;
             }
             $r = $this->api->partsByBricklink($bl);
             if ($r['status'] !== 'ok') {
-                $out['error'] = $r['status'];
-                $state = Meta::parse('');
-                $state->set('at', (string) ($now ?? time()));
-                $state->set('message', $r['error']);
-                AtomicFile::write($this->dataDir . '/part-numbers-error.txt', $state->toString());
-                break;
+                return $this->stop($r, $wanted, $out, $now);
             }
             if ($r['parts'] === []) {
                 $this->record($bl, '-', 'api', $now);
@@ -278,6 +288,24 @@ final class PartNumbers
         }
         AtomicFile::write($this->wantedFile(), $wanted === [] ? '' : implode("\n", $wanted) . "\n");
         $this->log?->line('rebrickable', "BrickLink numbers: {$out['fetched']} looked up" . ($out['error'] !== '' ? ", stopped: {$out['error']}" : ''));
+        return $out;
+    }
+
+    /**
+     * A failed or throttled request ends the run and remembers why (shown for an hour).
+     *
+     * @param array{status: string, error: string} $r @param list<string> $wanted @param array{fetched: int, error: string} $out
+     * @return array{fetched: int, error: string}
+     */
+    private function stop(array $r, array $wanted, array $out, ?int $now): array
+    {
+        $out['error'] = $r['status'];
+        $state = Meta::parse('');
+        $state->set('at', (string) ($now ?? time()));
+        $state->set('message', $r['error']);
+        AtomicFile::write($this->dataDir . '/part-numbers-error.txt', $state->toString());
+        AtomicFile::write($this->wantedFile(), $wanted === [] ? '' : implode("\n", $wanted) . "\n");
+        $this->log?->line('rebrickable', "BrickLink numbers: {$out['fetched']} looked up, stopped: {$out['error']}");
         return $out;
     }
 }

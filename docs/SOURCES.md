@@ -152,33 +152,42 @@ already complete is not looked up again unless the user asks.
   a private copy of the manual of a set one owns, on one's own server, is neither. The manuals are
   never shared further.
 
-### Rebrickable API (alternate builds on the Build tab, #144, #178, opt-in)
+### Rebrickable API (BrickLink part numbers, #162, #194, opt-in)
 
-- Only with the user's own API key (`rebrickable.api_key`), off by default. One call under
-  `/api/v3/lego/`, with the key in the `Authorization: key …` header (never in a URL or the log):
-  `sets/{set_num}/alternates/` (the MOCs and alternate builds that use a set's parts) for every owned
-  set. It is not in Rebrickable's public OpenAPI description and answers 401 without a key.
-  `mocs/{moc_num}/parts/` answers 403 to ordinary keys (found by the contract check), so nobody asks
-  for it: a design is listed as "built from the parts of <set>" and counts as buildable when that set
-  is complete; imported parts lists keep the exact comparison.
-- Run by the queue worker while no set download waits, a few lists at a time, at most one request
-  per 1.1 s; a 429 waits the seconds it names ("Expected available in N seconds"). A refused key
-  (401) stops for an hour (at once again with a new key). A list Rebrickable does not share with a
-  valid key (403) is kept as an empty list. A set's MOC list is fetched again after
-  30 days. Stored as text files in `mocs/rebrickable/` (`alternates/`, `state.txt`).
-- **Terms** (Terms of Service §5–6, read 2026-12-08 from an archived copy; the live page is behind a
-  Cloudflare challenge): "The Rebrickable API may be used for any purpose, including commercial.
-  However, it would be highly appreciated if you provide a statement that the data is sourced from
-  Rebrickable" — the Build tab says "MOC data from Rebrickable" with a link. Storing the answers is
-  not restricted. "you may not use MOC images": no MOC picture is fetched or shown, only a neutral
-  placeholder and a link to the MOC's page, where its instructions are (many free, some paid).
-  The API page asks to use the CSV dumps where possible: the official sets come from the dumps (#18);
-  only the MOCs, which are not in the dumps, come from the API.
+- Only with the user's own API key (`rebrickable.api_key`), off by default, for **part lookups**: BrickLink
+  numbers that differ from Rebrickable's (`lego/parts/`). **No MOC data at all** (see the terms below): the
+  alternates endpoint (`lego/sets/{set}/alternates/`, #178) is gone, the stored `mocs/rebrickable/` of earlier
+  versions is deleted by `bin/migrate.php` at start, and MOCs exist only as parts lists the user imports.
+- Bulk lists come from the CSV dumps, never from the API. Lookups are **batched**: the wanted numbers go
+  in one request with `part_nums=` (up to 100), `inc_color_details=0`; only what that does not answer is asked
+  one by one with `bricklink_id=`, at most one request per 1.1 s (`RebrickableApi`), a few per worker pass.
+- The key goes only in the `Authorization: key …` header, never in a URL, the log or an error message.
+- A 429 is respected strictly: the wait it names ("Expected available in N seconds") is slept, doubled on each
+  repeat; after 3 answers (or 120 s) the call stops, the job stops and the failure is shown for an hour.
+  A refused key (401) stops lookups until it changes.
+- **API page** (read 2026-12-08, pasted by the maintainer): MOC support was removed on 2020-04-19 ("too many sites
+  stealing our MOC data"); "If you just want a full list of all Sets/Parts/Minifigs/etc you must use the CSV
+  files"; the API "is currently severely overloaded"; about 1 request per second with small bursts, ignoring 429s
+  can lead to bans of 1-2 days or permanent; batch lookups with `part_nums`, use `inc_color_details=0`; authenticate
+  with the `Authorization: key …` header.
+- **Terms of Service** (read 2026-12-08, pasted by the maintainer):
+  - §5.1 "It does not include any data on MOCs. Under no circumstances are you allowed to automate or manually
+    scrape any MOC related data." The API may be used for any purpose, including commercial; a statement that
+    the data is sourced from Rebrickable is appreciated (the footer and pages say so). **So nothing here calls or
+    stores MOC data.**
+  - §5.2 Images: hotlinking with a local cache is allowed; no automated bulk downloading of images except the
+    LDraw-rendered parts images offered on the Downloads page; no MOC images. Studstash fetches a part or set
+    picture only when a page shows it (`part-image.php`, then cached in `cache/`); nothing prefetches pictures
+    (queue, backfill, catalog refresh and thumbnails never do; `tests/php/NoScrapingTest.php` checks that
+    `PartImages` is only used by that endpoint).
+  - §5.3 No other automation than the API and the Downloads page (the CSV dumps, at most once a day, see above).
+  - §5.4 No Rebrickable content for AI training. Brickognize (photo suggestions) receives only the user's own
+    photo crops, never Rebrickable data.
 - Weekly contract check: `.github/workflows/rebrickable-contract.yml` (Tuesdays and on demand) runs
-  `tools/rebrickable-contract.php` with a dedicated CI key (repository secret `REBRICKABLE_API_KEY`):
-  the alternates of 31099-1 with names, sizes, designers and pages, and a 401 for a wrong key (parts
-  lists are not checked: the app does not use them). Without the secret (forks) it says so and passes; on a failure it opens
-  "Source check failed: Rebrickable API" with `tools/source-check-report.sh` and closes it when green.
+  `tools/rebrickable-contract.php` with a dedicated CI key (repository secret `REBRICKABLE_API_KEY`): one batched
+  `lego/parts/?part_nums=3001,3002` lookup and a 401 for a wrong key, 2 calls, no MOC endpoint. Without the
+  secret (forks) it says so and passes; on a failure it opens "Source check failed: Rebrickable API" with
+  `tools/source-check-report.sh` and closes it when green.
 
 ### Brickognize (part suggestions from a minifigure photo, #142, opt-in)
 

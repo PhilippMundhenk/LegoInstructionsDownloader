@@ -10,10 +10,8 @@ for MOCs whose parts lists the user imports. The catalog (ADR 0002) has about 21
 parts and 1.6 million inventory lines; their parts are spread over 256 bucket files by inventory,
 and a set's minifigures and a multipack's sets are separate inventories. Reading all of that per
 search would take seconds; the search must stay fast on a small home server (a Raspberry Pi, a
-NAS) and needs no database (ADR 0001). MOCs come from files the user imports and, since #144, from
-Rebrickable's API with the user's own key: `lego/sets/{set}/alternates/`,
-which the public OpenAPI description does not list (the research in #22 missed it); the MOC parts list
-of the same family answers 403 to ordinary keys (#178) and is not used.
+NAS) and needs no database (ADR 0001). MOCs come from files the user imports. (#144 and #178 also fetched
+alternates from Rebrickable's API; Rebrickable's terms forbid automating MOC data, so #194 removed that.)
 
 ## Decision
 
@@ -61,13 +59,8 @@ in the first colour the set uses it in, for its picture and the wanted list.
 MOCs (`mocs/<slug>.tsv`, imported from a Rebrickable CSV or BrickLink XML file) are compared the
 same way on every page view; there are few of them.
 
-MOCs from Rebrickable (#144, changed by #178): the first runs with a real key showed that Rebrickable
-answers 403 for a MOC's parts list (`lego/mocs/{moc}/parts/`) to ordinary API keys, so the parts are
-not fetched and not compared. The worker stores only the alternates of each owned set
-(`mocs/rebrickable/alternates/<set>.tsv`); the Build tab lists them as "built from the parts of
-<set>" with designer, size and link, and a design counts as buildable when that set is complete (no
-missing parts recorded, `MissingParts`). For an exact comparison the user imports the MOC's parts list
-(above). Files `parts/` and `index.tsv` of earlier versions are no longer read.
+MOCs from Rebrickable (#144, #178) were removed by #194: Rebrickable's terms (§5.1) forbid automating any MOC
+data. `mocs/rebrickable/` of earlier versions is deleted at start; only imported parts lists remain.
 
 ### Cache instead of a background job
 

@@ -42,13 +42,11 @@ start of the worker by the app (run `bin/queue.php` yourself then).
 The backfill puts `queued` in its state file `backfill.tsv` for a set it handed over; the worker writes
 the outcome (`done`, `missing` or `error`) there when the job ends.
 
-While no set waits, the worker fetches the MOCs of the owned sets from Rebrickable when an API key
-is set (#144, `RebrickableMocs::sync()`): five lists at a time, then it looks at the queue again, so a
-set added meanwhile is not held up. The *Build* page starts the worker when lists are missing.
+The worker never fetches MOCs from Rebrickable (their terms forbid automating MOC data, #194).
 
-The same idle time answers BrickLink part numbers that differ from Rebrickable's (#162, `PartNumbers`).
+While no set waits, the idle time answers BrickLink part numbers that differ from Rebrickable's (#162, `PartNumbers`).
 The part picker's search starts the worker when a number matches no part and a key is set; the number
-waits in `part-numbers-wanted.txt` and the worker asks `lego/parts/?bricklink_id=` (with
+waits in `part-numbers-wanted.txt` and the worker asks `lego/parts/?part_nums=` for all of them in one request, then `?bricklink_id=` for the rest (with
 `inc_part_details=1`, so `external_ids` list every BrickLink number of the part), five numbers at a time.
 Answers are kept in `part-numbers.tsv` (`bricklink`, `part`, `source` `import` or `api`, `date`; part `-`
 means Rebrickable has no such part and is asked again after 30 days). A failed call is shown for an hour

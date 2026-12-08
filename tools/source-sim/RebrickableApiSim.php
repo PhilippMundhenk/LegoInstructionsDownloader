@@ -5,38 +5,18 @@ declare(strict_types=1);
 namespace Studstash\SourceSim;
 
 /**
- * A fake Rebrickable API v3 for the MOCs of the Build tab (#144), below /api/v3/:
+ * A fake Rebrickable API v3 for part lookups (#142, #162, #194), below /api/v3/. There is no MOC endpoint:
+ * Rebrickable's terms forbid automating MOC data, so the app never calls one (a call answers 404):
  *  - GET lego/parts/?bricklink_id=…: 973pb0001c01 is 973c01, any other number none (#142);
- *  - GET lego/sets/{set_num}/alternates/: the MOCs that use a set's parts, paginated like the real
- *    API ({count, next, previous, results}); 30640-1 has two pages (page_size 1);
  *  - GET lego/parts/?bricklink_id=…&inc_part_details=1: the parts under a BrickLink number (#162), with
  *    `external_ids`; the number errbl1 answers 500, a number nobody has answers an empty list;
- * Every call needs `Authorization: key sim-key`, else 401. The alternates of 429-1 answer 429
- * ("Expected available in 1 seconds.") once per marker file, then its list. Unknown sets answer 404; the
- * alternates of error-1 answer 500. A MOC's parts list is not simulated: the real API answers 403 for
- * ordinary keys (#178), so the app never asks for it.
+ *  - GET lego/parts/?part_nums=3001,3002&inc_part_details=1: several parts in one request (#194).
+ * Every call needs `Authorization: key sim-key`, else 401. A request with ?key= is refused (400): the key
+ * belongs in the header. `part_nums=429` answers 429 ("Expected available in 1 seconds.") once per marker file.
  */
 final class RebrickableApiSim
 {
     public const KEY = 'sim-key';
-
-    /** set_num => MOCs: moc_num, name, year, num_parts, designer */
-    private const ALTERNATES = [
-        '31099-1' => [
-            ['MOC-1001', 'Tiny Tower', 2020, 6, 'Sim Designer'],
-            ['MOC-1002', 'Yellow Racer', 2021, 9, 'Another Builder'],
-        ],
-        '30640-1' => [
-            ['MOC-1003', 'Little Robot', 2019, 4, 'Sim Designer'],
-            ['MOC-1004', 'Big Castle', 2023, 400, 'Castle Fan'],
-        ],
-        '7696-1' => [],
-        '429-1' => [['MOC-1006', 'Slow Boat', 2022, 30, 'Sim Designer']],
-        // the screenshots' collection
-        '6080-1' => [['MOC-1005', 'Castle Gate', 2024, 16, 'Castle Fan'], ['MOC-1002', 'Yellow Racer', 2021, 9, 'Another Builder']],
-        '10001-1' => [['MOC-1001', 'Tiny Tower', 2020, 6, 'Sim Designer']],
-        '10002-1' => [],
-    ];
 
     /** BrickLink number => Rebrickable part; a part's external_ids list every BrickLink number it has */
     private const BRICKLINK = ['3001old' => '3001', '973px5' => '973c01', '3001' => '3001'];
@@ -71,22 +51,21 @@ final class RebrickableApiSim
             $rows = ($query['bricklink_id'] ?? '') === '973pb0001c01' ? [['part_num' => '973c01', 'name' => 'Minifig Torso', 'part_cat_id' => 60]] : [];
             return $this->page($rows, 1, 1000, "$base$path");
         }
-        if ($path === '/api/v3/lego/sets/error-1/alternates/') {
-            return self::json(500, ['detail' => 'Server error']);
+        if (isset($query['key'])) {
+            return self::json(400, ['detail' => 'The key belongs in the Authorization header']);
         }
-        if (preg_match('#^/api/v3/lego/sets/([\w.-]+)/alternates/$#', $path, $m) && isset(self::ALTERNATES[$m[1]])) {
-            if ($m[1] === '429-1' && !is_file($this->marker())) {
+        if ($path === '/api/v3/lego/parts/' && isset($query['part_nums'])) {
+            if ($query['part_nums'] === '429' && !is_file($this->marker())) {
                 touch($this->marker());
                 return self::json(429, ['detail' => 'Request was throttled. Expected available in 1 seconds.']);
             }
-            $rows = array_map(fn (array $a): array => [
-                'set_num' => $a[0], 'name' => $a[1], 'year' => $a[2], 'theme_id' => 0, 'num_parts' => $a[3],
-                'moc_img_url' => "$base/media/mocs/{$a[0]}.jpg", 'moc_url' => "https://rebrickable.com/mocs/{$a[0]}/",
-                'designer_name' => $a[4], 'designer_url' => 'https://rebrickable.com/users/' . rawurlencode($a[4]) . '/mocs/',
-            ], self::ALTERNATES[$m[1]]);
-            // two pages for one set, to follow "next"
-            $size = $m[1] === '30640-1' ? 1 : 1000;
-            return $this->page($rows, $page, $size, "$base$path");
+            $results = [];
+            foreach (array_unique(explode(',', (string) $query['part_nums'])) as $part) {
+                if (in_array($part, self::BRICKLINK, true)) {
+                    $results[] = ['part_num' => $part, 'name' => "Part $part", 'external_ids' => ['BrickLink' => array_map('strval', array_keys(array_filter(self::BRICKLINK, fn (string $p): bool => $p === $part)))]];
+                }
+            }
+            return self::json(200, ['count' => count($results), 'next' => null, 'previous' => null, 'results' => $results]);
         }
         if ($path === '/api/v3/lego/parts/' && isset($query['bricklink_id'])) {
             $bl = (string) $query['bricklink_id'];

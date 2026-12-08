@@ -47,6 +47,17 @@ final class MigratorTest extends TestCase
         $this->assertSame(['migrated' => 0, 'failed' => 0], $again, 'idempotent');
     }
 
+    public function testDeletesTheMocsOfRebrickableOfEarlierVersions(): void
+    {
+        $this->file('mocs/rebrickable/alternates/31099-1.tsv', "# fetched: 2026-12-01\nMOC-1\tx\n");
+        $this->file('mocs/rebrickable/state.txt', "last_run: x\n");
+        $this->file('mocs/own.tsv', "MOC-IMPORTED\n");
+        [, $log] = $this->run_($this->dir);
+        $this->assertDirectoryDoesNotExist("{$this->dir}/mocs/rebrickable");
+        $this->assertFileExists("{$this->dir}/mocs/own.tsv", 'imported parts lists stay');
+        $this->assertStringContainsString('removed mocs/rebrickable', $log);
+    }
+
     public function testKeepsAnExistingSetTxt(): void
     {
         $this->file('5/set.txt', "name: Written in place\n");

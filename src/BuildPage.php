@@ -90,14 +90,12 @@ final class BuildPage
     /**
      * @param array<string, string> $cookie
      * @param array<string, mixed> $get
-     * @param ?RebrickableMocs $rebrickable the MOCs from Rebrickable (#144); null or without a key: off
-     * @param ?\Closure(): bool $wake starts the queue worker, which fetches the MOCs still missing
      */
-    public static function render(PartsLibrary $parts, Library $library, Catalog $catalog, I18n $i18n, array $cookie, array $get, string $assetVersion, ?Mode $mode = null, ?RebrickableMocs $rebrickable = null, ?\Closure $wake = null): string
+    public static function render(PartsLibrary $parts, Library $library, Catalog $catalog, I18n $i18n, array $cookie, array $get, string $assetVersion, ?Mode $mode = null): string
     {
         $options = self::options($get);
         $available = $catalog->available();
-        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'tagOptions' => [], 'rebrickable' => null, 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
+        $vars = ['available' => $available, 'options' => $options, 'search' => null, 'mocs' => [], 'names' => [], 'images' => [], 'setImages' => [], 'colors' => [], 'owners' => [], 'tagOptions' => [], 'assetVersion' => $assetVersion, 'corrections' => SetPage::correctionStrings($i18n)];
         if ($available) {
             BuildIndex::ensure($catalog);
             // only the parts of the sets with a tag (#104); loose parts and figures carry no tags
@@ -118,9 +116,6 @@ final class BuildPage
                 'sources' => Buildable::owners($totals['rows']),
             ]);
             $vars['owners'] = $totals['sets'];
-            if ($rebrickable !== null && $rebrickable->enabled()) {
-                $vars['rebrickable'] = self::rebrickable($rebrickable, $catalog, self::ownedStatus($library), $options, $wake);
-            }
             foreach ((new Mocs($library->dataDir))->all() as $moc) {
                 $moc['missing'] = $buildable->missingOf($moc['rows'], $owned, $options['any'], PHP_INT_MAX, $options['subs']) ?? [];
                 $vars['mocs'][] = $moc;
@@ -134,34 +129,5 @@ final class BuildPage
             $vars['colors'] = $catalog->colors();
         }
         return Page::render('build', $vars, $i18n, $cookie, $assetVersion, 'parts', ['js/parts.js', 'js/corrections.js'], $i18n->t('build.title'), $mode);
-    }
-
-    /**
-     * The alternate builds of the owned sets from Rebrickable (#178): each is built from the parts of
-     * one or more owned sets and buildable when one of them is complete. No parts comparison.
-     * Starts the worker when lists are missing.
-     *
-     * @param array<string, bool> $status owned catalog number => complete
-     * @param array{missing: int, any: bool, owned: bool, min: int, all: bool, sort: string, tag: string, subs: bool} $options
-     * @return array{mocs: list<array<string, mixed>>, todo: array{sets: list<string>, known: int}, state: array<string, string>}
-     */
-    private static function rebrickable(RebrickableMocs $mocs, Catalog $catalog, array $status, array $options, ?\Closure $wake): array
-    {
-        $sets = array_keys($status);
-        if ($wake !== null && $mocs->pending($sets)) {
-            $wake();
-        }
-        $list = [];
-        foreach ($mocs->builds($sets) as $moc) {
-            if ($moc['pieces'] < $options['min']) {
-                continue;
-            }
-            $moc['from'] = array_map(fn (string $num): array => ['num' => $num, 'name' => (string) ($catalog->set($num)['name'] ?? ''), 'complete' => $status[$num] ?? false], $moc['sets']);
-            $moc['complete'] = in_array(true, array_column($moc['from'], 'complete'), true);
-            $list[] = $moc;
-        }
-        // buildable first, then the larger designs (the sort choices are for the set search)
-        usort($list, fn (array $a, array $b): int => [$b['complete'], $b['pieces'], $a['name']] <=> [$a['complete'], $a['pieces'], $b['name']]);
-        return ['mocs' => $list, 'todo' => $mocs->todo($sets), 'state' => $mocs->state()];
     }
 }
