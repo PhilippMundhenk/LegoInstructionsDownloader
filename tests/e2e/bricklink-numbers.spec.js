@@ -6,11 +6,11 @@ import { resolve } from 'node:path';
 import { test, expect, readData, DATA, API_HEADERS } from './fixtures.js';
 import { SIM_PORT } from '../../playwright.config.js';
 
-async function withCatalog(page, extra = {}) {
+async function withCatalog(page, extra = {}, lot = true) {
   writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ catalog: { base_url: `http://127.0.0.1:${SIM_PORT}/media/downloads` }, ...extra }));
   const res = await page.request.post('/api.php?action=catalog_refresh', { headers: API_HEADERS });
   expect(['updated', 'current']).toContain((await res.json()).result);
-  await page.request.post('/parts-api.php?action=lot_create', { headers: API_HEADERS, form: { name: 'Lot', date: '2026-11-01' } });
+  if (lot) await page.request.post('/parts-api.php?action=lot_create', { headers: API_HEADERS, form: { name: 'Lot', date: '2026-11-01' } });
 }
 const withKey = (key) => ({ rebrickable: { api_key: key, base_url: `http://127.0.0.1:${SIM_PORT}` }, http: { delay_ms: 0 } });
 
@@ -38,7 +38,7 @@ test('a number nobody knows is said plainly, with and without a key', async ({ p
   await lot.locator('input[name="part"]').fill('nobody1');
   await expect(lot.locator('.part-picker-none')).toContainText('Neither your catalog nor Rebrickable knows a part with this number', { timeout: 30000 });
   expect(readData('part-numbers.tsv')).toContain('nobody1\t-\tapi\t');
-  await withCatalog(page);
+  await withCatalog(page, {}, false);
   await page.reload();
   await lot.locator('input[name="part"]').fill('zz9999');
   await expect(lot.locator('.part-picker-none')).toContainText('Rebrickable API key');
