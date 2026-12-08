@@ -153,6 +153,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The Rebrickable credit says where the data comes from (their CSV downloads) instead of calling it a courtesy: footer,
+  Catalog page (links to their downloads page) and README (#135). Their terms could not be read automatically and still
+  need a human check.
 - Compact set cards (#127): smaller cards (more per row), the picture on a pure white plate so white product
   photos blend in without seams (in dark mode inset, rounded, with a soft shadow and dimmed a little), and the
   picture opens the set page. The booklets are a strip over the bottom of the picture, at most four, then `+N`

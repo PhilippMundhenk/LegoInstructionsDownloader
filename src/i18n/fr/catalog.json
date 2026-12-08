@@ -22,5 +22,5 @@
   "catalog.current": "Le catalogue est à jour.",
   "catalog.busy": "Une mise à jour est déjà en cours.",
   "catalog.failed": "Échec de la mise à jour : %s. L'ancien catalogue reste utilisé.",
-  "catalog.credit_text": "Données des sets, pièces et couleurs fournies par"
+  "catalog.credit_text": "Données des sets, pièces et couleurs issues des téléchargements de"
 }

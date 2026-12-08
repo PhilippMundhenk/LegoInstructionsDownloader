@@ -82,7 +82,7 @@ final class CatalogPageTest extends TestCase
     {
         $html = \Studstash\Page::index(new \Studstash\Library($this->dir), new I18n('en'), [Mode::COOKIE => 'advanced'], '1');
         $this->assertStringContainsString('<a class="nav-link" href="catalog.php">Catalog</a>', $html);
-        $this->assertStringContainsString('Set and parts data courtesy of <a href="https://rebrickable.com/"', $html);
+        $this->assertStringContainsString('Set and parts data from the downloads of <a href="https://rebrickable.com/"', $html);
     }
 
     public function testScriptKeysAreTranslated(): void

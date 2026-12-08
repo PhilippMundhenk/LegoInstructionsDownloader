@@ -22,5 +22,5 @@
   "catalog.current": "Der Katalog ist aktuell.",
   "catalog.busy": "Eine Aktualisierung läuft bereits.",
   "catalog.failed": "Aktualisierung fehlgeschlagen: %s. Der bisherige Katalog bleibt in Gebrauch.",
-  "catalog.credit_text": "Set-, Teile- und Farbdaten mit freundlicher Genehmigung von"
+  "catalog.credit_text": "Set-, Teile- und Farbdaten aus den Downloads von"
 }

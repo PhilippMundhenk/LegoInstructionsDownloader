@@ -18,7 +18,7 @@
   "status.downloading": "%s डाउनलोड हो रहा है…",
   "status.done": "पूरा हुआ। पुनः लोड हो रहा है…",
   "status.download_failed": "डाउनलोड विफल। लॉग देखें।",
-  "footer.credit": "सेट और पार्ट्स का डेटा सौजन्य से",
+  "footer.credit": "सेट और पार्ट्स का डेटा इनके डाउनलोड से:",
   "nav.catalog": "कैटलॉग",
   "nav.parts": "पार्ट्स",
   "nav.loose": "अलग पार्ट्स",
