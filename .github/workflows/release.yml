@@ -4,7 +4,7 @@ name: Release
 #               arm64, arm/v7), the same tags under the deprecated old name (see IMAGE_OLD) and a GitHub
 #               release with the CHANGELOG section of that version
 # push to main: tests, then the image as :edge
-# pull request: the image is only built (all three platforms), nothing is pushed
+# pull request: the image is only built (amd64 only; all three platforms on main and tags), nothing is pushed
 # The image names are set in IMAGE and IMAGE_OLD below (fixed, so they are right before and after the
 # repository rename, #44). IMAGE_OLD is the transition alias: the same build with DEPRECATED_IMAGE=1, which
 # makes the container log a notice. Remove it, its two steps and the smoke test line after the version named
@@ -72,6 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: github.event_name != 'pull_request'
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: github.event_name != 'pull_request'
@@ -108,7 +109,7 @@ jobs:
         with:
           context: .
           # only apk packages and copied files: nothing is compiled under QEMU
-          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64,linux/arm/v7' }}
           push: ${{ github.event_name != 'pull_request' }}
           provenance: ${{ github.event_name != 'pull_request' }}
           sbom: ${{ github.event_name != 'pull_request' }}
@@ -122,7 +123,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64,linux/arm/v7' }}
           push: ${{ github.event_name != 'pull_request' }}
           provenance: ${{ github.event_name != 'pull_request' }}
           sbom: ${{ github.event_name != 'pull_request' }}
