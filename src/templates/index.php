@@ -114,7 +114,8 @@ $autoBrands = ['lego'];
 if (in_array('cobi.eu', $sources, true)) {
     $autoBrands[] = 'cobi';
 }
-$autoNames = array_map(static fn (string $slug): string => $brands[$slug] ?? $slug, $autoBrands);
+$brandLabel = static fn (string $slug, string $name): string => $slug === 'custom' ? $name : (\Studstash\Page::BRAND_LABELS[$slug] ?? $name);
+$autoNames = array_map(static fn (string $slug): string => $brandLabel($slug, $brands[$slug] ?? $slug), $autoBrands);
 ?>
 <dialog id="add-dialog" class="dialog" aria-labelledby="add-title" aria-busy="false">
     <h2 id="add-title" class="dialog-title"><?= $t('add.title') ?></h2>
@@ -122,7 +123,7 @@ $autoNames = array_map(static fn (string $slug): string => $brands[$slug] ?? $sl
     <div id="brand-pick" class="brand-pick" role="group" aria-labelledby="brand-pick-label" data-auto="<?= $e(json_encode($autoBrands)) ?>">
         <?php foreach ($brands as $slug => $name): ?>
         <button type="button" class="btn brand-chip" data-brand="<?= $e($slug) ?>" aria-pressed="false" style="--chip: hsl(<?= $slug === 'lego' ? 0 : crc32($slug) % 360 ?> 65% 45%)">
-            <span class="chip-dot" aria-hidden="true"></span><?= $e($name) ?>
+            <span class="chip-dot" aria-hidden="true"></span><?= $e($brandLabel($slug, $name)) ?>
         </button>
         <?php endforeach; ?>
     </div>

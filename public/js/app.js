@@ -219,12 +219,12 @@
             added.push({ id: id, number: number, missing: data.no_instructions.includes(id) });
             return null;
         }
-        if (data.kind === 'invalid') return tr('add.error.invalid', data.invalid);
+        if (data.kind === 'invalid') return tr('add.error.invalid', shown(data.invalid));
         if (data.kind === 'source') return tr('add.error.source', sourceSelect.value);
         const kind = Object.values(data.kinds || {})[0] || 'failed';
         if (kind === 'partial') added.push({ id: Object.keys(data.results)[0], number: number, missing: false });
         const keys = { not_found: 'add.error.not_found', partial: 'add.error.partial' };
-        return tr(keys[kind] || 'add.error.failed', number);
+        return tr(keys[kind] || 'add.error.failed', shown(number));
     }
 
     // Several numbers (#116): one request puts them in the download queue (docs/queue.md); then the
@@ -297,7 +297,7 @@
             } else if (data.ok && data.queued) {
                 jobs = data.jobs;
             } else {
-                out.messages.push(data.kind === 'source' ? tr('add.error.source', sourceSelect.value) : tr('add.error.failed', list.join(', ')));
+                out.messages.push(data.kind === 'source' ? tr('add.error.source', sourceSelect.value) : tr('add.error.failed', list.map(shown).join(', ')));
                 out.failed.push(...list);
                 return out;
             }
@@ -389,7 +389,7 @@
             ({ failed, messages, copies, pending } = await addQueued(numbers));
         } else {
             // a single number keeps the direct flow: the request itself downloads the set
-            progressText.textContent = tr('add.looking_up', numbers[0]);
+            progressText.textContent = tr('add.looking_up', shown(numbers[0]));
             const answer = await addOne(numbers[0]);
             if (answer !== null) {
                 failed.push(numbers[0]);
