@@ -160,4 +160,14 @@ final class PartNumbersTest extends TestCase
         $this->assertSame(['973c01'], array_column($search('973px5')['parts'], 'part_num'));
         $this->assertSame(1, $woken);
     }
+
+    public function testTheSimulatorsPartsRoute(): void
+    {
+        $sim = new RebrickableApiSim($this->dir);
+        $auth = ['Authorization' => 'key ' . RebrickableApiSim::KEY];
+        $answer = fn (string $bl): array => $sim->handle('/api/v3/lego/parts/?inc_part_details=1&bricklink_id=' . $bl, 'http://sim', $auth);
+        $this->assertSame(500, $answer('errbl1')[0]);
+        $this->assertSame([], json_decode($answer('nobody1')[2], true)['results']);
+        $this->assertSame(['3001old', '3001'], json_decode($answer('3001old')[2], true)['results'][0]['external_ids']['BrickLink']);
+    }
 }
