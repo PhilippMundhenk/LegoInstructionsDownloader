@@ -46,6 +46,15 @@ While no set waits, the worker fetches the MOCs of the owned sets from Rebrickab
 is set (#144, `RebrickableMocs::sync()`): five lists at a time, then it looks at the queue again, so a
 set added meanwhile is not held up. The *Build* page starts the worker when lists are missing.
 
+The same idle time answers BrickLink part numbers that differ from Rebrickable's (#162, `PartNumbers`).
+The part picker's search starts the worker when a number matches no part and a key is set; the number
+waits in `part-numbers-wanted.txt` and the worker asks `lego/parts/?bricklink_id=` (with
+`inc_part_details=1`, so `external_ids` list every BrickLink number of the part), five numbers at a time.
+Answers are kept in `part-numbers.tsv` (`bricklink`, `part`, `source` `import` or `api`, `date`; part `-`
+means Rebrickable has no such part and is asked again after 30 days). A failed call is shown for an hour
+(`part-numbers-error.txt`). Pairs also come from a BrickLink XML import whose item has the
+REMARKS `Rebrickable part <number>` (docs/import.md); an import is never overwritten by the API.
+
 ## API for the add dialog (#57)
 
 - `POST api.php?action=download` with `set_id=10001,10002` and `queue=1` answers at once:

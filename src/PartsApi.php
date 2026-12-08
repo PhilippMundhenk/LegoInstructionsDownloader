@@ -21,6 +21,10 @@ final class PartsApi
         private readonly ?Mode $mode = null,
         /** part suggestions from a photo (#142); null: switched off */
         private readonly ?PhotoParts $photoParts = null,
+        /** BrickLink numbers that differ from Rebrickable's (#162); null: not searched */
+        private readonly ?PartNumbers $numbers = null,
+        /** starts the queue worker, which asks Rebrickable for wanted numbers */
+        private readonly ?\Closure $wake = null,
     ) {
     }
 
@@ -36,7 +40,7 @@ final class PartsApi
         // the part picker (#134): reads only, so also open in simple mode
         if (in_array($action, ['search', 'colors', 'categories', 'browse'], true)) {
             return Response::json(200, ['ok' => true] + match ($action) {
-                'search' => ['parts' => $this->catalog->searchParts((string) ($query['q'] ?? ''))],
+                'search' => $this->search((string) ($query['q'] ?? '')),
                 'colors' => ['colors' => $this->colorsOf((string) ($query['part'] ?? ''))],
                 'categories' => ['categories' => $this->catalog->minifigCategories()],
                 default => ['parts' => $this->catalog->partsInCategory((string) ($query['cat'] ?? ''))],
@@ -176,6 +180,24 @@ final class PartsApi
     }
 
     /**
+     * The picker's search; a number no part has is also looked for as a BrickLink number (#162).
+     *
+     * @return array{parts: list<array<string, mixed>>, lookup?: ?string}
+     */
+    private function search(string $q): array
+    {
+        $parts = $this->catalog->searchParts($q);
+        if ($this->numbers === null) {
+            return ['parts' => $parts];
+        }
+        $r = $this->numbers->augment($this->catalog, $q, $parts);
+        if ($r['lookup'] === 'queued' && $this->wake !== null) {
+            ($this->wake)();
+        }
+        return $r;
+    }
+
+    /**
      * A MOC's parts list from an uploaded Rebrickable CSV or BrickLink XML file (#22).
      *
      * @param array<string, mixed> $post @param array<string, mixed> $files
@@ -187,6 +209,7 @@ final class PartsApi
         if (!is_array($file)) {
             return ['ok' => false, 'error' => $file ?? 'No file given'];
         }
+        $this->numbers?->learnFromXml((string) file_get_contents($file['path']), $this->catalog);
         return (new Mocs($this->library->dataDir))->import((string) file_get_contents($file['path']), $file['name'], trim((string) ($post['name'] ?? '')), trim((string) ($post['source'] ?? '')), $this->catalog->colors());
     }
 
@@ -202,6 +225,7 @@ final class PartsApi
         if (!is_array($file)) {
             return ['ok' => false, 'error' => $file ?? 'No file given'];
         }
+        $this->numbers?->learnFromXml((string) file_get_contents($file['path']), $this->catalog);
         $rows = PartsImport::parse((string) file_get_contents($file['path']), $this->catalog->colors());
         if (is_string($rows)) {
             return ['ok' => false, 'error' => Meta::clean($file['name']) . ": $rows"];

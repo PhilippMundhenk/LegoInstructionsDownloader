@@ -88,6 +88,35 @@ class RebrickableApi
     }
 
     /**
+     * The parts Rebrickable lists under a BrickLink number (#162): `lego/parts/?bricklink_id=` with the
+     * part details, whose `external_ids` give every BrickLink number of each part.
+     *
+     * @return array{status: string, parts: array<string, list<string>>, error: string} Rebrickable part => its BrickLink numbers
+     */
+    public function partsByBricklink(string $bricklink): array
+    {
+        [$status, $data, $error] = $this->get($this->baseUrl . '/api/v3/lego/parts/?inc_part_details=1&page_size=20&bricklink_id=' . rawurlencode($bricklink));
+        if ($status !== 'ok') {
+            return ['status' => $status, 'parts' => [], 'error' => $error];
+        }
+        $parts = [];
+        foreach ((array) ($data['results'] ?? []) as $row) {
+            $num = is_array($row) ? (string) ($row['part_num'] ?? '') : '';
+            if (!preg_match(PartNumbers::NUMBER, $num)) {
+                continue;
+            }
+            $ids = [];
+            foreach ((array) (($row['external_ids'] ?? [])['BrickLink'] ?? []) as $id) {
+                if (is_string($id) && preg_match(PartNumbers::NUMBER, $id)) {
+                    $ids[] = $id;
+                }
+            }
+            $parts[$num] = $ids;
+        }
+        return ['status' => 'ok', 'parts' => $parts, 'error' => ''];
+    }
+
+    /**
      * Every page of a list.
      *
      * @return array{status: string, results: list<array<string, mixed>>, error: string}

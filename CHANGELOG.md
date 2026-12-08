@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   accessory (movable, resizable boxes), sends only those pieces to Brickognize after *Send*, keeps the answers of each
   region's category, maps them to catalog parts (same number, or Rebrickable's BrickLink lookup with the API key) in
   the nearest colour the part exists in, and adds one with a tap; unsure answers offer a catalog search and Google Lens.
+- The part picker finds a part by a BrickLink number that differs from Rebrickable's: from an imported BrickLink list
+  that names both numbers, or, with the Rebrickable API key, asked in the background through the queue and kept in
+  `part-numbers.tsv`; it says plainly when neither source knows the number (#162).
 - The add dialog asks for the brand first: coloured brand buttons (LEGO preselected, the last choice remembered), automatic
   download for LEGO and COBI, every other brand goes straight to the by-hand form, also in simple mode (#147).
 - The add dialog sends several numbers through the download queue and shows each set's progress (waiting, files done,

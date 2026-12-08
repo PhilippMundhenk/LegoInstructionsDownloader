@@ -78,10 +78,13 @@
             setColors(data.colors || [], item.color_id || '');
         }
 
-        function show(parts) {
+        // what became of a number no part has (#162): asked at Rebrickable, no key, nobody knows it
+        const LOOKUPS = { queued: 'picker.lookup_queued', nokey: 'picker.lookup_nokey', unknown: 'picker.lookup_unknown', failed: 'picker.lookup_failed' };
+
+        function show(parts, lookup) {
             results.replaceChildren();
             if (parts.length === 0) {
-                results.append(el('li', 'part-picker-none', tr('picker.no_results')));
+                results.append(el('li', 'part-picker-none', tr(LOOKUPS[lookup] || 'picker.no_results')));
             }
             for (const item of parts) {
                 const li = el('li');
@@ -90,6 +93,7 @@
                 button.append(picture(item.part_num, item.color_id));
                 const text = el('span', 'part-picker-text');
                 text.append(el('strong', '', item.part_num), el('span', '', item.name), el('small', '', item.category));
+                if (item.bricklink) text.append(el('small', 'part-picker-element', tr('picker.bricklink', item.bricklink)));
                 if (item.element) text.append(el('small', 'part-picker-element', tr('picker.element', item.element)));
                 button.append(text);
                 button.addEventListener('click', () => choose(item));
@@ -109,8 +113,15 @@
                 return;
             }
             cats.hidden = true;
-            const data = await getJson('action=search&q=' + encodeURIComponent(q));
-            if (mine === sequence) show(data.parts || []);
+            // a BrickLink number is asked at Rebrickable by the queue worker: look again in a few seconds
+            for (let tries = 0; tries < 8; tries++) {
+                const data = await getJson('action=search&q=' + encodeURIComponent(q));
+                if (mine !== sequence) return;
+                show(data.parts || [], data.lookup);
+                if (data.lookup !== 'queued') return;
+                await new Promise((resolve) => window.setTimeout(resolve, 3000));
+                if (mine !== sequence) return;
+            }
         }
 
         input.addEventListener('input', () => {

@@ -91,7 +91,8 @@ final class PartsImport
             $color = $rbByName[$blToName[(int) $bl] ?? ''] ?? null;
             $quantity = trim((string) ($item->MINQTY ?? '')) !== '' ? (string) $item->MINQTY : (string) $item->QTY;
             $row = Corrections::row([
-                'part' => (string) $item->ITEMID,
+                // an item that names both numbers (#162) is the Rebrickable part
+                'part' => preg_match('/Rebrickable part ([0-9A-Za-z][0-9A-Za-z._-]{0,31})/', (string) $item->REMARKS, $pn) ? $pn[1] : (string) $item->ITEMID,
                 'color' => $color ?? '-',
                 'quantity' => $quantity,
                 'note' => $color === null && $bl !== '' ? "BrickLink colour $bl" : '',
