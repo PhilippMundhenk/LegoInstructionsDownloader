@@ -178,8 +178,8 @@ final class BuildableTest extends TestCase
 
     public function testPageExportAndPictures(): void
     {
-        $this->assertSame(['missing' => 3, 'any' => false, 'owned' => false, 'min' => 30, 'all' => false, 'sort' => 'match'], BuildPage::options([]));
-        $this->assertSame(['missing' => 10, 'any' => true, 'owned' => true, 'min' => 0, 'all' => true, 'sort' => 'size'], BuildPage::options(['missing' => '10', 'color' => 'any', 'owned' => '1', 'min' => '0', 'all' => '1', 'sort' => 'size']));
+        $this->assertSame(['missing' => 3, 'any' => false, 'owned' => false, 'min' => 30, 'all' => false, 'sort' => 'match', 'tag' => '', 'subs' => false], BuildPage::options([]));
+        $this->assertSame(['missing' => 10, 'any' => true, 'owned' => true, 'min' => 0, 'all' => true, 'sort' => 'size', 'tag' => 'a=b', 'subs' => true], BuildPage::options(['missing' => '10', 'color' => 'any', 'owned' => '1', 'min' => '0', 'all' => '1', 'sort' => 'size', 'tag' => 'a=b', 'subs' => '1']));
         $this->assertSame([3, 30, 'match'], array_values(array_intersect_key(BuildPage::options(['missing' => '7', 'min' => '7', 'sort' => 'x']), ['missing' => 1, 'min' => 1, 'sort' => 1])));
         $library = new Library($this->dir);
         $render = fn (array $get, array $cookie = [Mode::COOKIE => 'advanced'], string $locale = 'en'): string => BuildPage::render(new PartsLibrary($library, new Catalog($this->dir)), $library, new Catalog($this->dir), new I18n($locale), $cookie, $get, '5', new Mode(''));

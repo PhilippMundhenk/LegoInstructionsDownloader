@@ -102,6 +102,27 @@ pieces for 10 sets); the times are of the same order. The first version, which p
 whole item list before comparing, took 0.7 to 2.1 s for the same searches; comparing item by item
 with the early stop and the per-part column made it 4 to 9 times faster.
 
+### Real builds, MOCs and substitutes (#144, #104)
+
+Dumps of 2026-12-08, same workflow and collections, up to 5 missing pieces, with the owned sets that
+supply the parts named. "Real builds only" (the page's default: no books, gear, packs, minifigure
+packs; at least 30 pieces) leaves out 3,665 of the 21,397 sets before any comparison. The MOC index
+holds 5,000 synthetic MOCs made of random catalog sets' parts (a few thousand is what a collection's
+alternates come to).
+
+| Measurement | x86_64 (PHP 8.5) | Arm64 (PHP 8.3) |
+| --- | --- | --- |
+| 10 / 50 / 300 sets owned, real builds only | 0.16 / 0.18 / 0.32 s | 0.13 / 0.16 / 0.29 s |
+| the same with substitutes | 0.36 / 0.27 / 0.72 s | 0.30 / 0.26 / 0.63 s |
+| 5,000 MOCs, 10 / 50 / 300 sets owned | 0.04 / 0.04 / 0.10 s | 0.03 / 0.04 / 0.10 s |
+| 5,000 MOCs, any colour | 0.05 / 0.07 / 0.17 s | 0.03 / 0.06 / 0.16 s |
+| 5,000 MOCs with substitutes | 0.06 / 0.08 / 0.23 s | 0.04 / 0.07 / 0.22 s |
+| Substitute groups (part_relationships, per search with substitutes) | 34,884 parts in 2,695 groups, 0.13 s | the same |
+| Memory of a search | up to 15.7 MB | up to 15.7 MB |
+
+Substitutes cost the group table (0.13 s) plus one lookup per item; they find more: 34 instead of
+19 sets for 50 owned sets. A tag only makes the owned map smaller, so it is never slower.
+
 A Raspberry Pi 4 is about three to four times slower than these runners per core, so the slowest
 search above takes about 2 s there the first time and milliseconds after that.
 
