@@ -44,13 +44,13 @@ $noPicture = '<span class="build-img build-img--none" aria-hidden="true"><svg vi
 <link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/build.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page build-page">
-    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <h2 class="page-title"><?= $t('parts.title') ?></h2>
     <?php $tab = 'build'; include __DIR__ . '/parts-tabs.php'; ?>
-    <p class="parts-intro"><?= $t('build.intro') ?></p>
+    <p class="page-intro"><?= $t('build.intro') ?></p>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>
 <?php else: ?>
-    <form class="parts-toolbar build-options" method="get" action="build.php">
+    <form class="parts-toolbar page-bar build-options" method="get" action="build.php">
         <label class="parts-field">
             <span class="section-title"><?= $t('build.missing_label') ?></span>
             <select name="missing">

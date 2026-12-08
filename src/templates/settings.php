@@ -12,7 +12,7 @@
  * @var \Closure(string): string $e
  * @var \Closure(string, array): string $t
  */
-?><main id="main" class="page settings-page">
+?><main id="main" class="page page--text settings-page">
 <h2 class="page-title"><?= $t('settings.title') ?></h2>
 <p class="page-intro"><?= $t($advanced ? 'settings.intro' : 'settings.intro_simple') ?></p>
 
@@ -27,9 +27,9 @@
         $help = "settings.$section.$key.help";
     ?>
     <div class="setting">
-        <label for="<?= $e($id) ?>" class="setting-label">
+        <?php /* the key in config.json is a technical detail: a tooltip, not text (docs/UX.md, rule 6, #157) */ ?>
+        <label for="<?= $e($id) ?>" class="setting-label" title="<?= $e("config.json: $section.$key") ?>">
             <?= $e($label === "settings.$section.$key" ? "$section.$key" : $label) ?>
-            <code class="setting-key"><?= $e("$section.$key") ?></code>
             <?php if ($row['environment']): ?><span class="setting-badge"><?= $t('settings.environment') ?></span><?php endif; ?>
             <?php if ($row['locked'] && !$row['environment']): ?><span class="setting-badge"><?= $t('settings.container') ?></span><?php endif; ?>
         </label>

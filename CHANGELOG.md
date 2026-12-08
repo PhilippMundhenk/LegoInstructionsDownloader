@@ -163,6 +163,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Settings and Build follow docs/UX.md too (#157): the config key of a setting is a tooltip instead of monospace text,
+  the settings page has the width of the other form pages, and Build uses the shared title, intro and filter bar.
 - Lists and words follow docs/UX.md (#157): set pictures in a 3:2 plate with a thin margin (less white around small
   pictures), quantities read ×N, the suggested bins use the row style of every other list, forms that add something come
   after the list (wishlist, lots, bins, figures), visible labels and help text instead of placeholders (tags, lots,
