@@ -190,6 +190,18 @@ final class PhotoPartsTest extends TestCase
         $this->assertNull($sim->handle('POST', '/predict/sets/', 'x'));
         $this->assertSame(405, $sim->handle('GET', '/predict/parts/', '')[0]);
         $this->assertSame(422, $sim->handle('POST', '/predict/parts/', '')[0]);
+        $image = 'Content-Disposition: form-data; name="query_image"';
+        $this->assertSame(0.84, json_decode($sim->handle('POST', '/predict/parts/', $image)[2], true)['items'][2]['score']);
+        $this->assertSame(0.28, json_decode($sim->handle('POST', '/poor/predict/parts/', $image)[2], true)['items'][2]['score']);
+        $this->assertSame([500, 429], [$sim->handle('POST', '/broken/predict/parts/', $image)[0], $sim->handle('POST', '/busy/predict/parts/', $image)[0]]);
+        $this->assertSame('text/html', $sim->handle('POST', '/junk/predict/parts/', $image)[1]);
+        $started = microtime(true);
+        $this->assertSame(200, $sim->handle('POST', '/slow/predict/parts/', $image)[0]);
+        $this->assertGreaterThanOrEqual(BrickognizeSim::SLOW_S, microtime(true) - $started + 0.01);
+        $rebrickable = new RebrickableApiSim($this->dir);
+        $auth = ['Authorization' => 'key ' . RebrickableApiSim::KEY];
+        $this->assertSame('973c01', json_decode((string) $rebrickable->handle('/api/v3/lego/parts/?bricklink_id=973pb0001c01', 'http://sim', $auth)[2], true)['results'][0]['part_num']);
+        $this->assertSame(0, json_decode((string) $rebrickable->handle('/api/v3/lego/parts/?bricklink_id=3001', 'http://sim', $auth)[2], true)['count']);
         $this->assertSame(200, (new Simulator(dirname(__DIR__, 2) . '/tools/source-sim/sets.json'))->handle('POST', '/predict/parts/', 'http://sim', 'name="query_image"')[0]);
     }
 }
