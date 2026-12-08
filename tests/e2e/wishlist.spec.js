@@ -157,6 +157,19 @@ test('several named lists: each has its own sets, share page and "got it"', asyn
   await expect(page.locator('.wish-list-tab[aria-current="page"]')).toContainText('Wishlist');
 });
 
+test('renaming and deleting a list say so when the server does not answer or refuses', async ({ page }) => {
+  await page.request.post('/wishlist-api.php?action=create', form({ name: 'Birthday' }));
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('  ') : d.accept()));
+  await page.goto('/wishlist.php?list=birthday');
+  // a blank name is refused by the server in plain words
+  await page.locator('#wish-list-rename').click();
+  await expect(page.locator('#wish-message')).toContainText('The list needs a name');
+  await page.route(/wishlist-api\.php\?action=delete_list/, (route) => route.abort());
+  await page.locator('#wish-list-delete').click();
+  await expect(page.locator('#wish-message')).toContainText('Network error');
+  expect(readData('wishlists/lists.tsv')).toContain('birthday');
+});
+
 test('a wishlist.tsv of an earlier version shows up as the first list, unchanged', async ({ page }) => {
   const old = 'id\tadded\tname\tnote\nlego/10001\t2026-01-02\tPlane\tfor Sam\nlego/6080-1\t2026-01-03\t\t\n';
   writeFileSync(resolve(DATA, 'wishlist.tsv'), old);
