@@ -38,7 +38,7 @@
             <img class="set-picture" src="<?= $e($set['image']) ?>" alt="">
         <?php endif; ?>
         <div>
-            <h2 class="set-title"><?= $e($set['title']) ?></h2>
+            <h2 class="page-title set-title"><?= $e($set['title']) ?></h2>
             <?php $labelKind = 'set'; $labelValue = $set['id']; include __DIR__ . '/label-button.php'; /* labels (#35) */ ?>
             <p id="set-incomplete" class="set-incomplete"<?= $missingTotal === 0 ? ' hidden' : '' ?>><a href="missing.php"><?= $t('missing.incomplete', [$missingTotal]) ?></a></p>
             <p class="set-facts">#<?= $e($set['number']) ?><?php foreach (['year', 'theme', 'pieces'] as $key): if (($meta?->get($key) ?? '') !== ''): ?> · <?= $t("setpage.$key", [(string) $meta->get($key)]) ?><?php endif; endforeach; ?></p>

@@ -16,6 +16,7 @@
 <main id="main" class="page model-page">
 <?php if ($set === null || $model === null): ?>
     <p><a href="./"><?= $t('model.back_sets') ?></a></p>
+    <h2 class="page-title"><?= $set === null ? $t('model.section') : $t('model.title', [$set['title']]) ?></h2>
     <p class="empty"><?= $t($set === null ? 'model.not_found' : 'model.none') ?></p>
 <?php else: ?>
     <p><a href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('model.back') ?></a></p>
