@@ -74,6 +74,22 @@ final class HealthTest extends TestCase
         $this->assertStringContainsString('href="https://rebrickable.com/sets/10005-1/"', $html);
     }
 
+    public function testLogPage(): void
+    {
+        $log = new Log("{$this->dir}/studstash.log");
+        $empty = HealthPage::renderLog($log, new I18n('en'), [], '7', new Mode(''));
+        $this->assertStringContainsString('<h2 class="page-title">Log</h2>', $empty);
+        $this->assertStringContainsString('<p class="page-intro">', $empty);
+        $this->assertStringContainsString('id="log-empty"', $empty);
+        $this->assertStringContainsString('<title>Log · Studstash</title>', $empty);
+        $log->line('download', 'Downloaded <b>lego/10001</b>');
+        $html = HealthPage::renderLog($log, new I18n('de'), [], '7', new Mode(''));
+        $this->assertStringContainsString('id="log-text"', $html);
+        $this->assertStringContainsString('&lt;b&gt;lego/10001&lt;/b&gt;', $html);
+        $this->assertStringContainsString('href="api.php?action=log"', $html);
+        $this->assertStringContainsString('<h2 class="page-title">Protokoll</h2>', $html);
+    }
+
     public function testVersion(): void
     {
         $this->assertSame('1.2.3', Version::current(['STUDSTASH_VERSION' => ' 1.2.3 ']));

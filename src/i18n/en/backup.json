@@ -20,5 +20,6 @@
   "backup.result": "Restored %d files; %d different files were left as they were.",
   "backup.failed": "Could not restore: %s",
   "backup.checking": "Checking the backup …",
-  "backup.no_file": "Choose the backup zip first."
+  "backup.no_file": "Choose the backup zip first.",
+  "backup.intro": "Keep a copy of your collection somewhere else, and bring it back after a new installation."
 }

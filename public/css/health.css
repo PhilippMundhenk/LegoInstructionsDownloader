@@ -1,7 +1,5 @@
 /* The status page. Colours and components from docs/BRANDING.md (tokens in main.css). */
-.health-page { max-width: 860px; }
-.health-title { margin: 0 0 8px; font-size: 22px; }
-.health-intro, .health-note { color: var(--muted); line-height: 1.5; }
+.health-note { color: var(--muted); line-height: 1.5; }
 .health-section { margin: 20px 0; }
 .health-facts {
   display: grid;
@@ -41,7 +39,8 @@
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;

@@ -23,21 +23,22 @@
  */
 ?><link rel="stylesheet" href="css/parts.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page">
-    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <h2 class="page-title"><?= $t('parts.title') ?></h2>
     <?php $tab = 'library'; include __DIR__ . '/parts-tabs.php'; ?>
-    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
+    <p class="page-intro"><?= $t('parts.intro') ?></p>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>
 <?php elseif ($totals['rows'] === []): ?>
+    <?php if ($tagOptions !== []): ?><div class="parts-toolbar page-bar"><?php include __DIR__ . '/parts-tag-filter.php'; ?></div><?php endif; ?>
     <p class="empty"><?= $t('parts.empty') ?></p>
 <?php else: ?>
-    <p class="parts-intro"><?= $t('parts.intro') ?></p>
-    <form id="parts-filter" class="parts-toolbar" method="get" action="parts.php">
-        <?php if ($tag !== ''): ?><input type="hidden" name="tag" value="<?= $e($tag) ?>"><?php endif; ?>
+    <form id="parts-filter" class="parts-toolbar page-bar" method="get" action="parts.php">
+        <?php if ($tag !== '' && $tagOptions === []): ?><input type="hidden" name="tag" value="<?= $e($tag) ?>"><?php endif; ?>
         <label class="parts-field">
             <span class="section-title"><?= $t('parts.search_label') ?></span>
             <input id="parts-search" name="q" type="search" value="<?= $e($filters['q']) ?>" placeholder="<?= $t('parts.search_placeholder') ?>" autocomplete="off">
         </label>
+        <?php $inForm = true; include __DIR__ . '/parts-tag-filter.php'; ?>
         <label class="parts-field">
             <span class="section-title"><?= $t('parts.color_label') ?></span>
             <select id="parts-color" name="color">

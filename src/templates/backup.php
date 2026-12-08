@@ -12,8 +12,9 @@
 use Studstash\BackupPage;
 
 ?><link rel="stylesheet" href="css/backup.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page backup-page">
-    <h2 class="backup-title"><?= $t('backup.title') ?></h2>
+<main id="main" class="page page--text backup-page">
+    <h2 class="page-title"><?= $t('backup.title') ?></h2>
+    <p class="page-intro"><?= $t('backup.intro') ?></p>
 
     <section class="backup-section" aria-labelledby="export-title">
         <h3 id="export-title" class="section-title"><?= $t('backup.export_title') ?></h3>

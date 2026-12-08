@@ -370,7 +370,7 @@ final class WishlistTest extends TestCase
         $this->assertStringContainsString('id="wish-list-form"', $simple);
         $this->assertStringNotContainsString('id="wish-list-rename"', $simple);
         $share = WishlistPage::renderShare(...$args($w->forList($slug), 'en'));
-        $this->assertStringContainsString('<h1 class="wish-title">Sam &lt;i&gt;birthday&lt;/i&gt;</h1>', $share);
+        $this->assertStringContainsString('<h1 class="page-title">Sam &lt;i&gt;birthday&lt;/i&gt;</h1>', $share);
         $this->assertStringContainsString('<strong>10001</strong> Plane', $share);
         $this->assertStringNotContainsString('6080', $share);
     }
@@ -431,7 +431,7 @@ final class WishlistTest extends TestCase
         $w->add(SetId::parse('10002') ?? $this->fail(), '', '');
         $this->file('sets/lego/10002/set.txt', "name: Tiny Car\n");
         $html = $this->render(self::ADMIN, 'en', true);
-        $this->assertStringContainsString('<h1 class="wish-title">Wishlist</h1>', $html);
+        $this->assertStringContainsString('<h1 class="page-title">Wishlist</h1>', $html);
         $this->assertStringContainsString('<strong>6080-1</strong> Old Castle <span class="wish-facts">(1984)</span>', $html);
         $this->assertStringContainsString('&lt;i&gt;for Sam&lt;/i&gt;', $html);
         $this->assertStringNotContainsString('10002', $html, 'it arrived');

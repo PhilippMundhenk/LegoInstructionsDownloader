@@ -11,12 +11,12 @@
  * @var \Closure(string, array): string $t
  */
 ?><link rel="stylesheet" href="css/import.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page import-page">
-    <h2 class="import-title"><?= $t('import.title') ?></h2>
+<main id="main" class="page page--text import-page">
+    <h2 class="page-title"><?= $t('import.title') ?></h2>
+    <p class="page-intro"><?= $t('import.intro') ?></p>
 <?php if (!$advanced): ?>
     <p class="empty" id="import-simple"><?= $t('import.simple_only') ?></p>
 <?php else: ?>
-    <p class="import-intro"><?= $t('import.intro') ?></p>
     <form id="import-form" class="import-form" novalidate>
         <label class="field-label" for="import-file"><?= $t('import.file_label') ?></label>
         <input id="import-file" class="import-file" type="file" accept=".csv,.xml,.txt,text/csv,text/xml,text/plain">

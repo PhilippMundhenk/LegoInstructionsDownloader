@@ -20,5 +20,6 @@
   "backup.result": "%d Dateien wiederhergestellt; %d abweichende Dateien blieben unverändert.",
   "backup.failed": "Wiederherstellung nicht möglich: %s",
   "backup.checking": "Sicherung wird geprüft …",
-  "backup.no_file": "Wähle zuerst die Sicherung (Zip)."
+  "backup.no_file": "Wähle zuerst die Sicherung (Zip).",
+  "backup.intro": "Bewahre eine Kopie deiner Sammlung woanders auf und hole sie nach einer Neuinstallation zurück."
 }

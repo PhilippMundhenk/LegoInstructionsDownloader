@@ -10,9 +10,9 @@
  * @var \Closure(string, array): string $t
  */
 ?><link rel="stylesheet" href="css/wishlist.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page wish-share">
-    <h1 class="wish-title"><?= $e($label) ?></h1>
-    <p class="wish-intro"><?= $t('wishlist.share_hint', [$date]) ?></p>
+<main id="main" class="page page--text wish-share">
+    <h1 class="page-title"><?= $e($label) ?></h1>
+    <p class="page-intro"><?= $t('wishlist.share_hint', [$date]) ?></p>
 <?php if ($items === []): ?>
     <p class="empty" id="wish-empty"><?= $t('wishlist.empty') ?></p>
 <?php else: ?>

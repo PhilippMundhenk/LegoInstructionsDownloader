@@ -28,10 +28,10 @@ $maxPieces = max([1, ...array_column($suggestion['bins'] ?? [], 'pieces')]);
 <link rel="stylesheet" href="css/loose.css?v=<?= $e($assetVersion) ?>">
 <link rel="stylesheet" href="css/bins.css?v=<?= $e($assetVersion) ?>">
 <main id="main" class="page parts-page bins-page">
-    <h2 class="parts-heading"><?= $t('parts.title') ?></h2>
+    <h2 class="page-title"><?= $t('parts.title') ?></h2>
     <?php $tab = 'bins'; include __DIR__ . '/parts-tabs.php'; ?>
-    <?php include __DIR__ . '/parts-tag-filter.php'; ?>
-    <p class="parts-intro"><?= $t('bins.intro') ?></p>
+    <p class="page-intro"><?= $t('bins.intro') ?></p>
+    <?php if ($tagOptions !== []): ?><div class="parts-toolbar page-bar"><?php include __DIR__ . '/parts-tag-filter.php'; ?></div><?php endif; ?>
 <?php if (!$available): ?>
     <p class="empty"><?= $t('parts.no_catalog') ?> <a href="catalog.php"><?= $t('parts.go_catalog') ?></a></p>
 <?php else: ?>

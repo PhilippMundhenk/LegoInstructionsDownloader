@@ -1,7 +1,5 @@
 /* The wishlist and its share page (#27). Colours and components from docs/BRANDING.md (tokens in main.css). */
-.wish-page, .wish-share { max-width: 760px; }
-.wish-title { margin: 0 0 8px; font-size: 22px; }
-.wish-intro, .wish-hint, .wish-note, .wish-facts { color: var(--muted); }
+.wish-hint, .wish-note, .wish-facts { color: var(--muted); }
 .wish-form { display: grid; gap: 8px; margin: 16px 0 24px; }
 .wish-actions, .wish-sharebar { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
 .wish-sharebar .btn { text-decoration: none; }
@@ -53,5 +51,5 @@
   .topbar, .footer, .skip-link, .wish-form, .wish-lists, .wish-listbar, .wish-buttons, .wish-sharebar, .wish-hint, .toast { display: none !important; }
   body { background: #fff; color: #000; }
   .wish-item { box-shadow: none; border-color: #999; break-inside: avoid; }
-  .wish-intro, .wish-note, .wish-facts, .wish-state { color: #333; }
+  .page-intro, .wish-note, .wish-facts, .wish-state { color: #333; }
 }

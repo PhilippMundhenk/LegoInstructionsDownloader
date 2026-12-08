@@ -1,7 +1,5 @@
 /* The loose parts page (#47). Colours and components from docs/BRANDING.md (tokens in main.css). */
-.loose-page { max-width: 1100px; }
-.loose-heading { margin: 0 0 8px; font-size: 22px; }
-.loose-intro, .loose-meta { color: var(--muted); }
+.loose-meta { color: var(--muted); }
 .loose-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 
 .loose-card {

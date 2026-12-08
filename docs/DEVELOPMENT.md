@@ -118,7 +118,9 @@ Every page shares the chrome of `src/templates/layout.php`: the brand bar with t
 the menu (theme, language), toasts in `#status`, and the footer with the disclaimer.
 
 1. Add the page template `src/templates/<page>.php`; it renders `<main id="main" class="page">`
-   and gets `$e` (escape) and `$t` (translate and escape) plus its own variables.
+   and gets `$e` (escape) and `$t` (translate and escape) plus its own variables. It starts with
+   `<h2 class="page-title">`, `<p class="page-intro">` and, for lists, the filter bar `.page-bar`
+   (docs/UX.md, rule 1); reading and form pages add `page--text` to `<main>` to narrow their content.
 2. Add `public/<page>.php`: load the config and the locale as `public/index.php` does, then
    `echo Page::render('<page>', $vars, $i18n, $_COOKIE, $version, '<page>', ['js/<page>.js'], $title);`
    with the same security headers.

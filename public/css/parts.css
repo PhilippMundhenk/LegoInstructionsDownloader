@@ -1,5 +1,4 @@
 /* The parts library. Colours and components from docs/BRANDING.md (tokens in main.css). */
-.parts-heading { margin: 0 0 8px; font-size: 22px; }
 .parts-intro, .parts-missing { color: var(--muted); line-height: 1.5; }
 
 .parts-toolbar {
@@ -10,6 +9,8 @@
 }
 
 .parts-field { display: grid; gap: 6px; }
+/* the tag filter's own form is one field of the filter bar (#157) */
+.parts-tag-form { display: contents; }
 .parts-field input,
 .parts-field select {
   min-height: var(--target);

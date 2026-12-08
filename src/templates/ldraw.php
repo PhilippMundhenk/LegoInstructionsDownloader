@@ -13,9 +13,9 @@
  * @var \Closure(string, array): string $t
  */
 ?><link rel="stylesheet" href="css/model.css?v=<?= $e($assetVersion) ?>">
-<main id="main" class="page ldraw-page">
-    <h2><?= $t('model.library_title') ?></h2>
-    <p><?= $t('model.library_intro') ?></p>
+<main id="main" class="page page--text ldraw-page">
+    <h2 class="page-title"><?= $t('model.library_title') ?></h2>
+    <p class="page-intro"><?= $t('model.library_intro') ?></p>
 
     <section class="card ldraw-block" aria-labelledby="ldraw-parts-title">
         <h3 id="ldraw-parts-title" class="section-title"><?= $t('model.parts_title') ?></h3>
