@@ -21,7 +21,8 @@
         <label class="field-label" for="import-file"><?= $t('import.file_label') ?></label>
         <input id="import-file" class="import-file" type="file" accept=".csv,.xml,.txt,text/csv,text/xml,text/plain">
         <label class="field-label" for="import-text"><?= $t('import.text_label') ?></label>
-        <textarea id="import-text" class="import-text" rows="5" spellcheck="false" placeholder="10001&#10;6080-1, 2"></textarea>
+        <textarea id="import-text" class="import-text" rows="5" spellcheck="false" aria-describedby="import-text-help"></textarea>
+        <p id="import-text-help" class="hint"><?= $t('import.text_help') ?></p>
         <label class="field-label" for="import-format"><?= $t('import.format_label') ?></label>
         <select id="import-format" class="import-format">
             <option value="auto"><?= $t('import.format.auto') ?></option>

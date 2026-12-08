@@ -19,36 +19,11 @@
     <h2 class="page-title"><?= $t('wishlist.title') ?></h2>
     <p class="page-intro"><?= $t('wishlist.intro') ?></p>
 
-    <nav class="wish-lists" id="wish-lists" aria-label="<?= $t('wishlist.lists_label') ?>">
+    <nav class="wish-lists page-bar" id="wish-lists" aria-label="<?= $t('wishlist.lists_label') ?>">
 <?php foreach ($lists as $l): ?>
         <a class="wish-list-tab" href="wishlist.php?list=<?= $e(rawurlencode($l['slug'])) ?>" data-list="<?= $e($l['slug']) ?>"<?= $l['slug'] === $current ? ' aria-current="page"' : '' ?>><?= $e($l['label']) ?> <span class="wish-count"><?= (int) $l['count'] ?></span></a>
 <?php endforeach; ?>
     </nav>
-    <form id="wish-list-form" class="wish-form wish-new-list" novalidate>
-        <label class="field-label" for="wish-list-name"><?= $t('wishlist.new_list_label') ?></label>
-        <input id="wish-list-name" class="big-input" type="text" autocomplete="off" maxlength="60" aria-describedby="wish-list-help">
-        <p id="wish-list-help" class="wish-hint"><?= $t('wishlist.new_list_help') ?></p>
-        <div class="wish-actions"><button id="wish-list-create" class="btn btn-big" type="submit"><?= $t('wishlist.create') ?></button></div>
-    </form>
-<?php if ($advanced): ?>
-    <p class="wish-actions wish-listbar">
-        <button class="btn" id="wish-list-rename" type="button"><?= $t('wishlist.rename') ?></button>
-<?php if ($current !== 'default'): ?>
-        <button class="btn" id="wish-list-delete" type="button" data-count="<?= count($items) ?>"><?= $t('wishlist.delete_list') ?></button>
-<?php endif; ?>
-    </p>
-<?php endif; ?>
-
-    <form id="wish-form" class="wish-form" novalidate>
-        <label class="field-label" for="wish-number"><?= $t('wishlist.number_label') ?></label>
-        <input id="wish-number" class="big-input" type="text" inputmode="text" autocomplete="off" maxlength="20" aria-describedby="wish-message">
-        <label class="field-label" for="wish-name"><?= $t('wishlist.name_label') ?></label>
-        <input id="wish-name" class="big-input" type="text" autocomplete="off" maxlength="200">
-        <label class="field-label" for="wish-note"><?= $t('wishlist.note_label') ?></label>
-        <input id="wish-note" class="big-input" type="text" autocomplete="off" maxlength="300">
-        <div class="wish-actions"><button id="wish-add" class="btn btn-primary btn-big" type="submit"><?= $t('wishlist.add') ?></button></div>
-        <p id="wish-message" class="wish-message" role="status" aria-live="polite"></p>
-    </form>
 
 <?php if ($items === []): ?>
     <p class="empty" id="wish-empty"><?= $t('wishlist.empty') ?></p>
@@ -83,5 +58,34 @@
         <button class="btn btn-big" id="wish-print" type="button"><?= $t('wishlist.print') ?></button>
     </p>
 <?php endif; ?>
+
+    <form id="wish-form" class="wish-form" novalidate>
+        <label class="field-label" for="wish-number"><?= $t('wishlist.number_label') ?></label>
+        <input id="wish-number" class="big-input" type="text" inputmode="text" autocomplete="off" maxlength="20" aria-describedby="wish-message">
+        <label class="field-label" for="wish-name"><?= $t('wishlist.name_label') ?></label>
+        <input id="wish-name" class="big-input" type="text" autocomplete="off" maxlength="200">
+        <label class="field-label" for="wish-note"><?= $t('wishlist.note_label') ?></label>
+        <input id="wish-note" class="big-input" type="text" autocomplete="off" maxlength="300">
+        <div class="wish-actions"><button id="wish-add" class="btn btn-primary btn-big" type="submit"><?= $t('wishlist.add') ?></button></div>
+        <p id="wish-message" class="wish-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="wish-manage" aria-labelledby="wish-manage-title">
+        <h3 id="wish-manage-title" class="section-title"><?= $t('wishlist.lists_label') ?></h3>
+        <form id="wish-list-form" class="wish-form wish-new-list" novalidate>
+            <label class="field-label" for="wish-list-name"><?= $t('wishlist.new_list_label') ?></label>
+            <input id="wish-list-name" class="big-input" type="text" autocomplete="off" maxlength="60" aria-describedby="wish-list-help">
+            <p id="wish-list-help" class="wish-hint"><?= $t('wishlist.new_list_help') ?></p>
+            <div class="wish-actions"><button id="wish-list-create" class="btn btn-big" type="submit"><?= $t('wishlist.create') ?></button></div>
+        </form>
+    <?php if ($advanced): ?>
+        <p class="wish-actions wish-listbar">
+            <button class="btn" id="wish-list-rename" type="button"><?= $t('wishlist.rename') ?></button>
+    <?php if ($current !== 'default'): ?>
+            <button class="btn" id="wish-list-delete" type="button" data-count="<?= count($items) ?>"><?= $t('wishlist.delete_list') ?></button>
+    <?php endif; ?>
+        </p>
+    <?php endif; ?>
+    </section>
 </main>
 <script id="wishlist-i18n" type="application/json"><?= json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

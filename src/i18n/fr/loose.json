@@ -27,5 +27,6 @@
   "loose.catalog_parts": "Compte avec les pièces du catalogue de cette figurine tant que vous n'indiquez pas ses pièces.",
   "loose.note": "Note",
   "loose.edit": "Modifier",
-  "loose.save": "Enregistrer"
+  "loose.save": "Enregistrer",
+  "loose.example": "Par exemple : %s"
 }

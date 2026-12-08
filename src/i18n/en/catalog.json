@@ -8,7 +8,7 @@
   "catalog.minifigs": "Minifigures",
   "catalog.inventory_lines": "Inventory lines",
   "catalog.schedule": "Automatic update",
-  "catalog.schedule_off": "Off (catalog.refresh_days in config.json)",
+  "catalog.schedule_off": "Off (can be switched on in the settings)",
   "catalog.schedule_days": "Every %d days",
   "catalog.download": "Download catalog",
   "catalog.update": "Update catalog",

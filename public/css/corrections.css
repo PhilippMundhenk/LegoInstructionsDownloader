@@ -17,6 +17,8 @@
   border-radius: 10px;
 }
 .correction-qty { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3ch; }
+/* a count (not a +/- correction) reads ×N (docs/UX.md, rule 9, #157) */
+.correction-qty--count::before { content: "×"; }
 .correction-note { color: var(--muted); flex: 1; }
 
 .corrections-form {

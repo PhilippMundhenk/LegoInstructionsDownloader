@@ -31,5 +31,7 @@
   "tags.keep": "(inchangé)",
   "tags.no_tag": "Pas d'étiquette",
   "tags.save": "Enregistrer",
-  "tags.where": "Choisis : %s"
+  "tags.where": "Choisis : %s",
+  "tags.group_label": "Nom",
+  "tags.group_help": "Par exemple Lieu ou État."
 }

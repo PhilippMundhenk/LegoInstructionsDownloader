@@ -26,7 +26,7 @@ test('downloads the catalog and fills in the sets', async ({ page }) => {
   await expect(status(page)).toHaveClass(/ok/);
   await expect(fact(page, 'sets')).toHaveText('11');
   await expect(fact(page, 'inventory_parts')).toHaveText('32');
-  await expect(fact(page, 'downloaded')).toHaveText(/^\d{4}-\d{2}-\d{2}T/);
+  await expect(fact(page, 'downloaded')).toHaveText(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
   // names from lego.com, name.txt or a person stay; year, theme and pieces are filled in
   const pug = readData('sets/lego/30640/set.txt');
   expect(pug).toContain('name: Cute Pug\n');

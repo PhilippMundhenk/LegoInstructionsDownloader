@@ -32,5 +32,6 @@
   "import.queued": "%d 个套装正在后台下载。",
   "import.queued_more": "%d 个已在队列中。",
   "import.apply_failed": "无法导入：%s",
-  "import.pick": "选择"
+  "import.pick": "选择",
+  "import.text_help": "例如一行写 6080，下一行写 10001, 2 表示两份。"
 }

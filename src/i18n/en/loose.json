@@ -27,5 +27,6 @@
   "loose.catalog_parts": "Counts with the catalog's parts of this figure until you list its parts.",
   "loose.note": "Note",
   "loose.edit": "Edit",
-  "loose.save": "Save"
+  "loose.save": "Save",
+  "loose.example": "For example: %s"
 }

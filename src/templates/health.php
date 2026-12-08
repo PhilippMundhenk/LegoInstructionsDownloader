@@ -57,7 +57,7 @@
             <dt><?= $t('health.largest') ?></dt>
             <dd data-field="largest"><?php foreach ($data['largest'] as $i => $big): ?><?= $i > 0 ? ', ' : '' ?><a href="set.php?id=<?= $e(rawurlencode($big['id'])) ?>"><?= $e($big['id']) ?></a> (<?= $e($size($big['bytes'])) ?>)<?php endforeach; ?></dd>
             <dt><?= $t('health.catalog_date') ?></dt>
-            <dd data-field="catalog"><?= $report['catalog']['date'] !== null ? $e($report['catalog']['date']) : $t('health.catalog_none') ?></dd>
+            <dd data-field="catalog"><?= $report['catalog']['date'] !== null ? $e(\Studstash\Page::when($report['catalog']['date'])) : $t('health.catalog_none') ?></dd>
         </dl>
     </section>
 

@@ -32,5 +32,6 @@
   "import.queued": "%d sets se están descargando en segundo plano.",
   "import.queued_more": "%d ya estaban esperando.",
   "import.apply_failed": "No se pudo importar: %s",
-  "import.pick": "Seleccionar"
+  "import.pick": "Seleccionar",
+  "import.text_help": "Por ejemplo 6080 en una línea y 10001, 2 en la siguiente para dos copias."
 }

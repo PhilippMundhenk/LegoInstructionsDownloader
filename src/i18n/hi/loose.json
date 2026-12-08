@@ -27,5 +27,6 @@
   "loose.catalog_parts": "जब तक आप इसके पार्ट्स नहीं लिखते, कैटलॉग के पार्ट्स से गिना जाता है।",
   "loose.note": "टिप्पणी",
   "loose.edit": "बदलें",
-  "loose.save": "सहेजें"
+  "loose.save": "सहेजें",
+  "loose.example": "उदाहरण के लिए: %s"
 }

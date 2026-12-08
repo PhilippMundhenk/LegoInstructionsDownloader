@@ -597,14 +597,15 @@ input[type="checkbox"] {
 
 /* the plate (#126, #127, #161): white; in dark mode inset, rounded and dimmed (tokens above). One fixed
    picture height for every card: the picture (portrait, landscape, transparent or dark-backed) sits
-   inside the plate with the same padding, scaled to fit and centred, never cropped */
+   inside the plate with the same padding, scaled to fit and centred, never cropped. 3:2 with a thin
+   padding fits box pictures without wide white bands above and below (#157) */
 .card-image-link {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   border-radius: var(--plate-radius);
   overflow: hidden;
   filter: var(--plate-filter);
@@ -612,9 +613,9 @@ input[type="checkbox"] {
 
 .card-image-link img {
   position: absolute;
-  inset: 14px;
-  width: calc(100% - 28px);
-  height: calc(100% - 28px);
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
   border-radius: 4px;
 }
 
@@ -1108,10 +1109,13 @@ input.big-input {
 .tag-group-name { margin: 0; flex: 1; font-size: 17px; }
 .tag-mandatory { display: inline-flex; align-items: center; gap: 8px; }
 .tag-count { color: var(--muted); }
-.tag-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.tag-form input[type="text"] { flex: 1 1 200px; }
+.tag-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+/* a visible label over the field, the help text under it (docs/UX.md, rule 7) */
+.tag-field { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.tag-field .field-label { margin: 0; }
+.tag-field .hint { margin: 0; }
 /* .card makes a column; the form is a row that wraps */
-.tags-page .tag-new-group { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
+.tags-page .tag-new-group { flex-direction: row; flex-wrap: wrap; align-items: flex-end; padding: 16px; }
 .tag-new-group .section-title { flex-basis: 100%; margin: 0; }
 
 /* ---------- settings (#90) ---------- */

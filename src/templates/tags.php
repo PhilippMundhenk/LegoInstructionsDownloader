@@ -46,8 +46,8 @@
     </ul>
     <?php if ($advanced): ?>
     <form class="tag-form" data-action="tag_value_add" data-group="<?= $e($slug) ?>">
-        <label class="visually-hidden" for="value-<?= $e($slug) ?>"><?= $t('tags.new_value_for', [$group['name']]) ?></label>
-        <input id="value-<?= $e($slug) ?>" name="value" type="text" maxlength="60" placeholder="<?= $t('tags.new_value') ?>">
+        <label class="tag-field"><span class="field-label"><?= $t('tags.new_value_for', [$group['name']]) ?></span>
+            <input id="value-<?= $e($slug) ?>" name="value" type="text" maxlength="60"></label>
         <button class="btn" type="submit"><?= $t('tags.add_value') ?></button>
     </form>
     <?php endif; ?>
@@ -57,8 +57,9 @@
 <?php if ($advanced): ?>
 <form class="tag-form tag-new-group card" data-action="tag_group_add">
     <h3 class="section-title"><?= $t('tags.new_group') ?></h3>
-    <label class="visually-hidden" for="new-group"><?= $t('tags.group_name') ?></label>
-    <input id="new-group" name="name" type="text" maxlength="60" placeholder="<?= $t('tags.group_name') ?>">
+    <div class="tag-field"><label class="field-label" for="new-group"><?= $t('tags.group_label') ?></label>
+        <input id="new-group" name="name" type="text" maxlength="60" aria-describedby="new-group-help">
+        <span id="new-group-help" class="hint"><?= $t('tags.group_help') ?></span></div>
     <label class="tag-mandatory"><input name="mandatory" type="checkbox" value="1"> <?= $t('tags.mandatory_hint') ?></label>
     <button class="btn btn-primary" type="submit"><?= $t('tags.add_group') ?></button>
 </form>

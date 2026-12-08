@@ -31,28 +31,6 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
 
     <section aria-labelledby="lots-title">
         <h3 id="lots-title"><?= $t('loose.lots') ?></h3>
-        <div class="loose-forms">
-            <?php if ($advanced): ?>
-            <form class="corrections-form loose-card" data-action="lot_create">
-                <h4><?= $t('loose.new_lot') ?></h4>
-                <label class="field"><span class="section-title"><?= $t('loose.name') ?></span><input name="name" required maxlength="100" placeholder="<?= $t('loose.name_example') ?>"></label>
-                <label class="field"><span class="section-title"><?= $t('loose.source') ?></span><input name="source" maxlength="100"></label>
-                <label class="field field--small"><span class="section-title"><?= $t('loose.date') ?></span><input name="date" type="date"></label>
-                <button class="btn btn-primary" type="submit"><?= $t('loose.create') ?></button>
-                <p class="form-status" role="status" aria-live="polite"></p>
-            </form>
-            <?php endif; ?>
-            <?php if ($advanced): ?>
-            <form class="corrections-form loose-card" data-action="lot_import">
-                <h4><?= $t('loose.import') ?></h4>
-                <label class="field"><span class="section-title"><?= $t('loose.file') ?></span><input name="file" type="file" accept=".xml,.csv,text/xml,text/csv" required></label>
-                <label class="field"><span class="section-title"><?= $t('loose.name') ?></span><input name="name" maxlength="100"></label>
-                <label class="field"><span class="section-title"><?= $t('loose.source') ?></span><input name="source" maxlength="100"></label>
-                <button class="btn btn-primary" type="submit"><?= $t('loose.import_button') ?></button>
-                <p class="form-status" role="status" aria-live="polite"></p>
-            </form>
-            <?php endif; ?>
-        </div>
     <?php if ($lots === []): ?>
         <p class="empty"><?= $t('loose.no_lots') ?></p>
     <?php endif; ?>
@@ -88,6 +66,28 @@ $lines = function (array $rows, string $action, string $key, string $slug) use (
             <?php endif; ?>
         </article>
     <?php endforeach; ?>
+        <div class="loose-forms">
+            <?php if ($advanced): ?>
+            <form class="corrections-form loose-card" data-action="lot_create">
+                <h4><?= $t('loose.new_lot') ?></h4>
+                <div class="field"><label class="section-title" for="lot-name"><?= $t('loose.name') ?></label><input id="lot-name" name="name" required maxlength="100" aria-describedby="lot-name-help"><span id="lot-name-help" class="hint"><?= $t('loose.example', [$i18n->t('loose.name_example')]) ?></span></div>
+                <label class="field"><span class="section-title"><?= $t('loose.source') ?></span><input name="source" maxlength="100"></label>
+                <label class="field field--small"><span class="section-title"><?= $t('loose.date') ?></span><input name="date" type="date"></label>
+                <button class="btn btn-primary" type="submit"><?= $t('loose.create') ?></button>
+                <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <?php endif; ?>
+            <?php if ($advanced): ?>
+            <form class="corrections-form loose-card" data-action="lot_import">
+                <h4><?= $t('loose.import') ?></h4>
+                <label class="field"><span class="section-title"><?= $t('loose.file') ?></span><input name="file" type="file" accept=".xml,.csv,text/xml,text/csv" required></label>
+                <label class="field"><span class="section-title"><?= $t('loose.name') ?></span><input name="name" maxlength="100"></label>
+                <label class="field"><span class="section-title"><?= $t('loose.source') ?></span><input name="source" maxlength="100"></label>
+                <button class="btn btn-primary" type="submit"><?= $t('loose.import_button') ?></button>
+                <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <?php endif; ?>
+        </div>
     </section>
 
 </main>

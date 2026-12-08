@@ -206,6 +206,15 @@ final class Page
         return in_array($theme, self::THEMES, true) ? $theme : 'system';
     }
 
+    /**
+     * A stored time stamp (2026-12-08T01:31:30Z) as people read it (2026-12-08 01:31), docs/UX.md
+     * rule 6 (#157); anything else unchanged.
+     */
+    public static function when(string $stamp): string
+    {
+        return preg_match('/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/', $stamp, $m) === 1 ? "$m[1] $m[2]" : $stamp;
+    }
+
     public static function brandLabel(string $brand): string
     {
         return self::BRAND_LABELS[$brand] ?? ucfirst($brand);

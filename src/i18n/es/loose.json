@@ -27,5 +27,6 @@
   "loose.catalog_parts": "Cuenta con las piezas del catálogo de esta figura hasta que anotes sus piezas.",
   "loose.note": "Nota",
   "loose.edit": "Editar",
-  "loose.save": "Guardar"
+  "loose.save": "Guardar",
+  "loose.example": "Por ejemplo: %s"
 }

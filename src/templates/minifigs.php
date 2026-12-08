@@ -67,7 +67,8 @@
                 <span class="part-img part-img--none" aria-hidden="true"></span>
             <?php endif; ?>
             <div class="part-info">
-                <div><span class="part-name fig-name"><?= $e($fig['name']) ?></span><?php if ($fig['fig'] !== ''): ?> <span class="part-num"><?= $e($fig['fig']) ?></span><?php endif; ?></div>
+                <?php /* the catalog number is a technical id (docs/UX.md, rule 6): a tooltip, and still found by the search */ ?>
+                <div><span class="part-name fig-name"<?= $fig['fig'] !== '' ? ' title="' . $e($fig['fig']) . '"' : '' ?>><?= $e($fig['name']) ?></span></div>
                 <?php if ($fig['loose']): ?>
                     <div class="part-sets"><a class="fig-badge" href="#fig-<?= $e($fig['slug']) ?>"><?= $t('minifigs.loose') ?></a><?= $fig['origin'] !== '' ? ' ' . $e($fig['origin']) : '' ?></div>
                 <?php else: ?>
@@ -99,22 +100,13 @@
     <section id="minifigs-manage" class="minifigs-manage" data-refresh="reload" aria-labelledby="minifigs-manage-title">
         <h3 id="minifigs-manage-title"><?= $t('minifigs.manage_title') ?></h3>
         <p id="corrections-status" class="form-status" role="status" aria-live="polite"></p>
-        <?php if ($advanced): ?>
-        <form class="corrections-form loose-card" data-action="fig_add">
-            <h4><?= $t('loose.new_fig') ?></h4>
-            <p class="loose-meta"><?= $t('loose.fig_hint') ?></p>
-            <?php $fig = ['catalog' => '', 'name' => '', 'quantity' => 1, 'source' => '', 'date' => '', 'note' => '']; $withPhoto = true; $helpId = 'catalog-help-new'; include __DIR__ . '/minifig-fields.php'; ?>
-            <button class="btn btn-primary" type="submit"><?= $t('loose.add_fig') ?></button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-        <?php endif; ?>
     <?php foreach ($loose as $fig): ?>
         <article class="loose-card loose-fig" id="fig-<?= $e($fig['slug']) ?>" data-fig="<?= $e($fig['slug']) ?>">
             <header class="loose-card-head">
                 <?php if ($fig['photo'] !== null): ?>
                     <img class="loose-photo" src="<?= $e($photoBase . rawurlencode($fig['slug']) . '/' . rawurlencode($fig['photo'])) ?>" alt="">
                 <?php endif; ?>
-                <h4><?= $e($fig['name']) ?> <span class="loose-badge"><?= $fig['catalog'] !== '' ? $e($fig['catalog']) : $t('loose.custom') ?></span></h4>
+                <h4<?= $fig['catalog'] !== '' ? ' title="' . $e($fig['catalog']) . '"' : '' ?>><?= $e($fig['name']) ?><?= $fig['catalog'] === '' ? ' <span class="loose-badge">' . $t('loose.custom') . '</span>' : '' ?></h4>
                 <span class="loose-meta"><?= $e(implode(' · ', array_filter(['×' . $fig['quantity'], $fig['source'], $fig['date'], $fig['note']]))) ?></span>
                 <?php if ($advanced): ?><button class="btn btn-small btn-danger" type="button" data-action="fig_delete" data-fig="<?= $e($fig['slug']) ?>" data-confirm="<?= $t('loose.confirm_delete', [$fig['name']]) ?>"><?= $t('loose.delete') ?></button><?php endif; ?>
             </header>
@@ -144,6 +136,15 @@
             <?php endif; ?>
         </article>
     <?php endforeach; ?>
+        <?php if ($advanced): ?>
+        <form class="corrections-form loose-card" data-action="fig_add">
+            <h4><?= $t('loose.new_fig') ?></h4>
+            <p class="loose-meta"><?= $t('loose.fig_hint') ?></p>
+            <?php $fig = ['catalog' => '', 'name' => '', 'quantity' => 1, 'source' => '', 'date' => '', 'note' => '']; $withPhoto = true; $helpId = 'catalog-help-new'; include __DIR__ . '/minifig-fields.php'; ?>
+            <button class="btn btn-primary" type="submit"><?= $t('loose.add_fig') ?></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <?php endif; ?>
     </section>
 <?php endif; ?>
 </main>

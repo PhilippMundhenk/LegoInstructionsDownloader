@@ -8,7 +8,7 @@
   "catalog.minifigs": "मिनीफ़िगर",
   "catalog.inventory_lines": "इन्वेंटरी पंक्तियाँ",
   "catalog.schedule": "स्वचालित अपडेट",
-  "catalog.schedule_off": "बंद (config.json में catalog.refresh_days)",
+  "catalog.schedule_off": "बंद (सेटिंग में चालू की जा सकती है)",
   "catalog.schedule_days": "हर %d दिन",
   "catalog.download": "कैटलॉग डाउनलोड करें",
   "catalog.update": "कैटलॉग अपडेट करें",

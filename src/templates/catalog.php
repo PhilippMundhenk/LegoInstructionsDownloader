@@ -18,7 +18,7 @@
     <p class="page-intro"><?= $t('catalog.intro') ?></p>
     <dl class="catalog-facts" id="catalog-facts">
         <dt><?= $t('catalog.downloaded') ?></dt>
-        <dd data-field="downloaded"><?= $status['downloaded'] === null ? $t('catalog.never') : $e((string) $status['downloaded']) ?></dd>
+        <dd data-field="downloaded"><?= $status['downloaded'] === null ? $t('catalog.never') : $e(\Studstash\Page::when((string) $status['downloaded'])) ?></dd>
         <dt><?= $t('catalog.sets') ?></dt>
         <dd data-field="sets"><?= $n($status['rows']['sets']) ?></dd>
         <dt><?= $t('catalog.parts') ?></dt>

@@ -27,5 +27,6 @@
   "loose.catalog_parts": "Zählt mit den Katalogteilen dieser Figur, bis du ihre Teile einträgst.",
   "loose.note": "Notiz",
   "loose.edit": "Bearbeiten",
-  "loose.save": "Speichern"
+  "loose.save": "Speichern",
+  "loose.example": "Zum Beispiel: %s"
 }

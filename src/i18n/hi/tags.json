@@ -31,5 +31,7 @@
   "tags.keep": "(बिना बदलाव)",
   "tags.no_tag": "कोई टैग नहीं",
   "tags.save": "सहेजें",
-  "tags.where": "चुनें: %s"
+  "tags.where": "चुनें: %s",
+  "tags.group_label": "नाम",
+  "tags.group_help": "उदाहरण के लिए जगह या स्थिति।"
 }

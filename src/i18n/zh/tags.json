@@ -31,5 +31,7 @@
   "tags.keep": "（不变）",
   "tags.no_tag": "无标签",
   "tags.save": "保存",
-  "tags.where": "请选择：%s"
+  "tags.where": "请选择：%s",
+  "tags.group_label": "名称",
+  "tags.group_help": "例如位置或状态。"
 }
