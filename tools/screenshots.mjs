@@ -288,14 +288,15 @@ const SCREENS = [
   }],
 ];
 
-/** Opens the 3D model of the demo castle and waits until it is drawn. */
+/** Opens the demo castle's page at its 3D models (#203). */
 async function setModel(page) {
   await advanced(page);
   await page.goto(`${BASE}/set.php?id=lego/6080`);
   await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.getElementById('set-model').scrollIntoView({ block: 'start' }));
+  await page.locator('#set-model').evaluate((el) => el.scrollIntoView({ block: 'start' }));
 }
 
+/** Opens the 3D model of the demo castle and waits until it is drawn. */
 async function model(page) {
   await page.goto(`${BASE}/model.php?id=lego/6080&n=1`);
   await page.locator('#model canvas').waitFor();
