@@ -1,11 +1,10 @@
 <?php
 /**
- * The LDraw parts library and the list of OMR models (#42). Variables come from
+ * The LDraw parts library (#42). Variables come from
  * ModelPage::library(); every value is escaped with $e or $t. Downloads start in advanced mode
  * only (js/ldraw.js, model-api.php).
  *
  * @var array<string, mixed> $library LdrawLibrary::status()
- * @var array<string, mixed> $omr OmrClient::status()
  * @var array<string, string> $strings
  * @var string $assetVersion
  * @var bool $advanced
@@ -34,28 +33,9 @@
         <?php if ($advanced): ?>
             <button class="btn btn-primary" type="button" data-ldraw="library"<?= $library['running'] ? ' disabled' : '' ?>><?= $t($library['available'] ? 'model.library_update' : 'model.library_download') ?></button>
         <?php endif; ?>
-        <p class="ldraw-credit"><?= $t('model.library_credit') ?> <a href="https://www.ldraw.org/docs-main/licenses/legal-info.html" rel="noopener">LDraw.org</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
+        <p class="ldraw-credit"><?php $partsCredit = 'model.library_credit'; include __DIR__ . '/parts-credit.php'; ?></p>
     </section>
 
-    <section class="card ldraw-block" aria-labelledby="ldraw-omr-title">
-        <h3 id="ldraw-omr-title" class="section-title"><?= $t('model.omr_title') ?></h3>
-        <p id="ldraw-omr-state" data-running="<?= $omr['running'] ? '1' : '0' ?>">
-            <?php if ($omr['running']): ?>
-                <?= $t('model.omr_fetching') ?>
-            <?php elseif ($omr['available']): ?>
-                <?= $t('model.omr_ready', [number_format((int) $omr['sets']), (string) $omr['fetched']]) ?>
-            <?php else: ?>
-                <?= $t('model.omr_missing') ?>
-            <?php endif; ?>
-        </p>
-        <?php if ($omr['last_error'] !== null): ?>
-            <p class="ldraw-error"><?= $t('model.last_error', [(string) $omr['last_error']]) ?></p>
-        <?php endif; ?>
-        <?php if ($advanced): ?>
-            <button class="btn btn-primary" type="button" data-ldraw="omr_list"<?= $omr['running'] ? ' disabled' : '' ?>><?= $t('model.omr_update') ?></button>
-        <?php endif; ?>
-        <p class="ldraw-credit"><?= $t('model.omr_credit') ?> <a href="https://library.ldraw.org/omr" rel="noopener">LDraw OMR</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
-    </section>
     <p id="ldraw-status" class="form-status" role="status" aria-live="polite"></p>
     <p class="ldraw-note"><?= $t('model.trademark') ?></p>
 </main>

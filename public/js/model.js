@@ -18,7 +18,7 @@
         message.hidden = false;
     };
 
-    // advanced mode (#14): removing the model
+    // advanced mode (#14): removing this model (#203: a set can have several)
     const remove = $('model-remove');
     if (remove) {
         remove.addEventListener('click', async () => {
@@ -28,7 +28,7 @@
                 const res = await fetch('model-api.php?action=remove', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'X-Studstash': '1' },
-                    body: new URLSearchParams({ set_id: remove.dataset.setId }).toString(),
+                    body: new URLSearchParams({ set_id: remove.dataset.setId, n: remove.dataset.n }).toString(),
                 });
                 const data = await res.json();
                 if (data.ok) {

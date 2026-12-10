@@ -71,4 +71,28 @@ final class NoScrapingTest extends TestCase
         }
         $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/src/RebrickableMocs.php');
     }
+
+    public function testTheLdrawOmrIsOnlyLinkedNeverFetched(): void
+    {
+        // LDraw.org offers no download interface for programs (#203, docs/SOURCES.md): the OMR is a
+        // link the user opens; the only thing fetched from library.ldraw.org is the parts library
+        $uses = [];
+        foreach ($this->files() as $file) {
+            if (str_contains($file, '/vendor/')) {
+                continue; // three.js
+            }
+            $code = (string) preg_replace('#^\s*(//|\*|/\*).*$#m', '', (string) file_get_contents($file));
+            $this->assertDoesNotMatchRegularExpression('#/webgl/|/omr/sets\?|downloadModel|omr_fetch|omr_list#', $code, basename($file) . ' must not fetch from the LDraw OMR');
+            foreach (preg_split('/\n/', $code) ?: [] as $line) {
+                if (str_contains($line, 'library.ldraw.org')) {
+                    $uses[] = basename($file) . ': ' . trim($line);
+                }
+            }
+        }
+        foreach ($uses as $use) {
+            $this->assertMatchesRegularExpression("#OMR_SET_URL = 'https://library\\.ldraw\\.org/omr/set/'|'library_url' => 'https://library\\.ldraw\\.org/library/updates/complete\\.zip'|href=\"https://library\\.ldraw\\.org/library/official/CAreadme\\.txt\"#", $use, $use);
+        }
+        $this->assertCount(3, $uses);
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/src/OmrClient.php');
+    }
 }

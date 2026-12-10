@@ -1,6 +1,7 @@
 # 0006. 3D models: bundled three.js, LDraw OMR models, an on-demand parts library
 
-Date: 2026-12-06 · Status: accepted
+Date: 2026-12-06 · Status: accepted; the automated OMR access (set models, the OMR list) is superseded by
+[0009](0009-omr-by-hand.md): the OMR offers no interface for programs, models are imported by hand (#203)
 
 ## Context
 

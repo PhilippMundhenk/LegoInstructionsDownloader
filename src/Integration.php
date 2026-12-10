@@ -40,6 +40,12 @@ final class Integration
         return preg_match('#^https?://[a-z0-9.\-\[\]:]+$#', $origin) === 1 ? $origin : null;
     }
 
+    /** The first allowed Studbench address, '' when Studbench is not connected: "Open in Studbench" links there (#203). */
+    public function studbench(): string
+    {
+        return $this->origins[0] ?? '';
+    }
+
     public function enabled(): bool
     {
         return $this->origins !== [];

@@ -1,0 +1,20 @@
+0 FILE 10001-1 - Main.ldr
+0 Main
+0 Name: 10001-1 - Main.ldr
+0 Author: Sample Author [sample]
+0 !LDRAW_ORG Model
+0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+0 !THEME Sample
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 10001-1 - Wing.ldr
+0 STEP
+1 4 0 -24 0 1 0 0 0 1 0 0 0 1 3003.dat
+0 STEP
+
+0 FILE 10001-1 - Wing.ldr
+0 Wing
+0 Name: 10001-1 - Wing.ldr
+0 Author: Second Builder [second]
+0 !LDRAW_ORG Model
+0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+1 1 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat
+0 STEP

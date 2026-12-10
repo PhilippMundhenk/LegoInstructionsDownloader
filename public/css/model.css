@@ -29,8 +29,27 @@
 .model-hint, .model-credit, .ldraw-credit, .ldraw-note { color: var(--muted); }
 .model-missing, .ldraw-error { color: var(--warn); }
 
-/* the block on the set page */
-.set-model { margin: 0 0 24px; }
+/* the block on the set page: a row per model (#203), the OMR link and the import */
+.set-model { margin: 0 0 24px; border-radius: var(--radius); }
+.set-model.model-drop { outline: 2px dashed var(--primary); outline-offset: 4px; }
+.model-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.model-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.model-row-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 16em; }
+.model-row-name { font-weight: 600; overflow-wrap: anywhere; }
+.model-row .model-credit { margin: 0; overflow-wrap: anywhere; }
+.model-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.model-omr { margin: 8px 0; }
+.model-omr .hint, .model-upload .hint { margin: 4px 0 0; color: var(--muted); flex-basis: 100%; }
 .model-upload { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0; }
 .model-upload .field { display: grid; gap: 4px; }
 

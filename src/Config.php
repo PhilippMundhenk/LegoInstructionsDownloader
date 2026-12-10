@@ -42,11 +42,11 @@ final class Config
             'refresh_days' => 0,
             'backfill' => true,
         ],
-        // 3D models (#42): the LDraw parts library (downloaded only when asked for) and the LDraw OMR
-        'ldraw' => [
-            'library_url' => 'https://library.ldraw.org/library/updates/complete.zip',
-            'omr_base_url' => 'https://library.ldraw.org',
-        ],
+        // 3D models (#42): the LDraw parts library (downloaded only when asked for)
+        'ldraw' => ['library_url' => 'https://library.ldraw.org/library/updates/complete.zip'],
+        // models of official sets from the LDraw OMR (#203, docs/adr/0009): off by default; when on, the set
+        // page links to the set's OMR page and explains the import by hand. Studstash never fetches from the OMR
+        'omr' => ['enabled' => false],
         // labels for bins and set boxes (#35), off by default: printed through a Labeler
         // (github.com/PhilippMundhenk/labeler) at url, else only as a PDF sheet
         'labeler' => ['enabled' => false, 'url' => '', 'token' => '', 'printer' => ''],

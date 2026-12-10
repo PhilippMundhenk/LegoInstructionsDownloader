@@ -54,5 +54,8 @@
   "settings.integrations.studbench_origins": "Adresses autorisées à utiliser Studstash",
   "settings.integrations.studbench_origins.help": "Adresses de Studbench (par exemple http://192.168.1.20:8080), séparées par des virgules. Vide : Studbench ne peut pas se connecter par adresse. Seuls le téléchargement de la liste de pièces et l'import de MOC sont utilisables depuis là.",
   "settings.integrations.studbench_token": "Jeton d'intégration",
-  "settings.integrations.studbench_token.help": "Le mot de passe que Studbench envoie pour enregistrer un MOC ici. Il n'est plus jamais affiché ; saisissez le même dans Studbench."
+  "settings.integrations.studbench_token.help": "Le mot de passe que Studbench envoie pour enregistrer un MOC ici. Il n'est plus jamais affiché ; saisissez le même dans Studbench.",
+  "settings.section.omr": "Modèles de sets officiels (LDraw)",
+  "settings.omr.enabled": "Lien vers le modèle LDraw d’un set",
+  "settings.omr.enabled.help": "Sur la page du set, un bouton ouvre la page du set dans le LDraw Official Model Repository ; vous y téléchargez le modèle et l’ajoutez au set. Studstash ne télécharge jamais rien lui-même depuis LDraw.org."
 }

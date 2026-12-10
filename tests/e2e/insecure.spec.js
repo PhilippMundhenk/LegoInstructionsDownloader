@@ -76,3 +76,22 @@ test('the settings are saved', async ({ page }) => {
   await days.press('Tab');
   await expect(days.locator('xpath=..').locator('.form-status')).toHaveText('Saved.');
 });
+
+test('3D models: the import by hand and the Studbench link work on plain http (#203)', async ({ page }) => {
+  const bench = 'http://192.168.1.20:8080';
+  writeFileSync(resolve(DATA, 'config.json'), JSON.stringify({ omr: { enabled: true }, integrations: { studbench_origins: [bench] } }));
+  await page.goto('/');
+  const added = await fetched(page, '/api.php?action=download', { method: 'POST', headers: { ...API_HEADERS, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'set_id=10001' });
+  expect(JSON.parse(added.text).ok).toBe(true);
+  await page.goto('/set.php?id=lego/10001');
+  await expect(page.getByRole('link', { name: 'Find the 3D model on LDraw.org' })).toHaveAttribute('href', 'https://library.ldraw.org/omr/set/10001-1');
+  await page.locator('#model-upload input[type=file]').setInputFiles(resolve(import.meta.dirname, '../fixtures/omr/10001-1 - Sample Plane.mpd'));
+  const reloaded = page.waitForEvent('load');
+  await page.locator('#model-upload').getByRole('button', { name: 'Add', exact: true }).click();
+  await reloaded;
+  await expect(page.locator('.model-row')).toHaveCount(1);
+  const file = `${new URL(page.url()).origin}/model-api.php?action=file&id=lego%2F10001&n=1`;
+  expect(new URL(file).hostname).toBe(INSECURE_HOST);
+  await expect(page.getByRole('link', { name: 'Open in Studbench' })).toHaveAttribute('href', `${bench}/?open=${encodeURIComponent(file)}`);
+  await axe(page, 'the 3D models of a set on plain http');
+});

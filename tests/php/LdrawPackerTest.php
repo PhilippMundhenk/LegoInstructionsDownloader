@@ -67,4 +67,18 @@ final class LdrawPackerTest extends TestCase
         $this->assertSame([], $r['missing']);
         $this->assertSame("0 FILE main.ldr\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 s\\body.dat\n0 FILE parts/s/body.dat\n0 body\n", $r['text']);
     }
+
+    public function testEmbeddedPartsKeepTheirWholeHeader(): void
+    {
+        // a packed model holds the parts' source: a derivative work (CAreadme.txt §4), so every part
+        // keeps its author, licence and history lines exactly as in the library (#203)
+        $header = "0 Brick  2 x 4\n0 Name: 3001.dat\n0 Author: Part Author [part]\n0 !LDRAW_ORG Part UPDATE 2004-03\n"
+            . "0 !LICENSE Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt\n0 !HISTORY 2002-05-07 [unknown] BFC Certification\n";
+        $part = $header . "1 16 0 0 0 1 0 0 0 1 0 0 0 1 stud.dat\n";
+        $stud = "0 Stud\n0 Name: stud.dat\n0 Author: Another Author\n0 !LDRAW_ORG Primitive\n0 !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt\n";
+        $r = LdrawPacker::pack("0 FILE main.ldr\n0 !LICENSE Marked with CC0 1.0 : see CAreadme.txt\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n", 'model.mpd', fn (string $n): ?string => ['3001.dat' => $part, 'stud.dat' => $stud][$n] ?? null);
+        $this->assertStringContainsString("0 FILE 3001.dat\n" . $part, $r['text']);
+        $this->assertStringContainsString("0 FILE stud.dat\n" . $stud, $r['text']);
+        $this->assertStringContainsString("0 FILE main.ldr\n0 !LICENSE Marked with CC0 1.0 : see CAreadme.txt\n", $r['text'], 'the model keeps its own licence line');
+    }
 }

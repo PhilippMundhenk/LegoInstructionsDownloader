@@ -1,0 +1,10 @@
+0 FILE 10001-1 - Glider.ldr
+0 Glider
+0 Name: 10001-1 - Glider.ldr
+0 Author: Sample Author [sample]
+0 !LDRAW_ORG Model
+0 !LICENSE Marked with CC0 1.0 : see CAreadme.txt
+1 14 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat
+0 STEP
+1 4 0 -24 0 1 0 0 0 1 0 0 0 1 3003.dat
+0 STEP

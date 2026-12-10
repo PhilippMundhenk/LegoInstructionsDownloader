@@ -23,12 +23,14 @@ final class IntegrationTest extends TestCase
         $this->assertFalse($integration->allowed('http://192.168.1.20:8080'));
         $this->assertFalse($integration->tokenMatches('anything'));
         $this->assertSame([], $integration->headers('http://192.168.1.20:8080', 'GET'));
+        $this->assertSame('', $integration->studbench(), 'no "Open in Studbench" (#203)');
     }
 
     public function testOriginsAreExact(): void
     {
         $integration = $this->integration([' HTTP://192.168.1.20:8080/ ', 'http://bench.lan', 'ftp://x', 'http://a.lan/path', 7, 'http://bench.lan']);
         $this->assertTrue($integration->enabled());
+        $this->assertSame('http://192.168.1.20:8080', $integration->studbench(), 'the first address');
         foreach (['http://192.168.1.20:8080', 'http://bench.lan'] as $ok) {
             $this->assertTrue($integration->allowed($ok), $ok);
         }
