@@ -293,7 +293,11 @@ async function setModel(page) {
   await advanced(page);
   await page.goto(`${BASE}/set.php?id=lego/6080`);
   await page.waitForLoadState('networkidle');
-  await page.locator('#set-model').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  // the block's top just below the sticky top bar
+  await page.locator('#set-model').evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    el.ownerDocument.defaultView.scrollBy(0, -80);
+  });
 }
 
 /** Opens the 3D model of the demo castle and waits until it is drawn. */
