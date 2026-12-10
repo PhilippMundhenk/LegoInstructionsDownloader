@@ -5,7 +5,7 @@
   "status.network_error": "Error de red: %s",
   "log.title": "Registro de descargas de Studstash",
   "lang.label": "Idioma",
-  "footer.disclaimer": "Studstash es un proyecto independiente de código abierto. No tiene relación con el Grupo LEGO, Nanoblock (Kawada), Blocki ni con los sitios de los que descarga instrucciones, y no cuenta con su respaldo. Las marcas solo indican con qué sistemas de bloques funciona Studstash.",
+  "footer.disclaimer": "Studstash es un proyecto independiente de código abierto. No tiene relación con el Grupo LEGO, Nanoblock (Kawada), Blocki ni con los sitios de los que descarga instrucciones, y no cuenta con su respaldo. Las marcas solo indican con qué sistemas de bloques funciona Studstash. LDraw™ es una marca propiedad del patrimonio de James Jessiman, que la licencia.",
   "nav.sets": "Sets",
   "nav.label": "Páginas",
   "nav.skip": "Ir al contenido",

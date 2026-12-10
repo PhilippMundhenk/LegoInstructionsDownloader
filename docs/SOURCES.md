@@ -204,6 +204,96 @@ already complete is not looked up again unless the user asks.
   content gives Brickognize a perpetual, irrevocable licence to store it and to train models with it;
   time and IP address may be logged. The panel says so before anything is sent.
 
+### LDraw.org (3D models: the parts library and models of official sets, #42, #203)
+
+Read on 2026-12-10 (with an honest User-Agent naming Studstash, about 15 requests by hand, no model files):
+the OMR [Rules and Procedures](https://library.ldraw.org/documentation/official-model-repository-omr-standards/rules-and-procedures-for-the-official-model-repository)
+(revision "6-Dec-2026: Allow CC0"), the
+[OMR Specification](https://library.ldraw.org/documentation/official-model-repository-omr-standards/official-model-repository-omr-specification)
+(revision "22-Nov-2023"; `ldraw.org/article/593.html` redirects there), the
+[Contributor Agreement](https://library.ldraw.org/documentation/licenses-and-legal/ldraworg-contributor-agreement)
+(2024-06-06), the [Legal Information](https://library.ldraw.org/documentation/licenses-and-legal/legal-information),
+the Policies and Procedures, [CAreadme.txt](https://library.ldraw.org/library/official/CAreadme.txt),
+`/updates`, `/omr`, `/omr/sets`, `/omr/set/6712` and both `robots.txt` files. Findings: issue #203.
+
+**Parts library (fetched, when the user asks for it).** `ldraw.library_url`, default
+`https://library.ldraw.org/library/updates/complete.zip`: the archive LDraw.org offers for download on its
+[updates page](https://library.ldraw.org/updates), a documented download, not scraping. One file, only when the user
+presses the button on the parts library page (advanced mode), kept packed as `ldraw/complete.zip` with
+`CAreadme.txt`, the licence texts and every part's header unchanged. `LdrawPacker` copies parts with their whole
+header (author, `!LICENSE`, `!HISTORY`) into a packed model; `tests/php/LdrawPackerTest.php` checks it.
+
+> LDRAW.ORG PARTS LIBRARY AGREEMENT: CAreadme.txt […] licensed by the Creative Commons Attribution License 2.0
+> (CC BY 2.0) and Creative Commons Attribution License 4.0 International (CC BY 4.0) as specified by the LDraw
+> Contributor Agreement (CA). (CAreadme.txt §1)
+
+> Given the following attribution is provided: 1. Name the creator 2. Provide a URL for the work 3. Name the
+> license 4. Provide a URL for the license 5. Note whether the work has been modified (CAreadme.txt §2)
+
+> Model files containing references only (the source code for the part may NOT be included in any form) to
+> parts in the official LDraw Parts Library […] Anything else should be considered a Derivative work and an
+> attribution would be required. (CAreadme.txt §4)
+
+> The following line was originally used in the Parts Library and its use is considered to be depreciated.
+> "CCAL version 2.0" should be read to mean CC BY 2.0. (CAreadme.txt §1)
+
+The parts credit on the 3D pages names the library's authors, "CC BY 2.0 and CC BY 4.0" with links to both
+licence texts, CAreadme.txt and LDraw.org.
+
+**Official Model Repository (never fetched; linked, and imported by hand).**
+
+> The OMR is named "official" because it contains only LDraw replicas of sets (and their submodels) released by
+> the LEGO Group. (Rules)
+
+> The OMR will only consider new models that contain the `0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt`
+> or `0 !LICENSE Marked with CC0 1.0 : see CAreadme.txt` statements […] All embedded parts will retain the
+> original, unaltered part license line. Legacy and model updates will use `0 !LICENSE Licensed under CC BY 2.0
+> and CC BY 4.0 : see CAreadme.txt` unless it is absolutely certain that the original author has agreed to release
+> the model under the CC BY 4.0 license (Rules)
+
+> By submitting work ("the Work") to The LDraw Organization ("LDraw.org"), the submitter ("the Author"), agrees
+> to release the Work under the Creative Commons Attribution License 4.0 International License ("CC BY 4.0") […]
+> or, at the Author's option, to the public domain via the Creative Commons CC0 Public Domain Dedication ("CC0").
+> (Contributor Agreement, 2024-06-06)
+
+> For the purposes of this license The Work is defined as the LDraw Parts Library (and all parts within it) and
+> all items at the Official Model Repository (OMR) the CCAL 2.0 will be used. […]
+> `0 !LICENSE Redistributable under CCAL version 2.0 : see CAreadme.txt` (legacy Contributor Agreement 4.2, 23-Oct-04)
+
+> Should any person wish to use LDraw models for building instructions or other rendered images for sale or
+> otherwise the LDraw SteerCo would appreciate that the items include due credit to reward the efforts of all
+> those who have contributed to the library. (Legal Information)
+
+> LDraw™ is a trademark owned and licensed by the Estate of James Jessiman (footer of every LDraw.org page)
+
+What the pages do **not** say: nothing allows or forbids automated access, no rate is named, `robots.txt` of
+library.ldraw.org allows everything (`User-agent: * / Disallow:`). There is **no API** (`/api` is 404), **no OMR
+archive** (`/updates` offers only the parts library), and **no download address per set**:
+`https://library.ldraw.org/omr/set/<number>` (e.g. `/omr/set/6712-1`) is an HTML page whose *Download* button is
+an internal Livewire action (`mountAction('downloadModel', …)`, a session- and CSRF-bound POST keyed by an internal
+model id); the site's own 3D view loads internal JSON from `/webgl/omr/<id>`. A program would have to drive that
+private UI protocol, which LDraw.org has not offered as an interface. Decision (Philipp, 2026-12-10, #203):
+**import by hand, no automated fetching, no backfill.**
+
+What Studstash does about it:
+
+- **Only a link.** With `omr.enabled` (off by default) the set page of a LEGO set shows *Find the 3D model on
+  LDraw.org*, opening `https://library.ldraw.org/omr/set/<number>-<variant>` in a new tab, with a help text that
+  says why this step is manual. The user downloads the `.mpd` there in the browser.
+- **Import by hand** (advanced mode, upload or drag and drop, several models per set): the file is stored byte
+  for byte; the header decides (`ModelLicense`). Accepted model licences: CC BY 4.0, CC0 1.0, "CC BY 2.0 and
+  CC BY 4.0" and the legacy CCAL 2.0 (= CC BY 2.0). A model of the OMR (`0 !LDRAW_ORG Model`) without a licence
+  line, or any other licence line in the model's own files, is refused with the reason. Parts embedded in an MPD
+  keep their own, unaltered licence lines and do not decide. A file with neither line is the user's own model.
+- **Attribution next to every model** (set page and 3D view), all read from the file: the creators (`0 Author:`),
+  the licence with links to its text(s), "file not modified", and the work's page in the OMR.
+- **Models fetched by earlier versions** (the automatic access of #42, removed in #203) stay: the licences are
+  irrevocable. Their `model.txt` is completed once from the file's header; a licence the file does not name is not
+  shown (the assumed "CC BY 4.0" of #42 is dropped), the credit says "licence unknown", and *Open in Studbench* is
+  not offered for them. A leftover `ldraw/omr-sets.tsv` and `ldraw/omr.txt` of #42 are left in place and unused.
+- `tests/php/NoScrapingTest.php` fails when code mentions library.ldraw.org other than the set link, the library
+  archive and CAreadme.txt, or uses the OMR's internal addresses.
+
 ## Not used, and why
 
 | Site | Why not |
@@ -212,6 +302,7 @@ already complete is not looked up again unless the user asks.
 | BrickLink | the terms forbid robots and copying without permission |
 | Lumibricks (`manuals.lumibricks.com`, #62) | reachable (2026-12-06: one page listing 258 PDFs), but the terms of service (`lumibricks.com/policies/terms-of-service`, "Intellectual Property") say "You may not reproduce or distribute any content without our written permission", with no exception for private copies. Lumibricks sets are added by hand with the PDF opened in the browser |
 | Rebrickable pages | behind a Cloudflare challenge, robots.txt disallows the PDFs. The CSV dumps are the catalog (#18) |
+| LDraw OMR, automated (`/omr/sets`, `downloadModel`, `/webgl/omr/`; #42 until #203) | no API, no archive and no download address for programs; the only way is the site's internal UI protocol, which LDraw.org has not offered (read 2026-12-10, above). Its models are imported by hand |
 
 ## Configuration
 

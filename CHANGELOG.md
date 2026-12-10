@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Removed
 
+- The automatic access to the LDraw Official Model Repository (#42 until #203, ADR 0009): the OMR list (`omr_list`,
+  `bin/ldraw.php omr`), *Get the 3D model from LDraw* (`omr_fetch`) and `ldraw.omr_base_url`. LDraw.org offers no
+  download interface for programs (docs/SOURCES.md, read 2026-12-10). Models fetched before stay, with their credit
+  read from the file ("licence unknown" when the file names none); a leftover `ldraw/omr-sets.tsv` is not used.
 - The MOCs from Rebrickable's API (alternates of owned sets, #144, #178): Rebrickable's terms forbid automating MOC data (§5.1). Their stored data is deleted at start; imported parts lists stay (#194).
 
 ### Changed
@@ -24,6 +28,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Models of official sets by hand (#203, ADR 0009): with `omr.enabled` (off by default) the set page links to the set's
+  page in the LDraw OMR (*Find the 3D model on LDraw.org*) and says why the step is manual; `.mpd`/`.ldr` files are added
+  by choosing or dropping them, several per set (`model-2.mpd`, …), stored byte for byte. Only the licences of the
+  LDraw.org Contributor Agreement are accepted (CC BY 4.0, CC0 1.0, CC BY 2.0 and CC BY 4.0, CCAL 2.0); anything else
+  is refused with the reason, embedded parts keep their own lines. Every model shows its authors, licence (linked),
+  "file not modified" and OMR page; *Open in Studbench* appears only with the Studbench connection. Models of earlier
+  versions get their `model.txt` completed from the file once. The parts credit names CC BY 2.0 and CC BY 4.0, and
+  the LDraw™ trademark notice is in the footer.
 - Studbench by address (#197, ADR 0008): `integrations.studbench_origins` (empty = off) lets exactly those origins read the parts export (new `format=json`) and send a MOC parts list; the import needs the secret `integrations.studbench_token`. No other endpoint gets CORS.
 - The catalog downloads Rebrickable's CSV dumps at most once every 24 hours (button, schedule, force), as their terms ask; CI downloads them once a day (#192).
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * The 3D view of a set's LDraw model (#42). Variables come from ModelPage::render(); every value is
+ * The 3D view of one of a set's LDraw models (#42, #203). Variables come from ModelPage::render(); every value is
  * escaped with $e or $t. public/js/model.js draws the model with the bundled three.js.
  *
  * @var ?array<string, mixed> $set Library::info(), null when the set does not exist
@@ -21,7 +21,8 @@
 <?php else: ?>
     <p><a href="set.php?id=<?= $e(rawurlencode($set['id'])) ?>"><?= $t('model.back') ?></a></p>
     <h2 class="page-title"><?= $t('model.title', [$set['title']]) ?></h2>
-    <div id="model" class="model-stage" data-src="model-api.php?action=model&amp;id=<?= $e(rawurlencode($set['id'])) ?>" data-colours="model-api.php?action=colours" data-label="<?= $t('model.stage', [$set['title']]) ?>">
+    <?php if ($model['name'] !== ''): ?><p class="page-intro"><?= $e($model['name']) ?></p><?php endif; ?>
+    <div id="model" class="model-stage" data-src="model-api.php?action=model&amp;id=<?= $e(rawurlencode($set['id'])) ?>&amp;n=<?= (int) $model['n'] ?>" data-colours="model-api.php?action=colours" data-label="<?= $t('model.stage', [$set['title']]) ?>">
         <p id="model-message" class="model-message" role="status"><?= $t('model.loading') ?></p>
     </div>
     <div class="model-controls">
@@ -35,18 +36,10 @@
     </div>
     <p class="model-hint"><?= $t('model.hint') ?></p>
     <p id="model-missing" class="model-missing" hidden></p>
-    <p class="model-credit">
-        <?= $t('model.credit_model', [$model['author'] !== '' ? $model['author'] : $i18n->t('model.unknown_author')]) ?>
-        <?php if ($model['source'] === 'LDraw OMR' && preg_match('#^https?://#', $model['url'])): ?>
-            · <a href="<?= $e($model['url']) ?>" rel="noopener"><?= $t('model.from_omr') ?></a>
-        <?php elseif ($model['source'] === 'upload'): ?>
-            · <?= $t('model.uploaded', [$model['name']]) ?>
-        <?php endif; ?>
-        <?php if ($model['license'] !== ''): ?> · <?= $e($model['license']) ?><?php endif; ?>
-    </p>
-    <p class="model-credit"><?= $t('model.credit_parts') ?> <a href="ldraw.php"><?= $t('model.library_link') ?></a></p>
+    <?php $credit = $model; include __DIR__ . '/model-credit.php'; ?>
+    <p class="model-credit"><?php $partsCredit = 'model.credit_parts'; include __DIR__ . '/parts-credit.php'; ?> · <a href="ldraw.php"><?= $t('model.library_link') ?></a></p>
     <?php if ($advanced): /* removing the model changes data (#14) */ ?>
-    <p><button id="model-remove" class="btn" type="button" data-set-id="<?= $e($set['id']) ?>"><?= $t('model.remove') ?></button></p>
+    <p><button id="model-remove" class="btn" type="button" data-set-id="<?= $e($set['id']) ?>" data-n="<?= (int) $model['n'] ?>"><?= $t('model.remove') ?></button></p>
     <p id="model-status" class="form-status" role="status" aria-live="polite"></p>
     <?php endif; ?>
 <?php endif; ?>

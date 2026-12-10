@@ -111,32 +111,21 @@ final class LdrawLibraryTest extends TestCase
         }
     }
 
-    public function testColoursFromAnOmrModelAreKeptOnce(): void
-    {
-        $library = $this->library();
-        $library->keepColours('0 no colours here');
-        $this->assertNull($library->colours());
-        $library->keepColours("0 !COLOUR Red CODE 4 VALUE #B40000 EDGE #333333\n");
-        $this->assertStringContainsString('Red', (string) $library->colours());
-        $library->keepColours("0 !COLOUR Blue CODE 1 VALUE #1E5AA8 EDGE #333333\n");
-        $this->assertStringContainsString('Red', (string) $library->colours(), 'an existing table is not replaced');
-    }
-
     public function testSpawnStartsTheBackgroundJob(): void
     {
         // the job runs against an address that answers nothing, and records that
-        putenv('STUDSTASH_LDRAW_OMR_BASE_URL=http://127.0.0.1:9');
+        putenv('STUDSTASH_LDRAW_LIBRARY_URL=http://127.0.0.1:9/complete.zip');
         putenv('STUDSTASH_LOG_FILE=' . $this->dir . '/spawn.log');
         try {
-            $this->assertTrue(LdrawLibrary::spawn($this->dir, 'omr'));
-            for ($i = 0; $i < 100 && !str_contains((string) @file_get_contents("{$this->dir}/ldraw/omr.txt"), 'failed'); $i++) {
+            $this->assertTrue(LdrawLibrary::spawn($this->dir));
+            for ($i = 0; $i < 100 && !str_contains((string) @file_get_contents("{$this->dir}/ldraw/progress.txt"), 'failed'); $i++) {
                 usleep(100000);
             }
         } finally {
-            putenv('STUDSTASH_LDRAW_OMR_BASE_URL');
+            putenv('STUDSTASH_LDRAW_LIBRARY_URL');
             putenv('STUDSTASH_LOG_FILE');
         }
-        $this->assertStringContainsString('state: failed', (string) @file_get_contents("{$this->dir}/ldraw/omr.txt"));
+        $this->assertStringContainsString('state: failed', (string) @file_get_contents("{$this->dir}/ldraw/progress.txt"));
     }
 
     public function testUrlFromTheConfiguration(): void

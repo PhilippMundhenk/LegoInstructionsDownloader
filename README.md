@@ -102,12 +102,19 @@ more) are planned, see below.
   room) or *Status* (built, in the box), and filter the grid and the parts pages by them (for example only the parts in the kids room). A group can be required for
   new sets; the add dialog then asks for it with big buttons.
 - **Sets in 3D.** A set with an LDraw model gets *View in 3D* on its page: turn it with a finger or
-  the mouse, zoom, and build it up step by step. In advanced mode the set page fetches the model
-  from the [LDraw Official Model Repository](https://library.ldraw.org/omr) (about 1,500 official
-  sets) or takes your own `.ldr`/`.mpd` file (from LeoCAD, for example). Your own models need the
-  LDraw parts library (about 140 MB), downloaded on the *3D parts library* page (`ldraw.php`) when
-  you ask for it. Everything is drawn on your server's copy, nothing is loaded from the internet
-  when you look at a model.
+  the mouse, zoom, and build it up step by step. A set can have several models (the main model and
+  its alternates, or your own). In advanced mode you add `.mpd`/`.ldr` files on the set page, by
+  choosing them or dropping them on the 3D box. Models of official sets come from the
+  [LDraw Official Model Repository](https://library.ldraw.org/omr): with the option `omr.enabled`
+  (off by default) the set page has a button *Find the 3D model on LDraw.org* that opens the set's page
+  there; you download the `.mpd` in your browser and add it. This step is by hand because LDraw.org
+  offers no download for programs, and Studstash never downloads from it by itself. Studstash keeps
+  the file unchanged and shows its credit (the authors, the licence named in the file, the OMR page);
+  a model of an official set without a licence that allows it (CC BY or CC0) is refused with the
+  reason. Models need the LDraw parts library (about 140 MB), downloaded on the *3D parts library*
+  page (`ldraw.php`) when you ask for it. Everything is drawn on your server's copy, nothing is
+  loaded from the internet when you look at a model. With Studbench connected (see `integrations`
+  below), each model also gets *Open in Studbench*.
 
 - **Labels for bins and set boxes** (optional, off by default). Switch them on in `config.json`
   (section `labeler`) and, in advanced mode, every bin and every set page gets a *Label* button: a
@@ -208,7 +215,12 @@ The 3D models (section `ldraw`, or `STUDSTASH_LDRAW_<KEY>` variables):
 | Key | Default | Purpose |
 |---|---|---|
 | `library_url` | `https://library.ldraw.org/library/updates/complete.zip` | Where the LDraw parts library comes from (about 140 MB, kept packed in `ldraw/`) |
-| `omr_base_url` | `https://library.ldraw.org` | The LDraw Official Model Repository |
+
+Models of official sets (section `omr`, or `STUDSTASH_OMR_<KEY>` variables), off by default:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `enabled` | `false` | Show *Find the 3D model on LDraw.org* and its help text on the page of a LEGO set (advanced mode). Only a link: Studstash never fetches from LDraw.org's model repository. See [ADR 0009](docs/adr/0009-omr-by-hand.md) |
 
 Labels (section `labeler`, or `STUDSTASH_LABELER_<KEY>` variables), off by default:
 
@@ -248,7 +260,8 @@ Only your own data moves, between your own two apps; nothing is fetched from oth
 | `studbench_token` | `""` | A password that Studbench sends with the MOC import. Never shown again, logged or put in backups |
 
 Allowed addresses may read `parts-export.php` (`format=json` gives `part`, `color`, `quantity`, `missing`; `tag=`
-filters; CSV and XML work too) and send `parts-api.php?action=moc_import` (a multipart `file` plus `name`, header
+filters; CSV and XML work too), a set's 3D model files (`model-api.php?action=file&id=<set>&n=<model>`, the link
+*Open in Studbench* sends it as `?open=<address>`) and send `parts-api.php?action=moc_import` (a multipart `file` plus `name`, header
 `X-Studstash-Token`). No other page or action answers them. Plain `http` on the LAN works. See
 [ADR 0008](docs/adr/0008-studbench-integration.md).
 
@@ -315,10 +328,14 @@ Status: early; the downloader works, the collection manager is planned. Question
   its downloads page). Studstash downloads them on
   your server when you ask for it; they are not part of the image. Credited in the page footer and
   on the *Catalog* page.
-- 3D models and parts from [LDraw](https://www.ldraw.org/): the LDraw.org Parts Library and the
-  models of the Official Model Repository by their authors, licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); downloaded on your server when you ask
-  for it, credited on the 3D pages. LDraw is a trademark of the Estate of James Jessiman. The 3D view
+- 3D parts from [LDraw](https://www.ldraw.org/): the LDraw.org Parts Library by its part authors,
+  under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) and
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (each part names its licence, see
+  [CAreadme.txt](https://library.ldraw.org/library/official/CAreadme.txt)); downloaded on your server
+  when you ask for it, credited on the 3D pages. Models of official sets from the
+  [LDraw Official Model Repository](https://library.ldraw.org/omr) are added by you, each under the
+  licence named in its file (CC BY or CC0) and credited to its authors next to the model.
+  LDraw™ is a trademark owned and licensed by the Estate of James Jessiman. The 3D view
   uses [three.js](https://threejs.org/) (MIT), part of the image.
 - Building instructions and pictures are downloaded from the manufacturer's site for your own use;
   they belong to their owners.

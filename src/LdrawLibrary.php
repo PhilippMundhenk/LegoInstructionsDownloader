@@ -39,19 +39,11 @@ final class LdrawLibrary
         return is_file($this->dir() . '/complete.zip') && is_file($this->dir() . '/library.tsv');
     }
 
-    /** The colour table (LDConfig.ldr) from the library or from an OMR model, null without one. */
+    /** The colour table (LDConfig.ldr) of the parts library, null without one. */
     public function colours(): ?string
     {
         $text = @file_get_contents($this->dir() . '/LDConfig.ldr');
         return is_string($text) && $text !== '' ? $text : null;
-    }
-
-    /** Keeps a colour table that came with an OMR model, unless one is there already. */
-    public function keepColours(string $text): void
-    {
-        if ($this->colours() === null && str_contains($text, '!COLOUR') && (is_dir($this->dir()) || @mkdir($this->dir(), 0777, true))) {
-            AtomicFile::write($this->dir() . '/LDConfig.ldr', $text);
-        }
     }
 
     /** @return array<string, mixed> what the 3D models page shows */
@@ -164,11 +156,10 @@ final class LdrawLibrary
     }
 
     /** Starts bin/ldraw.php in the background; nothing from a request goes into the command. */
-    public static function spawn(string $dataDir, string $what): bool
+    public static function spawn(string $dataDir): bool
     {
         $script = escapeshellarg(dirname(__DIR__) . '/bin/ldraw.php');
-        $job = $what === 'omr' ? 'omr' : 'library';
-        exec('php ' . $script . ' ' . $job . ' ' . escapeshellarg($dataDir) . ' >/dev/null 2>&1 &', $output, $code);
+        exec('php ' . $script . ' library ' . escapeshellarg($dataDir) . ' >/dev/null 2>&1 &', $output, $code);
         return $code === 0;
     }
 

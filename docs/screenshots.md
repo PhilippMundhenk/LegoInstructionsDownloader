@@ -265,10 +265,22 @@ sets is shown read only. The admin PIN is set, changed or removed here.
 | --- | --- |
 | ![Settings, light](screenshots/settings-light.png) | ![Settings, dark](screenshots/settings-dark.png) |
 
+## 3D models of a set
+
+The 3D models on a set's page (advanced mode, `omr.enabled` and Studbench on): each model with its
+credit read from the file (authors, licence, "file not modified", the OMR page), *View in 3D* and
+*Open in Studbench*; the link to the set's page on LDraw.org with why that step is manual, and the
+import of `.mpd`/`.ldr` files by choosing or dropping them (#203). Synthetic, hand-written models.
+
+| Light | Dark |
+| --- | --- |
+| ![The 3D models of a set, light](screenshots/set-model-light.png) | ![The 3D models of a set, dark](screenshots/set-model-dark.png) |
+| ![The 3D models of a set on a phone, light](screenshots/set-model-phone-light.png) | ![The 3D models of a set on a phone, dark](screenshots/set-model-phone-dark.png) |
+
 ## 3D view
 
-A set's LDraw model (here a synthetic model from the simulated LDraw OMR), drawn by the bundled
-three.js: turn and zoom it, and build it up step by step (#42).
+A set's LDraw model (here a synthetic, hand-written model imported by hand), drawn by the bundled
+three.js: turn and zoom it, and build it up step by step (#42), with its credit.
 
 | Light | Dark |
 | --- | --- |
@@ -277,8 +289,8 @@ three.js: turn and zoom it, and build it up step by step (#42).
 
 ## 3D parts library
 
-The LDraw parts library and the list of models of official sets, downloaded only when asked for
-(advanced mode), with their licences.
+The LDraw parts library, downloaded only when asked for (advanced mode), with its licences
+(CC BY 2.0 and CC BY 4.0, CAreadme.txt).
 
 | Light | Dark |
 | --- | --- |

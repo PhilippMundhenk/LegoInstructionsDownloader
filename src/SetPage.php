@@ -12,9 +12,11 @@ final class SetPage
 
     /**
      * @param array<string, string> $cookie
+     * @param bool $omr omr.enabled: link to the set's page in the LDraw OMR (#203)
+     * @param string $studbench the address of Studbench when it is connected (#197), '' otherwise
      * @return array{0: int, 1: string} HTTP status and the page
      */
-    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId, ?Mode $mode = null, ?Labels $labels = null): array
+    public static function render(Library $library, Catalog $catalog, I18n $i18n, array $cookie, string $assetVersion, string $rawId, ?Mode $mode = null, ?Labels $labels = null, bool $omr = false, string $studbench = ''): array
     {
         $id = SetId::parse($rawId);
         $dir = $id === null ? null : $library->dirOf($id);
@@ -30,8 +32,8 @@ final class SetPage
         ];
         if ($info !== null) {
             $vars['meta'] = $library->meta((string) $dir, $id);
-            // the 3D model (#42): the OMR list is only read here, nothing is fetched
-            $vars['model3d'] = ModelPage::block($library, new OmrClient($library->dataDir, new HttpClient(), ''), $id, $i18n);
+            // the 3D models (#42, #203): nothing is fetched, the OMR is only linked to
+            $vars['model3d'] = ModelPage::block($library, $id, $i18n, $omr, $studbench);
             $vars['parts'] = PartsInventory::read("$dir/parts.tsv");
             $rows = $vars['parts']['rows'] ?? [];
             $vars['colors'] = $catalog->colors();

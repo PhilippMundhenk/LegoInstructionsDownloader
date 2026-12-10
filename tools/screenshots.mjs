@@ -264,7 +264,9 @@ const SCREENS = [
     await page.goto(BASE + '/wishlist-share.php');
     await page.waitForLoadState('networkidle');
   }],
-  // the 3D model of a set (#42), from the simulated LDraw OMR, and the parts library page
+  // the 3D models of a set on its page (#203), one in 3D (#42), and the parts library page
+  ['set-model', 'desktop', async (page) => setModel(page)],
+  ['set-model-phone', 'phone', async (page) => setModel(page)],
   ['model', 'desktop', async (page) => model(page)],
   ['model-phone', 'phone', async (page) => model(page)],
   ['ldraw', 'desktop', async (page) => {
@@ -286,9 +288,21 @@ const SCREENS = [
   }],
 ];
 
+/** Opens the demo castle's page at its 3D models (#203). */
+async function setModel(page) {
+  await advanced(page);
+  await page.goto(`${BASE}/set.php?id=lego/6080`);
+  await page.waitForLoadState('networkidle');
+  // the block's top just below the sticky top bar
+  await page.locator('#set-model').evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    el.ownerDocument.defaultView.scrollBy(0, -80);
+  });
+}
+
 /** Opens the 3D model of the demo castle and waits until it is drawn. */
 async function model(page) {
-  await page.goto(`${BASE}/model.php?id=lego/6080`);
+  await page.goto(`${BASE}/model.php?id=lego/6080&n=1`);
   await page.locator('#model canvas').waitFor();
   await page.locator('#model-message').waitFor({ state: 'hidden' });
 }
@@ -389,15 +403,24 @@ async function seed() {
   for (const value of ['Built', 'In box']) await api('tag_value_add', { group: 'status', value });
   await api('tags_set', { set_ids: 'lego/6080,lego/10001,lego/10011', 'tags[location]': 'Kids room', 'tags[status]': 'Built' });
   await api('tags_set', { set_ids: 'lego/10002,lego/10014', 'tags[location]': 'Attic', 'tags[status]': 'In box' });
-  // the LDraw OMR list (fetched in the background) and the castle's 3D model (#42)
-  await fetch(`${BASE}/model-api.php?action=omr_list`, { method: 'POST', headers: ADMIN });
+  // 3D models (#42, #203): the parts library (simulated) and models imported by hand, from the
+  // hand-written files of the tests (synthetic, not from LDraw.org); the OMR link and Studbench on
+  const setting = (section, key, value) => fetch(`${BASE}/settings-api.php?action=set`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ADMIN }, body: new URLSearchParams({ section, key, value }).toString() });
+  await setting('omr', 'enabled', '1');
+  await setting('integrations', 'studbench_origins', 'http://192.168.1.20:8080');
+  await fetch(`${BASE}/model-api.php?action=library`, { method: 'POST', headers: ADMIN });
   for (let i = 0; i < 100; i++) {
     const status = await (await fetch(`${BASE}/model-api.php?action=status`)).json();
-    if (status.omr.available && !status.omr.running) break;
+    if (status.library.available && !status.library.running) break;
     await new Promise((r) => setTimeout(r, 200));
   }
-  const model = await (await fetch(`${BASE}/model-api.php?action=omr_fetch`, { method: 'POST', headers: ADMIN, body: new URLSearchParams({ set_id: 'lego/6080' }) })).json();
-  if (!model.ok) throw new Error(`3D model failed: ${model.error}`);
+  for (const name of ['6080-1 - Old Castle.mpd', 'own tower.ldr']) {
+    const form = new FormData();
+    form.append('set_id', 'lego/6080');
+    form.append('model', new Blob([readFileSync(resolve(root, 'tests/fixtures/omr', name))], { type: 'text/plain' }), name);
+    const model = await (await fetch(`${BASE}/model-api.php?action=upload`, { method: 'POST', headers: ADMIN, body: form })).json();
+    if (!model.ok) throw new Error(`3D model failed: ${model.error}`);
+  }
 }
 
 async function shoot(browser, name, device, theme, before) {
